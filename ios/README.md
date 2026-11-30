@@ -3,10 +3,21 @@
 Android versiyası ilə eyni funksiyalar: Excel import, kamera ilə barkod skan, lokal (offline) baza, çap siyahısı, etiket çapı, PDF, backup.
 Native **SwiftUI** proqramıdır, minimum **iOS 16**.
 
-> ⚠ Bu kod **Mac olmadan** (Linux mühitində) yazılıb və hələ kompilyasiya edilməyib.
-> İlk dəfə Xcode-da açanda kiçik kompilyasiya xətaları ola bilər. Onları Xcode göstərəcək, düzəltmək asandır.
+✅ **Build:** GitHub Actions (macOS, Xcode 16.4, iOS 18.5 SDK) ilə xətasız kompilyasiya olunur.
+Hər iOS dəyişikliyindən sonra imzasız IPA avtomatik yığılır və **`ios-build`** budağına yazılır
+(`QiymetCap-unsigned.ipa`, `errors.txt`, `build-tail.log`, `status.txt`). Workflow: `.github/workflows/ios.yml`.
 
-## Necə açmaq və telefona yükləmək
+## iPhone-a ən asan yükləmə (Mac lazım deyil): Sideloadly
+iPhone APK kimi faylı birbaşa quraşdırmır. Apple hər proqramın Apple ID ilə imzalanmasını tələb edir.
+1. `QiymetCap-unsigned.ipa` faylını yükləyin: GitHub → `ios-build` budağı → fayl → **Download**.
+2. Windows və ya Mac kompüterə **Sideloadly** proqramını quraşdırın (sideloadly.io, pulsuz). Windows-da iTunes da lazımdır.
+3. iPhone-u kabellə qoşun, IPA faylını Sideloadly-yə atın, Apple ID-nizi yazın və **Start** basın.
+4. iPhone-da: **Parametrlər → Ümumi → VPN və cihaz idarəetməsi** → Apple ID-nizə **etibar et**.
+   iOS 16+ üçün **Parametrlər → Məxfilik və təhlükəsizlik → Developer Mode** yandırılmalıdır.
+5. Pulsuz Apple ID ilə imza **7 gün** etibarlıdır. Sonra Sideloadly ilə yenidən quraşdırın, məlumatlar itmir.
+   Alternativ: **AltStore** (imzanı avtomatik yeniləyir). Daimi paylama üçün TestFlight və ya App Store (Apple Developer, illik 99 $).
+
+## Mac və Xcode ilə açmaq (alternativ)
 1. Mac-da **Xcode 15+** quraşdırın (App Store-dan pulsuzdur).
 2. `ios/QiymetCap.swiftpm` qovluğuna iki dəfə klikləyin. Xcode-da açılacaq. (iPad-də **Swift Playgrounds** ilə də açılır.)
 3. Xcode-da: **Signing & Capabilities → Team** bölməsində Apple ID-nizi seçin.
@@ -18,7 +29,8 @@ Native **SwiftUI** proqramıdır, minimum **iOS 16**.
 ## Android-dən fərqlər
 | | Android | iOS |
 |---|---|---|
-| Excel | .xlsx, .xls, .csv | .xlsx, .csv (**.xls yoxdur**: faylı Excel-də .xlsx kimi saxlayın) |
+| Excel import | .xlsx, .xls, .csv | .xlsx, .csv (**.xls yoxdur**: faylı Excel-də .xlsx kimi saxlayın) |
+| Excel export | — | ✅ .xlsx (Parametrlər → Məlumatlar) |
 | Bluetooth printer | Klassik Bluetooth (SPP) | **Yalnız BLE (Bluetooth 4.0+)**. Apple klassik SPP printerlərə icazə vermir |
 | USB OTG printer | var | yoxdur (iOS imkan vermir) |
 | Sistem çapı | Android çap xidməti | **AirPrint** |

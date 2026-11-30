@@ -2,7 +2,7 @@
 
 Marketlər üçün **tam offline** Android proqramı: Excel-dəki məhsulları telefona import edin, barkodu kamera ilə skan edib qiyməti görün və termal printerdə qiymət etiketi çap edin.
 
-🍏 **iOS versiyası (mənbə kodu):** [`ios/`](ios/README.md). Mac-da Xcode ilə build edilir.
+🍏 **iOS versiyası:** [`ios/`](ios/README.md). İmzasız IPA GitHub Actions ilə avtomatik yığılır və `ios-build` budağına yazılır (Sideloadly ilə quraşdırılır).
 
 📦 **Hazır APK:** [`apk/QiymetCap-debug.apk`](apk/QiymetCap-debug.apk) (Android 7.0+)
 
