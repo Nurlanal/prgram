@@ -339,3 +339,111 @@ enum CsvReader {
         return out
     }
 }
+
+// MARK: - XLSX export
+
+/// Sadə .xlsx yazıcı (ZIP "stored" + minimal OOXML). Excel, Numbers, Google Sheets açır.
+enum XlsxWriter {
+    static func products(_ list: [Product]) -> Data {
+        var rows: [[Cell]] = [[.text("Məhsul adı"), .text("Barkod"), .text("Satış qiyməti"), .text("Məhsul kodu"), .text("Kateqoriya")]]
+        for p in list {
+            rows.append([.text(p.name), .text(p.barcode), .number(p.price), .text(p.code), .text(p.category)])
+        }
+        return workbook(sheetName: "Məhsullar", rows: rows)
+    }
+
+    enum Cell { case text(String), number(Double) }
+
+    private static func esc(_ s: String) -> String {
+        var o = ""
+        for ch in s.unicodeScalars {
+            switch ch {
+            case "&": o += "&amp;"
+            case "<": o += "&lt;"
+            case ">": o += "&gt;"
+            case "\"": o += "&quot;"
+            default:
+                if ch.value < 0x20 && ch != "\t" && ch != "\n" && ch != "\r" { continue }
+                o.unicodeScalars.append(ch)
+            }
+        }
+        return o
+    }
+
+    static func workbook(sheetName: String, rows: [[Cell]]) -> Data {
+        var sheet = #"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="36" customWidth="1"/><col min="2" max="2" width="18" customWidth="1"/><col min="3" max="5" width="14" customWidth="1"/></cols><sheetData>"#
+        for (r, row) in rows.enumerated() {
+            sheet += "<row r=\"\(r + 1)\">"
+            for (c, cell) in row.enumerated() {
+                let ref = ColumnMapping.colLetter(c) + String(r + 1)
+                switch cell {
+                case .text(let t): sheet += "<c r=\"\(ref)\" t=\"inlineStr\"><is><t xml:space=\"preserve\">\(esc(t))</t></is></c>"
+                case .number(let n): sheet += "<c r=\"\(ref)\"><v>\(Fmt.price(n))</v></c>"
+                }
+            }
+            sheet += "</row>"
+        }
+        sheet += "</sheetData></worksheet>"
+
+        let files: [(String, String)] = [
+            ("[Content_Types].xml", #"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>"#),
+            ("_rels/.rels", #"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>"#),
+            ("xl/workbook.xml", #"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name=""# + esc(sheetName) + #"" sheetId="1" r:id="rId1"/></sheets></workbook>"#),
+            ("xl/_rels/workbook.xml.rels", #"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#),
+            ("xl/worksheets/sheet1.xml", sheet),
+        ]
+        return ZipWriter.stored(files.map { ($0.0, Data($0.1.utf8)) })
+    }
+}
+
+/// Sıxılmamış ("stored") ZIP arxivi yazır.
+enum ZipWriter {
+    private static let crcTable: [UInt32] = (0..<256).map { i -> UInt32 in
+        var c = UInt32(i)
+        for _ in 0..<8 { c = (c & 1) != 0 ? 0xEDB8_8320 ^ (c >> 1) : c >> 1 }
+        return c
+    }
+
+    static func crc32(_ d: Data) -> UInt32 {
+        var c: UInt32 = 0xFFFF_FFFF
+        for b in d { c = crcTable[Int((c ^ UInt32(b)) & 0xFF)] ^ (c >> 8) }
+        return c ^ 0xFFFF_FFFF
+    }
+
+    private static func le16(_ v: Int) -> [UInt8] { [UInt8(v & 0xFF), UInt8((v >> 8) & 0xFF)] }
+    private static func le32(_ v: UInt32) -> [UInt8] { [UInt8(v & 0xFF), UInt8((v >> 8) & 0xFF), UInt8((v >> 16) & 0xFF), UInt8((v >> 24) & 0xFF)] }
+
+    static func stored(_ files: [(String, Data)]) -> Data {
+        var out = Data()
+        var central = Data()
+        for (name, data) in files {
+            let nameBytes = Array(name.utf8)
+            let crc = crc32(data)
+            let offset = UInt32(out.count)
+            let size = UInt32(data.count)
+            // Local file header
+            var local: [UInt8] = le32(0x0403_4B50)
+            local += le16(20); local += le16(0x0800); local += le16(0); local += le16(0); local += le16(0x21)
+            local += le32(crc); local += le32(size); local += le32(size)
+            local += le16(nameBytes.count); local += le16(0)
+            out.append(contentsOf: local)
+            out.append(contentsOf: nameBytes)
+            out.append(data)
+            // Central directory
+            var cd: [UInt8] = le32(0x0201_4B50)
+            cd += le16(20); cd += le16(20); cd += le16(0x0800); cd += le16(0); cd += le16(0); cd += le16(0x21)
+            cd += le32(crc); cd += le32(size); cd += le32(size)
+            cd += le16(nameBytes.count); cd += le16(0); cd += le16(0); cd += le16(0); cd += le16(0)
+            cd += le32(0); cd += le32(offset)
+            central.append(contentsOf: cd)
+            central.append(contentsOf: nameBytes)
+        }
+        let cdOffset = UInt32(out.count)
+        out.append(central)
+        var end: [UInt8] = le32(0x0605_4B50)
+        end += le16(0); end += le16(0); end += le16(files.count); end += le16(files.count)
+        end += le32(UInt32(central.count)); end += le32(cdOffset); end += le16(0)
+        out.append(contentsOf: end)
+        return out
+    }
+}

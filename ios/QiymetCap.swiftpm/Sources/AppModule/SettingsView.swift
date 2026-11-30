@@ -15,6 +15,15 @@ struct BackupFile: Codable {
     var history: [H]?
 }
 
+struct XlsxDocument: FileDocument {
+    static let xlsxType = UTType(filenameExtension: "xlsx") ?? .data
+    static var readableContentTypes: [UTType] { [xlsxType] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
+
 struct BackupDocument: FileDocument {
     static var readableContentTypes: [UTType] { [.json] }
     var data: Data
@@ -66,6 +75,8 @@ struct SettingsView: View {
     @State private var exporting = false
     @State private var exportDoc = BackupDocument(data: Data())
     @State private var importing = false
+    @State private var exportingXlsx = false
+    @State private var xlsxDoc = XlsxDocument(data: Data())
     @State private var pendingRestore: BackupFile?
     @State private var confirmDeleteAll = false
     @State private var confirmHistory = false
@@ -164,6 +175,12 @@ struct SettingsView: View {
                     catch { toast = "Backup alınmadı: \(error.localizedDescription)" }
                 } label: { Label("Backup yarat", systemImage: "externaldrive.badge.plus") }
                 Button { importing = true } label: { Label("Backup-dan bərpa et", systemImage: "arrow.counterclockwise") }
+                Button {
+                    xlsxDoc = XlsxDocument(data: XlsxWriter.products(store.allProducts())); exportingXlsx = true
+                } label: { Label("Məhsulları Excel-ə export et (.xlsx)", systemImage: "tablecells") }
+                .fileExporter(isPresented: $exportingXlsx, document: xlsxDoc, contentType: XlsxDocument.xlsxType, defaultFilename: "QiymetCap_mehsullar_\(Fmt.fileStamp()).xlsx") { r in
+                    if case .success = r { toast = "Excel faylı saxlanıldı ✓ (\(store.productCount) məhsul)" }
+                }
                 Button { confirmHistory = true } label: { Label("Skan tarixçəsini təmizlə", systemImage: "clock.badge.xmark") }
                 Button(role: .destructive) { confirmDeleteAll = true } label: { Label("Bütün məhsulları sil", systemImage: "trash") }
             } header: { Text("Məlumatlar və backup") } footer: {

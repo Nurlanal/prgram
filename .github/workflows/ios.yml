@@ -1,0 +1,70 @@
+name: iOS IPA build
+
+# iOS kodu dəyişəndə macOS runner-də imzasız IPA yığır.
+# Nəticə (IPA, xəta siyahısı, build log) "ios-build" budağına yazılır.
+on:
+  push:
+    branches: [ccr-67b8743a-4zi0mm]
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode versiyası
+        run: xcodebuild -version
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Xcode layihəsi yarat
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build (imzasız, iphoneos)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project QiymetCap.xcodeproj -scheme QiymetCap -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 \
+            | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" | head -300
+
+      - name: IPA paketlə
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/QiymetCap.app Payload/
+          zip -qry QiymetCap-unsigned.ipa Payload
+          ls -la QiymetCap-unsigned.ipa
+
+      - name: Nəticəni ios-build budağına yaz
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          if [ -f ios/build.log ]; then
+            grep -E "error:" ios/build.log | sort -u | head -300 > /tmp/out/errors.txt || true
+            tail -c 1500000 ios/build.log > /tmp/out/build-tail.log
+          fi
+          cp ios/QiymetCap-unsigned.ipa /tmp/out/ 2>/dev/null || true
+          echo "${{ job.status }} ${{ github.sha }}" > /tmp/out/status.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan ios-build
+          git rm -rfq . > /dev/null
+          rm -rf ios .github app gradle apk docs numune
+          cp /tmp/out/* .
+          git add -A
+          git commit -qm "iOS build ${{ github.sha }} (${{ job.status }})"
+          git push -qf origin ios-build

@@ -1,0 +1,31 @@
+# XcodeGen konfiqurasiyası: `xcodegen generate` → QiymetCap.xcodeproj
+name: QiymetCap
+options:
+  bundleIdPrefix: az.qiymetcap
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  QiymetCap:
+    type: application
+    platform: iOS
+    sources:
+      - path: QiymetCap.swiftpm/Sources/AppModule
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: az.qiymetcap.ios
+        PRODUCT_NAME: QiymetCap
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Qiymət Çap"
+        INFOPLIST_KEY_NSCameraUsageDescription: "Kamera yalnız barkod skan etmək üçün istifadə olunur."
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Bluetooth (BLE) termal printerə qoşulmaq üçün."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Lokal şəbəkədəki Wi-Fi printerə qoşulmaq üçün."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
