@@ -34,6 +34,9 @@ data class ColumnMapping(
     }
 }
 
+/** Əl ilə seçilmiş sütunlar. [headerRowIndex] — başlıq sətrinin Excel indeksi (0-dan), null = başlıq yoxdur. */
+data class ForcedMapping(val mapping: ColumnMapping, val headerRowIndex: Int?)
+
 data class ImportOptions(
     val hasHeader: Boolean = true,
     val autoDetect: Boolean = true,
@@ -50,7 +53,16 @@ data class ParsedRow(
     val category: String = "",
 )
 
-data class RowError(val rowNumber: Int, val message: String, val preview: String)
+enum class ErrorKind(val title: String) {
+    NO_BARCODE("Barkod boşdur"),
+    BAD_BARCODE("Barkod düzgün deyil"),
+    NO_NAME("Məhsul adı boşdur"),
+    NO_PRICE("Qiymət boşdur"),
+    BAD_PRICE("Qiymət düzgün deyil"),
+    NEGATIVE_PRICE("Qiymət mənfidir"),
+}
+
+data class RowError(val rowNumber: Int, val message: String, val preview: String, val kind: ErrorKind = ErrorKind.BAD_BARCODE)
 data class DuplicateInfo(val barcode: String, val rows: List<Int>, val keptName: String)
 
 data class ParseOutcome(
@@ -61,21 +73,30 @@ data class ParseOutcome(
     val headerRowNumber: Int?,
     val dataRows: Int,
     val autoDetected: Boolean,
-)
+    /** Sütunlar necə təyin olundu: "başlıq", "məzmun", "əl ilə". */
+    val detection: String = "",
+    /** Önizləmə üçün faylın ilk sətirləri. */
+    val sampleRows: List<RawRow> = emptyList(),
+    val columnCount: Int = 0,
+) {
+    /** Xətaların növlərə görə sayı (çoxdan aza). */
+    val errorSummary: List<Pair<ErrorKind, Int>>
+        get() = errors.groupingBy { it.kind }.eachCount().toList().sortedByDescending { it.second }
+}
 
 object ProductImportParser {
 
-    private val barcodeKeys = listOf("barkod", "barcode", "strixkod", "strix", "ean", "upc", "штрих", "barkodu", "kodbar")
-    private val priceKeys = listOf("satisqiymeti", "qiymet", "qiymeti", "price", "цена", "стоимость", "mebleg", "azn")
-    private val codeKeys = listOf("mehsulkodu", "kod", "code", "sku", "artikul", "артикул", "код", "kodu")
+    private val barcodeKeys = listOf("barkod", "barcode", "strixkod", "strix", "штрихкод", "штрих", "ean", "upc", "barkodu", "kodbar", "bar")
+    private val priceKeys = listOf("satisqiymeti", "satisqiymet", "qiymet", "qiymeti", "price", "цена", "ценапродажи", "стоимость", "satis", "mebleg", "azn", "manat")
+    private val codeKeys = listOf("mehsulkodu", "malkodu", "kod", "code", "sku", "artikul", "артикул", "код", "kodu", "id")
     private val categoryKeys = listOf("kateqoriya", "kategoriya", "category", "qrup", "grup", "группа", "категория", "bolme", "nov")
-    private val nameKeys = listOf("mehsuladi", "mehsulunadi", "malinadi", "ad", "adi", "name", "productname", "mehsul", "mal", "товар", "наименование", "название", "description", "tesvir")
+    private val nameKeys = listOf("mehsuladi", "mehsulunadi", "malinadi", "maladi", "ad", "adi", "name", "productname", "mehsul", "mal", "товар", "наименование", "название", "description", "tesvir", "adlar")
 
     private fun norm(s: String): String = TextNorm.fold(s).filter { it.isLetterOrDigit() }
 
-    /** Başlıq sətrini və sütunları avtomatik tapır. */
+    /** Başlıq sətrini və sütunları başlıq mətninə görə tapır. */
     fun detectHeader(rows: List<RawRow>): Pair<RawRow, ColumnMapping>? {
-        for (row in rows.take(15)) {
+        for (row in rows.take(20)) {
             val m = mapHeader(row) ?: continue
             return row to m
         }
@@ -85,15 +106,15 @@ object ProductImportParser {
     private fun mapHeader(row: RawRow): ColumnMapping? {
         val headers = row.cells.map { norm(it.text) }
         if (headers.count { it.isNotEmpty() } < 2) return null
+        // Başlıq sətrində barkod kimi rəqəmlər olmamalıdır
+        if (row.cells.any { isBarcodeLike(it) }) return null
         val used = HashSet<Int>()
 
         fun find(keys: List<String>): Int {
-            // 1) tam uyğunluq
             for (k in keys) {
                 val i = headers.indexOfFirst { it == k }
                 if (i >= 0 && i !in used) { used.add(i); return i }
             }
-            // 2) daxilində olma (prioritetə görə)
             for (k in keys) {
                 if (k.length < 3) continue
                 val i = headers.indices.firstOrNull { it !in used && headers[it].contains(k) }
@@ -112,49 +133,155 @@ object ProductImportParser {
         return ColumnMapping(name, barcode, price, code, category)
     }
 
-    fun parse(sheet: RawSheet, opt: ImportOptions): ParseOutcome {
+    // ---------------- Məzmuna görə sütun tanıma ----------------
+
+    private fun digitsOf(cell: RawCell): String? {
+        val n = cell.number
+        if (n != null) {
+            if (n < 0 || abs(n - floor(n)) > 1e-9) return null
+            return try { BigDecimal(cell.text).toBigInteger().toString() } catch (e: Exception) { null }
+        }
+        val t = cell.text.trim().removePrefix("'").replace(" ", "")
+        return if (BarcodeUtils.isDigits(t)) t else null
+    }
+
+    private fun isBarcodeLike(cell: RawCell): Boolean {
+        val d = digitsOf(cell) ?: return false
+        return d.length in 7..14
+    }
+
+    private fun isPriceLike(cell: RawCell): Boolean {
+        val t = cell.text.trim()
+        if (t.isEmpty()) return false
+        val d = digitsOf(cell)
+        if (d != null && d.length >= 7) return false
+        if (cell.number == null && t.count { it.isLetter() } > 4) return false
+        val v = parsePriceCell(cell) ?: return false
+        return v > 0 && v < 1_000_000
+    }
+
+    private fun hasFraction(cell: RawCell): Boolean {
+        val v = parsePriceCell(cell) ?: return false
+        return abs(v - floor(v)) > 1e-9
+    }
+
+    private fun isNameLike(cell: RawCell): Boolean {
+        val t = cell.text.trim()
+        return cell.number == null && t.count { it.isLetter() } >= 2
+    }
+
+    /** Sütunları hüceyrələrin məzmununa görə təyin edir (başlıq tanınmadıqda). */
+    fun detectByContent(rows: List<RawRow>): Pair<Int?, ColumnMapping>? {
+        val sample = rows.take(300)
+        if (sample.isEmpty()) return null
+        val cols = sample.maxOf { it.cells.size }
+        if (cols < 2) return null
+
+        fun frac(col: Int, pred: (RawCell) -> Boolean): Double {
+            val nonEmpty = sample.map { it.cell(col) }.filter { it.text.isNotBlank() }
+            if (nonEmpty.size < maxOf(1, sample.size / 4)) return 0.0
+            return nonEmpty.count(pred).toDouble() / sample.size
+        }
+
+        val barcodeScores = (0 until cols).map { c ->
+            val f = frac(c, ::isBarcodeLike)
+            val valid = frac(c) { cell -> digitsOf(cell)?.let { BarcodeUtils.gs1CheckOk(BarcodeUtils.restoreLeadingZero(it)) } == true }
+            f + valid * 0.5
+        }
+        val barcode = barcodeScores.indices.maxByOrNull { barcodeScores[it] } ?: return null
+        if (barcodeScores[barcode] < 0.3) return null
+
+        val priceScores = (0 until cols).map { c ->
+            if (c == barcode) -1.0 else frac(c, ::isPriceLike) + 0.4 * frac(c, ::hasFraction)
+        }
+        val price = priceScores.indices.maxByOrNull { priceScores[it] } ?: return null
+        if (priceScores[price] < 0.3) return null
+
+        val nameScores = (0 until cols).map { c ->
+            if (c == barcode || c == price) -1.0 else {
+                val f = frac(c, ::isNameLike)
+                val avgLen = sample.map { it.cell(c).text.length }.average()
+                f + (avgLen / 40.0).coerceAtMost(0.5)
+            }
+        }
+        val name = nameScores.indices.maxByOrNull { nameScores[it] } ?: return null
+        if (nameScores[name] < 0.3) return null
+
+        // Başlıq: barkod sütununda barkod olan ilk sətirdən əvvəlki sətir
+        val firstData = sample.indexOfFirst { isBarcodeLike(it.cell(barcode)) }
+        val header = if (firstData > 0) sample[firstData - 1].index else null
+        return header to ColumnMapping(name, barcode, price)
+    }
+
+    // ---------------- Əsas parse ----------------
+
+    fun parse(sheet: RawSheet, opt: ImportOptions, forced: ForcedMapping? = null): ParseOutcome {
         val rows = sheet.rows.filter { !it.isBlank() }
         if (rows.isEmpty()) throw ImportException("Faylda məlumat yoxdur")
+        val sample = rows.take(8)
+        val colCount = rows.take(300).maxOf { it.cells.size }
 
-        var mapping = opt.manual
-        var dataRows = rows
-        var headerRowNumber: Int? = null
-        var auto = false
-
-        val detected = if (opt.autoDetect) detectHeader(rows) else null
-        if (detected != null) {
-            mapping = detected.second
-            headerRowNumber = detected.first.index + 1
-            dataRows = rows.filter { it.index > detected.first.index }
-            auto = true
-        } else if (opt.hasHeader) {
-            headerRowNumber = rows.first().index + 1
-            dataRows = rows.drop(1)
+        if (forced != null) {
+            return parseWith(rows, forced.mapping, forced.headerRowIndex, opt, false, "əl ilə")
+                .copy(sampleRows = sample, columnCount = colCount)
         }
-        if (mapping.name < 0) throw ImportException("Məhsul adı sütunu tapılmadı. Parametrlərdə sütunları təyin edin.")
-        if (mapping.barcode < 0) throw ImportException("Barkod sütunu tapılmadı. Parametrlərdə sütunları təyin edin.")
-        if (mapping.price < 0) throw ImportException("Qiymət sütunu tapılmadı. Parametrlərdə sütunları təyin edin.")
 
+        val candidates = ArrayList<ParseOutcome>()
+        if (opt.autoDetect) {
+            detectHeader(rows)?.let { (hdr, m) ->
+                candidates.add(parseWith(rows, m, hdr.index, opt, true, "başlıq"))
+            }
+            detectByContent(rows)?.let { (hdr, m) ->
+                candidates.add(parseWith(rows, m, hdr, opt, true, "məzmun"))
+            }
+        }
+        val manualHeader = if (opt.hasHeader) rows.first().index else null
+        val m = opt.manual
+        if (m.name >= 0 && m.barcode >= 0 && m.price >= 0) {
+            candidates.add(parseWith(rows, m, manualHeader, opt, false, "parametrlər"))
+        }
+        if (candidates.isEmpty()) {
+            // Heç nə tanınmadı: önizləmə açılsın ki, istifadəçi sütunları əl ilə seçə bilsin
+            candidates.add(parseWith(rows, ColumnMapping(0, 1, 2), manualHeader, opt, false, "tanınmadı"))
+        }
+        // Ən çox düzgün məhsul verən variant (bərabərlikdə başlığa görə olan)
+        val best = candidates.maxWith(compareBy<ParseOutcome> { it.items.size }.thenBy { -candidates.indexOf(it) })
+        return best.copy(sampleRows = sample, columnCount = colCount)
+    }
+
+    private fun parseWith(
+        rows: List<RawRow>,
+        mapping: ColumnMapping,
+        headerRowIndex: Int?,
+        opt: ImportOptions,
+        auto: Boolean,
+        detection: String,
+    ): ParseOutcome {
+        val dataRows = if (headerRowIndex != null) rows.filter { it.index > headerRowIndex } else rows
         val errors = ArrayList<RowError>()
         val byBarcode = LinkedHashMap<String, ParsedRow>()
         val dupRows = HashMap<String, MutableList<Int>>()
 
         for (row in dataRows) {
             val rn = row.index + 1
-            val preview = row.cells.take(6).joinToString(" | ") { it.text }.take(120)
-            val name = row.cell(mapping.name).text.trim().replace(Regex("\\s+"), " ")
-            val barcodeCell = row.cell(mapping.barcode)
-            val priceCell = row.cell(mapping.price)
+            val preview = row.cells.take(8).joinToString(" | ") { it.text }.take(140)
+            val name = if (mapping.name >= 0) row.cell(mapping.name).text.trim().replace(Regex("\\s+"), " ") else ""
+            val barcodeCell = if (mapping.barcode >= 0) row.cell(mapping.barcode) else RawCell.EMPTY
+            val priceCell = if (mapping.price >= 0) row.cell(mapping.price) else RawCell.EMPTY
 
             val bc = normalizeBarcode(barcodeCell, opt.fixLeadingZeros)
-            if (bc.error != null) { errors.add(RowError(rn, bc.error, preview)); continue }
-            if (name.isEmpty()) { errors.add(RowError(rn, "Məhsul adı boşdur", preview)); continue }
+            if (bc.error != null) {
+                val kind = if (barcodeCell.text.isBlank()) ErrorKind.NO_BARCODE else ErrorKind.BAD_BARCODE
+                errors.add(RowError(rn, bc.error, preview, kind)); continue
+            }
+            if (name.isEmpty()) { errors.add(RowError(rn, "Məhsul adı boşdur", preview, ErrorKind.NO_NAME)); continue }
             val price = parsePriceCell(priceCell)
             if (price == null) {
-                errors.add(RowError(rn, if (priceCell.text.isBlank()) "Qiymət boşdur" else "Qiymət düzgün deyil: \"${priceCell.text}\"", preview))
+                if (priceCell.text.isBlank()) errors.add(RowError(rn, "Qiymət boşdur", preview, ErrorKind.NO_PRICE))
+                else errors.add(RowError(rn, "Qiymət düzgün deyil: \"${priceCell.text}\"", preview, ErrorKind.BAD_PRICE))
                 continue
             }
-            if (price < 0) { errors.add(RowError(rn, "Qiymət mənfi ola bilməz", preview)); continue }
+            if (price < 0) { errors.add(RowError(rn, "Qiymət mənfi ola bilməz", preview, ErrorKind.NEGATIVE_PRICE)); continue }
 
             val code = if (mapping.code >= 0) cleanText(row.cell(mapping.code)) else ""
             val category = if (mapping.category >= 0) row.cell(mapping.category).text.trim() else ""
@@ -163,7 +290,7 @@ object ProductImportParser {
             val prev = byBarcode[parsed.barcode]
             if (prev != null) {
                 dupRows.getOrPut(parsed.barcode) { mutableListOf(prev.rowNumber) }.add(rn)
-                byBarcode.remove(parsed.barcode) // son sətir saxlanılır
+                byBarcode.remove(parsed.barcode)
             }
             byBarcode[parsed.barcode] = parsed
         }
@@ -173,9 +300,10 @@ object ProductImportParser {
             errors = errors,
             duplicates = duplicates,
             mapping = mapping,
-            headerRowNumber = headerRowNumber,
+            headerRowNumber = headerRowIndex?.plus(1),
             dataRows = dataRows.size,
             autoDetected = auto,
+            detection = detection,
         )
     }
 

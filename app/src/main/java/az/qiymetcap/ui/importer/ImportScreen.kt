@@ -3,6 +3,7 @@ package az.qiymetcap.ui.importer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +57,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import az.qiymetcap.importer.ColumnMapping
+import az.qiymetcap.importer.ForcedMapping
+import az.qiymetcap.importer.ParseOutcome
 import az.qiymetcap.ui.components.AppCard
+import androidx.compose.material.icons.filled.ViewColumn
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.OutlinedButton
 import az.qiymetcap.ui.components.AppTopBar
 import az.qiymetcap.ui.components.BigButton
 import az.qiymetcap.ui.components.BigOutlinedButton
@@ -98,7 +105,7 @@ fun ImportScreen(onBack: () -> Unit, onOpenProducts: () -> Unit, onOpenSettings:
                     Spacer(Modifier.height(12.dp))
                     Text(s.message, style = MaterialTheme.typography.titleMedium)
                 }
-                is ImportUiState.Preview -> PreviewContent(s, onCancel = vm::reset, onConfirm = vm::confirm)
+                is ImportUiState.Preview -> PreviewContent(s, onCancel = vm::reset, onConfirm = vm::confirm, onRemap = vm::remap)
                 is ImportUiState.Done -> DoneContent(s, onOpenProducts, onAgain = { vm.reset() }, onBack = onBack)
                 is ImportUiState.Failed -> Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     IconBubble(Icons.Filled.ErrorOutline, RedSoft, 72)
@@ -185,14 +192,38 @@ private fun Tip(text: String) {
 }
 
 @Composable
-private fun PreviewContent(p: ImportUiState.Preview, onCancel: () -> Unit, onConfirm: (Boolean) -> Unit) {
+private fun PreviewContent(p: ImportUiState.Preview, onCancel: () -> Unit, onConfirm: (Boolean) -> Unit, onRemap: (ForcedMapping) -> Unit) {
     var replaceAll by remember { mutableStateOf(false) }
+    var showPicker by remember { mutableStateOf(p.rows.isEmpty()) }
     var tab by remember { mutableIntStateOf(0) }
     var confirmReplace by remember { mutableStateOf(false) }
     val o = p.outcome
 
     Column(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (p.rows.isEmpty() || o.errors.size > o.dataRows / 2) item {
+                AppCard(Modifier.fillMaxWidth(), containerColor = MaterialTheme.colorScheme.errorContainer) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.WarningAmber, null, tint = MaterialTheme.colorScheme.error)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (p.rows.isEmpty()) "Heç bir məhsul tanınmadı" else "Sətirlərin çoxu xətalıdır",
+                                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        o.errorSummary.take(3).forEach { (k, n) ->
+                            Text("• ${k.title}: $n sətir", color = MaterialTheme.colorScheme.onErrorContainer, fontSize = 14.sp)
+                        }
+                        Text(
+                            "Çox güman ki, sütunlar səhv seçilib. \"Sütunları dəyiş\" ilə Ad, Barkod və Qiymət sütunlarını göstərin.",
+                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(top = 6.dp),
+                        )
+                        BigButton("SÜTUNLARI SEÇ", Icons.Filled.ViewColumn, { showPicker = true }, modifier = Modifier.padding(top = 10.dp))
+                    }
+                }
+            }
             item {
                 AppCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -208,7 +239,11 @@ private fun PreviewContent(p: ImportUiState.Preview, onCancel: () -> Unit, onCon
                                 if (o.autoDetected) " (avtomatik)" else "",
                             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Text("Sütunlar: ${o.mapping.describe()}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
+                        ColumnSummary(o)
+                        OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                            Icon(Icons.Filled.ViewColumn, null); Spacer(Modifier.width(8.dp)); Text("Sütunları dəyiş")
+                        }
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Stat("Sətir", o.dataRows.toString(), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
@@ -248,6 +283,14 @@ private fun PreviewContent(p: ImportUiState.Preview, onCancel: () -> Unit, onCon
                 }
                 1 -> {
                     if (o.errors.isEmpty()) item { Text("Xətalı sətir yoxdur ✓", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.primary) }
+                    else item {
+                        AppCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text("Xəta növləri", fontWeight = FontWeight.Bold)
+                                o.errorSummary.forEach { (k, n) -> Text("• ${k.title}: $n", color = RedSoft, fontSize = 14.sp) }
+                            }
+                        }
+                    }
                     items(o.errors.take(limit), key = { "e" + it.rowNumber }) { e ->
                         AppCard(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp)) {
@@ -282,6 +325,9 @@ private fun PreviewContent(p: ImportUiState.Preview, onCancel: () -> Unit, onCon
             )
             TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) { Text("Ləğv et") }
         }
+    }
+    if (showPicker) {
+        ColumnPickerDialog(o, onDismiss = { showPicker = false }, onApply = { showPicker = false; onRemap(it) })
     }
     if (confirmReplace) {
         ConfirmDialog(
@@ -386,5 +432,140 @@ private fun ResultLine(label: String, value: Int, color: Color) {
         Spacer(Modifier.width(10.dp))
         Text(label, Modifier.weight(1f))
         Text(value.toString(), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = color)
+    }
+}
+
+
+private fun colTitle(o: ParseOutcome, col: Int, headerRowIndex: Int?): String {
+    if (col < 0) return "—"
+    val letter = ColumnMapping.colLetter(col)
+    val header = headerRowIndex?.let { h -> o.sampleRows.firstOrNull { it.index == h }?.cell(col)?.text }
+    val sample = o.sampleRows.firstOrNull { it.index != headerRowIndex && it.cell(col).text.isNotBlank() }?.cell(col)?.text
+    val hint = header?.takeIf { it.isNotBlank() } ?: sample ?: ""
+    return if (hint.isBlank()) letter else "$letter: ${hint.take(24)}"
+}
+
+@Composable
+private fun ColumnSummary(o: ParseOutcome) {
+    val h = o.headerRowNumber?.minus(1)
+    val how = when (o.detection) {
+        "başlıq" -> "başlığa görə avtomatik"
+        "məzmun" -> "məzmuna görə avtomatik"
+        "əl ilə" -> "əl ilə seçilib"
+        "parametrlər" -> "parametrlərdən"
+        else -> "tanınmadı"
+    }
+    Text("Sütunlar ($how):", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    listOf("Ad" to o.mapping.name, "Barkod" to o.mapping.barcode, "Qiymət" to o.mapping.price, "Kod" to o.mapping.code, "Kateqoriya" to o.mapping.category)
+        .forEach { (label, c) ->
+            if (c >= 0 || label in listOf("Ad", "Barkod", "Qiymət")) {
+                Text("$label → ${colTitle(o, c, h)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+}
+
+@Composable
+private fun ColumnPickerDialog(o: ParseOutcome, onDismiss: () -> Unit, onApply: (ForcedMapping) -> Unit) {
+    var name by remember { mutableIntStateOf(o.mapping.name) }
+    var barcode by remember { mutableIntStateOf(o.mapping.barcode) }
+    var price by remember { mutableIntStateOf(o.mapping.price) }
+    var code by remember { mutableIntStateOf(o.mapping.code) }
+    var category by remember { mutableIntStateOf(o.mapping.category) }
+    var header by remember { mutableStateOf(o.headerRowNumber?.minus(1)) }
+    val cols = o.columnCount.coerceAtLeast(1)
+
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        androidx.compose.material3.Surface(
+            Modifier.fillMaxWidth().padding(12.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+                Text("Sütunları seçin", style = MaterialTheme.typography.titleLarge)
+                Text("Faylın ilk sətirləri:", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+                // Faylın önizləməsi
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp)).padding(8.dp),
+                ) {
+                    Column {
+                        Text("#", fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp))
+                        o.sampleRows.forEach { r -> Text("${r.index + 1}", fontSize = 11.sp, modifier = Modifier.width(28.dp).height(20.dp)) }
+                    }
+                    for (c in 0 until cols) {
+                        val role = when (c) { name -> "Ad"; barcode -> "Barkod"; price -> "Qiymət"; code -> "Kod"; category -> "Kat."; else -> "" }
+                        Column(
+                            Modifier.width(110.dp).background(
+                                if (role.isNotEmpty()) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent,
+                                RoundedCornerShape(6.dp),
+                            ).padding(horizontal = 4.dp),
+                        ) {
+                            Text("${ColumnMapping.colLetter(c)} ${if (role.isNotEmpty()) "· $role" else ""}", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            o.sampleRows.forEach { r ->
+                                Text(
+                                    r.cell(c).text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    fontWeight = if (r.index == header) FontWeight.Bold else FontWeight.Normal,
+                                    modifier = Modifier.height(20.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                ColumnSelect("Məhsul adı *", name, cols, false, o, header) { name = it }
+                ColumnSelect("Barkod *", barcode, cols, false, o, header) { barcode = it }
+                ColumnSelect("Satış qiyməti *", price, cols, false, o, header) { price = it }
+                ColumnSelect("Məhsul kodu", code, cols, true, o, header) { code = it }
+                ColumnSelect("Kateqoriya", category, cols, true, o, header) { category = it }
+                // Başlıq sətri
+                var open by remember { mutableStateOf(false) }
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Başlıq sətri", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                    Box {
+                        OutlinedButton(onClick = { open = true }) { Text(header?.let { "${it + 1}-ci sətir" } ?: "Yoxdur") }
+                        androidx.compose.material3.DropdownMenu(open, { open = false }) {
+                            androidx.compose.material3.DropdownMenuItem(text = { Text("Yoxdur (hamısı məhsuldur)") }, onClick = { header = null; open = false })
+                            o.sampleRows.forEach { r ->
+                                androidx.compose.material3.DropdownMenuItem(
+                                    text = { Text("${r.index + 1}: ${r.cells.take(4).joinToString(" | ") { it.text }.take(40)}") },
+                                    onClick = { header = r.index; open = false },
+                                )
+                            }
+                        }
+                    }
+                }
+                val distinct = listOf(name, barcode, price).toSet().size == 3
+                if (!distinct) Text("Ad, Barkod və Qiymət fərqli sütunlar olmalıdır", color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                Spacer(Modifier.height(12.dp))
+                BigButton(
+                    "TƏTBİQ ET", Icons.Filled.CheckCircle,
+                    { onApply(ForcedMapping(ColumnMapping(name, barcode, price, code, category), header)) },
+                    enabled = name >= 0 && barcode >= 0 && price >= 0 && distinct,
+                )
+                TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Ləğv et") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnSelect(label: String, value: Int, cols: Int, optional: Boolean, o: ParseOutcome, header: Int?, onSelect: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+        Box {
+            OutlinedButton(onClick = { open = true }, modifier = Modifier.width(190.dp)) {
+                Text(colTitle(o, value, header), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            androidx.compose.material3.DropdownMenu(open, { open = false }) {
+                if (optional) androidx.compose.material3.DropdownMenuItem(text = { Text("— (yoxdur)") }, onClick = { onSelect(-1); open = false })
+                for (c in 0 until cols) {
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(colTitle(o, c, header)) }, onClick = { onSelect(c); open = false })
+                }
+            }
+        }
     }
 }

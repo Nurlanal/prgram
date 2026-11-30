@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import az.qiymetcap.appContainer
 import az.qiymetcap.data.ImportResult
 import az.qiymetcap.importer.ColumnMapping
+import az.qiymetcap.importer.ForcedMapping
+import az.qiymetcap.importer.RawSheet
 import az.qiymetcap.importer.ImportException
 import az.qiymetcap.importer.ImportOptions
 import az.qiymetcap.importer.ParseOutcome
@@ -47,7 +49,76 @@ class ImportViewModel(app: Application) : AndroidViewModel(app) {
     private val _state = MutableStateFlow<ImportUiState>(ImportUiState.Idle)
     val state: StateFlow<ImportUiState> = _state
 
-    fun reset() { _state.value = ImportUiState.Idle }
+    private var sheet: RawSheet? = null
+    private var fileName: String = ""
+
+    fun reset() { _state.value = ImportUiState.Idle; sheet = null }
+
+    private fun options(): ImportOptions {
+        val s = container.settings.current
+        return ImportOptions(
+            hasHeader = s.importHasHeader,
+            autoDetect = s.importAutoDetect,
+            manual = ColumnMapping(
+                name = s.colName - 1, barcode = s.colBarcode - 1, price = s.colPrice - 1,
+                code = s.colCode - 1, category = s.colCategory - 1,
+            ),
+            fixLeadingZeros = s.importFixLeadingZeros,
+        )
+    }
+
+    @androidx.annotation.VisibleForTesting
+    internal fun loadSheet(sheet: RawSheet, name: String) {
+        this.sheet = sheet; fileName = name
+        viewModelScope.launch { buildPreview(sheet, null) }
+    }
+
+    /** İstifadəçi sütunları əl ilə seçdikdə yenidən yoxla (və seçimi yadda saxla). */
+    fun remap(forced: ForcedMapping) {
+        val sh = sheet ?: return
+        viewModelScope.launch {
+            _state.value = ImportUiState.Loading("Məhsullar yoxlanılır…")
+            val m = forced.mapping
+            container.settings.update {
+                it.copy(
+                    colName = m.name + 1, colBarcode = m.barcode + 1, colPrice = m.price + 1,
+                    colCode = m.code + 1, colCategory = m.category + 1,
+                    importHasHeader = forced.headerRowIndex != null,
+                )
+            }
+            buildPreview(sh, forced)
+        }
+    }
+
+    private suspend fun buildPreview(sheet: RawSheet, forced: ForcedMapping?) {
+        try {
+            val outcome = withContext(Dispatchers.Default) { ProductImportParser.parse(sheet, options(), forced) }
+            val existing = withContext(Dispatchers.IO) { container.repository.allProducts() }.associateBy { it.barcode }
+            val rows = outcome.items.map { r ->
+                val ex = existing[r.barcode]
+                val status = when {
+                    ex == null -> RowStatus.NEW
+                    ex.name == r.name && ex.price == r.price &&
+                        (r.code.isBlank() || r.code == ex.code) && (r.category.isBlank() || r.category == ex.category) -> RowStatus.SAME
+                    else -> RowStatus.UPDATE
+                }
+                PreviewRow(r, status, ex?.price, ex?.name)
+            }
+            _state.value = ImportUiState.Preview(
+                fileName = fileName,
+                format = sheet.format,
+                sheetName = sheet.name,
+                outcome = outcome,
+                rows = rows,
+                newCount = rows.count { it.status == RowStatus.NEW },
+                updateCount = rows.count { it.status == RowStatus.UPDATE },
+                sameCount = rows.count { it.status == RowStatus.SAME },
+                existingTotal = existing.size,
+            )
+        } catch (e: ImportException) {
+            _state.value = ImportUiState.Failed(e.message ?: "Import xətası")
+        }
+    }
 
     fun load(uri: Uri) {
         viewModelScope.launch {
@@ -60,39 +131,9 @@ class ImportViewModel(app: Application) : AndroidViewModel(app) {
                         ?: throw ImportException("Fayl açılmadı")
                 }
                 _state.value = ImportUiState.Loading("Məhsullar yoxlanılır…")
-                val s = container.settings.current
-                val opt = ImportOptions(
-                    hasHeader = s.importHasHeader,
-                    autoDetect = s.importAutoDetect,
-                    manual = ColumnMapping(
-                        name = s.colName - 1, barcode = s.colBarcode - 1, price = s.colPrice - 1,
-                        code = s.colCode - 1, category = s.colCategory - 1,
-                    ),
-                    fixLeadingZeros = s.importFixLeadingZeros,
-                )
-                val outcome = withContext(Dispatchers.Default) { ProductImportParser.parse(sheet, opt) }
-                val existing = withContext(Dispatchers.IO) { container.repository.allProducts() }.associateBy { it.barcode }
-                val rows = outcome.items.map { r ->
-                    val ex = existing[r.barcode]
-                    val status = when {
-                        ex == null -> RowStatus.NEW
-                        ex.name == r.name && ex.price == r.price &&
-                            (r.code.isBlank() || r.code == ex.code) && (r.category.isBlank() || r.category == ex.category) -> RowStatus.SAME
-                        else -> RowStatus.UPDATE
-                    }
-                    PreviewRow(r, status, ex?.price, ex?.name)
-                }
-                _state.value = ImportUiState.Preview(
-                    fileName = fileName,
-                    format = sheet.format,
-                    sheetName = sheet.name,
-                    outcome = outcome,
-                    rows = rows,
-                    newCount = rows.count { it.status == RowStatus.NEW },
-                    updateCount = rows.count { it.status == RowStatus.UPDATE },
-                    sameCount = rows.count { it.status == RowStatus.SAME },
-                    existingTotal = existing.size,
-                )
+                this@ImportViewModel.sheet = sheet
+                this@ImportViewModel.fileName = fileName
+                buildPreview(sheet, null)
             } catch (e: ImportException) {
                 _state.value = ImportUiState.Failed(e.message ?: "Import xətası")
             } catch (e: OutOfMemoryError) {

@@ -109,6 +109,26 @@ class UiFlowTest {
         shot("12_found_dark")
     }
 
+    @Test fun importPreview() {
+        rule.activity.appContainer().settings.update { it.copy(warningShown = true) }
+        for (f in listOf("unknown_headers.xlsx", "russian.xlsx")) {
+            navigate(Routes.IMPORT)
+            val vm = androidx.lifecycle.ViewModelProvider(NavHook.controller!!.currentBackStackEntry!!)[az.qiymetcap.ui.importer.ImportViewModel::class.java]
+            val sheet = javaClass.classLoader!!.getResourceAsStream(f)!!.use { az.qiymetcap.importer.SpreadsheetReader.read(it, f) }
+            rule.runOnUiThread { vm.loadSheet(sheet, f) }
+            rule.waitUntil(5000) { rule.onAllNodesWithText("Sütunları dəyiş").fetchSemanticsNodes().isNotEmpty() }
+            shot("20_import_" + f.substringBefore('.'))
+        }
+        // Heç nə tanınmayan fayl -> xəbərdarlıq
+        navigate(Routes.IMPORT)
+        val vm = androidx.lifecycle.ViewModelProvider(NavHook.controller!!.currentBackStackEntry!!)[az.qiymetcap.ui.importer.ImportViewModel::class.java]
+        val bad = az.qiymetcap.importer.RawSheet("s", (0..5).map { az.qiymetcap.importer.RawRow(it, listOf(az.qiymetcap.importer.RawCell("x$it"), az.qiymetcap.importer.RawCell("y"))) }, "XLSX")
+        rule.runOnUiThread { vm.loadSheet(bad, "pis.xlsx") }
+        rule.waitUntil(5000) { rule.onAllNodesWithText("SÜTUNLARI SEÇ").fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText("Ləğv et")[1].performClick()   // avtomatik açılan seçici
+        shot("21_import_bad")
+    }
+
     @Test fun labels() {
         val c = rule.activity.appContainer()
         val p = Product(barcode = "4760012345678", name = "Coca-Cola Zero Sugar 1L şüşə", price = 2.50, code = "CC-001")

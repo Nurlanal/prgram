@@ -177,3 +177,48 @@ class PrintEncodingTest {
         assertTrue(out.endsWith("PRINT 1,2\r\n"))
     }
 }
+
+class ImportDetectionTest {
+    private fun read(name: String) = javaClass.classLoader!!.getResourceAsStream(name)!!.use { SpreadsheetReader.read(it, name) }
+
+    @Test fun unknownHeadersDetectedByContent() {
+        val out = ProductImportParser.parse(read("unknown_headers.xlsx"), ImportOptions())
+        assertEquals(40, out.items.size)
+        assertEquals(0, out.errors.size)
+        assertEquals(2, out.mapping.name)
+        assertEquals(4, out.mapping.barcode)
+        assertEquals(3, out.headerRowNumber)
+        assertEquals("Məhsul nömrə 1", out.items[0].name)
+    }
+
+    @Test fun noHeaderDifferentOrder() {
+        val out = ProductImportParser.parse(read("no_header.xlsx"), ImportOptions())
+        assertEquals(30, out.items.size)
+        assertEquals("Mal 1", out.items[0].name)
+        assertEquals(1.01, out.items[0].price, 0.0)
+        assertEquals("4760000000001", out.items[0].barcode)
+    }
+
+    @Test fun handmadeXlsx() {
+        val out = ProductImportParser.parse(read("handmade.xlsx"), ImportOptions())
+        assertEquals(2, out.items.size)
+        assertEquals("Çay Azərçay", out.items[0].name)
+        assertEquals(0.45, out.items[1].price, 0.0)
+    }
+
+    @Test fun forcedMapping() {
+        val sheet = read("no_header.xlsx")
+        val out = ProductImportParser.parse(sheet, ImportOptions(), az.qiymetcap.importer.ForcedMapping(ColumnMapping(2, 1, 3, 0), null))
+        assertEquals(30, out.items.size)
+        assertEquals("1001", out.items[0].code)
+        assertEquals("əl ilə", out.detection)
+        assertTrue(out.sampleRows.isNotEmpty())
+    }
+
+    @Test fun nothingDetectedStillGivesPreview() {
+        val sheet = az.qiymetcap.importer.RawSheet("s", listOf(az.qiymetcap.importer.RawRow(0, listOf(RawCell("x"), RawCell("y")))), "CSV")
+        val out = ProductImportParser.parse(sheet, ImportOptions(hasHeader = false, manual = ColumnMapping(-1, -1, -1)))
+        assertEquals(0, out.items.size)
+        assertTrue(out.errors.isNotEmpty())
+    }
+}

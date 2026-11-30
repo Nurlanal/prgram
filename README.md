@@ -17,6 +17,7 @@ Marketlər üçün **tam offline** Android proqramı: Excel-dəki məhsulları t
 
 ## İmkanlar
 - **Excel import**: `.xlsx`, `.xls`, `.csv`. Başlıq sətri avtomatik tanınır (az/en/ru adları: *Məhsul adı, Barkod, Qiymət / Satış qiyməti, Məhsul kodu, Kateqoriya*), başlıq birinci sətirdə olmaya da bilər. Barkodlar mətn kimi saxlanılır. Excel-in itirdiyi öndəki sıfırlar (UPC/EAN) bərpa olunur. Qiymət `2.50`, `2,50`, `2,50 AZN` yazıla bilər.
+  - Sütunlar başlıq adlarına görə tanınır. Başlıq tanınmazsa, **xanaların məzmununa görə** tanınır (barkod, qiymət, ad sütunları). Avtomatik seçim düz olmasa, önizləmədə **"Sütunları dəyiş"** düyməsi ilə faylın ilk sətirlərinə baxıb Ad / Barkod / Qiymət / Kod / Kateqoriya sütunlarını və başlıq sətrini əl ilə seçmək olar (seçim yadda saxlanılır).
   - Importdan əvvəl önizləmə: yeni, yenilənən, dəyişməyən, təkrar barkodlar, xətalı sətirlər (sətir nömrəsi və səbəbi ilə).
   - Rejimlər: **Yenilə** (köhnə məhsullar qalır) və ya **Bütün bazanı əvəz et**.
   - Nümunə fayl: [`numune/mehsullar_numune.xlsx`](numune/mehsullar_numune.xlsx)
@@ -69,5 +70,5 @@ Android Studio ilə açın və ya:
 
 ## Yoxlanılanlar
 - `assembleDebug` uğurlu oldu. APK `apksigner verify` ilə yoxlanıldı (debug imza), paket `az.qiymetcap`, minSdk 24.
-- 19 test keçdi: xlsx/xls/csv import, başlığın avtomatik tanınması, təkrar barkodlar və xətalı sətirlər, barkod məntiqi, qiymət parse, ESC/POS və TSPL kodlaması. Robolectric-də proqramın özü işə salınaraq ekran axınları və Room bazası yoxlanıldı, ekran şəkilləri də oradan çıxarıldı.
+- 24 test keçdi: xlsx/xls/csv import, başlığın və sütunların avtomatik tanınması (naməlum başlıqlar, başlıqsız fayl, fərqli sütun sırası), təkrar barkodlar və xətalı sətirlər, barkod məntiqi, qiymət parse, ESC/POS və TSPL kodlaması. Robolectric-də proqramın özü işə salınaraq ekran axınları və Room bazası yoxlanıldı, ekran şəkilləri də oradan çıxarıldı.
 - Fiziki telefonda quraşdırma, real kamera ilə skan və real printerdə çap bu mühitdə sınanmayıb (emulyator/cihaz yox idi). Bunları telefonda yoxlamaq lazımdır.
