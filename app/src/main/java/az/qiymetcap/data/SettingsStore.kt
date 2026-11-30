@@ -52,6 +52,8 @@ data class AppSettings(
     val themeMode: String = "SYSTEM",
     val beep: Boolean = true,
     val vibrate: Boolean = true,
+    /** Skan edilən (tapılan) məhsul avtomatik çap siyahısına əlavə olunsun. */
+    val autoAddToQueue: Boolean = true,
     // Excel import
     val importHasHeader: Boolean = true,
     val importAutoDetect: Boolean = true,
@@ -112,6 +114,7 @@ class SettingsStore(context: Context) {
             themeMode = p.getString("themeMode", d.themeMode) ?: d.themeMode,
             beep = p.getBoolean("beep", d.beep),
             vibrate = p.getBoolean("vibrate", d.vibrate),
+            autoAddToQueue = p.getBoolean("autoAddToQueue", d.autoAddToQueue),
             importHasHeader = p.getBoolean("importHasHeader", d.importHasHeader),
             importAutoDetect = p.getBoolean("importAutoDetect", d.importAutoDetect),
             colName = p.getInt("colName", d.colName),
@@ -155,6 +158,7 @@ class SettingsStore(context: Context) {
             .putString("themeMode", s.themeMode)
             .putBoolean("beep", s.beep)
             .putBoolean("vibrate", s.vibrate)
+            .putBoolean("autoAddToQueue", s.autoAddToQueue)
             .putBoolean("importHasHeader", s.importHasHeader)
             .putBoolean("importAutoDetect", s.importAutoDetect)
             .putInt("colName", s.colName)

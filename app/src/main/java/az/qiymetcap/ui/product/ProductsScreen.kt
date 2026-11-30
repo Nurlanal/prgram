@@ -66,6 +66,7 @@ fun ProductsScreen(
     onAdd: () -> Unit,
     onImport: () -> Unit,
     onPrint: (Long) -> Unit,
+    onOpenQueue: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val container = remember { context.appContainer() }
@@ -75,8 +76,10 @@ fun ProductsScreen(
     val total by container.repository.productCount.collectAsState(initial = 0)
     var toDelete by remember { mutableStateOf<Product?>(null) }
     val scope = rememberCoroutineScope()
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
 
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         topBar = {
             AppTopBar("Məhsullar ($total)", onBack = onBack, actions = {
                 IconButton(onClick = onImport) { Icon(Icons.Filled.UploadFile, "Excel import") }
@@ -130,6 +133,13 @@ fun ProductsScreen(
                             p, settings.currency,
                             onClick = { onEdit(p.id) },
                             onPrint = { onPrint(p.id) },
+                            onQueue = {
+                                scope.launch {
+                                    val n = container.repository.addToQueue(p.barcode)
+                                    val r = snackbar.showSnackbar("${p.name}: siyahıda $n etiket", actionLabel = "Siyahı", duration = androidx.compose.material3.SnackbarDuration.Short)
+                                    if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) onOpenQueue()
+                                }
+                            },
                             onDelete = { toDelete = p },
                         )
                     }
@@ -151,7 +161,7 @@ fun ProductsScreen(
 }
 
 @Composable
-private fun ProductRow(p: Product, currency: String, onClick: () -> Unit, onPrint: () -> Unit, onDelete: () -> Unit) {
+private fun ProductRow(p: Product, currency: String, onClick: () -> Unit, onPrint: () -> Unit, onQueue: () -> Unit, onDelete: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     AppCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -173,7 +183,8 @@ private fun ProductRow(p: Product, currency: String, onClick: () -> Unit, onPrin
             Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Menyu") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Qiymət çap et") }, leadingIcon = { Icon(Icons.Filled.Print, null) }, onClick = { menu = false; onPrint() })
+                    DropdownMenuItem(text = { Text("Çap siyahısına əlavə et") }, leadingIcon = { Icon(Icons.Filled.Add, null) }, onClick = { menu = false; onQueue() })
+                    DropdownMenuItem(text = { Text("Önizləmə və çap") }, leadingIcon = { Icon(Icons.Filled.Print, null) }, onClick = { menu = false; onPrint() })
                     DropdownMenuItem(text = { Text("Redaktə et") }, leadingIcon = { Icon(Icons.Filled.Edit, null) }, onClick = { menu = false; onClick() })
                     DropdownMenuItem(
                         text = { Text("Sil", color = MaterialTheme.colorScheme.error) },

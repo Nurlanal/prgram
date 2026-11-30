@@ -84,17 +84,37 @@ class PrinterManager(private val context: Context, private val settings: Setting
         r
     }
 
-    suspend fun send(bmp: Bitmap, spec: LabelSpec, copies: Int, s: AppSettings): PrintResult {
+    suspend fun send(bmp: Bitmap, spec: LabelSpec, copies: Int, s: AppSettings): PrintResult =
+        sendData(Protocols.get(s.protocol).encode(bmp, spec, copies, s), s, 1)
+
+    /** Bir neçə məhsulun etiketlərini bir bağlantı ilə çap edir. */
+    suspend fun printBatch(items: List<Pair<Product, Int>>): PrintResult = withContext(Dispatchers.IO) {
+        val s = settings.current
+        val spec = LabelSpec.from(s)
+        val protocol = Protocols.get(s.protocol)
+        val out = java.io.ByteArrayOutputStream()
+        var labels = 0
+        for ((p, copies) in items) {
+            if (copies <= 0) continue
+            val bmp = LabelRenderer.render(p, s, spec)
+            out.write(protocol.encode(bmp, spec, copies, s))
+            bmp.recycle()
+            labels += copies
+        }
+        if (labels == 0) return@withContext PrintResult.Fail("Çap ediləcək etiket yoxdur")
+        sendData(out.toByteArray(), s, labels)
+    }
+
+    private suspend fun sendData(data: ByteArray, s: AppSettings, labels: Int): PrintResult {
         val conn = createConnection(s) ?: return PrintResult.Fail("Printer seçilməyib. Parametrlərdən printer seçin.").also { report(it) }
         val result = try {
-            val data = Protocols.get(s.protocol).encode(bmp, spec, copies, s)
             withTimeout(45_000) {
                 conn.open()
                 conn.write(data)
                 // Printer buferi boşalana qədər bağlantını bir az açıq saxla
-                delay((300L + data.size / 40).coerceAtMost(4000L))
+                delay((300L + data.size / 40).coerceAtMost(8000L))
             }
-            PrintResult.Ok("Çap edildi ✓  (${conn.description})")
+            PrintResult.Ok(if (labels > 1) "$labels etiket çap edildi ✓" else "Çap edildi ✓  (${conn.description})")
         } catch (e: PrinterException) {
             PrintResult.Fail(e.message ?: "Çap xətası")
         } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
@@ -110,6 +130,14 @@ class PrinterManager(private val context: Context, private val settings: Setting
 
     private fun report(r: PrintResult) {
         _state.value = PrinterState(r is PrintResult.Ok, r.message, System.currentTimeMillis())
+    }
+
+    /** Bütün etiketləri çoxsəhifəli PDF kimi Android çap xidmətinə göndərir. */
+    suspend fun printWithSystem(activity: Activity, items: List<Pair<Product, Int>>) {
+        val s = settings.current
+        val file = LabelPdf.create(context, items, s)
+        LabelPdf.print(activity, file, LabelSpec.from(s))
+        report(PrintResult.Ok("Android çap pəncərəsi açıldı"))
     }
 
     /** Android-in daxili çap xidməti (Mopria, HP, Canon və s. plaginləri, PDF-ə saxlamaq). */

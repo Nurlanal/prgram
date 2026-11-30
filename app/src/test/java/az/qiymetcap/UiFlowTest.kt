@@ -102,6 +102,16 @@ class UiFlowTest {
         rule.onNodeWithText("Printer bağlantısı").performScrollTo()
         shot("10_settings_printer")
 
+        // Çap siyahısı
+        runBlocking {
+            c.repository.addToQueue("4760012345678"); c.repository.addToQueue("4760012345678")
+            c.repository.addToQueue("4760000000019")
+        }
+        navigate(Routes.QUEUE)
+        rule.waitUntil(5000) { rule.onAllNodesWithText("Qiymət çapı").fetchSemanticsNodes().isNotEmpty() }
+        shot("13_queue")
+        c.settings.update { it.copy(themeMode = "DARK") }
+        shot("14_queue_dark")
         c.settings.update { it.copy(themeMode = "DARK") }
         navigate(Routes.HOME); shot("11_home_dark")
         navigate(Routes.result("4760012345678"))

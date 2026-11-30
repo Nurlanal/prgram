@@ -35,6 +35,8 @@ object Routes {
     const val IMPORT = "import"
     const val SETTINGS = "settings"
     const val PRINT = "print"
+    const val QUEUE = "queue"
+    const val SCAN_QUEUE = "scan?queue=true"
     fun scan(pick: Boolean = false) = if (pick) "scan?pick=true" else "scan"
     fun result(barcode: String) = "result/${Uri.encode(barcode)}"
     fun edit(id: Long? = null, barcode: String? = null): String {
@@ -81,12 +83,17 @@ fun AppNavHost(nav: NavHostController) {
             HomeScreen(onNavigate = { nav.navigate(it) })
         }
         composable(
-            "scan?pick={pick}",
-            arguments = listOf(navArgument("pick") { type = NavType.BoolType; defaultValue = false }),
+            "scan?pick={pick}&queue={queue}",
+            arguments = listOf(
+                navArgument("pick") { type = NavType.BoolType; defaultValue = false },
+                navArgument("queue") { type = NavType.BoolType; defaultValue = false },
+            ),
         ) { entry ->
             val pick = entry.arguments?.getBoolean("pick") ?: false
             ScannerScreen(
                 pickMode = pick,
+                queueMode = entry.arguments?.getBoolean("queue") ?: false,
+                onAddNew = { code -> nav.navigate(Routes.edit(barcode = code)) },
                 onBack = { nav.popBackStack() },
                 onResult = { code ->
                     if (pick) {
@@ -108,13 +115,22 @@ fun AppNavHost(nav: NavHostController) {
                 onBack = { nav.popBackStack() },
                 onNewScan = {
                     // Skanerə qayıt (əgər skanerdən gəlmişiksə) və ya yenisini aç
-                    if (!nav.popBackStack("scan?pick={pick}", inclusive = false)) {
+                    if (!nav.popBackStack("scan?pick={pick}&queue={queue}", inclusive = false)) {
                         nav.navigate(Routes.scan()) { popUpTo(Routes.HOME) }
                     }
                 },
                 onEdit = { id -> nav.navigate(Routes.edit(id = id)) },
                 onOpenPrint = { id -> nav.navigate(Routes.print(id)) },
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                onOpenQueue = { nav.navigate(Routes.QUEUE) },
+            )
+        }
+        composable(Routes.QUEUE) {
+            az.qiymetcap.ui.print.QueueScreen(
+                onBack = { nav.popBackStack() },
+                onScan = { nav.navigate(Routes.SCAN_QUEUE) },
+                onOpenSettings = { nav.navigate(Routes.SETTINGS) },
+                onOpenProduct = { id -> nav.navigate(Routes.print(id)) },
             )
         }
         composable(Routes.PRODUCTS) {
@@ -124,6 +140,7 @@ fun AppNavHost(nav: NavHostController) {
                 onAdd = { nav.navigate(Routes.edit()) },
                 onImport = { nav.navigate(Routes.IMPORT) },
                 onPrint = { id -> nav.navigate(Routes.print(id)) },
+                onOpenQueue = { nav.navigate(Routes.QUEUE) },
             )
         }
         composable(

@@ -39,6 +39,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Etiket PDF faylını paylaşmaq üçün (yalnız istifadəçi seçdikdə) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <!-- ML Kit-in Google-a statistika göndərmə (datatransport) backend-i söndürülür:
              proqram heç bir məlumatı internetə göndərmir. Barkod modeli APK daxilindədir. -->
         <service

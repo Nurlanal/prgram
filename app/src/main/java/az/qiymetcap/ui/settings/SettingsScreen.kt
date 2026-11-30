@@ -161,6 +161,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 Chips(listOf("SYSTEM" to "Sistem", "LIGHT" to "Açıq (ağ)", "DARK" to "Tünd"), s.themeMode) { v -> upd { it.copy(themeMode = v) } }
                 SwitchRow("Skan zamanı səs siqnalı", s.beep) { v -> upd { it.copy(beep = v) } }
                 SwitchRow("Skan zamanı vibrasiya", s.vibrate) { v -> upd { it.copy(vibrate = v) } }
+                SwitchRow("Skan edilən məhsulu çap siyahısına əlavə et", s.autoAddToQueue) { v -> upd { it.copy(autoAddToQueue = v) } }
             }
 
             // ---------- Etiket ----------

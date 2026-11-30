@@ -64,3 +64,39 @@ interface ScanDao {
     @Query("DELETE FROM scan_history WHERE id NOT IN (SELECT id FROM scan_history ORDER BY scannedAt DESC LIMIT :keep)")
     suspend fun trim(keep: Int)
 }
+
+@Dao
+interface QueueDao {
+    @Query(
+        "SELECT p.*, q.copies AS copies, q.addedAt AS addedAt FROM print_queue q " +
+            "JOIN products p ON p.barcode = q.barcode ORDER BY q.addedAt DESC"
+    )
+    fun items(): Flow<List<QueueItem>>
+
+    @Query(
+        "SELECT p.*, q.copies AS copies, q.addedAt AS addedAt FROM print_queue q " +
+            "JOIN products p ON p.barcode = q.barcode ORDER BY q.addedAt DESC"
+    )
+    suspend fun itemsNow(): List<QueueItem>
+
+    @Query("SELECT COALESCE(SUM(q.copies), 0) FROM print_queue q JOIN products p ON p.barcode = q.barcode")
+    fun labelCount(): Flow<Int>
+
+    @Query("INSERT OR IGNORE INTO print_queue(barcode, copies, addedAt) VALUES(:barcode, 0, :time)")
+    suspend fun ensure(barcode: String, time: Long)
+
+    @Query("UPDATE print_queue SET copies = copies + :n, addedAt = :time WHERE barcode = :barcode")
+    suspend fun increment(barcode: String, n: Int, time: Long)
+
+    @Query("UPDATE print_queue SET copies = :copies WHERE barcode = :barcode")
+    suspend fun setCopies(barcode: String, copies: Int)
+
+    @Query("SELECT copies FROM print_queue WHERE barcode = :barcode")
+    suspend fun copiesOf(barcode: String): Int?
+
+    @Query("DELETE FROM print_queue WHERE barcode = :barcode")
+    suspend fun remove(barcode: String)
+
+    @Query("DELETE FROM print_queue")
+    suspend fun clear()
+}

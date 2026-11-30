@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Print
@@ -76,6 +78,7 @@ fun ProductResultScreen(
     onEdit: (Long) -> Unit,
     onOpenPrint: (Long) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenQueue: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val container = remember { context.appContainer() }
@@ -119,6 +122,14 @@ fun ProductResultScreen(
                     onPreview = { onOpenPrint(s.product.id) },
                     onNewScan = onNewScan,
                     onEdit = { onEdit(s.product.id) },
+                    onAddToQueue = {
+                        scope.launch {
+                            val n = container.repository.addToQueue(s.product.barcode)
+                            val r = snackbar.showSnackbar("Çap siyahısına əlavə edildi ($n etiket)", actionLabel = "Siyahı")
+                            if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) onOpenQueue()
+                        }
+                    },
+                    onOpenQueue = onOpenQueue,
                 )
                 ResultState.NotFound -> NotFoundContent(
                     barcode = barcode,
@@ -149,7 +160,12 @@ private fun FoundContent(
     onPreview: () -> Unit,
     onNewScan: () -> Unit,
     onEdit: () -> Unit,
+    onAddToQueue: () -> Unit,
+    onOpenQueue: () -> Unit,
 ) {
+    val container = LocalContext.current.appContainer()
+    val queue by container.repository.queueItems.collectAsState(initial = emptyList())
+    val inQueue = queue.firstOrNull { it.product.barcode == product.barcode }?.copies ?: 0
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -203,6 +219,21 @@ private fun FoundContent(
         BigButton("QİYMƏT ÇAP", Icons.Filled.Print, onPrint)
         Spacer(Modifier.height(10.dp))
         BigOutlinedButton("YENİ SKAN", Icons.Filled.QrCodeScanner, onNewScan)
+        Spacer(Modifier.height(10.dp))
+        AppCard(Modifier.fillMaxWidth(), onClick = onOpenQueue, containerColor = MaterialTheme.colorScheme.primaryContainer) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.AutoMirrored.Filled.PlaylistAddCheck, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Çap siyahısı", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(
+                        if (inQueue > 0) "Bu məhsul: $inQueue etiket • cəmi ${queue.sumOf { it.copies }}" else "Bu məhsul siyahıda yoxdur",
+                        fontSize = 13.sp, color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                TextButton(onClick = onAddToQueue) { Icon(Icons.Filled.Add, null); Text("1") }
+            }
+        }
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
             TextButton(onClick = onPreview) {

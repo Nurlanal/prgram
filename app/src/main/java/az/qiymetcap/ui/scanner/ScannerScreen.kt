@@ -47,6 +47,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FlashOff
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.runtime.collectAsState
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.NoPhotography
@@ -98,6 +101,8 @@ fun ScannerScreen(
     pickMode: Boolean,
     onBack: () -> Unit,
     onResult: (String) -> Unit,
+    queueMode: Boolean = false,
+    onAddNew: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val container = remember { context.appContainer() }
@@ -121,6 +126,8 @@ fun ScannerScreen(
     val feedback = remember { ScanFeedback.get(context) }
 
     val currentOnResult by rememberUpdatedState(onResult)
+    var last by remember { mutableStateOf<QueueScanResult?>(null) }
+    val queueCount by container.repository.queueLabelCount.collectAsState(initial = 0)
     val handle: (String) -> Unit = handle@{ code ->
         if (handled) return@handle
         handled = true
@@ -132,7 +139,17 @@ fun ScannerScreen(
             scope.launch {
                 val product = container.repository.lookup(code)
                 container.repository.recordScan(code, product)
-                currentOnResult(code)
+                val copies = if (product != null && (queueMode || s.autoAddToQueue)) {
+                    container.repository.addToQueue(product.barcode)
+                } else 0
+                if (queueMode) {
+                    // Fasiləsiz rejim: kamera açıq qalır
+                    last = QueueScanResult(code, product, copies)
+                    kotlinx.coroutines.delay(700)
+                    handled = false
+                } else {
+                    currentOnResult(code)
+                }
             }
         }
     }
@@ -173,6 +190,15 @@ fun ScannerScreen(
         ) {
             RoundIcon(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = Color.White) }
             Spacer(Modifier.weight(1f))
+            if (queueMode) {
+                Surface(onClick = onBack, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
+                    Text(
+                        "Siyahı: $queueCount etiket", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+            }
             Surface(
                 onClick = {
                     torch = !torch
@@ -194,8 +220,13 @@ fun ScannerScreen(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            last?.let { r -> LastScanCard(r, container.settings.current.currency, onAddNew = { onAddNew(r.code) }) }
             Text(
-                if (pickMode) "Məhsulun barkodunu çərçivəyə yönəldin" else "Barkodu çərçivənin içinə yönəldin",
+                when {
+                    pickMode -> "Məhsulun barkodunu çərçivəyə yönəldin"
+                    queueMode -> "Məhsulları bir-bir skan edin — çap siyahısına əlavə olunur"
+                    else -> "Barkodu çərçivənin içinə yönəldin"
+                },
                 color = Color.White, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(14.dp))
@@ -234,6 +265,48 @@ fun ScannerScreen(
             },
             dismissButton = { TextButton(onClick = { showManual = false }) { Text("Ləğv et") } },
         )
+    }
+}
+
+private data class QueueScanResult(val code: String, val product: az.qiymetcap.data.Product?, val copies: Int)
+
+/** Fasiləsiz rejimdə son skan nəticəsi (şəkildəki kimi altda kart). */
+@Composable
+private fun LastScanCard(r: QueueScanResult, currency: String, onAddNew: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            val p = r.product
+            Box(
+                Modifier.size(48.dp).background(
+                    (if (p != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error).copy(alpha = 0.15f),
+                    RoundedCornerShape(14.dp),
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (p != null) Icons.Filled.CheckCircle else Icons.Filled.SearchOff, null,
+                    tint = if (p != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(p?.name ?: "Məhsul tapılmadı", fontWeight = FontWeight.Bold, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
+                Text(r.code, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (p != null) Text("Siyahıya əlavə edildi • ${r.copies} etiket", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+            }
+            if (p != null) {
+                Text(
+                    az.qiymetcap.util.Fmt.priceWithCurrency(p.price, currency),
+                    fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = MaterialTheme.colorScheme.primary,
+                )
+            } else {
+                TextButton(onClick = onAddNew) { Text("Əlavə et") }
+            }
+        }
     }
 }
 

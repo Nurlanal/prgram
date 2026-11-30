@@ -19,6 +19,28 @@ data class ImportResult(
 class ProductRepository(private val db: AppDatabase) {
     private val products = db.productDao()
     private val scans = db.scanDao()
+    private val queue = db.queueDao()
+
+    // ---------- Çap siyahısı ----------
+    val queueItems: Flow<List<QueueItem>> = queue.items()
+    val queueLabelCount: Flow<Int> = queue.labelCount()
+
+    suspend fun queueNow(): List<QueueItem> = queue.itemsNow()
+
+    /** Məhsulu çap siyahısına əlavə edir (artıq varsa etiket sayı +[n]). Yeni sayı qaytarır. */
+    suspend fun addToQueue(barcode: String, n: Int = 1): Int = db.withTransaction {
+        val now = System.currentTimeMillis()
+        queue.ensure(barcode, now)
+        queue.increment(barcode, n, now)
+        queue.copiesOf(barcode) ?: n
+    }
+
+    suspend fun setQueueCopies(barcode: String, copies: Int) {
+        if (copies <= 0) queue.remove(barcode) else queue.setCopies(barcode, copies.coerceAtMost(999))
+    }
+
+    suspend fun removeFromQueue(barcode: String) = queue.remove(barcode)
+    suspend fun clearQueue() = queue.clear()
 
     val productCount: Flow<Int> = products.countFlow()
 

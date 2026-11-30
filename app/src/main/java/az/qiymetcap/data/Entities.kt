@@ -32,3 +32,17 @@ data class ScanRecord(
     val found: Boolean,
     val scannedAt: Long = System.currentTimeMillis(),
 )
+
+/** Çap siyahısı (növbəsi): barkod + etiket sayı. Məhsul məlumatı products cədvəlindən götürülür. */
+@Entity(tableName = "print_queue")
+data class QueueEntry(
+    @PrimaryKey val barcode: String,
+    val copies: Int,
+    val addedAt: Long,
+)
+
+data class QueueItem(
+    @androidx.room.Embedded val product: Product,
+    val copies: Int,
+    val addedAt: Long,
+)

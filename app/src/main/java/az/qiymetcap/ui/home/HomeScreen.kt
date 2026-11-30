@@ -77,6 +77,7 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
     val count by container.repository.productCount.collectAsState(initial = 0)
     val recent by remember { container.repository.recentScans(8) }.collectAsState(initial = emptyList())
     val printerState by container.printerManager.state.collectAsState()
+    val queueCount by container.repository.queueLabelCount.collectAsState(initial = 0)
 
     if (!settings.warningShown) {
         AlertDialog(
@@ -201,7 +202,7 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
                 MenuItem("EXCEL İMPORT", "Məhsulları yüklə", Icons.Filled.UploadFile, Color(0xFF1D9E5B), Routes.IMPORT),
                 MenuItem("MƏHSULLAR", "$count məhsul", Icons.Filled.Inventory2, Blue, Routes.PRODUCTS),
                 MenuItem("SON SKANLAR", "Tarixçə", Icons.Filled.History, Purple, Routes.HISTORY),
-                MenuItem("QİYMƏT ÇAP", "Etiket çap et", Icons.Filled.Print, Orange, Routes.PRINT),
+                MenuItem("QİYMƏT ÇAP", if (queueCount > 0) "$queueCount etiket siyahıda" else "Çap siyahısı", Icons.Filled.Print, Orange, Routes.QUEUE),
                 MenuItem("YENİ MƏHSUL", "Əl ilə əlavə et", Icons.Filled.AddBox, Color(0xFF00A3A3), Routes.edit()),
                 MenuItem("PARAMETRLƏR", "Printer, etiket", Icons.Filled.Settings, Color(0xFF6B7A72), Routes.SETTINGS),
             )

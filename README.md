@@ -26,6 +26,7 @@ Marketlər üçün **tam offline** Android proqramı: Excel-dəki məhsulları t
 - **Tapılmadıqda**: barkod göstərilir, oradaca yeni məhsul əlavə etmək olur.
 - **Məhsullar**: axtarış (ad, barkod, kod; Azərbaycan hərfləri nəzərə alınır), əlavə etmə, redaktə, silmə, qiyməti və barkodu dəyişmək (barkodu kamera ilə də oxutmaq olar).
 - **Son skanlar**: tarix və saat ilə, lokal bazada saxlanılır.
+- **Çap siyahısı (Qiymət çapı)**: skan edilən məhsullar avtomatik siyahıya düşür (Parametrlərdən söndürmək olar). Hər məhsul üçün barkod şəkli, qiymət və etiket sayı (− / +) görünür. **ÇAP ET** bütün etiketləri bir bağlantı ilə printerə göndərir. **Android çap** və **PDF** (paylaşmaq) da var. Siyahıdakı "+" düyməsi fasiləsiz skan rejimini açır: kamera bağlanmır, hər skan edilən məhsul siyahıya əlavə olunur və altda kartda göstərilir.
 - **Qiymət çap**: etiketin önizləməsi, nüsxə sayı. Ölçülər: 40×30, 50×30, 58 mm, 80 mm və xüsusi ölçü. Etiketdə mağaza adı, məhsul adı, qiymət (AZN), barkod və onun rəqəmləri, istəyə görə məhsul kodu və tarix olur.
 - **Parametrlər**: mağaza adı, valyuta, mövzu (sistem/ağ/tünd), etiket ölçüsü və formatı, printer, Excel sütunları, backup yaratmaq və bərpa etmək (JSON).
 
@@ -70,5 +71,5 @@ Android Studio ilə açın və ya:
 
 ## Yoxlanılanlar
 - `assembleDebug` uğurlu oldu. APK `apksigner verify` ilə yoxlanıldı (debug imza), paket `az.qiymetcap`, minSdk 24.
-- 24 test keçdi: xlsx/xls/csv import, başlığın və sütunların avtomatik tanınması (naməlum başlıqlar, başlıqsız fayl, fərqli sütun sırası), təkrar barkodlar və xətalı sətirlər, barkod məntiqi, qiymət parse, ESC/POS və TSPL kodlaması. Robolectric-də proqramın özü işə salınaraq ekran axınları və Room bazası yoxlanıldı, ekran şəkilləri də oradan çıxarıldı.
+- 27 test keçdi: xlsx/xls/csv import, başlığın və sütunların avtomatik tanınması (naməlum başlıqlar, başlıqsız fayl, fərqli sütun sırası), təkrar barkodlar və xətalı sətirlər, barkod məntiqi, qiymət parse, ESC/POS və TSPL kodlaması, çap siyahısı məntiqi, köhnə bazadan (v1) yeniləmədə məhsulların saxlanması. Robolectric-də proqramın özü işə salınaraq ekran axınları və Room bazası yoxlanıldı, ekran şəkilləri də oradan çıxarıldı.
 - Fiziki telefonda quraşdırma, real kamera ilə skan və real printerdə çap bu mühitdə sınanmayıb (emulyator/cihaz yox idi). Bunları telefonda yoxlamaq lazımdır.
