@@ -68,6 +68,7 @@ fun ProductDialog(
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Next),
                 )
+                if (barcode.isNotBlank()) BarcodeImage(barcode.trim(), Modifier.fillMaxWidth(), barHeight = 64.dp)
                 OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Məhsul adı *") },
                     modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next))
                 OutlinedTextField(value = code, onValueChange = { code = it }, label = { Text("Məhsul kodu") },

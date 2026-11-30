@@ -91,6 +91,9 @@ dependencies {
     // Bundled model: APK daxilindədir, internet və Google Play Services tələb etmir.
     implementation(libs.mlkit.barcode)
 
+    // Barkod şəklinin cihazda yaradılması (EAN-13/EAN-8/UPC-A/Code 128), tam offline.
+    implementation(libs.zxing.core)
+
     // .xls (Excel 97-2003) oxumaq üçün yüngül kitabxana. .xlsx öz axın oxuyucumuzla oxunur.
     implementation(libs.jxl) { exclude(group = "log4j", module = "log4j") }
 

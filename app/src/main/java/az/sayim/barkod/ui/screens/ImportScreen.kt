@@ -88,7 +88,7 @@ class ImportViewModel(private val c: AppContainer) : ViewModel() {
         state.value = runCatching {
             val p = c.importer.load(uri)
             val header = p.rows.first()
-            val auto = c.importer.autoMap(header)
+            val auto = c.importer.autoMap(header, p.rows.drop(1))
             // Başlıq tapılmadısa (ilk sətir rəqəmdirsə) başlıqsız fayl kimi qəbul et
             val headerLooksLikeData = header.any { it.number != null } && auto.isEmpty()
             val mapping = if (auto.isEmpty()) defaultMapping(p.columnCount) else auto
@@ -105,8 +105,8 @@ class ImportViewModel(private val c: AppContainer) : ViewModel() {
     fun update(m: ImportState.Mapping) { state.value = m }
 
     fun parse(m: ImportState.Mapping) = viewModelScope.launch {
-        if (m.mapping[Field.BARCODE] == null && m.mapping[Field.NAME] == null) {
-            state.value = ImportState.Error("Ən azı Barkod və ya Məhsul adı sütunu seçilməlidir"); return@launch
+        if (m.mapping[Field.NAME] == null) {
+            state.value = ImportState.Error("\"Məhsul adı\" sütunu seçilməlidir — məhsullar adla saxlanılır"); return@launch
         }
         state.value = ImportState.Busy("Sətirlər yoxlanılır…")
         state.value = runCatching {

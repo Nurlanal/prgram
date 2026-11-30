@@ -58,7 +58,9 @@ import az.sayim.barkod.ui.components.appViewModel
 import az.sayim.barkod.util.Fmt
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class SessionListMode { ALL, HISTORY, EXPORT }
 
@@ -114,7 +116,7 @@ fun SessionsScreen(mode: SessionListMode, onBack: () -> Unit, onOpenCount: (Long
         }
     }
     if (creating) TextInputDialog("Yeni sayım", vm.defaultName(), "Sayımın adı", confirm = "Başla",
-        onConfirm = { n -> scope.launch { onOpenCount(vm.create(n)) } }, onDismiss = { creating = false })
+        onConfirm = { n -> scope.launch { val id = vm.create(n); withContext(Dispatchers.Main) { onOpenCount(id) } } }, onDismiss = { creating = false })
     renaming?.let { s ->
         TextInputDialog("Sayımın adını dəyiş", s.session.name, "Ad", onConfirm = { vm.rename(s.session.id, it) }, onDismiss = { renaming = null })
     }

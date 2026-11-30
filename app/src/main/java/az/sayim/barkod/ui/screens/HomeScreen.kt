@@ -67,7 +67,9 @@ import az.sayim.barkod.ui.theme.successColor
 import az.sayim.barkod.util.Fmt
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class HomeViewModel(private val c: AppContainer) : ViewModel() {
     val productCount = c.products.count.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
@@ -176,7 +178,7 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
     if (askNew) {
         TextInputDialog(
             title = "Yeni sayım", initial = vm.defaultName(), label = "Sayımın adı", confirm = "Başla",
-            onConfirm = { name -> scope.launch { onNavigate(Routes.count(vm.create(name))) } },
+            onConfirm = { name -> scope.launch { val id = vm.create(name); withContext(Dispatchers.Main) { onNavigate(Routes.count(id)) } } },
             onDismiss = { askNew = false },
         )
     }

@@ -114,6 +114,7 @@ import az.sayim.barkod.data.repo.AppSettings
 import az.sayim.barkod.data.repo.ScanResult
 import az.sayim.barkod.scanner.CameraScanGate
 import az.sayim.barkod.ui.components.AppTopBar
+import az.sayim.barkod.ui.components.BarcodeImage
 import az.sayim.barkod.ui.components.AutoFocus
 import az.sayim.barkod.ui.components.CameraPermissionBox
 import az.sayim.barkod.ui.components.CameraPreview
@@ -371,9 +372,9 @@ private fun LastScanCard(last: LastScan?, onCreate: (String) -> Unit) {
                 Icon(Icons.Default.CheckCircle, null, tint = okC, modifier = Modifier.size(32.dp))
                 Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                     Text(r.product.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text("${r.product.barcode ?: "—"}  •  Kod: ${r.product.code.ifEmpty { "—" }}",
-                        style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-                    Text("Qiymət: ${Fmt.money(r.product.price)}", style = MaterialTheme.typography.bodySmall)
+                    Text("Kod: ${r.product.code.ifEmpty { "—" }}  •  Qiymət: ${Fmt.money(r.product.price)}",
+                        style = MaterialTheme.typography.bodySmall)
+                    r.product.barcode?.let { BarcodeImage(it, Modifier.padding(top = 4.dp).widthIn(max = 220.dp).fillMaxWidth(), barHeight = 30.dp) }
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(Fmt.qty(r.quantity), fontSize = 34.sp, fontWeight = FontWeight.Bold, color = okC)

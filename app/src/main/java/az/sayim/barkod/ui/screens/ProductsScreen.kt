@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -40,7 +41,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +54,7 @@ import az.sayim.barkod.AppContainer
 import az.sayim.barkod.data.db.ProductEntity
 import az.sayim.barkod.data.repo.ProductRepository
 import az.sayim.barkod.ui.components.AppTopBar
+import az.sayim.barkod.ui.components.BarcodeImage
 import az.sayim.barkod.ui.components.ConfirmDialog
 import az.sayim.barkod.ui.components.EmptyState
 import az.sayim.barkod.ui.components.ProductDialog
@@ -163,18 +164,22 @@ fun ProductsScreen(onBack: () -> Unit, onImport: () -> Unit) {
 @Composable
 private fun ProductRow(p: ProductEntity, onClick: () -> Unit) {
     Card(onClick = onClick, shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(p.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (p.barcode.isNullOrEmpty()) Text("Barkod təyin edilməyib — toxunun", color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall)
-                else Text(p.barcode, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
-                val extra = listOfNotNull(p.code.takeIf { it.isNotEmpty() }?.let { "Kod: $it" }, p.systemQty?.let { "Sistem: ${Fmt.qty(it)}" })
-                if (extra.isNotEmpty()) Text(extra.joinToString("  •  "), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Text(p.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f))
+                Text(Fmt.money(p.price), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp))
             }
-            Text(Fmt.money(p.price), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary)
+            val extra = listOfNotNull(p.code.takeIf { it.isNotEmpty() }?.let { "Kod: $it" }, p.systemQty?.let { "Sistem: ${Fmt.qty(it)}" })
+            if (extra.isNotEmpty()) Text(extra.joinToString("  •  "), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (p.barcode.isNullOrEmpty()) {
+                Text("Barkod təyin edilməyib — toxunun", color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+            } else {
+                BarcodeImage(p.barcode, Modifier.padding(top = 6.dp).widthIn(max = 240.dp).fillMaxWidth(), barHeight = 40.dp)
+            }
         }
     }
 }

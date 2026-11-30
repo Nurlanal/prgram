@@ -66,28 +66,46 @@ class ImportService(private val context: Context, private val db: AppDatabase) {
         }
     }.getOrNull()
 
-    /** Başlıq adlarına görə sütunları avtomatik tapır. */
-    fun autoMap(header: List<Cell>): Map<Field, Int> {
+    /**
+     * Başlıq adlarına görə sütunları avtomatik tapır. Ad sütunu başlıqdan tapılmasa,
+     * önizləmə sətirlərində ən çox hərf olan (mətn) sütun "Məhsul adı" kimi seçilir.
+     */
+    fun autoMap(header: List<Cell>, sample: List<List<Cell>> = emptyList()): Map<Field, Int> {
         fun norm(s: String) = s.lowercase().replace("ı", "i").replace("ə", "e").replace("ş", "s")
             .replace("ç", "c").replace("ğ", "g").replace("ö", "o").replace("ü", "u")
-            .replace(Regex("[^a-z0-9а-я]"), "")
+            .replace(Regex("[^a-z0-9а-яё]"), "")
         val keys = mapOf(
             Field.BARCODE to listOf("barkod", "barcode", "strixkod", "strixkodu", "ean", "штрихкод", "штрих", "gtin", "upc"),
-            Field.NAME to listOf("mehsuladi", "mehsul", "ad", "adi", "name", "productname", "наименование", "название", "товар", "description"),
-            Field.CODE to listOf("mehsulkodu", "kod", "kodu", "code", "artikul", "sku", "артикул", "код"),
+            Field.NAME to listOf("mehsuladi", "mehsulunadi", "maladi", "malinadi", "adi", "ad", "name", "productname", "adlandirma",
+                "наименование", "название", "товар", "номенклатура", "description", "mehsul", "mal"),
+            Field.CODE to listOf("mehsulkodu", "mehsulunkodu", "kod", "kodu", "code", "artikul", "sku", "артикул", "код"),
             Field.PRICE to listOf("qiymet", "price", "satisqiymeti", "цена", "qiy"),
             Field.SYSTEM_QTY to listOf("sistem", "sistemuzremiqdar", "sistemuzremehsul", "miqdar", "qaliq", "stock", "qty", "quantity", "остаток", "количество"),
         )
+        val codeLike = listOf("kod", "code", "artikul", "sku", "код", "артикул", "barkod", "barcode", "strix", "штрих")
         val result = HashMap<Field, Int>()
         val used = HashSet<Int>()
         val h = header.map { norm(it.text) }
-        // əvvəl dəqiq, sonra "ehtiva edir" uyğunluğu
-        for (exact in listOf(true, false)) for (f in Field.entries) {
+        fun matches(f: Field, i: Int, exact: Boolean): Boolean {
+            val v = h[i]
+            if (v.isEmpty()) return false
+            // "Məhsulun kodu" kimi sütun heç vaxt ad sütunu sayılmasın
+            if (f == Field.NAME && !exact && codeLike.any { v.contains(it) }) return false
+            return keys[f]!!.any { k -> if (exact) v == k else (k.length >= 3 && v.contains(k)) }
+        }
+        // Barkod və kod əvvəl müəyyənləşir ki, ad sütunu onları tutmasın
+        val order = listOf(Field.BARCODE, Field.CODE, Field.NAME, Field.PRICE, Field.SYSTEM_QTY)
+        for (exact in listOf(true, false)) for (f in order) {
             if (result.containsKey(f)) continue
-            val idx = h.indices.firstOrNull { i ->
-                i !in used && h[i].isNotEmpty() && keys[f]!!.any { k -> if (exact) h[i] == k else (k.length >= 3 && h[i].contains(k)) }
-            }
+            val idx = h.indices.firstOrNull { i -> i !in used && matches(f, i, exact) }
             if (idx != null) { result[f] = idx; used += idx }
+        }
+        if (!result.containsKey(Field.NAME) && sample.isNotEmpty()) {
+            val cols = (sample.maxOfOrNull { it.size } ?: 0)
+            val best = (0 until cols).filter { it !in used }.maxByOrNull { c ->
+                sample.sumOf { r -> r.getOrNull(c)?.takeIf { it.number == null }?.text?.count { ch -> ch.isLetter() } ?: 0 }
+            }
+            if (best != null && sample.any { r -> (r.getOrNull(best)?.text?.count { it.isLetter() } ?: 0) >= 2 }) result[Field.NAME] = best
         }
         return result
     }
@@ -112,7 +130,7 @@ class ImportService(private val context: Context, private val db: AppDatabase) {
                 val sys = cell(cells, Field.SYSTEM_QTY)?.let { it.number ?: Fmt.parseNumber(it.text) }
                 val code = cell(cells, Field.CODE)?.text?.trim().orEmpty()
                 if (bc == null) empty++ else seen[bc] = (seen[bc] ?: 0) + 1
-                rows += ParsedRow(bc, name.ifEmpty { bc ?: "" }, code, price, sys)
+                rows += ParsedRow(bc, name.ifEmpty { "Adsız məhsul" }, code, price, sys)
                 if (rows.size % 2000 == 0) onProgress(rows.size)
                 true
             }

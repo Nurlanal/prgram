@@ -35,6 +35,13 @@ Kotlin + Jetpack Compose (Material 3) + Room + MVVM. Android 8.0 (API 26) və yu
 4. **Davam et**. Faylda təkrar barkod varsa, proqram siyahı ilə xəbərdarlıq edir (sonuncu sətir götürülür).
 5. Sonda neçə məhsulun əlavə/yeniləndiyi göstərilir.
 
+Məhsullar həmişə **adı ilə** saxlanılır. Başlıq adı tanınmasa, proqram mətn olan sütunu avtomatik "Məhsul adı"
+seçir; "Məhsul adı" sütunu seçilmədən import başlamır. Adı boş olan sətirlər "Adsız məhsul" kimi düşür.
+
+Hər məhsulun yanında **barkoduna uyğun barkod şəkli** göstərilir (Məhsullar siyahısı, məhsul kartı, skan nəticəsi).
+Şəkil telefonda, internetsiz yaradılır: düzgün yoxlama rəqəmli 13 rəqəmli kod → EAN-13, 8 → EAN-8,
+12 → UPC-A, qalanları → Code 128. Şəkil skan edilə biləndir — ekrandakı barkodu başqa scanner ilə oxutmaq olar.
+
 Barkodlar həmişə mətn kimi saxlanılır: `0012345678905` kimi sıfırla başlayan barkodlar qorunur
 (Excel-də xana rəqəm formatında olsa belə, `0000000000000` formatı tanınır).
 
