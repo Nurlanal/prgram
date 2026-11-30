@@ -1,0 +1,4 @@
+-dontwarn org.apache.log4j.**
+-dontwarn jxl.**
+-keep class jxl.** { *; }
+-dontwarn java.awt.**
