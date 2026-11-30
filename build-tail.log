@@ -1,0 +1,212 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project QiymetCap.xcodeproj -scheme QiymetCap -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = 
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    SDKROOT = iphoneos18.5
+
+note: Using codesigning identity override: 
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'QiymetCap' in project 'QiymetCap' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: f06993ac3116d418870c445207cf5228
+Build description path: /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/XCBuildData/f06993ac3116d418870c445207cf5228.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk /Users/runner/work/prgram/prgram/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+    cd /Users/runner/work/prgram/prgram/ios/QiymetCap.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -o /Users/runner/work/prgram/prgram/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/prgram/prgram/ios/build/Build/Products
+    cd /Users/runner/work/prgram/prgram/ios/QiymetCap.xcodeproj
+    builtin-create-build-directory /Users/runner/work/prgram/prgram/ios/build/Build/Products
+
+CreateBuildDirectory /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex
+    cd /Users/runner/work/prgram/prgram/ios/QiymetCap.xcodeproj
+    builtin-create-build-directory /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos
+    cd /Users/runner/work/prgram/prgram/ios/QiymetCap.xcodeproj
+    builtin-create-build-directory /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap-0eb049cf7cf40785a31f9386a8c401af-VFS-iphoneos/all-product-headers.yaml
+    cd /Users/runner/work/prgram/prgram/ios/QiymetCap.xcodeproj
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap-0eb049cf7cf40785a31f9386a8c401af-VFS-iphoneos/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+    cd /Users/runner/work/prgram/prgram/ios/QiymetCap.xcodeproj
+    builtin-create-build-directory /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/empty-QiymetCap.plist (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/empty-QiymetCap.plist
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.hmap (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.hmap
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.DependencyStaticMetadataFileList (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.DependencyMetadataFileList (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-project-headers.hmap (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-own-target-headers.hmap (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-generated-files.hmap (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-all-target-headers.hmap (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-all-non-framework-target-headers.hmap (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap_const_extract_protocols.json (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftFileList (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftConstValuesFileList (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.LinkFileList (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-OutputFileMap.json (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    write-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-OutputFileMap.json
+
+MkDir /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    /bin/mkdir -p /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app
+
+ProcessInfoPlistFile /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/Info.plist /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/empty-QiymetCap.plist (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-infoPlistUtility /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/empty-QiymetCap.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/PkgInfo -expandbuildsettings -format binary -platform iphoneos -requiredArchitecture arm64 -o /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/Info.plist
+
+SwiftDriver QiymetCap normal arm64 com.apple.xcode.tools.swift.compiler (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name QiymetCap -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/prgram/prgram/ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/prgram/prgram/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/prgram/prgram/ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-generated-files.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-own-target-headers.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-project-headers.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-Swift.h -working-directory /Users/runner/work/prgram/prgram/ios -no-emit-module-separately-wmo
+
+SwiftCompile normal arm64 Compiling\ App.swift,\ Database.swift,\ HomeView.swift,\ ImportParser.swift,\ ImportView.swift,\ Label.swift,\ Models.swift,\ Printer.swift,\ ProductViews.swift,\ QueueView.swift,\ Scanner.swift,\ SettingsView.swift,\ Spreadsheet.swift,\ Theme.swift,\ Util.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/App.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/Database.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/HomeView.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/ImportParser.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/ImportView.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/Label.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/Models.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/Printer.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/ProductViews.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/QueueView.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/Scanner.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/SettingsView.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/Spreadsheet.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/Theme.swift /Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/Util.swift (in target 'QiymetCap' from project 'QiymetCap')
+
+CompileSwift normal arm64 (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    
+/Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/QueueView.swift:136:1: warning: extension declares a conformance of imported type 'URL' to imported protocol 'Identifiable'; this will not behave correctly if the owners of 'Foundation' introduce this conformance in the future
+extension URL: Identifiable { public var id: String { absoluteString } }
+^
+/Users/runner/work/prgram/prgram/ios/QiymetCap.swiftpm/Sources/AppModule/QueueView.swift:136:1: note: add '@retroactive' to silence this warning
+extension URL: Identifiable { public var id: String { absoluteString } }
+^              ~~~~~~~~~~~~
+               @retroactive Identifiable
+
+SwiftDriver\ Compilation QiymetCap normal arm64 com.apple.xcode.tools.swift.compiler (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name QiymetCap -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/prgram/prgram/ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/prgram/prgram/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/prgram/prgram/ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-generated-files.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-own-target-headers.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-project-headers.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-Swift.h -working-directory /Users/runner/work/prgram/prgram/ios -no-emit-module-separately-wmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling App.swift, Database.swift, HomeView.swift, ImportParser.swift, ImportView.swift, Label.swift, Models.swift, Printer.swift, ProductViews.swift, QueueView.swift, Scanner.swift, SettingsView.swift, Spreadsheet.swift, Theme.swift, Util.swift (in target 'QiymetCap' from project 'QiymetCap')
+
+SwiftDriver\ Compilation\ Requirements QiymetCap normal arm64 com.apple.xcode.tools.swift.compiler (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name QiymetCap -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftFileList -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -target arm64-apple-ios16.0 -g -module-cache-path /Users/runner/work/prgram/prgram/ios/build/ModuleCache.noindex -Xfrontend -serialize-debugging-options -swift-version 5 -I /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos -F /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos -c -num-threads 3 -Xcc -ivfsstatcache -Xcc /Users/runner/work/prgram/prgram/ios/build/SDKStatCaches.noindex/iphoneos18.5-22F76-a529daf784b3616c7c04a36aeb7f5c05.sdkstatcache -output-file-map /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/prgram/prgram/ios/build/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-generated-files.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-own-target-headers.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap-project-headers.hmap -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/include -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources -emit-objc-header -emit-objc-header-path /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-Swift.h -working-directory /Users/runner/work/prgram/prgram/ios -no-emit-module-separately-wmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources/QiymetCap-Swift.h /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-Swift.h (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap-Swift.h -o /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/DerivedSources/QiymetCap-Swift.h
+
+Copy /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.swiftmodule/arm64-apple-ios.swiftmodule /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftmodule (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftmodule /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.swiftmodule/arm64-apple-ios.swiftmodule
+
+Copy /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.swiftmodule/arm64-apple-ios.swiftdoc /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftdoc (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftdoc /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.swiftmodule/arm64-apple-ios.swiftdoc
+
+Copy /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.swiftmodule/arm64-apple-ios.abi.json /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.abi.json (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.abi.json /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.swiftmodule/arm64-apple-ios.abi.json
+
+Copy /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftsourceinfo (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftsourceinfo /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.swiftmodule/Project/arm64-apple-ios.swiftsourceinfo
+
+Ld /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/QiymetCap normal (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios16.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -Os -L/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -L/Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos -F/Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/EagerLinkingTBDs/Release-iphoneos -F/Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos -filelist /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.LinkFileList -Xlinker -rpath -Xlinker @executable_path/Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap_lto.o -Xlinker -dependency_info -Xlinker /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphoneos -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.swiftmodule -o /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/QiymetCap
+
+CopySwiftLibs /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/QiymetCap --scan-folder /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/Frameworks --scan-folder /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/PlugIns --scan-folder /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/SystemExtensions --scan-folder /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/Extensions --platform iphoneos --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name QiymetCap --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk --xcode-version 16F6 --platform-family iOS --deployment-target 16.0 --bundle-identifier az.qiymetcap.ios --output /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app --target-triple arm64-apple-ios16.0 --binary-file /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/QiymetCap --dependency-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap_dependency_info.dat --stringsdata-file /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftFileList --metadata-file-list /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/Objects-normal/arm64/QiymetCap.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-11-30 10:07:34.814 appintentsmetadataprocessor[1767:8053] Starting appintentsmetadataprocessor export
+2026-11-30 10:07:34.819 appintentsmetadataprocessor[1767:8053] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+GenerateDSYMFile /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app.dSYM /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/QiymetCap (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/dsymutil /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/QiymetCap -o /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app.dSYM
+
+AppIntentsSSUTraining (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/Info.plist --temp-dir-path /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/ssu --bundle-id az.qiymetcap.ios --product-path /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app --extracted-metadata-path /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app/Metadata.appintents --metadata-file-list /Users/runner/work/prgram/prgram/ios/build/Build/Intermediates.noindex/QiymetCap.build/Release-iphoneos/QiymetCap.build/QiymetCap.DependencyMetadataFileList --archive-ssu-assets
+2026-11-30 10:07:34.850 appintentsnltrainingprocessor[1769:8061] Parsing options for appintentsnltrainingprocessor
+2026-11-30 10:07:34.851 appintentsnltrainingprocessor[1769:8061] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-RegisterExecutionPolicyException /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app
+
+Validate /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    builtin-validationUtility /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app (in target 'QiymetCap' from project 'QiymetCap')
+    cd /Users/runner/work/prgram/prgram/ios
+    /usr/bin/touch -c /Users/runner/work/prgram/prgram/ios/build/Build/Products/Release-iphoneos/QiymetCap.app
+
+note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'QiymetCap' from project 'QiymetCap')
+** BUILD SUCCEEDED **
+
