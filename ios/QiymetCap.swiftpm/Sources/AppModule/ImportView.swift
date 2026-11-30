@@ -289,7 +289,11 @@ struct ColumnPickerSheet: View {
     let outcome: ParseOutcome
     let onApply: (ForcedMapping) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var name = 0, barcode = 1, price = 2, code = -1, category = -1
+    @State private var name = 0
+    @State private var barcode = 1
+    @State private var price = 2
+    @State private var code = -1
+    @State private var category = -1
     @State private var header: Int? = nil
     @State private var loaded = false
 
@@ -299,16 +303,7 @@ struct ColumnPickerSheet: View {
                 Section("Faylın ilk sətirləri") {
                     ScrollView(.horizontal) {
                         HStack(alignment: .top, spacing: 6) {
-                            ForEach(0..<max(outcome.columnCount, 1), id: \.self) { c in
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(ColumnMapping.colLetter(c) + role(c)).font(.caption.bold()).foregroundColor(Theme.green)
-                                    ForEach(outcome.sampleRows, id: \.index) { r in
-                                        Text(r.cell(c).text).font(.caption2).lineLimit(1).fontWeight(r.index == header ? .bold : .regular)
-                                    }
-                                }
-                                .frame(width: 104, alignment: .leading).padding(4)
-                                .background(role(c).isEmpty ? Color.clear : Theme.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 6))
-                            }
+                            ForEach(0..<max(outcome.columnCount, 1), id: \.self) { c in sampleColumn(c) }
                         }
                     }
                 }
@@ -347,6 +342,23 @@ struct ColumnPickerSheet: View {
                 header = outcome.headerRowNumber.map { $0 - 1 }
             }
         }
+    }
+
+    private func sampleColumn(_ c: Int) -> some View {
+        let r = role(c)
+        let bg: Color = r.isEmpty ? Color.clear : Theme.green.opacity(0.12)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(ColumnMapping.colLetter(c) + r).font(.caption.bold()).foregroundColor(Theme.green)
+            ForEach(outcome.sampleRows, id: \.index) { row in sampleCell(row, c) }
+        }
+        .frame(width: 104, alignment: .leading)
+        .padding(4)
+        .background(bg, in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    private func sampleCell(_ row: RawRow, _ c: Int) -> some View {
+        let isHeader = row.index == header
+        return Text(row.cell(c).text).font(.caption2).lineLimit(1).fontWeight(isHeader ? .bold : .regular)
     }
 
     private func role(_ c: Int) -> String {
