@@ -53,6 +53,28 @@ class PrintRepository(private val db: AppDatabase) {
         }
     }
 
+    /**
+     * Çap siyahısındakı məhsulu redaktə edir (ad, barkod, kod, qiymət).
+     * [updateProduct] true olarsa dəyişiklik məhsul bazasına da yazılır (sayım siyahıları da yenilənir).
+     * @return xəta mətni və ya uğurda null
+     */
+    suspend fun edit(item: PrintItemEntity, name: String, barcode: String?, code: String, price: Double, updateProduct: Boolean): String? {
+        if (name.isBlank()) return "Məhsul adı boş ola bilməz"
+        val bc = barcode?.let { az.sayim.barkod.util.BarcodeUtil.normalize(it) }?.ifEmpty { null }
+        if (updateProduct) {
+            val p = db.productDao().getById(item.productId)
+            if (p != null) {
+                when (val r = ProductRepository(db).save(p.copy(name = name, barcode = bc, code = code, price = price))) {
+                    is ProductRepository.SaveResult.DuplicateBarcode -> return "Bu barkod artıq \"${r.other.name}\" məhsuluna aiddir"
+                    ProductRepository.SaveResult.EmptyName -> return "Məhsul adı boş ola bilməz"
+                    is ProductRepository.SaveResult.Ok -> {}
+                }
+            }
+        }
+        dao.updateFields(item.id, bc, name.trim(), code.trim(), price)
+        return null
+    }
+
     suspend fun delete(item: PrintItemEntity) = dao.delete(item.id)
     suspend fun clear() = dao.clear()
 }

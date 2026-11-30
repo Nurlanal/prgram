@@ -16,9 +16,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.LocalOffer
@@ -37,6 +41,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -79,6 +84,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
+import az.sayim.barkod.printer.MonoImage
+import az.sayim.barkod.printer.PrinterCommands
+import az.sayim.barkod.printer.PrinterConfig
+import az.sayim.barkod.printer.PrinterProtocol
+import az.sayim.barkod.ui.components.ScanOnceDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class PrintViewModel(private val c: AppContainer) : ViewModel() {
     val items = c.print.items.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -91,6 +103,30 @@ class PrintViewModel(private val c: AppContainer) : ViewModel() {
     fun add(p: ProductEntity) = viewModelScope.launch { c.print.addProduct(p) }
     suspend fun search(q: String) = c.products.search(q, 80)
     suspend fun pdf(size: LabelSize, code: Boolean): File = c.labels.createPdf(c.print.all(), size, code)
+
+    suspend fun edit(i: PrintItemEntity, name: String, barcode: String?, code: String, price: Double, copies: Int, upd: Boolean): String? {
+        val err = c.print.edit(i, name, barcode, code, price, upd)
+        if (err == null && copies != i.copies) c.print.setCopies(i, copies)
+        return err
+    }
+
+    /** Etiketləri Bluetooth termal printerə birbaşa göndərir. [only] verilərsə yalnız o (test çapı, 1 nüsxə). */
+    suspend fun sendToPrinter(
+        address: String, size: LabelSize, showCode: Boolean, cfg: PrinterConfig,
+        only: PrintItemEntity? = null, onProgress: (Int, Int) -> Unit,
+    ) = withContext(Dispatchers.IO) {
+        val list = if (only != null) listOf(only.copy(copies = 1)) else c.print.all()
+        val widthDots = if (cfg.protocol == PrinterProtocol.ESC_POS) cfg.escPosWidthDots else (size.wMm * 8).toInt()
+        val jobs = list.map { item ->
+            val img = MonoImage.from(c.labels.renderBitmap(item, size, showCode, widthDots))
+            when (cfg.protocol) {
+                PrinterProtocol.TSPL -> PrinterCommands.tspl(img, size.wMm, size.hMm, cfg.gapMm, item.copies, cfg.density, cfg.invert)
+                PrinterProtocol.ESC_POS -> PrinterCommands.escPos(img, item.copies, cfg.invert)
+                PrinterProtocol.ZPL -> PrinterCommands.zpl(img, item.copies, cfg.invert)
+            }
+        }
+        c.btPrinter.send(address, jobs, onProgress)
+    }
 }
 
 @Composable
@@ -110,6 +146,21 @@ fun PrintScreen(onBack: () -> Unit) {
     var confirmClear by remember { mutableStateOf(false) }
     val list = items.orEmpty()
     val totalLabels = list.sumOf { it.copies }
+    var printerDialog by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf<String?>(null) }
+
+    fun sendBt(only: PrintItemEntity? = null, cfg: PrinterConfig = settings.printerConfig(), address: String = settings.printerAddress) {
+        if (address.isBlank()) { printerDialog = true; return }
+        if (only == null && list.isEmpty()) return
+        sending = "Printerə qoşulur…"
+        scope.launch {
+            runCatching {
+                vm.sendToPrinter(address, size, settings.labelShowCode, cfg, only) { d, t -> sending = "Göndərilir: $d / $t məhsul" }
+            }.onSuccess { snackbar.showSnackbar(if (only != null) "Test etiketi göndərildi" else "$totalLabels etiket printerə göndərildi") }
+             .onFailure { snackbar.showSnackbar(it.message ?: "Çap alınmadı") }
+            sending = null
+        }
+    }
 
     fun run(action: (File) -> Unit) {
         if (list.isEmpty()) return
@@ -138,14 +189,25 @@ fun PrintScreen(onBack: () -> Unit) {
                         Text("  Etiket: ${size.title}", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         TextButton(onClick = { sizeDialog = true }) { Text("Dəyiş") }
                     }
+                    Row(Modifier.fillMaxWidth().selectable(false) { printerDialog = true }, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Bluetooth, null)
+                        Text("  Printer: " + (if (settings.printerAddress.isBlank()) "seçilməyib" else "${settings.printerName} (${settings.printerConfig().protocol.title})"),
+                            Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        TextButton(onClick = { printerDialog = true }) { Text("Ayarla") }
+                    }
+                    Button(onClick = { sendBt() }, enabled = sending == null && !busy, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                        Icon(Icons.Default.Print, null)
+                        Text(if (settings.printerAddress.isBlank()) "  Bluetooth printer seç" else "  Printerə göndər ($totalLabels etiket)")
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { run { c.labels.print(context, it, size) } }, enabled = !busy, modifier = Modifier.weight(1f).height(56.dp)) {
-                            Icon(Icons.Default.Print, null); Text("  Çap et ($totalLabels)")
+                        FilledTonalButton(onClick = { run { c.labels.print(context, it, size) } }, enabled = !busy, modifier = Modifier.weight(1f)) {
+                            Text("Android çap")
                         }
-                        FilledTonalButton(onClick = { run { FileShare.share(context, it, "application/pdf") } }, enabled = !busy, modifier = Modifier.height(56.dp)) {
+                        FilledTonalButton(onClick = { run { FileShare.share(context, it, "application/pdf") } }, enabled = !busy, modifier = Modifier.weight(1f)) {
                             Icon(Icons.Default.Share, null); Text(" PDF")
                         }
                     }
+                    sending?.let { Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(20.dp)); Text("  $it") } }
                     if (busy) Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(20.dp)); Text("  Etiketlər hazırlanır…") }
                 }
             }
@@ -183,6 +245,12 @@ fun PrintScreen(onBack: () -> Unit) {
     if (confirmClear) ConfirmDialog("Siyahını təmizlə", "Çap siyahısındakı bütün məhsullar silinəcək (məhsul bazasına toxunulmur).",
         confirm = "Təmizlə", danger = true, onConfirm = { vm.clear() }, onDismiss = { confirmClear = false })
     editing?.let { item -> EditPrintDialog(item, vm, onDismiss = { editing = null }) }
+    if (printerDialog) PrinterSetupDialog(
+        settings = settings,
+        onSave = { addr, name, cfg -> scope.launch { c.settings.setPrinter(addr, name); c.settings.setPrinterConfig(cfg) } },
+        onTest = { addr, cfg -> list.firstOrNull()?.let { sendBt(it, cfg, addr) } ?: scope.launch { snackbar.showSnackbar("Test üçün siyahıya ən azı 1 məhsul əlavə edin") } },
+        onDismiss = { printerDialog = false },
+    )
     if (adding) AddPrintProductDialog(vm, onDismiss = { adding = false })
 }
 
@@ -210,21 +278,36 @@ private fun PrintRow(item: PrintItemEntity, onDec: () -> Unit, onInc: () -> Unit
 
 @Composable
 private fun EditPrintDialog(item: PrintItemEntity, vm: PrintViewModel, onDismiss: () -> Unit) {
+    var name by remember { mutableStateOf(item.name) }
+    var barcode by remember { mutableStateOf(item.barcode ?: "") }
+    var code by remember { mutableStateOf(item.code) }
     var price by remember { mutableStateOf(Fmt.money(item.price).replace(",", "")) }
     var copies by remember { mutableStateOf(item.copies.toString()) }
     var updateProduct by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var scanning by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    if (scanning) ScanOnceDialog(onResult = { barcode = it; scanning = false }, onDismiss = { scanning = false })
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(item.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        title = { Text("Məhsulu redaktə et") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(price, { price = it }, label = { Text("Qiymət") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-                Row(Modifier.toggleable(updateProduct) { updateProduct = it }, verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(updateProduct, null); Text("Yeni qiyməti məhsul bazasında da yenilə")
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(name, { name = it }, label = { Text("Məhsul adı *") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(barcode, { barcode = it.trim() }, label = { Text("Barkod") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    trailingIcon = { IconButton(onClick = { scanning = true }) { Icon(Icons.Default.QrCodeScanner, "Kamera ilə oxu") } })
+                if (barcode.isNotBlank()) BarcodeImage(barcode, Modifier.fillMaxWidth(), barHeight = 48.dp)
+                OutlinedTextField(code, { code = it }, label = { Text("Məhsul kodu") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(price, { price = it }, label = { Text("Qiymət") }, singleLine = true, modifier = Modifier.weight(1f),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                    OutlinedTextField(copies, { copies = it.filter { ch -> ch.isDigit() }.take(3) }, label = { Text("Etiket sayı") },
+                        singleLine = true, modifier = Modifier.weight(1f), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
                 }
-                OutlinedTextField(copies, { copies = it.filter { ch -> ch.isDigit() }.take(3) }, label = { Text("Etiket sayı") }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                Row(Modifier.toggleable(updateProduct) { updateProduct = it }, verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(updateProduct, null); Text("Dəyişiklikləri məhsul bazasında da saxla")
+                }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 TextButton(onClick = { vm.delete(item); onDismiss() }) {
                     Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
                     Text(" Siyahıdan çıxar", color = MaterialTheme.colorScheme.error)
@@ -233,12 +316,104 @@ private fun EditPrintDialog(item: PrintItemEntity, vm: PrintViewModel, onDismiss
         },
         confirmButton = {
             Button(onClick = {
-                Fmt.parseNumber(price)?.let { if (it != item.price) vm.setPrice(item, it, updateProduct) }
-                copies.toIntOrNull()?.let { if (it != item.copies) vm.setCopies(item, it) }
-                onDismiss()
+                val p = Fmt.parseNumber(price)
+                if (p == null) { error = "Qiymət düzgün deyil"; return@Button }
+                scope.launch {
+                    val err = vm.edit(item, name, barcode.ifBlank { null }, code, p, copies.toIntOrNull()?.coerceIn(1, 999) ?: item.copies, updateProduct)
+                    if (err == null) onDismiss() else error = err
+                }
             }) { Text("Yadda saxla") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Ləğv et") } },
+    )
+}
+
+/** Bluetooth printer seçimi və parametrləri. */
+@Composable
+private fun PrinterSetupDialog(
+    settings: AppSettings,
+    onSave: (String, String, PrinterConfig) -> Unit,
+    onTest: (String, PrinterConfig) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val c = appContainer()
+    val context = LocalContext.current
+    val needPerm = android.os.Build.VERSION.SDK_INT >= 31
+    fun hasPerm() = !needPerm || androidx.core.content.ContextCompat.checkSelfPermission(context,
+        android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    var granted by remember { mutableStateOf(hasPerm()) }
+    val permLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted = it }
+    val enableLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!granted) permLauncher.launch(android.Manifest.permission.BLUETOOTH_CONNECT) }
+    var refresh by remember { mutableStateOf(0) }
+    val devices = remember(granted, refresh) { if (granted) runCatching { c.btPrinter.pairedDevices() }.getOrDefault(emptyList()) else emptyList() }
+    var addr by remember { mutableStateOf(settings.printerAddress) }
+    var name by remember { mutableStateOf(settings.printerName) }
+    var cfg by remember { mutableStateOf(settings.printerConfig()) }
+    var gap by remember { mutableStateOf(cfg.gapMm.toString()) }
+    fun current() = cfg.copy(gapMm = Fmt.parseNumber(gap)?.toFloat() ?: 2f)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.Bluetooth, null) },
+        title = { Text("Bluetooth printer") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                when {
+                    !c.btPrinter.isAvailable -> Text("Bu cihazda Bluetooth yoxdur", color = MaterialTheme.colorScheme.error)
+                    !granted -> Button(onClick = { permLauncher.launch(android.Manifest.permission.BLUETOOTH_CONNECT) }) { Text("Bluetooth icazəsi ver") }
+                    !c.btPrinter.isEnabled -> Button(onClick = {
+                        runCatching { enableLauncher.launch(android.content.Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE)) }; refresh++
+                    }) { Text("Bluetooth-u yandır") }
+                    else -> {
+                        Text("Printeri seçin", fontWeight = FontWeight.SemiBold)
+                        if (devices.isEmpty()) Text("Cütləşdirilmiş cihaz yoxdur. Əvvəlcə telefonun Bluetooth ayarlarında printeri cütləşdirin (PIN adətən 0000 və ya 1234).",
+                            style = MaterialTheme.typography.bodySmall)
+                        devices.forEach { d ->
+                            Row(Modifier.fillMaxWidth().selectable(addr == d.address) { addr = d.address; name = d.name }, verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(addr == d.address, { addr = d.address; name = d.name })
+                                Column { Text(d.name); Text(d.address, style = MaterialTheme.typography.bodySmall) }
+                            }
+                        }
+                        TextButton(onClick = { refresh++ }) { Text("Siyahını yenilə") }
+                    }
+                }
+                Text("Printer dili", fontWeight = FontWeight.SemiBold)
+                PrinterProtocol.entries.forEach { p ->
+                    Row(Modifier.fillMaxWidth().selectable(cfg.protocol == p) { cfg = cfg.copy(protocol = p) }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(cfg.protocol == p, { cfg = cfg.copy(protocol = p) })
+                        Column { Text(p.title); Text(p.hint, style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+                when (cfg.protocol) {
+                    PrinterProtocol.TSPL -> {
+                        OutlinedTextField(gap, { gap = it }, label = { Text("Etiketlər arası boşluq (mm)") }, singleLine = true,
+                            modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                        Text("Qaralıq (density): ${cfg.density}")
+                        androidx.compose.material3.Slider(cfg.density.toFloat(), { cfg = cfg.copy(density = it.toInt()) }, valueRange = 1f..15f, steps = 13)
+                    }
+                    PrinterProtocol.ESC_POS -> {
+                        Text("Kağız eni")
+                        listOf(384 to "58 mm (384 nöqtə)", 576 to "80 mm (576 nöqtə)").forEach { (w, t) ->
+                            Row(Modifier.fillMaxWidth().selectable(cfg.escPosWidthDots == w) { cfg = cfg.copy(escPosWidthDots = w) }, verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(cfg.escPosWidthDots == w, { cfg = cfg.copy(escPosWidthDots = w) }); Text(t)
+                            }
+                        }
+                    }
+                    PrinterProtocol.ZPL -> Text("Zebra printerdə etiket ölçüsü \"Etiket ölçüsü\" seçimindən götürülür.", style = MaterialTheme.typography.bodySmall)
+                }
+                Row(Modifier.toggleable(cfg.invert) { cfg = cfg.copy(invert = it) }, verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(cfg.invert, null); Text("Rəngləri tərs çevir (etiket qara çıxarsa)")
+                }
+                OutlinedButton(onClick = { onSave(addr, name, current()); onTest(addr, current()) }, enabled = addr.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                    Text("Test çapı (1 etiket)")
+                }
+            }
+        },
+        confirmButton = { Button(onClick = { onSave(addr, name, current()); onDismiss() }, enabled = addr.isNotBlank()) { Text("Yadda saxla") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Bağla") } },
     )
 }
 

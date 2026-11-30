@@ -22,6 +22,7 @@ class AppContainer(app: Application) {
     val counts by lazy { CountRepository(db, products) }
     val print by lazy { PrintRepository(db) }
     val labels by lazy { az.sayim.barkod.export.LabelService(app) }
+    val btPrinter by lazy { az.sayim.barkod.printer.BluetoothPrinter(app) }
     val settings = SettingsRepository(app)
     val importer by lazy { ImportService(app, db) }
     val exporter by lazy { ExportService(app, db) }

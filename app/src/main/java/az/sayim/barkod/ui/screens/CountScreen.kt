@@ -133,6 +133,7 @@ import az.sayim.barkod.ui.theme.Warning
 import az.sayim.barkod.ui.theme.successColor
 import az.sayim.barkod.util.Fmt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
 private sealed interface CountDialog {
@@ -142,6 +143,7 @@ private sealed interface CountDialog {
     data object Complete : CountDialog
     data object ResetAll : CountDialog
     data object MoveToPrint : CountDialog
+    data class EditProduct(val product: ProductEntity) : CountDialog
     data class Qty(val item: CountItemEntity) : CountDialog
     data class Create(val barcode: String) : CountDialog
 }
@@ -170,6 +172,7 @@ fun CountScreen(sessionId: Long, onBack: () -> Unit, onResult: () -> Unit, onPri
     val (camGranted, requestCam) = rememberCameraPermission()
     val active = session?.status == SessionStatus.ACTIVE
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     // Saxlanmış ayara görə kamera vəziyyəti (ilk yükləmədə)
     LaunchedEffect(Unit) {
@@ -334,7 +337,10 @@ fun CountScreen(sessionId: Long, onBack: () -> Unit, onResult: () -> Unit, onPri
         CountDialog.ResetAll -> ConfirmDialog("Bütün sayları sıfırla", "Bu sayımdakı bütün məhsulların miqdarı 0 olacaq. Davam edilsin?",
             confirm = "Sıfırla", danger = true, onConfirm = { vm.resetAll() }, onDismiss = { dialog = null })
         is CountDialog.Qty -> QuantityDialog(d.item, onSet = { vm.setQty(d.item, it) }, onDelete = { vm.remove(d.item) },
-            onPrint = { vm.addToPrint(d.item) }, onDismiss = { dialog = null })
+            onPrint = { vm.addToPrint(d.item) },
+            onEdit = { scope.launch { vm.product(d.item.productId)?.let { dialog = CountDialog.EditProduct(it) } } },
+            onDismiss = { if (dialog is CountDialog.Qty) dialog = null })
+        is CountDialog.EditProduct -> ProductDialog(initial = d.product, onSave = { vm.saveProduct(it) }, onDismiss = { dialog = null })
         CountDialog.MoveToPrint -> MoveToPrintDialog(items.size, onConfirm = { q, r -> vm.moveToPrint(q, r); onPrint() }, onDismiss = { dialog = null })
         is CountDialog.Create -> ProductDialog(initial = null, presetBarcode = d.barcode, title = "Barkoddan məhsul yarat",
             lockBarcode = true, onSave = { vm.createProduct(it) }, onDismiss = { dialog = null })
@@ -596,7 +602,7 @@ private fun SearchProductDialog(search: suspend (String) -> List<ProductEntity>,
 }
 
 @Composable
-private fun QuantityDialog(item: CountItemEntity, onSet: (Double) -> Unit, onDelete: () -> Unit, onPrint: () -> Unit, onDismiss: () -> Unit) {
+private fun QuantityDialog(item: CountItemEntity, onSet: (Double) -> Unit, onDelete: () -> Unit, onPrint: () -> Unit, onEdit: () -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(Fmt.qty(item.quantity).replace(",", "")) }
     val fr = remember { FocusRequester() }
     AutoFocus(fr)
@@ -619,6 +625,9 @@ private fun QuantityDialog(item: CountItemEntity, onSet: (Double) -> Unit, onDel
                         Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error)
                         Text("Sil", color = MaterialTheme.colorScheme.error)
                     }
+                }
+                OutlinedButton(onClick = { onEdit() }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Edit, null); Text(" Məhsulu redaktə et (ad, barkod, qiymət)")
                 }
                 OutlinedButton(onClick = { onPrint(); onDismiss() }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Default.LocalOffer, null); Text(" Qiymət çapına əlavə et")

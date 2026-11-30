@@ -125,7 +125,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
             }
             Section("Haqqında") {
-                Text("Barkod Sayım 1.1.0", style = MaterialTheme.typography.titleSmall)
+                Text("Barkod Sayım 1.2.0", style = MaterialTheme.typography.titleSmall)
                 Text("Proqram 100% offline işləyir: internet icazəsi yoxdur, server, bulud, reklam və ya qeydiyyat yoxdur. " +
                         "Bütün məlumatlar yalnız bu cihazda saxlanılır. Barkod tanıma modeli proqramın daxilindədir.",
                     style = MaterialTheme.typography.bodySmall)

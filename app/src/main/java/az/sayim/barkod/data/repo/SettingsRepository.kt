@@ -31,7 +31,19 @@ data class AppSettings(
     val cameraOnStart: Boolean = true,
     val labelSize: String = "T58x40",
     val labelShowCode: Boolean = true,
-)
+    val printerAddress: String = "",
+    val printerName: String = "",
+    val printerProtocol: String = "TSPL",
+    val printerGapMm: Float = 2f,
+    val printerEscWidth: Int = 384,
+    val printerDensity: Int = 8,
+    val printerInvert: Boolean = false,
+) {
+    fun printerConfig() = az.sayim.barkod.printer.PrinterConfig(
+        protocol = runCatching { az.sayim.barkod.printer.PrinterProtocol.valueOf(printerProtocol) }.getOrDefault(az.sayim.barkod.printer.PrinterProtocol.TSPL),
+        gapMm = printerGapMm, escPosWidthDots = printerEscWidth, density = printerDensity, invert = printerInvert,
+    )
+}
 
 class SettingsRepository(private val context: Context) {
     private object K {
@@ -47,6 +59,13 @@ class SettingsRepository(private val context: Context) {
         val camStart = booleanPreferencesKey("cam_start")
         val labelSize = stringPreferencesKey("label_size")
         val labelCode = booleanPreferencesKey("label_code")
+        val pAddr = stringPreferencesKey("p_addr")
+        val pName = stringPreferencesKey("p_name")
+        val pProto = stringPreferencesKey("p_proto")
+        val pGap = androidx.datastore.preferences.core.floatPreferencesKey("p_gap")
+        val pEsc = intPreferencesKey("p_esc")
+        val pDens = intPreferencesKey("p_dens")
+        val pInv = booleanPreferencesKey("p_inv")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -64,6 +83,13 @@ class SettingsRepository(private val context: Context) {
             cameraOnStart = p[K.camStart] ?: d.cameraOnStart,
             labelSize = p[K.labelSize] ?: d.labelSize,
             labelShowCode = p[K.labelCode] ?: d.labelShowCode,
+            printerAddress = p[K.pAddr] ?: d.printerAddress,
+            printerName = p[K.pName] ?: d.printerName,
+            printerProtocol = p[K.pProto] ?: d.printerProtocol,
+            printerGapMm = p[K.pGap] ?: d.printerGapMm,
+            printerEscWidth = p[K.pEsc] ?: d.printerEscWidth,
+            printerDensity = p[K.pDens] ?: d.printerDensity,
+            printerInvert = p[K.pInv] ?: d.printerInvert,
         )
     }
 
@@ -82,4 +108,13 @@ class SettingsRepository(private val context: Context) {
     suspend fun setCameraOnStart(v: Boolean) = set(K.camStart, v)
     suspend fun setLabelSize(v: String) = set(K.labelSize, v)
     suspend fun setLabelShowCode(v: Boolean) = set(K.labelCode, v)
+    suspend fun setPrinter(address: String, name: String) {
+        context.dataStore.edit { it[K.pAddr] = address; it[K.pName] = name }
+    }
+    suspend fun setPrinterConfig(c: az.sayim.barkod.printer.PrinterConfig) {
+        context.dataStore.edit {
+            it[K.pProto] = c.protocol.name; it[K.pGap] = c.gapMm; it[K.pEsc] = c.escPosWidthDots
+            it[K.pDens] = c.density; it[K.pInv] = c.invert
+        }
+    }
 }

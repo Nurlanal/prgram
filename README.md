@@ -3,14 +3,14 @@
 Mağaza, anbar və marketlərdə məhsul sayımı üçün **100% internetsiz** işləyən Android proqramı.
 Kotlin + Jetpack Compose (Material 3) + Room + MVVM. Android 8.0 (API 26) və yuxarı.
 
-- Hazır APK: [`apk/BarkodSayim-1.1.0-debug.apk`](apk/BarkodSayim-1.1.0-debug.apk)
+- Hazır APK: [`apk/BarkodSayim-1.2.0-debug.apk`](apk/BarkodSayim-1.2.0-debug.apk)
 - Test üçün nümunə Excel: [`sample/numune_mehsullar.xlsx`](sample/numune_mehsullar.xlsx)
 
 ---
 
 ## 1. Telefona quraşdırma
 
-1. `BarkodSayim-1.1.0-debug.apk` faylını telefona köçürün (USB kabel, Telegram, WhatsApp "Saxlanılanlar" və s.).
+1. `BarkodSayim-1.2.0-debug.apk` faylını telefona köçürün (USB kabel, Telegram, WhatsApp "Saxlanılanlar" və s.).
 2. Fayla toxunun. Telefon "Naməlum mənbələrdən quraşdırma" icazəsi istəsə, açın
    (*Ayarlar → Təhlükəsizlik → Naməlum proqramları quraşdır*).
 3. **Quraşdır** düyməsini basın. Proqram "Barkod Sayım" adı ilə görünəcək.
@@ -98,8 +98,25 @@ Excel faylındakı sütunlar: *Məhsul adı, Barkod, Məhsul kodu, Sistem üzrə
 2. Əsas ekranda **Qiymət çapı** bölməsi açılır: hər məhsulun adı, qiyməti, barkod şəkli və etiket sayı (− / +).
    Məhsula toxunub qiyməti dəyişə bilərsiniz (istəsəniz bazada da yenilənir). + ilə bazadan məhsul əlavə etmək olar.
 3. Etiket ölçüsünü seçin: termal printer üçün 58×40, 40×30, 58×30 mm və ya A4 vərəqdə 24 / 40 etiket.
-4. **Çap et** — Android çap xidməti açılır (USB/Wi-Fi/Bluetooth printer plagini və ya "PDF kimi saxla").
-   **PDF** — etiket faylını paylaşmaq üçün.
+4. **Printerə göndər** — etiketlər Bluetooth termal printerə birbaşa göndərilir (aşağıya bax).
+   **Android çap** — sistem çap xidməti (printer plagini və ya "PDF kimi saxla"). **PDF** — faylı paylaşmaq üçün.
+5. Məhsula toxunaraq **adını, barkodunu (kamera ilə də), kodunu, qiymətini və etiket sayını** dəyişə bilərsiniz.
+   "Dəyişiklikləri məhsul bazasında da saxla" seçili olduqda məhsul bazası və açıq sayımlar da yenilənir.
+   Sayım ekranında da: rəqəmə toxunun → **Məhsulu redaktə et**.
+
+### Bluetooth termal printer
+
+1. Printeri yandırın və telefonun **Bluetooth ayarlarında** cütləşdirin (PIN adətən `0000` və ya `1234`).
+2. **Qiymət çapı** → **Printer: Ayarla** → siyahıdan printeri seçin (Android 12+ "Yaxındakı cihazlar" icazəsi istəyir).
+3. **Printer dilini** seçin:
+   - **TSPL** — etiket printerləri (Xprinter XP-365B/420B/236B, HPRT, Gprinter, iDPRT və s.). Etiketlər arası boşluğu (adətən 2 mm) və qaralığı ayarlayın;
+   - **ESC/POS** — çek printerləri (58 mm → 384 nöqtə, 80 mm → 576 nöqtə);
+   - **ZPL** — Zebra printerləri.
+4. Etiket ölçüsünü printerdəki etiketə uyğun seçin (məs. 58×40 mm) və **Test çapı** edin.
+   Etiket tam qara çıxarsa — "Rəngləri tərs çevir"i seçin; etiketlər sürüşürsə — boşluq (gap) dəyərini düzəldin.
+5. **Yadda saxla** → **Printerə göndər**. Hər məhsul seçilən sayda etiketlə çap olunur.
+
+Çap internet tələb etmir — telefon printerə birbaşa Bluetooth ilə qoşulur.
 
 Hər etiketdə: məhsulun adı, iri şriftlə qiymət (₼), barkod şəkli və rəqəmləri, istəyə görə məhsul kodu.
 

@@ -53,6 +53,7 @@ class ProductRepository(private val db: AppDatabase) {
             } else {
                 dao.update(clean)
                 db.countDao().refreshSnapshot(clean.id, clean.barcode, clean.name, clean.code, clean.price)
+                db.printDao().refreshFromProduct(clean.id, clean.barcode, clean.name, clean.code, clean.price)
                 SaveResult.Ok(clean.id)
             }
         }

@@ -240,4 +240,11 @@ interface PrintDao {
 
     @Query("DELETE FROM print_items")
     suspend fun clear()
+
+    @Query("UPDATE print_items SET barcode = :barcode, name = :name, code = :code, price = :price WHERE id = :id")
+    suspend fun updateFields(id: Long, barcode: String?, name: String, code: String, price: Double)
+
+    /** Məhsul redaktə olunanda çap siyahısındakı surət də yenilənir. */
+    @Query("UPDATE print_items SET barcode = :barcode, name = :name, code = :code, price = :price WHERE productId = :productId")
+    suspend fun refreshFromProduct(productId: Long, barcode: String?, name: String, code: String, price: Double)
 }

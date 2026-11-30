@@ -71,7 +71,7 @@ class LabelService(private val context: Context) {
         file
     }
 
-    private fun drawLabel(cv: Canvas, r: RectF, item: PrintItemEntity, showCode: Boolean, border: Boolean) {
+    internal fun drawLabel(cv: Canvas, r: RectF, item: PrintItemEntity, showCode: Boolean, border: Boolean, pixelSnap: Boolean = false) {
         val pad = r.height() * 0.06f
         if (border) cv.drawRect(r, Paint().apply { style = Paint.Style.STROKE; color = Color.LTGRAY; strokeWidth = 0.5f })
         val inner = RectF(r.left + pad, r.top + pad, r.right - pad, r.bottom - pad)
@@ -92,9 +92,11 @@ class LabelService(private val context: Context) {
             cv.drawText(item.barcode!!, inner.centerX(), bottom - digitsP.descent(), digitsP)
             bottom -= digitsP.textSize + 1f
             val barH = h * 0.24f
-            val bw = inner.width() * 0.92f
-            val m = bw / bars.size
-            val x0 = inner.centerX() - bw / 2
+            // termal printerdə hər modul tam nöqtə olmalıdır, əks halda zolaqlar bulanıq çıxır
+            val m = if (pixelSnap) Math.floor((inner.width() * 0.92f / bars.size).toDouble()).toFloat().coerceAtLeast(1f)
+                else inner.width() * 0.92f / bars.size
+            val bw = m * bars.size
+            val x0 = if (pixelSnap) Math.round(inner.centerX() - bw / 2).toFloat() else inner.centerX() - bw / 2
             val black = Paint().apply { color = Color.BLACK }
             var i = 0
             while (i < bars.size) {
@@ -119,6 +121,20 @@ class LabelService(private val context: Context) {
             cv.drawText(TextUtils.ellipsize(item.code, codeP, inner.width() * 0.26f, TextUtils.TruncateAt.END).toString(),
                 inner.right, baseline, codeP)
         }
+    }
+
+    /**
+     * Etiketi termal printer üçün şəkil kimi çəkir. [widthDots] — printerin nöqtə eni
+     * (203 dpi printerdə 1 mm = 8 nöqtə). Hündürlük etiketin nisbətinə görə hesablanır.
+     */
+    fun renderBitmap(item: PrintItemEntity, size: LabelSize, showCode: Boolean, widthDots: Int): android.graphics.Bitmap {
+        val w = (widthDots / 8) * 8
+        val h = (w * size.hMm / size.wMm).toInt()
+        val bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = Canvas(bmp)
+        cv.drawColor(Color.WHITE)
+        drawLabel(cv, RectF(0f, 0f, w.toFloat(), h.toFloat()), item, showCode, false, pixelSnap = true)
+        return bmp
     }
 
     /** Android çap xidməti (USB/Wi-Fi/Bluetooth printer plaginləri və ya "PDF kimi saxla"). İnternet tələb etmir. */
