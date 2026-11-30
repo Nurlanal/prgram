@@ -1,0 +1,3 @@
+-dontwarn jxl.**
+-dontwarn java.awt.**
+-keep class jxl.** { *; }
