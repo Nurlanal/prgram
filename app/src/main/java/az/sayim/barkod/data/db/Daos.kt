@@ -208,3 +208,36 @@ interface EventDao {
     @Query("DELETE FROM scan_events WHERE id = :id")
     suspend fun delete(id: Long)
 }
+
+@Dao
+interface PrintDao {
+    @Query("SELECT * FROM print_items ORDER BY addedAt DESC, id DESC")
+    fun observeAll(): Flow<List<PrintItemEntity>>
+
+    @Query("SELECT * FROM print_items ORDER BY addedAt DESC, id DESC")
+    suspend fun all(): List<PrintItemEntity>
+
+    @Query("SELECT COUNT(*) FROM print_items")
+    fun observeCount(): Flow<Int>
+
+    @Query(
+        """UPDATE print_items SET copies = copies + :copies, barcode = :barcode, name = :name, code = :code,
+           price = :price, addedAt = :now WHERE productId = :productId"""
+    )
+    suspend fun addCopies(productId: Long, barcode: String?, name: String, code: String, price: Double, copies: Int, now: Long): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(item: PrintItemEntity): Long
+
+    @Query("UPDATE print_items SET copies = :copies WHERE id = :id")
+    suspend fun setCopies(id: Long, copies: Int)
+
+    @Query("UPDATE print_items SET price = :price WHERE id = :id")
+    suspend fun setPrice(id: Long, price: Double)
+
+    @Query("DELETE FROM print_items WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM print_items")
+    suspend fun clear()
+}

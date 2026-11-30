@@ -9,6 +9,7 @@ import androidx.navigation.navArgument
 import az.sayim.barkod.ui.screens.CountScreen
 import az.sayim.barkod.ui.screens.HomeScreen
 import az.sayim.barkod.ui.screens.ImportScreen
+import az.sayim.barkod.ui.screens.PrintScreen
 import az.sayim.barkod.ui.screens.ProductsScreen
 import az.sayim.barkod.ui.screens.SessionListMode
 import az.sayim.barkod.ui.screens.SessionResultScreen
@@ -23,6 +24,7 @@ object Routes {
     const val HISTORY = "history"
     const val EXPORT = "export"
     const val SETTINGS = "settings"
+    const val PRINT = "print"
     fun count(id: Long) = "count/$id"
     fun result(id: Long) = "result/$id"
 }
@@ -48,9 +50,10 @@ fun AppRoot() {
                 onOpenCount = { nav.navigate(Routes.count(it)) }, onOpenResult = { nav.navigate(Routes.result(it)) })
         }
         composable(Routes.SETTINGS) { SettingsScreen(onBack = back) }
+        composable(Routes.PRINT) { PrintScreen(onBack = back) }
         composable("count/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
             val id = e.arguments!!.getLong("id")
-            CountScreen(id, onBack = back, onResult = { nav.navigate(Routes.result(id)) })
+            CountScreen(id, onBack = back, onResult = { nav.navigate(Routes.result(id)) }, onPrint = { nav.navigate(Routes.PRINT) })
         }
         composable("result/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
             val id = e.arguments!!.getLong("id")

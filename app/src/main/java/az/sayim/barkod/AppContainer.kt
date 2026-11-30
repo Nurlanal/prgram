@@ -4,6 +4,7 @@ import android.app.Application
 import az.sayim.barkod.backup.BackupManager
 import az.sayim.barkod.data.db.AppDatabase
 import az.sayim.barkod.data.repo.CountRepository
+import az.sayim.barkod.data.repo.PrintRepository
 import az.sayim.barkod.data.repo.ProductRepository
 import az.sayim.barkod.data.repo.SettingsRepository
 import az.sayim.barkod.export.ExportService
@@ -19,6 +20,8 @@ class AppContainer(app: Application) {
     val db: AppDatabase by lazy { AppDatabase.build(app) }
     val products by lazy { ProductRepository(db) }
     val counts by lazy { CountRepository(db, products) }
+    val print by lazy { PrintRepository(db) }
+    val labels by lazy { az.sayim.barkod.export.LabelService(app) }
     val settings = SettingsRepository(app)
     val importer by lazy { ImportService(app, db) }
     val exporter by lazy { ExportService(app, db) }

@@ -3,14 +3,14 @@
 Mağaza, anbar və marketlərdə məhsul sayımı üçün **100% internetsiz** işləyən Android proqramı.
 Kotlin + Jetpack Compose (Material 3) + Room + MVVM. Android 8.0 (API 26) və yuxarı.
 
-- Hazır APK: [`apk/BarkodSayim-1.0.0-debug.apk`](apk/BarkodSayim-1.0.0-debug.apk)
+- Hazır APK: [`apk/BarkodSayim-1.1.0-debug.apk`](apk/BarkodSayim-1.1.0-debug.apk)
 - Test üçün nümunə Excel: [`sample/numune_mehsullar.xlsx`](sample/numune_mehsullar.xlsx)
 
 ---
 
 ## 1. Telefona quraşdırma
 
-1. `BarkodSayim-1.0.0-debug.apk` faylını telefona köçürün (USB kabel, Telegram, WhatsApp "Saxlanılanlar" və s.).
+1. `BarkodSayim-1.1.0-debug.apk` faylını telefona köçürün (USB kabel, Telegram, WhatsApp "Saxlanılanlar" və s.).
 2. Fayla toxunun. Telefon "Naməlum mənbələrdən quraşdırma" icazəsi istəsə, açın
    (*Ayarlar → Təhlükəsizlik → Naməlum proqramları quraşdır*).
 3. **Quraşdır** düyməsini basın. Proqram "Barkod Sayım" adı ilə görünəcək.
@@ -89,7 +89,21 @@ Excel faylındakı sütunlar: *Məhsul adı, Barkod, Məhsul kodu, Sistem üzrə
 
 > "Sistem üzrə miqdar" import faylında həmin sütun olduqda doldurulur; "Fərq" = faktiki − sistem.
 
-## 6. Ayarlar
+## 6. Qiymət çapı (etiketlər)
+
+1. Sayım ekranında ⋮ → **Qiymət çapına köçür**. Seçimlər:
+   - **Hər məhsula 1 etiket** və ya **Sayılan miqdar qədər etiket**;
+   - **Köçürdükdən sonra bu sayımdan çıxar** (məhsullar sayım siyahısından çıxarılıb çap bölməsinə keçir).
+   Tək məhsul üçün: siyahıda rəqəmə toxunun → **Qiymət çapına əlavə et**.
+2. Əsas ekranda **Qiymət çapı** bölməsi açılır: hər məhsulun adı, qiyməti, barkod şəkli və etiket sayı (− / +).
+   Məhsula toxunub qiyməti dəyişə bilərsiniz (istəsəniz bazada da yenilənir). + ilə bazadan məhsul əlavə etmək olar.
+3. Etiket ölçüsünü seçin: termal printer üçün 58×40, 40×30, 58×30 mm və ya A4 vərəqdə 24 / 40 etiket.
+4. **Çap et** — Android çap xidməti açılır (USB/Wi-Fi/Bluetooth printer plagini və ya "PDF kimi saxla").
+   **PDF** — etiket faylını paylaşmaq üçün.
+
+Hər etiketdə: məhsulun adı, iri şriftlə qiymət (₼), barkod şəkli və rəqəmləri, istəyə görə məhsul kodu.
+
+## 7. Ayarlar
 
 - Tema: Sistem / Açıq / Qaranlıq; sayım zamanı ekranın sönməməsi.
 - Səs və vibrasiya; kameranın avtomatik açılması.
@@ -100,7 +114,7 @@ Excel faylındakı sütunlar: *Məhsul adı, Barkod, Məhsul kodu, Sistem üzrə
 - **Backup** — bütün məhsul və sayımları bir `.db` faylına yazır. **Bərpa et** — həmin fayldan bərpa edir
   (proqram yenidən başladılır).
 
-## 7. Scanner qeydləri
+## 8. Scanner qeydləri
 
 - Scanner klaviatura rejimində olmalı və barkoddan sonra **Enter** (CR) göndərməlidir (əksər scanner-lərdə standartdır).
 - Klaviatura dili/registri: scanner-in "US keyboard" rejimi tövsiyə olunur.

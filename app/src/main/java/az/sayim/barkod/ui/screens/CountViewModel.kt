@@ -118,6 +118,18 @@ class CountViewModel(private val c: AppContainer, val sessionId: Long) : ViewMod
     fun complete() = viewModelScope.launch { repo.complete(sessionId); msg("Sayım tamamlandı") }
     fun rename(n: String) = viewModelScope.launch { if (n.isNotBlank()) repo.rename(sessionId, n) }
 
+    /** Sayımdakı məhsulları "Qiymət çapı" bölməsinə köçürür. */
+    fun moveToPrint(byQuantity: Boolean, remove: Boolean) = viewModelScope.launch {
+        val n = c.print.moveFromCount(sessionId, byQuantity, remove)
+        if (remove) _last.value = null
+        msg(if (n == 0) "Köçürüləcək məhsul yoxdur" else "$n məhsul qiymət çapına köçürüldü")
+    }
+
+    fun addToPrint(item: CountItemEntity) = viewModelScope.launch {
+        val p = c.products.get(item.productId)
+        if (p != null) { c.print.addProduct(p); msg("Qiymət çapına əlavə edildi: ${p.name}") }
+    }
+
     suspend fun search(q: String) = c.products.search(q, 80)
 
     /** Tapılmayan barkoddan yeni məhsul yaradılır və həmin barkodun skanları məhsula köçürülür. */

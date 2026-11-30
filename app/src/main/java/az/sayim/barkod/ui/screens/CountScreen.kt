@@ -44,7 +44,9 @@ import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Remove
@@ -139,12 +141,13 @@ private sealed interface CountDialog {
     data object Rename : CountDialog
     data object Complete : CountDialog
     data object ResetAll : CountDialog
+    data object MoveToPrint : CountDialog
     data class Qty(val item: CountItemEntity) : CountDialog
     data class Create(val barcode: String) : CountDialog
 }
 
 @Composable
-fun CountScreen(sessionId: Long, onBack: () -> Unit, onResult: () -> Unit) {
+fun CountScreen(sessionId: Long, onBack: () -> Unit, onResult: () -> Unit, onPrint: () -> Unit = {}) {
     val container = appContainer()
     val vm = appViewModel(key = "count_$sessionId") { CountViewModel(it, sessionId) }
     val settings by container.settings.settings.collectAsStateWithLifecycle(AppSettings())
@@ -240,6 +243,8 @@ fun CountScreen(sessionId: Long, onBack: () -> Unit, onResult: () -> Unit) {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "Menyu") }
                         DropdownMenu(menu, { menu = false }) {
                             DropdownMenuItem({ Text("Adı dəyiş") }, { menu = false; dialog = CountDialog.Rename }, leadingIcon = { Icon(Icons.Default.Edit, null) })
+                            DropdownMenuItem({ Text("Qiymət çapına köçür") }, { menu = false; dialog = CountDialog.MoveToPrint }, leadingIcon = { Icon(Icons.Default.LocalOffer, null) })
+                            DropdownMenuItem({ Text("Qiymət çapı bölməsi") }, { menu = false; onPrint() }, leadingIcon = { Icon(Icons.Default.Print, null) })
                             DropdownMenuItem({ Text("Nəticə və ixrac") }, { menu = false; onResult() }, leadingIcon = { Icon(Icons.Default.FileDownload, null) })
                             DropdownMenuItem({ Text("Bütün sayları sıfırla") }, { menu = false; dialog = CountDialog.ResetAll }, leadingIcon = { Icon(Icons.Default.RestartAlt, null) })
                             if (session?.status != SessionStatus.COMPLETED)
@@ -328,7 +333,9 @@ fun CountScreen(sessionId: Long, onBack: () -> Unit, onResult: () -> Unit) {
             confirm = "Tamamla", onConfirm = { vm.complete(); onResult() }, onDismiss = { dialog = null })
         CountDialog.ResetAll -> ConfirmDialog("Bütün sayları sıfırla", "Bu sayımdakı bütün məhsulların miqdarı 0 olacaq. Davam edilsin?",
             confirm = "Sıfırla", danger = true, onConfirm = { vm.resetAll() }, onDismiss = { dialog = null })
-        is CountDialog.Qty -> QuantityDialog(d.item, onSet = { vm.setQty(d.item, it) }, onDelete = { vm.remove(d.item) }, onDismiss = { dialog = null })
+        is CountDialog.Qty -> QuantityDialog(d.item, onSet = { vm.setQty(d.item, it) }, onDelete = { vm.remove(d.item) },
+            onPrint = { vm.addToPrint(d.item) }, onDismiss = { dialog = null })
+        CountDialog.MoveToPrint -> MoveToPrintDialog(items.size, onConfirm = { q, r -> vm.moveToPrint(q, r); onPrint() }, onDismiss = { dialog = null })
         is CountDialog.Create -> ProductDialog(initial = null, presetBarcode = d.barcode, title = "Barkoddan məhsul yarat",
             lockBarcode = true, onSave = { vm.createProduct(it) }, onDismiss = { dialog = null })
         null -> {}
@@ -589,7 +596,7 @@ private fun SearchProductDialog(search: suspend (String) -> List<ProductEntity>,
 }
 
 @Composable
-private fun QuantityDialog(item: CountItemEntity, onSet: (Double) -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
+private fun QuantityDialog(item: CountItemEntity, onSet: (Double) -> Unit, onDelete: () -> Unit, onPrint: () -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(Fmt.qty(item.quantity).replace(",", "")) }
     val fr = remember { FocusRequester() }
     AutoFocus(fr)
@@ -613,6 +620,9 @@ private fun QuantityDialog(item: CountItemEntity, onSet: (Double) -> Unit, onDel
                         Text("Sil", color = MaterialTheme.colorScheme.error)
                     }
                 }
+                OutlinedButton(onClick = { onPrint(); onDismiss() }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.LocalOffer, null); Text(" Qiymət çapına əlavə et")
+                }
             }
         },
         confirmButton = { Button(onClick = { save() }) { Text("Yadda saxla") } },
@@ -620,3 +630,31 @@ private fun QuantityDialog(item: CountItemEntity, onSet: (Double) -> Unit, onDel
     )
 }
 
+
+@Composable
+private fun MoveToPrintDialog(count: Int, onConfirm: (byQuantity: Boolean, remove: Boolean) -> Unit, onDismiss: () -> Unit) {
+    var byQty by remember { mutableStateOf(false) }
+    var remove by remember { mutableStateOf(true) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Default.LocalOffer, null) },
+        title = { Text("Qiymət çapına köçür") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Siyahıdakı $count məhsul \"Qiymət çapı\" bölməsinə köçürüləcək.")
+                Text("Etiket sayı:", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                Row(Modifier.fillMaxWidth().clickable { byQty = false }, verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.RadioButton(!byQty, { byQty = false }); Text("Hər məhsula 1 etiket")
+                }
+                Row(Modifier.fillMaxWidth().clickable { byQty = true }, verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.RadioButton(byQty, { byQty = true }); Text("Sayılan miqdar qədər etiket")
+                }
+                Row(Modifier.fillMaxWidth().clickable { remove = !remove }, verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(remove, { remove = it }); Text("Köçürdükdən sonra bu sayımdan çıxar")
+                }
+            }
+        },
+        confirmButton = { Button(onClick = { onConfirm(byQty, remove); onDismiss() }, enabled = count > 0) { Text("Köçür") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Ləğv et") } },
+    )
+}

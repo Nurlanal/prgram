@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.automirrored.filled.ListAlt
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QrCodeScanner
@@ -73,6 +74,7 @@ import kotlinx.coroutines.withContext
 
 class HomeViewModel(private val c: AppContainer) : ViewModel() {
     val productCount = c.products.count.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+    val printCount = c.print.count.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
     val openSession = c.counts.latestOpen().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun defaultName() = c.counts.defaultSessionName()
     suspend fun create(name: String): Long = c.counts.createSession(name)
@@ -85,6 +87,7 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
     val vm = appViewModel { HomeViewModel(it) }
     val productCount by vm.productCount.collectAsStateWithLifecycle()
     val open by vm.openSession.collectAsStateWithLifecycle()
+    val printCount by vm.printCount.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var askNew by remember { mutableStateOf(false) }
     var askChoice by remember { mutableStateOf(false) }
@@ -97,6 +100,7 @@ fun HomeScreen(onNavigate: (String) -> Unit) {
         Tile("Sayımlar", Icons.AutoMirrored.Filled.ListAlt, Routes.SESSIONS, "Bütün sessiyalar"),
         Tile("Sayım tarixçəsi", Icons.Default.History, Routes.HISTORY, "Tamamlanmış sayımlar"),
         Tile("Excel export", Icons.Default.FileDownload, Routes.EXPORT, "Excel / CSV / PDF"),
+        Tile("Qiymət çapı", Icons.Default.LocalOffer, Routes.PRINT, if (printCount > 0) "$printCount məhsul gözləyir" else "Qiymət etiketləri"),
         Tile("Ayarlar", Icons.Default.Settings, Routes.SETTINGS, "Səs, scanner, backup"),
     )
 

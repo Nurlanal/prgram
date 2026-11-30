@@ -29,6 +29,8 @@ data class AppSettings(
     val broadcastExtra: String = "",
     val keepScreenOn: Boolean = true,
     val cameraOnStart: Boolean = true,
+    val labelSize: String = "T58x40",
+    val labelShowCode: Boolean = true,
 )
 
 class SettingsRepository(private val context: Context) {
@@ -43,6 +45,8 @@ class SettingsRepository(private val context: Context) {
         val bExtra = stringPreferencesKey("b_extra")
         val keepOn = booleanPreferencesKey("keep_on")
         val camStart = booleanPreferencesKey("cam_start")
+        val labelSize = stringPreferencesKey("label_size")
+        val labelCode = booleanPreferencesKey("label_code")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -58,6 +62,8 @@ class SettingsRepository(private val context: Context) {
             broadcastExtra = p[K.bExtra] ?: d.broadcastExtra,
             keepScreenOn = p[K.keepOn] ?: d.keepScreenOn,
             cameraOnStart = p[K.camStart] ?: d.cameraOnStart,
+            labelSize = p[K.labelSize] ?: d.labelSize,
+            labelShowCode = p[K.labelCode] ?: d.labelShowCode,
         )
     }
 
@@ -74,4 +80,6 @@ class SettingsRepository(private val context: Context) {
     }
     suspend fun setKeepScreenOn(v: Boolean) = set(K.keepOn, v)
     suspend fun setCameraOnStart(v: Boolean) = set(K.camStart, v)
+    suspend fun setLabelSize(v: String) = set(K.labelSize, v)
+    suspend fun setLabelShowCode(v: Boolean) = set(K.labelCode, v)
 }

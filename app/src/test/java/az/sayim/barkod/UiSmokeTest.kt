@@ -59,7 +59,7 @@ class UiSmokeTest {
         pump()
         waitText("SAYIMA BAŞLA")
         for ((tile, title) in listOf("Məhsullar" to "məhsul bazada", "Excel import" to "Fayl seç", "Sayımlar" to "Bütün sayım sessiyaları",
-            "Sayım tarixçəsi" to "Tamamlanmış sayım yoxdur", "Excel export" to "İxrac üçün sayım seçin", "Ayarlar" to "Ehtiyat nüsxə")) {
+            "Sayım tarixçəsi" to "Tamamlanmış sayım yoxdur", "Excel export" to "İxrac üçün sayım seçin", "Qiymət çapı" to "Çap siyahısı boşdur", "Ayarlar" to "Ehtiyat nüsxə")) {
             rule.onNode(androidx.compose.ui.test.hasScrollAction()).performScrollToNode(hasText(tile))
             pump(300)
             rule.onAllNodesWithText(tile)[0].performClick()

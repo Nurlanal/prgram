@@ -146,3 +146,16 @@ data class ExportRow(
     val quantity: Double,
     val price: Double,
 )
+
+/** Qiymət etiketi çapı üçün məhsul siyahısı (sayımdan köçürülür və ya əl ilə əlavə olunur). */
+@Entity(tableName = "print_items", indices = [Index(value = ["productId"], unique = true)])
+data class PrintItemEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val productId: Long,
+    val barcode: String?,
+    val name: String,
+    val code: String,
+    val price: Double,
+    val copies: Int,
+    val addedAt: Long = System.currentTimeMillis(),
+)
