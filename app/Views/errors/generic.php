@@ -1,0 +1,3 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Error <?= (int) $code ?></title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f6f6f7;color:#111}.b{background:#fff;padding:40px;border-radius:28px;max-width:440px;box-shadow:0 10px 40px rgba(0,0,0,.08);text-align:center}h1{margin:0 0 8px;font-size:48px}p{color:#666}a{color:#111}</style></head>
+<body><div class="b"><h1><?= (int) $code ?></h1><p><?= e($message ?: 'The request could not be completed.') ?></p><p><a href="<?= e(url('/')) ?>">← Home</a></p></div></body></html>

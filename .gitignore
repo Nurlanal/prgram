@@ -1,0 +1,13 @@
+/app/config/config.php
+/storage/installed.lock
+/storage/backups/*
+!/storage/backups/.gitkeep
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/cache/*
+!/storage/cache/.gitkeep
+/uploads/*
+!/uploads/.htaccess
+!/uploads/index.html
+/storage/sessions/*
+!/storage/sessions/.gitkeep

@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Server error</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f6f6f7;color:#111}.b{background:#fff;padding:40px;border-radius:28px;max-width:440px;box-shadow:0 10px 40px rgba(0,0,0,.08);text-align:center}h1{margin:0 0 8px}p{color:#666}code{background:#f1f1f1;padding:2px 6px;border-radius:6px}a{color:#111}</style></head>
+<body><div class="b"><h1>Something went wrong</h1><p>An unexpected error occurred. Please try again in a moment.</p>
+<?php if (!empty($message)): ?><p><code><?= htmlspecialchars((string) $message, ENT_QUOTES, 'UTF-8') ?></code></p><?php endif; ?>
+<p><small>Reference: <?= htmlspecialchars((string) $ref, ENT_QUOTES, 'UTF-8') ?></small></p><p><a href="javascript:history.back()">← Go back</a></p></div></body></html>

@@ -1,0 +1,44 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#ffe9e4 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#e7eeff 0,transparent 55%),#f6f6f8;color:#111;-webkit-font-smoothing:antialiased}
+.wiz{max-width:680px;margin:0 auto;padding:32px 16px 48px}
+.wiz-brand{font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.wiz-brand small{font-weight:500;color:#888;font-size:13px}
+.logo-dot{width:28px;height:28px;border-radius:50%;background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#007aff,#af52de,#ff3b30);box-shadow:inset 0 0 0 5px #fff,0 0 0 1px #eee}
+.wiz-steps{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 18px;overflow-x:auto}
+.wiz-steps li{flex:1;min-width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#999}
+.wiz-steps span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid #e5e5e5;font-weight:700}
+.wiz-steps li.current{color:#111}.wiz-steps li.current span{background:#111;color:#fff;border-color:#111}
+.wiz-steps li.done span{background:#34c759;color:#fff;border-color:#34c759}
+.wiz-steps em{font-style:normal}
+.wiz-card{background:#fff;border-radius:28px;padding:32px;box-shadow:0 20px 60px rgba(17,17,17,.08)}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:#666;margin:0 0 22px;line-height:1.5}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 16px}
+label small{display:block;font-weight:400;color:#888;margin-top:6px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;padding:12px 14px;border:1px solid #e3e3e6;border-radius:14px;background:#fafafa;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#111;background:#fff;box-shadow:0 0 0 4px rgba(17,17,17,.06)}
+label.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:#444}
+label.check input{width:auto;margin-top:3px}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}.wiz-card{padding:22px;border-radius:22px}}
+.pass{display:flex;gap:8px;align-items:center}.pass input{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:#111;color:#fff;padding:13px 22px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .15s,opacity .2s}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-ghost{background:#f1f1f3;color:#111}
+.btn-mini{border:0;background:#f1f1f3;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;cursor:pointer;margin-top:6px}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+.actions .btn:only-child{margin-left:auto}
+.alert{padding:14px 16px;border-radius:16px;margin-bottom:18px;font-size:14px}
+.alert p{margin:4px 0}.alert-error{background:#fff1f0;color:#b42318;border:1px solid #fecdca}
+.note{background:#f6f6f8;border-radius:16px;padding:14px 16px;font-size:14px;color:#444;line-height:1.5;margin-top:16px}
+.checklist{padding-left:20px;line-height:1.9;color:#333}
+.checks{width:100%;border-collapse:collapse;font-size:14px}
+.checks td{padding:10px 8px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+.checks .state{width:28px;font-weight:800;text-align:center}
+.checks .ok .state{color:#16a34a}.checks .fail .state{color:#dc2626}.checks .warn .state{color:#d97706}
+.checks .fail td{background:#fff7f7}
+.checks small{color:#999;font-weight:400}
+.checks .info{color:#777;text-align:right;word-break:break-all}
+.ok-line{color:#16a34a;font-weight:600;font-size:14px;margin:-2px 0 18px}
+.log{list-style:none;padding:0;line-height:2}.log .ok{color:#15803d}.log .fail{color:#b42318}
+.wiz-foot{text-align:center;color:#aaa;font-size:12px;margin-top:22px}
