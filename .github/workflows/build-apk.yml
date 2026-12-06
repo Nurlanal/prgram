@@ -1,0 +1,61 @@
+name: Build Release APK
+
+on:
+  push:
+    branches: [neon-tetris]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Unit testlər + Release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleRelease --stacktrace 2>&1 | tee build.log
+          exit ${PIPESTATUS[0]}
+
+      - name: INTERNET icazəsinin olmadığını yoxla
+        run: |
+          MERGED=$(find app/build/intermediates -name AndroidManifest.xml -path "*release*" | head -1)
+          echo "Manifest: $MERGED"
+          if grep -q "android.permission.INTERNET" "$MERGED"; then
+            echo "XƏTA: INTERNET icazəsi tapıldı"; exit 1
+          fi
+          echo "OK: INTERNET icazəsi yoxdur"
+
+      - name: APK-nı yüklə (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeonTetris-release-apk
+          path: app/build/outputs/apk/release/*.apk
+
+      - name: Nəticəni neon-tetris-apk budağına yaz
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          cp app/build/outputs/apk/release/*.apk /tmp/out/ 2>/dev/null || true
+          tail -n 300 build.log > /tmp/out/build.log 2>/dev/null || true
+          find app/build/test-results -name "*.xml" -exec cp {} /tmp/out/ \; 2>/dev/null || true
+          echo "${{ job.status }}" > /tmp/out/STATUS.txt
+          cd /tmp/out
+          git init -q -b neon-tetris-apk
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -q -m "Neon Tetris APK build ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" neon-tetris-apk

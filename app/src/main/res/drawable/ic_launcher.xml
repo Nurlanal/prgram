@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7.x üçün ikon (adaptiv olmayan) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF0B0D1A"
+        android:pathData="M24,6h60a18,18 0,0 1,18 18v60a18,18 0,0 1,-18 18h-60a18,18 0,0 1,-18 -18v-60a18,18 0,0 1,18 -18z" />
+    <path
+        android:strokeColor="#8000F0FF"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M24,8h60a16,16 0,0 1,16 16v60a16,16 0,0 1,-16 16h-60a16,16 0,0 1,-16 -16v-60a16,16 0,0 1,16 -16z" />
+    <!-- T fiquru -->
+    <path android:fillColor="#FFB84DFF" android:pathData="M27,34h16v16h-16z" />
+    <path android:fillColor="#FFB84DFF" android:pathData="M46,34h16v16h-16z" />
+    <path android:fillColor="#FFB84DFF" android:pathData="M65,34h16v16h-16z" />
+    <path android:fillColor="#FFB84DFF" android:pathData="M46,53h16v16h-16z" />
+    <!-- I fiqurunun parçası -->
+    <path android:fillColor="#FF00F0FF" android:pathData="M27,72h16v16h-16z" />
+    <path android:fillColor="#FF00F0FF" android:pathData="M46,72h16v16h-16z" />
+    <path android:fillColor="#FF00F0FF" android:pathData="M65,72h16v16h-16z" />
+    <path android:fillColor="#FF39FF88" android:pathData="M65,53h16v16h-16z" />
+</vector>
