@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="az.neontetris.game.TetrisEngineTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T16:15:14" hostname="runnervm5g69j" time="0.063">
+  <properties/>
+  <testcase name="pieceNeverLeavesWalls" classname="az.neontetris.game.TetrisEngineTest" time="0.039"/>
+  <testcase name="rotationNearWallUsesKicks" classname="az.neontetris.game.TetrisEngineTest" time="0.001"/>
+  <testcase name="everyPieceHasFourCellsInAllRotations" classname="az.neontetris.game.TetrisEngineTest" time="0.002"/>
+  <testcase name="levelIncreasesEveryTenLines" classname="az.neontetris.game.TetrisEngineTest" time="0.0"/>
+  <testcase name="rowsAboveFallAfterClear" classname="az.neontetris.game.TetrisEngineTest" time="0.002"/>
+  <testcase name="hardDropLocksAndSpawnsNext" classname="az.neontetris.game.TetrisEngineTest" time="0.0"/>
+  <testcase name="fourLinesAtOnceIsTetris" classname="az.neontetris.game.TetrisEngineTest" time="0.001"/>
+  <testcase name="noOverlapAfterManyDrops" classname="az.neontetris.game.TetrisEngineTest" time="0.004"/>
+  <testcase name="pauseStopsGravity" classname="az.neontetris.game.TetrisEngineTest" time="0.0"/>
+  <testcase name="singleLineIsCleared" classname="az.neontetris.game.TetrisEngineTest" time="0.004"/>
+  <testcase name="gameOverWhenStackReachesTop" classname="az.neontetris.game.TetrisEngineTest" time="0.0"/>
+  <testcase name="holdOnlyOncePerPiece" classname="az.neontetris.game.TetrisEngineTest" time="0.0"/>
+  <testcase name="gravityMovesPieceDown" classname="az.neontetris.game.TetrisEngineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
