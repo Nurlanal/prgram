@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= e(locale()) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,9 +14,10 @@
     <?php foreach (flashes() as $f): ?><div class="alert alert-<?= e($f['type']) ?>"><?= e($f['message']) ?></div><?php endforeach; ?>
     <?= $content ?>
   </section>
-  <p class="auth-foot"><a href="<?= e(url('/')) ?>">← Back to website</a></p>
+  <p class="auth-foot"><a href="<?= e(url('/')) ?>"><?= __('← Back to website') ?></a></p>
+  <?php require VIEW_PATH . '/shared/lang-switch.php'; ?>
 </main>
 <script>document.querySelectorAll('form').forEach(function(f){f.addEventListener('submit',function(){var b=f.querySelector('button[type=submit]');if(b){setTimeout(function(){b.disabled=true},0)}})});
-document.querySelectorAll('[data-toggle-pass]').forEach(function(b){b.addEventListener('click',function(){var i=document.getElementById(b.dataset.togglePass);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Show':'Hide'})});</script>
+document.querySelectorAll('[data-toggle-pass]').forEach(function(b){b.addEventListener('click',function(){var i=document.getElementById(b.dataset.togglePass);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?<?= json_encode(__('Show'), JSON_HEX_TAG) ?>:<?= json_encode(__('Hide'), JSON_HEX_TAG) ?>})});</script>
 </body>
 </html>

@@ -56,7 +56,7 @@ final class Backup
         $pdo = App::db()->pdo();
         $fh = fopen($file, 'wb');
         if (!$fh) {
-            throw new \RuntimeException('Cannot write backup file.');
+            throw new \RuntimeException(__('Cannot write backup file.'));
         }
         fwrite($fh, "-- nurlan.az database backup\n-- Created: " . date('c') . "\n-- Version: " . APP_VERSION . "\n");
         fwrite($fh, "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n");
@@ -96,12 +96,12 @@ final class Backup
             return basename($sql);
         }
         if (!class_exists('ZipArchive')) {
-            throw new \RuntimeException('ZIP extension is not available; created database-only backup.');
+            throw new \RuntimeException(__('ZIP extension is not available; created database-only backup.'));
         }
         $zipPath = self::dir() . '/' . $base . '.zip';
         $zip = new \ZipArchive();
         if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException('Cannot create ZIP archive.');
+            throw new \RuntimeException(__('Cannot create ZIP archive.'));
         }
         $zip->addFile($sql, 'database.sql');
         $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(UPLOAD_PATH, \FilesystemIterator::SKIP_DOTS));
@@ -125,11 +125,11 @@ final class Backup
         $tmp = null;
         if ($ext === 'zip') {
             if (!class_exists('ZipArchive')) {
-                throw new \RuntimeException('ZIP extension is not available.');
+                throw new \RuntimeException(__('ZIP extension is not available.'));
             }
             $zip = new \ZipArchive();
             if ($zip->open($file) !== true) {
-                throw new \RuntimeException('Cannot open ZIP archive.');
+                throw new \RuntimeException(__('Cannot open ZIP archive.'));
             }
             $sql = $zip->getFromName('database.sql');
             if ($sql === false) {
@@ -170,12 +170,12 @@ final class Backup
     {
         $fh = fopen($file, 'rb');
         if (!$fh) {
-            throw new \RuntimeException('Cannot read backup file.');
+            throw new \RuntimeException(__('Cannot read backup file.'));
         }
         $first = (string) fgets($fh);
         if (!str_starts_with($first, '-- nurlan.az database backup')) {
             fclose($fh);
-            throw new \RuntimeException('This file is not a nurlan.az backup.');
+            throw new \RuntimeException(__('This file is not a nurlan.az backup.'));
         }
         $tables = implode('|', self::TABLES);
         $allowed = "/^(SET (NAMES utf8mb4|FOREIGN_KEY_CHECKS=[01]);|DROP TABLE IF EXISTS `($tables)`;|CREATE TABLE `($tables)` |INSERT INTO `($tables)` )/";
@@ -188,7 +188,7 @@ final class Backup
             }
             if (!preg_match($allowed, $line) || !str_ends_with($line, ';')) {
                 fclose($fh);
-                throw new \RuntimeException('Backup contains an unexpected statement; restore aborted (line ' . ($count + 1) . ').');
+                throw new \RuntimeException(__('Backup contains an unexpected statement; restore aborted (line :n).', ['n' => $count + 1]));
             }
             $count++;
         }

@@ -30,7 +30,7 @@ final class Story
             'src' => $isVideo ? media_url($s['file_path']) : media_src($s, 'large'),
             'thumb' => $isVideo ? '' : media_src($s, 'thumb'),
             'link' => safe_url($s['link_url']) !== '' ? link_url(safe_url($s['link_url'])) : '',
-            'link_label' => $s['link_label'] ?: 'Open link',
+            'link_label' => $s['link_label'] ?: __('Open link'),
             'duration' => max(3, min(60, (int) $s['duration_seconds'])),
             'created' => time_ago($s['created_at']),
             'created_at' => $s['created_at'],

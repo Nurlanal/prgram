@@ -27,23 +27,23 @@ $authorAvatar = $post['author_avatar'] ?? null;
       </span>
     </div>
     <div class="card-more">
-      <button type="button" class="glass-btn" data-menu aria-haspopup="true" aria-expanded="false" aria-label="More options"><?= icon('more') ?></button>
+      <button type="button" class="glass-btn" data-menu aria-haspopup="true" aria-expanded="false" aria-label="<?= __('More options') ?>"><?= icon('more') ?></button>
       <div class="pop-menu" role="menu" hidden>
-        <a role="menuitem" href="<?= e($url) ?>"><?= icon('arrow-up-right') ?> Open post</a>
-        <button role="menuitem" type="button" data-share data-url="<?= e(abs_url('/post/' . $post['slug'])) ?>" data-title="<?= e($post['title']) ?>"><?= icon('share') ?> Share</button>
-        <button role="menuitem" type="button" data-copy="<?= e(abs_url('/post/' . $post['slug'])) ?>"><?= icon('copy') ?> Copy link</button>
-        <?php if ($post['category_slug']): ?><a role="menuitem" href="<?= e(url('/category/' . $post['category_slug'])) ?>"><?= icon('folder') ?> More in <?= e($post['category_name']) ?></a><?php endif; ?>
-        <?php if (is_admin()): ?><a role="menuitem" href="<?= e(url('/admin/posts/' . (int) $post['id'] . '/edit')) ?>"><?= icon('edit') ?> Edit post</a><?php endif; ?>
+        <a role="menuitem" href="<?= e($url) ?>"><?= icon('arrow-up-right') ?> <?= __('Open post') ?></a>
+        <button role="menuitem" type="button" data-share data-url="<?= e(abs_url('/post/' . $post['slug'])) ?>" data-title="<?= e($post['title']) ?>"><?= icon('share') ?> <?= __('Share') ?></button>
+        <button role="menuitem" type="button" data-copy="<?= e(abs_url('/post/' . $post['slug'])) ?>"><?= icon('copy') ?> <?= __('Copy link') ?></button>
+        <?php if ($post['category_slug']): ?><a role="menuitem" href="<?= e(url('/category/' . $post['category_slug'])) ?>"><?= icon('folder') ?> <?= __('More in :category', ['category' => e($post['category_name'])]) ?></a><?php endif; ?>
+        <?php if (is_admin()): ?><a role="menuitem" href="<?= e(url('/admin/posts/' . (int) $post['id'] . '/edit')) ?>"><?= icon('edit') ?> <?= __('Edit post') ?></a><?php endif; ?>
       </div>
     </div>
     <?php if ($post['is_video']): ?><span class="card-play glass" aria-hidden="true"><?= icon('play') ?></span><?php endif; ?>
-    <?php if ((int) $post['is_pinned']): ?><span class="card-pin glass" title="Pinned"><?= icon('pinned') ?></span><?php endif; ?>
+    <?php if ((int) $post['is_pinned']): ?><span class="card-pin glass" title="<?= __('Pinned') ?>"><?= icon('pinned') ?></span><?php endif; ?>
     <div class="card-overlay">
       <div class="card-stats">
-        <button type="button" class="stat like-btn<?= $liked ? ' liked' : '' ?>" data-like="<?= (int) $post['id'] ?>" aria-pressed="<?= $liked ? 'true' : 'false' ?>" aria-label="Like"><?= icon('heart') ?><span><?= number_short($post['likes_count']) ?></span></button>
-        <a class="stat" href="<?= e($url) ?>#comments" aria-label="Comments"><?= icon('message') ?><span><?= number_short($post['comments_count']) ?></span></a>
-        <span class="stat" aria-label="Views"><?= icon('eye') ?><span><?= number_short($post['views_count']) ?></span></span>
-        <button type="button" class="stat" data-share data-url="<?= e(abs_url('/post/' . $post['slug'])) ?>" data-title="<?= e($post['title']) ?>" aria-label="Share"><?= icon('send') ?></button>
+        <button type="button" class="stat like-btn<?= $liked ? ' liked' : '' ?>" data-like="<?= (int) $post['id'] ?>" aria-pressed="<?= $liked ? 'true' : 'false' ?>" aria-label="<?= __('Like') ?>"><?= icon('heart') ?><span><?= number_short($post['likes_count']) ?></span></button>
+        <a class="stat" href="<?= e($url) ?>#comments" aria-label="<?= __('Comments') ?>"><?= icon('message') ?><span><?= number_short($post['comments_count']) ?></span></a>
+        <span class="stat" aria-label="<?= __('Views') ?>"><?= icon('eye') ?><span><?= number_short($post['views_count']) ?></span></span>
+        <button type="button" class="stat" data-share data-url="<?= e(abs_url('/post/' . $post['slug'])) ?>" data-title="<?= e($post['title']) ?>" aria-label="<?= __('Share') ?>"><?= icon('send') ?></button>
       </div>
       <h2 class="card-title"><a href="<?= e($url) ?>"><?= e($post['title']) ?></a></h2>
       <?php if ($post['summary'] !== ''): ?><p class="card-excerpt"><?= e(text_excerpt($post['summary'], 140)) ?></p><?php endif; ?>

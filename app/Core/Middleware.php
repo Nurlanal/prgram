@@ -11,7 +11,7 @@ final class Middleware
             case 'auth':
                 if (!Auth::check()) {
                     if (Request::wantsJson()) {
-                        Response::json(['ok' => false, 'error' => 'Authentication required'], 401);
+                        Response::json(['ok' => false, 'error' => __('Authentication required')], 401);
                     }
                     $_SESSION['intended'] = Request::path();
                     Response::redirect('/admin/login');
@@ -28,9 +28,9 @@ final class Middleware
             case 'csrf':
                 if (Request::isPost() && !Csrf::verify()) {
                     if (Request::wantsJson()) {
-                        Response::json(['ok' => false, 'error' => 'Security token expired. Refresh the page and try again.'], 419);
+                        Response::json(['ok' => false, 'error' => __('Security token expired. Refresh the page and try again.')], 419);
                     }
-                    flash('error', 'Security token expired. Please try again.');
+                    flash('error', __('Security token expired. Please try again.'));
                     Response::back();
                 }
                 break;

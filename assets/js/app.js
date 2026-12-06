@@ -1,6 +1,8 @@
 /* nurlan.az — public interactions (no dependencies) */
 (function () {
   'use strict';
+  /* Interface translations: window.I18N maps English source strings to the current language. */
+  function T(s, r) { var o = (window.I18N && window.I18N[s]) || s; if (r) Object.keys(r).forEach(function (k) { o = o.split(':' + k).join(r[k]); }); return o; }
   var APP = window.APP || { base: '', csrf: '' };
   var doc = document;
   var root = doc.documentElement;
@@ -28,7 +30,7 @@
     if (opts.method === 'POST') opts.headers['X-CSRF-Token'] = APP.csrf;
     opts.credentials = 'same-origin';
     return fetch(url(path), opts).then(function (r) {
-      return r.json().then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.error || 'Request failed'); return j; });
+      return r.json().then(function (j) { if (!r.ok || j.ok === false) throw new Error(j.error || T('Request failed')); return j; });
     });
   }
 
@@ -143,7 +145,7 @@
         if (span) span.textContent = j.label;
         if (j.liked) { b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
       });
-      toast(j.liked ? 'Added to your likes' : 'Removed from likes');
+      toast(j.liked ? T('Added to your likes') : T('Removed from likes'));
     }).catch(function (err) { toast(err.message); }).finally(function () { delete btn.dataset.busy; });
   });
 
@@ -181,13 +183,13 @@
       e.preventDefault(); closeMenus();
       var data = { title: s.getAttribute('data-title') || doc.title, url: s.getAttribute('data-url') || location.href };
       if (navigator.share) { navigator.share(data).catch(function () {}); }
-      else { copy(data.url).then(function () { toast('Link copied to clipboard'); }, function () { toast(data.url); }); }
+      else { copy(data.url).then(function () { toast(T('Link copied to clipboard')); }, function () { toast(data.url); }); }
       return;
     }
     var c = e.target.closest('[data-copy]');
     if (c) {
       e.preventDefault(); closeMenus();
-      copy(c.getAttribute('data-copy')).then(function () { toast('Link copied to clipboard'); }, function () { toast('Copy failed'); });
+      copy(c.getAttribute('data-copy')).then(function () { toast(T('Link copied to clipboard')); }, function () { toast(T('Copy failed')); });
     }
   });
 
@@ -199,7 +201,7 @@
     var target = $(a.getAttribute('data-target'));
     if (!target || a.classList.contains('loading')) return;
     a.classList.add('loading');
-    a.textContent = 'Loading…';
+    a.textContent = T('Loading…');
     var q = a.getAttribute('data-query');
     fetch(url('/api/feed?' + q + (q ? '&' : '') + 'page=' + a.getAttribute('data-next')), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
       .then(function (r) { return r.json(); })
@@ -208,10 +210,10 @@
         tmp.innerHTML = j.html;
         while (tmp.firstElementChild) { target.appendChild(tmp.firstElementChild); }
         observeVideos();
-        if (j.next) { a.setAttribute('data-next', j.next); a.textContent = 'Load more'; a.classList.remove('loading'); }
+        if (j.next) { a.setAttribute('data-next', j.next); a.textContent = T('Load more'); a.classList.remove('loading'); }
         else { a.parentNode.removeChild(a); }
       })
-      .catch(function () { a.textContent = 'Try again'; a.classList.remove('loading'); });
+      .catch(function () { a.textContent = T('Try again'); a.classList.remove('loading'); });
   });
 
   /* ---------- Autoplay feed videos when visible ---------- */
@@ -267,31 +269,31 @@
       if (q.length < 2) { sResults.innerHTML = q.length ? '' : ''; return; }
       sTimer = setTimeout(function () {
         var id = ++sReq;
-        sResults.innerHTML = '<p class="muted center pad">Searching…</p>';
+        sResults.innerHTML = '<p class="muted center pad">' + T('Searching…') + '</p>';
         api('/api/search?q=' + encodeURIComponent(q)).then(function (j) {
           if (id !== sReq) return;
           var h = '';
           if (j.results.length) {
-            h += '<div class="sr-group" lang="en">Posts</div>';
+            h += '<div class="sr-group">' + T('Posts') + '</div>';
             j.results.forEach(function (r) {
               h += '<a class="sr-item" href="' + esc(r.url) + '">' + (r.image ? '<img src="' + esc(r.image) + '" alt="" loading="lazy">' : '<span class="sr-ph"></span>') +
                 '<span><strong>' + esc(r.title) + '</strong><small>' + esc((r.category ? r.category + ' · ' : '') + r.date) + '</small><small>' + esc(r.excerpt) + '</small></span></a>';
             });
           }
           if (j.categories && j.categories.length) {
-            h += '<div class="sr-group" lang="en">Categories</div><div class="chips" style="padding:0 10px">';
+            h += '<div class="sr-group">' + T('Categories') + '</div><div class="chips" style="padding:0 10px">';
             j.categories.forEach(function (c) { h += '<a class="chip" href="' + esc(c.url) + '">' + esc(c.name) + '</a>'; });
             h += '</div>';
           }
           if (j.tags && j.tags.length) {
-            h += '<div class="sr-group" lang="en">Tags</div><div class="chips" style="padding:0 10px">';
+            h += '<div class="sr-group">' + T('Tags') + '</div><div class="chips" style="padding:0 10px">';
             j.tags.forEach(function (t) { h += '<a class="chip" href="' + esc(t.url) + '">#' + esc(t.name) + '</a>'; });
             h += '</div>';
           }
-          if (!h) h = '<p class="muted center pad">No results for “' + esc(q) + '”.</p>';
-          else h += '<a class="sr-all" href="' + esc(j.all) + '">See all results →</a>';
+          if (!h) h = '<p class="muted center pad">' + T('No results for “:q”.', { q: esc(q) }) + '</p>';
+          else h += '<a class="sr-all" href="' + esc(j.all) + '">' + T('See all results →') + '</a>';
           sResults.innerHTML = h;
-        }).catch(function () { sResults.innerHTML = '<p class="muted center pad">Search failed. Press Enter to search.</p>'; });
+        }).catch(function () { sResults.innerHTML = '<p class="muted center pad">' + T('Search failed. Press Enter to search.') + '</p>'; });
       }, 220);
     });
     sInput.addEventListener('keydown', function (e) {
@@ -311,7 +313,7 @@
   function seenAt() { return parseInt(store('notif_seen') || '0', 10); }
   function renderNotifications() {
     var list = $('#notif-panel .notif-list');
-    if (!notifData || !notifData.length) { list.innerHTML = '<p class="muted center pad">No notifications yet.</p>'; return; }
+    if (!notifData || !notifData.length) { list.innerHTML = '<p class="muted center pad">' + T('No notifications yet.') + '</p>'; return; }
     var seen = seenAt();
     list.innerHTML = notifData.map(function (n) {
       return '<a class="notif-item ' + n.type + (n.time > seen ? ' unread' : '') + '" href="' + esc(n.url) + '"' + (n.story ? ' data-open-story="' + n.story + '"' : '') + '>' +
@@ -335,7 +337,7 @@
       }
       updateDot();
       if (render) renderNotifications();
-    }).catch(function () { if (render) $('#notif-panel .notif-list').innerHTML = '<p class="muted center pad">Could not load notifications.</p>'; });
+    }).catch(function () { if (render) $('#notif-panel .notif-list').innerHTML = '<p class="muted center pad">' + T('Could not load notifications.') + '</p>'; });
   }
   var markBtn = $('[data-mark-read]');
   if (markBtn) markBtn.addEventListener('click', function () {
@@ -450,7 +452,7 @@
       if (paused) { elapsed += performance.now() - start; if (current && current.tagName === 'VIDEO') current.pause(); }
       else { start = performance.now(); if (current && current.tagName === 'VIDEO') current.play(); }
       pauseBtn.innerHTML = '<svg class="icon"><use href="#i-' + (paused ? 'play' : 'pause') + '"></use></svg>';
-      pauseBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+      pauseBtn.setAttribute('aria-label', paused ? T('Play') : T('Pause'));
     }
 
     api_.openAt = function (i) {

@@ -19,10 +19,10 @@ final class BackupController extends AdminController
         try {
             $name = Backup::create(Request::bool('with_media'));
             log_activity('backup', "Created backup $name");
-            flash('success', "Backup created: $name");
+            flash('success', __('Backup created: :name', ['name' => $name]));
         } catch (\Throwable $e) {
             error_log('Backup failed: ' . $e);
-            flash('error', 'Backup failed: ' . $e->getMessage());
+            flash('error', __('Backup failed: :error', ['error' => $e->getMessage()]));
         }
         Response::redirect('/admin/backup');
     }
@@ -52,7 +52,7 @@ final class BackupController extends AdminController
         if ($path) {
             unlink($path);
             log_activity('backup', 'Deleted backup ' . basename($path));
-            flash('success', 'Backup deleted.');
+            flash('success', __('Backup deleted.'));
         }
         Response::redirect('/admin/backup');
     }
@@ -60,7 +60,7 @@ final class BackupController extends AdminController
     public function restore(): void
     {
         if (!password_verify((string) ($_POST['current_password'] ?? ''), (string) admin()['password_hash'])) {
-            flash('error', 'Enter your current password to confirm the restore.');
+            flash('error', __('Enter your current password to confirm the restore.'));
             Response::redirect('/admin/backup');
         }
         $path = null;
@@ -69,11 +69,11 @@ final class BackupController extends AdminController
             $f = $_FILES['backup_file'];
             $ext = strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION));
             if (in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
-                flash('error', 'The backup file is larger than the server upload limit (' . human_bytes(ini_bytes((string) ini_get('upload_max_filesize'))) . '). Upload it to storage/backups/ via FTP or the file manager and restore it from the list below.');
+                flash('error', __('The backup file is larger than the server upload limit (:size). Upload it to storage/backups/ via FTP or the file manager and restore it from the list below.', ['size' => human_bytes(ini_bytes((string) ini_get('upload_max_filesize')))]));
                 Response::redirect('/admin/backup');
             }
             if ($f['error'] !== UPLOAD_ERR_OK || !in_array($ext, ['sql', 'zip'], true) || !is_uploaded_file($f['tmp_name'])) {
-                flash('error', 'Please upload a valid .sql or .zip backup file.');
+                flash('error', __('Please upload a valid .sql or .zip backup file.'));
                 Response::redirect('/admin/backup');
             }
             $path = Backup::dir() . '/uploaded-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
@@ -83,7 +83,7 @@ final class BackupController extends AdminController
             $path = Backup::path(Request::str('file'));
         }
         if (!$path) {
-            flash('error', 'Choose a backup to restore.');
+            flash('error', __('Choose a backup to restore.'));
             Response::redirect('/admin/backup');
         }
         try {
@@ -91,10 +91,10 @@ final class BackupController extends AdminController
             $safety = Backup::create(false);
             $n = Backup::restore($path);
             log_activity('backup', 'Restored backup ' . basename($path) . " ($n statements). Safety copy: $safety");
-            flash('success', "Backup restored ($n statements). A safety copy of the previous database was saved as $safety.");
+            flash('success', __('Backup restored (:n statements). A safety copy of the previous database was saved as :file.', ['n' => $n, 'file' => $safety]));
         } catch (\Throwable $e) {
             error_log('Restore failed: ' . $e);
-            flash('error', 'Restore failed: ' . $e->getMessage());
+            flash('error', __('Restore failed: :error', ['error' => $e->getMessage()]));
             if ($uploaded) {
                 @unlink($path);
             }

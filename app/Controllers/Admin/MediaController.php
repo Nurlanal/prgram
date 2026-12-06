@@ -62,7 +62,7 @@ final class MediaController extends AdminController
     {
         if (empty($_FILES['file'])) {
             $max = ini_get('post_max_size');
-            Response::json(['ok' => false, 'error' => "No file received. The upload may exceed the server limit ($max)."], 422);
+            Response::json(['ok' => false, 'error' => __('No file received. The upload may exceed the server limit (:max).', ['max' => $max])], 422);
         }
         try {
             $only = in_array(Request::str('only'), ['image', 'video'], true) ? Request::str('only') : null;
@@ -78,7 +78,7 @@ final class MediaController extends AdminController
     {
         $m = MediaService::find((int) $id);
         if (!$m) {
-            Response::json(['ok' => false, 'error' => 'Not found'], 404);
+            Response::json(['ok' => false, 'error' => __('Not found')], 404);
         }
         $db = db();
         $path = $m['file_path'];
@@ -93,7 +93,7 @@ final class MediaController extends AdminController
     {
         $m = MediaService::find((int) $id);
         if (!$m) {
-            Response::json(['ok' => false, 'error' => 'Not found'], 404);
+            Response::json(['ok' => false, 'error' => __('Not found')], 404);
         }
         try {
             $newName = Request::str('file_name', '', 120);
@@ -121,7 +121,7 @@ final class MediaController extends AdminController
         if (\App\Core\Request::wantsJson()) {
             Response::json(['ok' => true]);
         }
-        flash('success', 'File deleted.');
+        flash('success', __('File deleted.'));
         Response::redirect('/admin/media');
     }
 }

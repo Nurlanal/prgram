@@ -421,3 +421,12 @@ a.stat-card:hover { transform: translateY(-2px); }
   .media-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .mm-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Language switcher */
+.lang-switch { display: flex; justify-content: center; gap: 4px; margin: 12px auto 0; }
+.lang-switch a { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lang-switch a span { display: none; }
+.lang-switch a.active { background: var(--text, #111); color: var(--bg, #fff); }
+.sb-lang { margin: 10px 0 0; justify-content: flex-start; }
+.sb-lang a { color: #9a9aa5; }
+.sb-lang a.active { background: #fff; color: #111; }

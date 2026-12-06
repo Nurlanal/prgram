@@ -13,7 +13,7 @@ final class AuthController extends AdminController
 {
     public function loginForm(): void
     {
-        View::render('admin/auth/login', ['title' => 'Sign in'], 'admin/auth/layout');
+        View::render('admin/auth/login', ['title' => __('Sign in')], 'admin/auth/layout');
     }
 
     public function login(): void
@@ -23,12 +23,12 @@ final class AuthController extends AdminController
         set_old(['login' => $login]);
 
         if ($minutes = Auth::isLockedOut($login)) {
-            flash('error', "Too many failed attempts. Try again in {$minutes} minutes.");
+            flash('error', __('Too many failed attempts. Try again in :n minutes.', ['n' => $minutes]));
             Response::redirect('/admin/login');
         }
         if ($login === '' || $password === '' || !Auth::attempt($login, $password)) {
             usleep(random_int(200000, 500000));
-            flash('error', 'Invalid username or password.');
+            flash('error', __('Invalid username or password.'));
             Response::redirect('/admin/login');
         }
         $to = $_SESSION['intended'] ?? '/admin';
@@ -45,23 +45,23 @@ final class AuthController extends AdminController
         Auth::logout();
         \App\Core\Session::start();
         \App\Core\Session::regenerate();
-        flash('success', 'You have been signed out.');
+        flash('success', __('You have been signed out.'));
         Response::redirect('/admin/login');
     }
 
     public function forgotForm(): void
     {
-        View::render('admin/auth/forgot', ['title' => 'Reset password'], 'admin/auth/layout');
+        View::render('admin/auth/forgot', ['title' => __('Reset password')], 'admin/auth/layout');
     }
 
     public function forgot(): void
     {
         $email = Request::str('email', '', 190);
-        $generic = 'If this e-mail belongs to the administrator, a reset link has been sent. The link is valid for 60 minutes.';
+        $generic = __('If this e-mail belongs to the administrator, a reset link has been sent. The link is valid for 60 minutes.');
         // Rate limit: 3 requests per IP per 30 minutes.
         $recent = (int) db()->value('SELECT COUNT(*) FROM password_resets WHERE ip_address = :ip AND created_at > :t', ['ip' => Request::ip(), 't' => date('Y-m-d H:i:s', time() - 1800)]);
         if ($recent >= 3) {
-            flash('error', 'Too many reset requests. Please try again later.');
+            flash('error', __('Too many reset requests. Please try again later.'));
             Response::redirect('/admin/forgot');
         }
         $admin = filter_var($email, FILTER_VALIDATE_EMAIL) ? db()->fetch('SELECT * FROM administrators WHERE email = :e', ['e' => $email]) : null;
@@ -76,10 +76,12 @@ final class AuthController extends AdminController
                 'created_at' => now(),
             ]);
             $link = abs_url('/admin/reset/' . $token);
-            $body = "Hello {$admin['full_name']},\n\nA password reset was requested for the administrator account of " . setting('site_name') . ".\n\n"
-                . "Open this link to choose a new password (valid for 60 minutes):\n{$link}\n\n"
-                . "If you did not request this, ignore this e-mail — your password stays unchanged.\n\nRequest IP: " . Request::ip() . "\n";
-            if (!Mailer::send($admin['email'], 'Password reset — ' . setting('site_name'), $body)) {
+            $body = __('Hello :name,', ['name' => $admin['full_name']]) . "\n\n"
+                . __('A password reset was requested for the administrator account of :site.', ['site' => setting('site_name')]) . "\n\n"
+                . __('Open this link to choose a new password (valid for 60 minutes):') . "\n{$link}\n\n"
+                . __('If you did not request this, ignore this e-mail — your password stays unchanged.') . "\n\n"
+                . __('Request IP: :ip', ['ip' => Request::ip()]) . "\n";
+            if (!Mailer::send($admin['email'], __('Password reset — :site', ['site' => setting('site_name')]), $body)) {
                 error_log('Password reset e-mail could not be sent to administrator.');
             }
         } else {
@@ -104,17 +106,17 @@ final class AuthController extends AdminController
     public function resetForm(string $token): void
     {
         if (!$this->findReset($token)) {
-            flash('error', 'This reset link is invalid or has expired. Please request a new one.');
+            flash('error', __('This reset link is invalid or has expired. Please request a new one.'));
             Response::redirect('/admin/forgot');
         }
-        View::render('admin/auth/reset', ['title' => 'Choose a new password', 'token' => $token], 'admin/auth/layout');
+        View::render('admin/auth/reset', ['title' => __('Choose a new password'), 'token' => $token], 'admin/auth/layout');
     }
 
     public function reset(string $token): void
     {
         $reset = $this->findReset($token);
         if (!$reset) {
-            flash('error', 'This reset link is invalid or has expired.');
+            flash('error', __('This reset link is invalid or has expired.'));
             Response::redirect('/admin/forgot');
         }
         $pass = (string) ($_POST['password'] ?? '');
@@ -124,7 +126,7 @@ final class AuthController extends AdminController
             Response::redirect('/admin/reset/' . $token);
         }
         if ($pass !== $confirm) {
-            flash('error', 'Passwords do not match.');
+            flash('error', __('Passwords do not match.'));
             Response::redirect('/admin/reset/' . $token);
         }
         db()->transaction(function ($db) use ($reset, $pass) {
@@ -132,7 +134,7 @@ final class AuthController extends AdminController
             $db->update('password_resets', ['used_at' => now()], 'id = :id', ['id' => $reset['id']]);
         });
         db()->insert('activity_log', ['admin_id' => $reset['admin_id'], 'action' => 'password', 'description' => 'Password reset via e-mail link', 'ip_address' => Request::ip(), 'created_at' => now()]);
-        flash('success', 'Your password was changed. You can sign in now.');
+        flash('success', __('Your password was changed. You can sign in now.'));
         Response::redirect('/admin/login');
     }
 }

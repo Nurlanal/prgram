@@ -29,20 +29,20 @@ final class ProfileController extends AdminController
         $email = Request::str('email', '', 190);
         $errors = [];
         if ($full === '') {
-            $errors[] = 'Name is required.';
+            $errors[] = __('Name is required.');
         }
         if (!preg_match('/^[A-Za-z0-9_.\-]{3,60}$/', $username)) {
-            $errors[] = 'Username must be 3–60 characters: letters, numbers, dot, dash or underscore.';
+            $errors[] = __('Username must be 3–60 characters: letters, numbers, dot, dash or underscore.');
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Invalid e-mail.';
+            $errors[] = __('Invalid e-mail.');
         }
         if (db()->value('SELECT id FROM administrators WHERE (username = :u OR email = :e) AND id <> :id', ['u' => $username, 'e' => $email, 'id' => $me['id']])) {
-            $errors[] = 'Username or e-mail is already used.';
+            $errors[] = __('Username or e-mail is already used.');
         }
         // Changing the login e-mail or username requires the current password.
         if (($username !== $me['username'] || $email !== $me['email']) && !password_verify((string) ($_POST['current_password'] ?? ''), $me['password_hash'])) {
-            $errors[] = 'Enter your current password to change username or e-mail.';
+            $errors[] = __('Enter your current password to change username or e-mail.');
         }
         if ($errors) {
             flash('error', implode(' ', $errors));
@@ -70,7 +70,7 @@ final class ProfileController extends AdminController
             'is_verified' => Request::bool('is_verified') ? 1 : 0,
         ], 'id = :id', ['id' => $me['id']]);
         log_activity('profile', 'Updated profile');
-        flash('success', 'Profile updated.');
+        flash('success', __('Profile updated.'));
         Response::redirect('/admin/profile');
     }
 }

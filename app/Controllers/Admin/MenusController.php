@@ -34,7 +34,7 @@ final class MenusController extends AdminController
         $loc = Request::str('location');
         $url = safe_url($urlIn);
         if ($label === '' || $url === '' || !isset(self::LOCATIONS[$loc])) {
-            flash('error', 'Label, a valid URL (https://… or /path) and a location are required.');
+            flash('error', __('Label, a valid URL (https://… or /path) and a location are required.'));
             Response::redirect('/admin/menus');
         }
         $data = ['label' => $label, 'url' => $url, 'location' => $loc, 'target' => Request::bool('new_tab') ? '_blank' : '_self'];
@@ -46,7 +46,7 @@ final class MenusController extends AdminController
             db()->insert('menus', $data);
         }
         log_activity('update', "Saved menu item “{$label}”");
-        flash('success', 'Menu item saved.');
+        flash('success', __('Menu item saved.'));
         Response::redirect('/admin/menus');
     }
 
@@ -71,7 +71,7 @@ final class MenusController extends AdminController
     public function delete(string $id): void
     {
         db()->delete('menus', 'id = :id', ['id' => (int) $id]);
-        flash('success', 'Menu item removed.');
+        flash('success', __('Menu item removed.'));
         Response::redirect('/admin/menus');
     }
 }

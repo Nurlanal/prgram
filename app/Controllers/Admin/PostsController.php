@@ -73,7 +73,7 @@ final class PostsController extends AdminController
     {
         $post = db()->fetch('SELECT * FROM posts WHERE id = :id', ['id' => (int) $id]);
         if (!$post) {
-            flash('error', 'Post not found.');
+            flash('error', __('Post not found.'));
             Response::redirect('/admin/posts');
         }
         $this->form($post);
@@ -122,7 +122,7 @@ final class PostsController extends AdminController
             $categoryId = null;
         }
         if ($title === '') {
-            $errors[] = 'Title is required.';
+            $errors[] = __('Title is required.');
         }
         $slug = slugify($slugIn !== '' ? $slugIn : $title);
         if ($slug === '') {
@@ -133,10 +133,10 @@ final class PostsController extends AdminController
         }
         $slug = unique_slug('posts', $slug, $id);
         if ($format === 'video' && !$this->mediaId('video_media_id', 'video') && $videoUrl === '') {
-            $errors[] = 'Video posts need an uploaded video or a YouTube/Vimeo URL.';
+            $errors[] = __('Video posts need an uploaded video or a YouTube/Vimeo URL.');
         }
         if ($videoUrl !== '' && video_embed_url($videoUrl) === '') {
-            $errors[] = 'Video URL must be a YouTube or Vimeo link.';
+            $errors[] = __('Video URL must be a YouTube or Vimeo link.');
         }
         $data = [
             'title' => $title,
@@ -161,7 +161,7 @@ final class PostsController extends AdminController
         $id = Request::int('id') ?: null;
         $existing = $id ? db()->fetch('SELECT * FROM posts WHERE id = :id', ['id' => $id]) : null;
         if ($id && !$existing) {
-            flash('error', 'Post not found.');
+            flash('error', __('Post not found.'));
             Response::redirect('/admin/posts');
         }
         [$data, $tags, $errors] = $this->input($id);
@@ -204,9 +204,9 @@ final class PostsController extends AdminController
         $verb = $existing ? 'Updated' : 'Created';
         log_activity($existing ? 'update' : 'create', "$verb post “{$data['title']}” ({$status})", 'post', $id);
         $msg = match ($status) {
-            'published' => $existing && $existing['status'] === 'published' ? 'Post updated.' : 'Post published.',
-            'scheduled' => 'Post scheduled for ' . format_date($data['published_at'], 'd M Y, H:i') . '.',
-            default => 'Draft saved.',
+            'published' => $existing && $existing['status'] === 'published' ? __('Post updated.') : __('Post published.'),
+            'scheduled' => __('Post scheduled for :date.', ['date' => format_date($data['published_at'], 'd M Y, H:i')]),
+            default => __('Draft saved.'),
         };
         flash('success', $msg);
         Response::redirect("/admin/posts/$id/edit");
@@ -255,7 +255,7 @@ final class PostsController extends AdminController
         if ($post) {
             db()->delete('posts', 'id = :id', ['id' => (int) $id]);
             log_activity('delete', "Deleted post “{$post['title']}”", 'post', (int) $id);
-            flash('success', 'Post deleted.');
+            flash('success', __('Post deleted.'));
         }
         Response::redirect('/admin/posts');
     }
@@ -278,7 +278,7 @@ final class PostsController extends AdminController
         $newId = db()->insert('posts', $post);
         Post::syncTags($newId, $tags);
         log_activity('create', "Duplicated post “{$post['title']}”", 'post', $newId);
-        flash('success', 'Post duplicated as a draft.');
+        flash('success', __('Post duplicated as a draft.'));
         Response::redirect("/admin/posts/$newId/edit");
     }
 
@@ -287,7 +287,7 @@ final class PostsController extends AdminController
         $ids = array_values(array_filter(array_map('intval', Request::arr('ids'))));
         $action = Request::str('bulk_action');
         if (!$ids || !in_array($action, ['delete', 'publish', 'draft'], true)) {
-            flash('error', 'Select posts and an action.');
+            flash('error', __('Select posts and an action.'));
             Response::back('/admin/posts');
         }
         [$in, $params] = Database::in($ids);
@@ -303,7 +303,7 @@ final class PostsController extends AdminController
             $n = $db->query("UPDATE posts SET status = 'draft' WHERE id IN ($in)", $params)->rowCount();
             log_activity('update', "Moved $n posts to drafts (bulk)");
         }
-        flash('success', "$n posts updated.");
+        flash('success', __(':n posts updated.', ['n' => $n]));
         Response::back('/admin/posts');
     }
 }

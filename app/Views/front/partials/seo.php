@@ -22,7 +22,7 @@ $twitter = ltrim((string) setting('seo_twitter_handle'), '@');
 <?php if ($noindex): ?><meta name="robots" content="noindex, nofollow"><?php else: ?><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1"><?php endif; ?>
 <link rel="canonical" href="<?= e($canonical) ?>">
 <meta property="og:site_name" content="<?= e($siteName) ?>">
-<meta property="og:locale" content="<?= e(str_replace('-', '_', (string) setting('site_language', 'az'))) ?>">
+<meta property="og:locale" content="<?= locale() === 'az' ? 'az_AZ' : 'en_US' ?>">
 <meta property="og:type" content="<?= e($type) ?>">
 <meta property="og:title" content="<?= e($seo['title'] ?? $fullTitle) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">

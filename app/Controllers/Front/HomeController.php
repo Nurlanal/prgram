@@ -72,7 +72,7 @@ final class HomeController extends Controller
             'feedQuery' => ['category' => $cat['slug']],
         ], [
             'title' => $cat['seo_title'] ?: $cat['name'],
-            'description' => $cat['seo_description'] ?: ($cat['description'] ?: 'Posts in ' . $cat['name']),
+            'description' => $cat['seo_description'] ?: ($cat['description'] ?: __('Posts in :category', ['category' => $cat['name']])),
             'canonical' => abs_url('/category/' . $cat['slug']) . ($this->page() > 1 ? '?page=' . $this->page() : ''),
         ]);
     }
@@ -88,7 +88,7 @@ final class HomeController extends Controller
             'feedQuery' => ['tag' => $tag['slug']],
         ], [
             'title' => '#' . $tag['name'],
-            'description' => $tag['description'] ?: 'Posts tagged ' . $tag['name'],
+            'description' => $tag['description'] ?: __('Posts tagged :tag', ['tag' => $tag['name']]),
             'canonical' => abs_url('/tag/' . $tag['slug']) . ($this->page() > 1 ? '?page=' . $this->page() : ''),
         ]);
     }
@@ -97,9 +97,9 @@ final class HomeController extends Controller
     {
         header('Cache-Control: private, no-store');
         $this->listing('front/archive', ['visitor' => visitor_hash()], [
-            'heading' => 'Your likes', 'subheading' => 'Posts you liked on this device.', 'kind' => 'Likes', 'nav' => 'likes',
-            'feedQuery' => ['likes' => 1], 'emptyText' => 'You haven’t liked any posts yet. Tap the ♥ on a post to save it here.',
-        ], ['title' => 'Likes', 'noindex' => true]);
+            'heading' => __('Your likes'), 'subheading' => __('Posts you liked on this device.'), 'kind' => 'Likes', 'nav' => 'likes',
+            'feedQuery' => ['likes' => 1], 'emptyText' => __('You haven’t liked any posts yet. Tap the ♥ on a post to save it here.'),
+        ], ['title' => __('Likes'), 'noindex' => true]);
     }
 
     public function search(): void
@@ -121,7 +121,7 @@ final class HomeController extends Controller
             'q' => $q, 'in' => $in, 'category' => $cat, 'tag' => $tag, 'nav' => 'explore',
             'categories' => Taxonomy::categories(true),
             'feedQuery' => array_filter(['q' => $q, 'in' => $in, 'category' => $catSlug, 'tag' => $tagSlug]),
-        ], ['title' => $q !== '' ? 'Search: ' . $q : 'Search', 'noindex' => true]);
+        ], ['title' => $q !== '' ? __('Search: :q', ['q' => $q]) : __('Search'), 'noindex' => true]);
     }
 
     public function explore(): void
@@ -142,8 +142,8 @@ final class HomeController extends Controller
             'videos' => array_values(array_filter($videos, static fn($p) => $p['is_video'])),
             'latestTotal' => Post::count($filters),
             'seo' => [
-                'title' => $cat ? 'Explore ' . $cat['name'] : 'Explore',
-                'description' => 'Discover popular and latest posts on ' . setting('site_name') . '.',
+                'title' => $cat ? __('Explore :category', ['category' => $cat['name']]) : __('Explore'),
+                'description' => __('Discover popular and latest posts on :site.', ['site' => setting('site_name')]),
                 'canonical' => abs_url('/explore') . ($cat ? '?category=' . rawurlencode($cat['slug']) : ''),
             ],
         ]);
@@ -185,7 +185,7 @@ final class HomeController extends Controller
             'page' => $page,
             'pages' => $pages,
             'seo' => [
-                'title' => ($owner['full_name'] ?? 'Profile'),
+                'title' => ($owner['full_name'] ?? __('Profile')),
                 'description' => text_excerpt($owner['bio'] ?? '', 160) ?: setting('site_description'),
                 'canonical' => abs_url('/profile'),
                 'image' => !empty($owner['avatar']) ? abs_url($owner['avatar']) : null,

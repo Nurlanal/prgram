@@ -46,14 +46,14 @@ final class StoriesController extends AdminController
         }
         $errors = [];
         if ($title === '') {
-            $errors[] = 'Story title is required.';
+            $errors[] = __('Story title is required.');
         }
         if (!$mediaId) {
-            $errors[] = 'Please select or upload a photo or short video.';
+            $errors[] = __('Please select or upload a photo or short video.');
         }
         $link = Request::str('link_url', '', 500);
         if ($link !== '' && safe_url($link) === '') {
-            $errors[] = 'Story link must start with http://, https:// or /.';
+            $errors[] = __('Story link must start with http://, https:// or /.');
         }
         $expiryMode = Request::str('expiry', 'custom');
         $expires = match ($expiryMode) {
@@ -79,10 +79,10 @@ final class StoriesController extends AdminController
         ];
         if ($id) {
             db()->update('stories', $data, 'id = :id', ['id' => $id]);
-            flash('success', 'Story updated.');
+            flash('success', __('Story updated.'));
         } else {
             $id = db()->insert('stories', $data + ['created_by' => Auth::id(), 'created_at' => now()]);
-            flash('success', 'Story published.');
+            flash('success', __('Story published.'));
         }
         log_activity('story', "Saved story “{$title}”", 'story', $id);
         Response::redirect('/admin/stories');
@@ -91,7 +91,7 @@ final class StoriesController extends AdminController
     public function toggle(string $id): void
     {
         db()->query('UPDATE stories SET is_active = 1 - is_active WHERE id = :id', ['id' => (int) $id]);
-        flash('success', 'Story visibility changed.');
+        flash('success', __('Story visibility changed.'));
         Response::redirect('/admin/stories');
     }
 
@@ -101,7 +101,7 @@ final class StoriesController extends AdminController
         if ($s) {
             db()->delete('stories', 'id = :id', ['id' => (int) $id]);
             log_activity('delete', "Deleted story “{$s['title']}”", 'story', (int) $id);
-            flash('success', 'Story deleted. Its media file remains in the library.');
+            flash('success', __('Story deleted. Its media file remains in the library.'));
         }
         Response::redirect('/admin/stories');
     }
@@ -110,7 +110,7 @@ final class StoriesController extends AdminController
     {
         $n = db()->query('DELETE FROM stories WHERE expires_at IS NOT NULL AND expires_at <= :n', ['n' => now()])->rowCount();
         log_activity('delete', "Removed $n expired stories");
-        flash('success', "$n expired stories removed.");
+        flash('success', __(':n expired stories removed.', ['n' => $n]));
         Response::redirect('/admin/stories');
     }
 }

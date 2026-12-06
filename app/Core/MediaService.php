@@ -38,21 +38,21 @@ final class MediaService
     public static function upload(array $file, ?string $only = null): array
     {
         if (!isset($file['error']) || is_array($file['error'])) {
-            throw new \RuntimeException('Invalid upload.');
+            throw new \RuntimeException(__('Invalid upload.'));
         }
         switch ($file['error']) {
             case UPLOAD_ERR_OK:
                 break;
             case UPLOAD_ERR_INI_SIZE:
             case UPLOAD_ERR_FORM_SIZE:
-                throw new \RuntimeException('File is larger than the server allows (' . ini_get('upload_max_filesize') . ').');
+                throw new \RuntimeException(__('File is larger than the server allows (:max).', ['max' => ini_get('upload_max_filesize')]));
             case UPLOAD_ERR_NO_FILE:
-                throw new \RuntimeException('No file was selected.');
+                throw new \RuntimeException(__('No file was selected.'));
             default:
-                throw new \RuntimeException('Upload failed (error code ' . (int) $file['error'] . ').');
+                throw new \RuntimeException(__('Upload failed (error code :code).', ['code' => (int) $file['error']]));
         }
         if (!is_uploaded_file($file['tmp_name']) && PHP_SAPI !== 'cli') {
-            throw new \RuntimeException('Invalid upload source.');
+            throw new \RuntimeException(__('Invalid upload source.'));
         }
 
         $original = (string) $file['name'];
@@ -60,49 +60,49 @@ final class MediaService
         $isImage = isset(self::IMAGE_TYPES[$ext]);
         $isVideo = isset(self::VIDEO_TYPES[$ext]);
         if (!$isImage && !$isVideo) {
-            throw new \RuntimeException('File type not allowed. Allowed: JPG, JPEG, PNG, WEBP, GIF, MP4, WEBM.');
+            throw new \RuntimeException(__('File type not allowed. Allowed: JPG, JPEG, PNG, WEBP, GIF, MP4, WEBM.'));
         }
         if ($only === 'image' && !$isImage) {
-            throw new \RuntimeException('Please upload an image (JPG, PNG, WEBP or GIF).');
+            throw new \RuntimeException(__('Please upload an image (JPG, PNG, WEBP or GIF).'));
         }
         if ($only === 'video' && !$isVideo) {
-            throw new \RuntimeException('Please upload a video (MP4 or WEBM).');
+            throw new \RuntimeException(__('Please upload a video (MP4 or WEBM).'));
         }
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mime = (string) $finfo->file($file['tmp_name']);
         $allowedMimes = $isImage ? self::IMAGE_TYPES[$ext] : self::VIDEO_TYPES[$ext];
         if (!in_array($mime, $allowedMimes, true)) {
-            throw new \RuntimeException('File content does not match its extension (' . $mime . ').');
+            throw new \RuntimeException(__('File content does not match its extension (:mime).', ['mime' => $mime]));
         }
 
         $size = (int) filesize($file['tmp_name']);
         $maxMb = (int) Settings::get($isImage ? 'upload_max_image_mb' : 'upload_max_video_mb', $isImage ? '10' : '100');
         if ($size <= 0 || $size > $maxMb * 1024 * 1024) {
-            throw new \RuntimeException(sprintf('File too large. Maximum %d MB for %s.', $maxMb, $isImage ? 'images' : 'videos'));
+            throw new \RuntimeException($isImage ? __('File too large. Maximum :n MB for images.', ['n' => $maxMb]) : __('File too large. Maximum :n MB for videos.', ['n' => $maxMb]));
         }
 
         $width = $height = null;
         if ($isImage) {
             $info = @getimagesize($file['tmp_name']);
             if (!$info || $info[0] < 1 || $info[1] < 1) {
-                throw new \RuntimeException('The image is corrupted or unreadable.');
+                throw new \RuntimeException(__('The image is corrupted or unreadable.'));
             }
             if ($info[0] * $info[1] > 40000000) {
-                throw new \RuntimeException('Image dimensions are too large (max 40 megapixels).');
+                throw new \RuntimeException(__('Image dimensions are too large (max 40 megapixels).'));
             }
             [$width, $height] = $info;
             // Reject files carrying embedded PHP or HTML payloads.
             $head = (string) file_get_contents($file['tmp_name'], false, null, 0, 1024 * 256);
             if (preg_match('/<\?php|<script|<\?=/i', $head)) {
-                throw new \RuntimeException('The image contains suspicious content.');
+                throw new \RuntimeException(__('The image contains suspicious content.'));
             }
         }
 
         $dirRel = 'uploads/' . date('Y') . '/' . date('m');
         $dirAbs = BASE_PATH . '/' . $dirRel;
         if (!is_dir($dirAbs) && !mkdir($dirAbs, 0755, true) && !is_dir($dirAbs)) {
-            throw new \RuntimeException('Cannot create upload folder. Check permissions of /uploads.');
+            throw new \RuntimeException(__('Cannot create upload folder. Check permissions of /uploads.'));
         }
         $baseName = slugify(pathinfo($original, PATHINFO_FILENAME), 80) ?: 'file';
         $fileName = self::uniqueName($dirAbs, $baseName, $ext);
@@ -110,7 +110,7 @@ final class MediaService
 
         $moved = PHP_SAPI === 'cli' ? copy($file['tmp_name'], $target) : move_uploaded_file($file['tmp_name'], $target);
         if (!$moved) {
-            throw new \RuntimeException('Could not save the uploaded file.');
+            throw new \RuntimeException(__('Could not save the uploaded file.'));
         }
         @chmod($target, 0644);
 
@@ -289,11 +289,11 @@ final class MediaService
         $db = App::db();
         $media = $db->fetch('SELECT * FROM media WHERE id = :id', ['id' => $id]);
         if (!$media) {
-            throw new \RuntimeException('Media not found.');
+            throw new \RuntimeException(__('Media not found.'));
         }
         $newBase = slugify($newBase, 80);
         if ($newBase === '') {
-            throw new \RuntimeException('Please enter a valid file name.');
+            throw new \RuntimeException(__('Please enter a valid file name.'));
         }
         $ext = strtolower(pathinfo($media['file_name'], PATHINFO_EXTENSION));
         $dirRel = dirname($media['file_path']);
@@ -307,7 +307,7 @@ final class MediaService
 
         $replacements = [$media['file_path'] => $dirRel . '/' . $newName];
         if (!@rename($dirAbs . '/' . $media['file_name'], $dirAbs . '/' . $newName)) {
-            throw new \RuntimeException('Could not rename the file on disk.');
+            throw new \RuntimeException(__('Could not rename the file on disk.'));
         }
         $sizes = media_sizes($media);
         foreach ($sizes as $label => $s) {

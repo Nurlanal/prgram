@@ -22,7 +22,7 @@ final class TaxonomyController extends AdminController
         $id = Request::int('id') ?: null;
         $name = Request::str('name', '', 120);
         if ($name === '') {
-            flash('error', 'Category name is required.');
+            flash('error', __('Category name is required.'));
             Response::back('/admin/categories');
         }
         $parent = Request::int('parent_id') ?: null;
@@ -41,11 +41,11 @@ final class TaxonomyController extends AdminController
         if ($id) {
             db()->update('categories', $data, 'id = :id', ['id' => $id]);
             log_activity('update', "Updated category “{$name}”", 'category', $id);
-            flash('success', 'Category updated.');
+            flash('success', __('Category updated.'));
         } else {
             $id = db()->insert('categories', $data + ['created_at' => now()]);
             log_activity('create', "Created category “{$name}”", 'category', $id);
-            flash('success', 'Category created.');
+            flash('success', __('Category created.'));
         }
         Response::redirect('/admin/categories');
     }
@@ -56,7 +56,7 @@ final class TaxonomyController extends AdminController
         if ($cat) {
             db()->delete('categories', 'id = :id', ['id' => (int) $id]);
             log_activity('delete', "Deleted category “{$cat['name']}”", 'category', (int) $id);
-            flash('success', 'Category deleted. Its posts are now uncategorized.');
+            flash('success', __('Category deleted. Its posts are now uncategorized.'));
         }
         Response::redirect('/admin/categories');
     }
@@ -88,7 +88,7 @@ final class TaxonomyController extends AdminController
         $id = Request::int('id') ?: null;
         $name = Request::str('name', '', 120);
         if ($name === '') {
-            flash('error', 'Tag name is required.');
+            flash('error', __('Tag name is required.'));
             Response::back('/admin/tags');
         }
         $data = [
@@ -98,10 +98,10 @@ final class TaxonomyController extends AdminController
         ];
         if ($id) {
             db()->update('tags', $data, 'id = :id', ['id' => $id]);
-            flash('success', 'Tag updated.');
+            flash('success', __('Tag updated.'));
         } else {
             $id = db()->insert('tags', $data + ['created_at' => now()]);
-            flash('success', 'Tag created.');
+            flash('success', __('Tag created.'));
         }
         log_activity('update', "Saved tag “{$name}”", 'tag', $id);
         Response::redirect('/admin/tags');
@@ -113,7 +113,7 @@ final class TaxonomyController extends AdminController
         if ($tag) {
             db()->delete('tags', 'id = :id', ['id' => (int) $id]);
             log_activity('delete', "Deleted tag “{$tag['name']}”", 'tag', (int) $id);
-            flash('success', 'Tag deleted.');
+            flash('success', __('Tag deleted.'));
         }
         Response::redirect('/admin/tags');
     }

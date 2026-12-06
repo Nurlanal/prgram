@@ -512,3 +512,12 @@ input, select, textarea { font: inherit; color: inherit; }
 @media print {
   .topbar, .bottom-nav, .side-left, .side-right, .site-footer, .article-actions, .share-row, .comments form { display: none !important; }
 }
+
+/* Language switcher */
+.lang-switch { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--surface-2); margin-bottom: 18px; }
+.lang-switch a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.lang-switch a span { font-weight: 500; }
+.lang-switch a.active { background: var(--surface); color: var(--text, inherit); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+.footer-lang { display: inline-flex; margin: 6px auto 10px; background: transparent; }
+.footer-lang a { flex: none; padding: 4px 10px; font-size: 12px; }
+.footer-lang a span { display: none; }

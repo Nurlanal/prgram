@@ -66,7 +66,7 @@ final class PostController extends Controller
                 ['@type' => 'InteractionCounter', 'interactionType' => 'https://schema.org/CommentAction', 'userInteractionCount' => (int) $post['comments_count']],
             ],
         ];
-        $crumbs = [['Home', abs_url('/')]];
+        $crumbs = [[__('Home'), abs_url('/')]];
         if (!empty($post['category_slug'])) {
             $crumbs[] = [$post['category_name'], abs_url('/category/' . $post['category_slug'])];
         }
@@ -129,7 +129,7 @@ final class PostController extends Controller
         }
         $back = '/post/' . $post['slug'] . '#comments';
         if (setting('comments_enabled') !== '1' || !(int) $post['allow_comments']) {
-            flash('error', 'Comments are closed for this post.');
+            flash('error', __('Comments are closed for this post.'));
             Response::redirect($back);
         }
         $name = Request::str('name', '', 80);
@@ -140,25 +140,25 @@ final class PostController extends Controller
 
         // Honeypot + timing check (silently accept bots without saving).
         if (Request::str('website') !== '' || !$this->validToken(Request::str('ct'))) {
-            flash('error', 'Your comment could not be verified. Please wait a few seconds and try again.');
+            flash('error', __('Your comment could not be verified. Please wait a few seconds and try again.'));
             Response::redirect($back);
         }
         $errors = [];
         if (mb_strlen($name) < 2) {
-            $errors[] = 'Please enter your name.';
+            $errors[] = __('Please enter your name.');
         }
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Please enter a valid e-mail or leave it empty.';
+            $errors[] = __('Please enter a valid e-mail or leave it empty.');
         }
         if (mb_strlen($content) < 2) {
-            $errors[] = 'Comment is too short.';
+            $errors[] = __('Comment is too short.');
         }
         if (preg_match_all('#https?://#i', $content) > 2) {
-            $errors[] = 'Too many links in the comment.';
+            $errors[] = __('Too many links in the comment.');
         }
         $recent = (int) db()->value('SELECT COUNT(*) FROM comments WHERE ip_address = :ip AND created_at > :t', ['ip' => Request::ip(), 't' => date('Y-m-d H:i:s', time() - 600)]);
         if ($recent >= 5) {
-            $errors[] = 'You are commenting too fast. Please try again in a few minutes.';
+            $errors[] = __('You are commenting too fast. Please try again in a few minutes.');
         }
         if ($parentId) {
             $parent = db()->fetch("SELECT id, parent_id FROM comments WHERE id = :id AND post_id = :p AND status = 'approved'", ['id' => $parentId, 'p' => $post['id']]);
@@ -182,7 +182,7 @@ final class PostController extends Controller
         ]);
         Post::recountComments((int) $post['id']);
         unset($_SESSION['_old']);
-        flash('success', $status === 'pending' ? 'Thank you! Your comment is awaiting moderation.' : 'Thank you! Your comment was published.');
+        flash('success', $status === 'pending' ? __('Thank you! Your comment is awaiting moderation.') : __('Thank you! Your comment was published.'));
         Response::redirect($back);
     }
 

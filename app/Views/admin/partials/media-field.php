@@ -9,10 +9,10 @@ $previewUrl = $media ? ($media['media_type'] === 'image' ? media_src($media, 'me
   <div class="mf-preview<?= $media ? ' has' : '' ?>" data-mf-preview>
     <?php if ($media && $media['media_type'] === 'video'): ?><video src="<?= e($previewUrl) ?>" muted preload="metadata"></video>
     <?php elseif ($media): ?><img src="<?= e($previewUrl) ?>" alt=""><?php endif; ?>
-    <span class="mf-empty"><?= icon(($type ?? '') === 'video' ? 'film' : 'image') ?><?= e($label ?? 'Select file') ?></span>
+    <span class="mf-empty"><?= icon(($type ?? '') === 'video' ? 'film' : 'image') ?><?= e($label ?? __('Select file')) ?></span>
   </div>
   <div class="mf-actions">
-    <button type="button" class="btn btn-light btn-sm" data-mf-choose><?= icon('image') ?> <?= $media ? 'Change' : 'Choose' ?></button>
-    <button type="button" class="btn btn-light btn-sm danger-text" data-mf-remove<?= $media ? '' : ' hidden' ?>><?= icon('trash') ?> Remove</button>
+    <button type="button" class="btn btn-light btn-sm" data-mf-choose><?= icon('image') ?> <?= $media ? __('Change') : __('Choose') ?></button>
+    <button type="button" class="btn btn-light btn-sm danger-text" data-mf-remove<?= $media ? '' : ' hidden' ?>><?= icon('trash') ?> <?= __('Remove') ?></button>
   </div>
 </div>

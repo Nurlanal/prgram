@@ -8,6 +8,30 @@ use App\Core\Request;
 use App\Core\Settings;
 use App\Core\View;
 
+/** Translate an interface string (see App\Core\Lang). */
+function __(string $text, array $replace = []): string
+{
+    return \App\Core\Lang::get($text, $replace);
+}
+
+/** Current interface locale code (az|en). */
+function locale(): string
+{
+    return \App\Core\Lang::locale();
+}
+
+/** URL that switches the interface language and returns to the current page. */
+function lang_url(string $code): string
+{
+    $back = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $base = \App\Core\Request::basePath();
+    if ($base !== '' && str_starts_with($back, $base)) {
+        $back = substr($back, strlen($base));
+    }
+    $q = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY);
+    return url('/lang/' . $code) . '?r=' . rawurlencode(($back ?: '/') . ($q !== '' ? '?' . $q : ''));
+}
+
 /** Escape for HTML output. */
 function e(mixed $value): string
 {
@@ -113,17 +137,17 @@ function abort(int $code = 404, string $message = ''): never
 {
     http_response_code($code);
     if (Request::wantsJson()) {
-        \App\Core\Response::json(['ok' => false, 'error' => $message ?: 'Not found'], $code);
+        \App\Core\Response::json(['ok' => false, 'error' => $message !== '' ? __($message) : __('Not found')], $code);
     }
     $tpl = $code === 404 ? 'errors/404' : 'errors/generic';
     try {
         if (App::isInstalled() && $code === 404) {
-            View::render($tpl, ['seo' => ['title' => 'Page not found', 'noindex' => true], 'message' => $message, 'code' => $code]);
+            View::render($tpl, ['seo' => ['title' => __('Page not found'), 'noindex' => true], 'message' => $message !== '' ? __($message) : '', 'code' => $code]);
         } else {
-            View::render('errors/generic', ['message' => $message, 'code' => $code], null);
+            View::render('errors/generic', ['message' => $message !== '' ? __($message) : '', 'code' => $code], null);
         }
     } catch (Throwable $e) {
-        echo e($message ?: 'Error ' . $code);
+        echo e($message ?: __('Error') . ' ' . $code);
     }
     exit;
 }
@@ -277,7 +301,23 @@ function format_date(?string $date, ?string $format = null): string
         return '';
     }
     $ts = strtotime($date);
-    return $ts ? date($format ?? (string) setting('date_format', 'd M Y'), $ts) : '';
+    if (!$ts) {
+        return '';
+    }
+    $out = date($format ?? (string) setting('date_format', 'd M Y'), $ts);
+    if (locale() === 'az') {
+        static $names = [
+            'January' => 'yanvar', 'February' => 'fevral', 'March' => 'mart', 'April' => 'aprel', 'May' => 'may', 'June' => 'iyun',
+            'July' => 'iyul', 'August' => 'avqust', 'September' => 'sentyabr', 'October' => 'oktyabr', 'November' => 'noyabr', 'December' => 'dekabr',
+            'Jan' => 'yan', 'Feb' => 'fev', 'Mar' => 'mar', 'Apr' => 'apr', 'Jun' => 'iyn', 'Jul' => 'iyl',
+            'Aug' => 'avq', 'Sep' => 'sen', 'Oct' => 'okt', 'Nov' => 'noy', 'Dec' => 'dek',
+            'Monday' => 'bazar ertəsi', 'Tuesday' => 'çərşənbə axşamı', 'Wednesday' => 'çərşənbə', 'Thursday' => 'cümə axşamı',
+            'Friday' => 'cümə', 'Saturday' => 'şənbə', 'Sunday' => 'bazar',
+            'Mon' => 'B.e.', 'Tue' => 'Ç.a.', 'Wed' => 'Ç.', 'Thu' => 'C.a.', 'Fri' => 'C.', 'Sat' => 'Ş.', 'Sun' => 'B.',
+        ];
+        $out = preg_replace_callback('/\b[A-Z][a-z]+\b/', static fn($m) => $names[$m[0]] ?? $m[0], $out);
+    }
+    return $out;
 }
 
 function time_ago(?string $date): string
@@ -294,10 +334,10 @@ function time_ago(?string $date): string
         return format_date($date);
     }
     return match (true) {
-        $d < 60 => 'just now',
-        $d < 3600 => floor($d / 60) . 'm ago',
-        $d < 86400 => floor($d / 3600) . 'h ago',
-        $d < 604800 => floor($d / 86400) . 'd ago',
+        $d < 60 => __('just now'),
+        $d < 3600 => __(':nm ago', ['n' => (int) floor($d / 60)]),
+        $d < 86400 => __(':nh ago', ['n' => (int) floor($d / 3600)]),
+        $d < 604800 => __(':nd ago', ['n' => (int) floor($d / 86400)]),
         default => format_date($date),
     };
 }
@@ -436,7 +476,7 @@ function social_networks(): array
         'tiktok' => 'TikTok',
         'telegram' => 'Telegram',
         'github' => 'GitHub',
-        'website' => 'Website',
+        'website' => __('Website'),
     ];
 }
 
@@ -449,7 +489,7 @@ function json_arr(?string $json): array
 function status_badge(string $status): string
 {
     $map = ['published' => 'green', 'approved' => 'green', 'draft' => 'gray', 'scheduled' => 'blue', 'pending' => 'amber', 'spam' => 'red', 'active' => 'green', 'expired' => 'gray', 'inactive' => 'gray'];
-    return '<span class="badge badge-' . ($map[$status] ?? 'gray') . '">' . e(ucfirst($status)) . '</span>';
+    return '<span class="badge badge-' . ($map[$status] ?? 'gray') . '">' . e(__(ucfirst($status))) . '</span>';
 }
 
 function human_bytes(int|float $bytes): string

@@ -10,7 +10,7 @@ abstract class AdminController extends Controller
 {
     protected function view(string $template, array $data = [], string $title = '', string $active = ''): void
     {
-        View::render('admin/' . $template, array_merge($data, ['title' => $title, 'active' => $active]), 'admin/layout');
+        View::render('admin/' . $template, array_merge($data, ['title' => __($title), 'active' => $active]), 'admin/layout');
     }
 
     protected function counts(): array

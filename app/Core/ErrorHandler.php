@@ -32,7 +32,7 @@ final class ErrorHandler
         }
         if (Request::wantsJson()) {
             header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(['ok' => false, 'error' => 'Server error (ref ' . $id . ')']);
+            echo json_encode(['ok' => false, 'error' => (function_exists('__') ? __('Server error (ref :id)', ['id' => $id]) : 'Server error (ref ' . $id . ')')]);
             return;
         }
         $message = self::$debug ? $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine() : null;

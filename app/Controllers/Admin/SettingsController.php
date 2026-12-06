@@ -41,17 +41,17 @@ final class SettingsController extends AdminController
         $tz = Request::str('timezone', 'Asia/Baku');
         $errors = [];
         if (Request::str('site_name') === '') {
-            $errors[] = 'Website name is required.';
+            $errors[] = __('Website name is required.');
         }
         if (!preg_match('#^https?://#i', $url) || !parse_url($url, PHP_URL_HOST)) {
-            $errors[] = 'Website URL must be a full URL like https://nurlan.az';
+            $errors[] = __('Website URL must be a full URL like https://nurlan.az');
         }
         if (!in_array($tz, \DateTimeZone::listIdentifiers(), true)) {
-            $errors[] = 'Invalid time zone.';
+            $errors[] = __('Invalid time zone.');
         }
         $email = Request::str('contact_email', '', 190);
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Contact e-mail is invalid.';
+            $errors[] = __('Contact e-mail is invalid.');
         }
         if ($errors) {
             flash('error', implode(' ', $errors));
@@ -71,7 +71,7 @@ final class SettingsController extends AdminController
             'site_url' => $url,
             'site_logo' => $this->mediaPath('site_logo'),
             'site_favicon' => $this->mediaPath('site_favicon'),
-            'site_language' => preg_replace('/[^a-zA-Z\-]/', '', Request::str('site_language', 'az', 10)) ?: 'az',
+            'site_language' => \App\Core\Lang::valid(Request::str('site_language')) ? Request::str('site_language') : 'az',
             'timezone' => $tz,
             'date_format' => in_array(Request::str('date_format'), ['d M Y', 'd.m.Y', 'Y-m-d', 'M j, Y', 'j F Y'], true) ? Request::str('date_format') : 'd M Y',
             'contact_email' => $email,
@@ -91,7 +91,7 @@ final class SettingsController extends AdminController
             'analytics_code' => (string) ($_POST['analytics_code'] ?? ''),
         ]);
         log_activity('settings', 'Updated general settings');
-        flash('success', 'Settings saved.');
+        flash('success', __('Settings saved.'));
         Response::redirect('/admin/settings');
     }
 
@@ -112,7 +112,7 @@ final class SettingsController extends AdminController
             'show_stories' => Request::bool('show_stories') ? '1' : '0',
         ]);
         log_activity('settings', 'Updated appearance');
-        flash('success', 'Appearance saved.');
+        flash('success', __('Appearance saved.'));
         Response::redirect('/admin/appearance');
     }
 
@@ -141,7 +141,7 @@ final class SettingsController extends AdminController
             'seo_sitemap_tags' => Request::bool('seo_sitemap_tags') ? '1' : '0',
         ]);
         log_activity('settings', 'Updated SEO settings');
-        flash('success', 'SEO settings saved.');
+        flash('success', __('SEO settings saved.'));
         Response::redirect('/admin/seo');
     }
 }

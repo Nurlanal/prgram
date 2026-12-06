@@ -1,6 +1,8 @@
 /* nurlan.az — lightweight rich text editor (contenteditable, no dependencies) */
 (function () {
   'use strict';
+  /* Interface translations: window.I18N maps English source strings to the current language. */
+  function T(s, r) { var o = (window.I18N && window.I18N[s]) || s; if (r) Object.keys(r).forEach(function (k) { o = o.split(':' + k).join(r[k]); }); return o; }
   var doc = document;
   function $(s, c) { return (c || doc).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || doc).querySelectorAll(s)); }
@@ -40,7 +42,7 @@
       }
       var text = sourceMode ? source.value.replace(/<[^>]+>/g, ' ') : area.textContent;
       var n = (text.trim().match(/\S+/g) || []).length;
-      words.textContent = n + ' word' + (n === 1 ? '' : 's') + ' · ' + Math.max(1, Math.ceil(n / 220)) + ' min read';
+      words.textContent = (n === 1 ? T('1 word') : T(':n words', { n: n })) + ' · ' + T(':n min read', { n: Math.max(1, Math.ceil(n / 220)) });
       value.dispatchEvent(new Event('input', { bubbles: true }));
     }
     area.addEventListener('input', sync);
@@ -99,7 +101,7 @@
       saveSel();
       $('[data-ed-dialog-title]', dialog).textContent = title;
       $('[data-ed-dialog-body]', dialog).innerHTML = body;
-      $('[data-ed-ok]', dialog).textContent = okLabel || 'Insert';
+      $('[data-ed-ok]', dialog).textContent = okLabel || T('Insert');
       onOk = ok; dialog.hidden = false;
       var first = $('input,select,textarea', dialog); if (first) first.focus();
     }
@@ -116,13 +118,13 @@
       var sel = window.getSelection();
       var text = sel.toString();
       var a = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode).closest('a');
-      showDialog(a ? 'Edit link' : 'Insert link',
-        '<label class="field">URL<input class="input" name="url" value="' + attr(a ? a.getAttribute('href') : '') + '" placeholder="https://example.com or /post/slug"></label>' +
-        (text || a ? '' : '<label class="field">Text<input class="input" name="text" placeholder="Link text"></label>') +
-        '<label class="check"><input type="checkbox" name="blank"' + (a && a.target === '_blank' ? ' checked' : '') + '> Open in new tab</label>',
+      showDialog(a ? T('Edit link') : T('Insert link'),
+        '<label class="field">' + T('URL') + '<input class="input" name="url" value="' + attr(a ? a.getAttribute('href') : '') + '" placeholder="https://example.com or /post/slug"></label>' +
+        (text || a ? '' : '<label class="field">' + T('Text') + '<input class="input" name="text" placeholder="' + T('Link text') + '"></label>') +
+        '<label class="check"><input type="checkbox" name="blank"' + (a && a.target === '_blank' ? ' checked' : '') + '> ' + T('Open in new tab') + '</label>',
         function (b) {
           var href = safeHref($('[name=url]', b).value);
-          if (!href) { toast('Enter a valid URL', true); return false; }
+          if (!href) { toast(T('Enter a valid URL'), true); return false; }
           var blank = $('[name=blank]', b).checked;
           if (a) { a.setAttribute('href', href); if (blank) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } else { a.removeAttribute('target'); a.removeAttribute('rel'); } sync(); return; }
           var t = $('[name=text]', b) ? $('[name=text]', b).value || href : null;
@@ -133,7 +135,7 @@
             if (na && blank) { na.target = '_blank'; na.rel = 'noopener noreferrer'; }
             sync();
           }
-        }, a ? 'Update' : 'Insert');
+        }, a ? T('Update') : T('Insert'));
     }
 
     function imageHTML(it) {
@@ -143,30 +145,30 @@
     }
     function insertImages() {
       saveSel();
-      window.MediaPicker.open({ type: 'image', multiple: true, title: 'Insert images', button: 'Insert into post', onSelect: function (items) {
+      window.MediaPicker.open({ type: 'image', multiple: true, title: T('Insert images'), button: T('Insert into post'), onSelect: function (items) {
         insertHTML(items.map(imageHTML).join(''));
       } });
     }
     function videoDialog() {
-      showDialog('Insert video',
-        '<label class="field">YouTube or Vimeo URL<input class="input" name="url" placeholder="https://youtube.com/watch?v=…"></label>' +
-        '<p class="muted small">…or <button type="button" class="link" data-lib>choose / upload a video file</button> (MP4, WEBM).</p>',
+      showDialog(T('Insert video'),
+        '<label class="field">' + T('YouTube or Vimeo URL') + '<input class="input" name="url" placeholder="https://youtube.com/watch?v=…"></label>' +
+        '<p class="muted small">' + T('…or') + ' <button type="button" class="link" data-lib>' + T('choose / upload a video file') + '</button> (MP4, WEBM).' + '</p>',
         function (b) {
           var u = embedUrl($('[name=url]', b).value.trim());
-          if (!u) { toast('Paste a valid YouTube or Vimeo link', true); return false; }
-          insertHTML('<iframe src="' + attr(u) + '" title="Video" loading="lazy" allowfullscreen></iframe><p><br></p>');
+          if (!u) { toast(T('Paste a valid YouTube or Vimeo link'), true); return false; }
+          insertHTML('<iframe src="' + attr(u) + '" title="' + T('Video') + '" loading="lazy" allowfullscreen></iframe><p><br></p>');
         });
       $('[data-lib]', dialog).addEventListener('click', function () {
         hideDialog();
-        window.MediaPicker.open({ type: 'video', multiple: false, title: 'Insert video', button: 'Insert video', onSelect: function (it) {
+        window.MediaPicker.open({ type: 'video', multiple: false, title: T('Insert video'), button: T('Insert video'), onSelect: function (it) {
           insertHTML('<video src="' + attr(it.url) + '" controls playsinline preload="metadata"></video><p><br></p>');
         } });
       });
     }
     function tableDialog() {
-      showDialog('Insert table',
-        '<div class="field-row"><label class="field">Rows<input class="input" type="number" name="rows" value="3" min="1" max="50"></label><label class="field">Columns<input class="input" type="number" name="cols" value="3" min="1" max="12"></label></div>' +
-        '<label class="check"><input type="checkbox" name="head" checked> First row is a header</label>',
+      showDialog(T('Insert table'),
+        '<div class="field-row"><label class="field">' + T('Rows') + '<input class="input" type="number" name="rows" value="3" min="1" max="50"></label><label class="field">' + T('Columns') + '<input class="input" type="number" name="cols" value="3" min="1" max="12"></label></div>' +
+        '<label class="check"><input type="checkbox" name="head" checked> ' + T('First row is a header') + '</label>',
         function (b) {
           var r = Math.min(50, Math.max(1, +$('[name=rows]', b).value || 3)), c = Math.min(12, Math.max(1, +$('[name=cols]', b).value || 3)), head = $('[name=head]', b).checked;
           var h = '<table>';
@@ -174,7 +176,7 @@
             if (i === 0 && head) h += '<thead>';
             if ((i === 1 && head) || (i === 0 && !head)) h += '<tbody>';
             h += '<tr>';
-            for (var j = 0; j < c; j++) h += (i === 0 && head) ? '<th>Header ' + (j + 1) + '</th>' : '<td>&nbsp;</td>';
+            for (var j = 0; j < c; j++) h += (i === 0 && head) ? '<th>' + T('Header :n', { n: j + 1 }) + '</th>' : '<td>&nbsp;</td>';
             h += '</tr>';
             if (i === 0 && head) h += '</thead>';
           }
@@ -183,15 +185,15 @@
         });
     }
     function buttonDialog() {
-      showDialog('Insert button',
-        '<label class="field">Button text<input class="input" name="text" placeholder="Read more"></label>' +
-        '<label class="field">URL<input class="input" name="url" placeholder="https://…"></label>' +
-        '<div class="field-row"><label class="field">Style<select class="input" name="style"><option value="">Filled</option><option value="btn-outline">Outline</option></select></label>' +
-        '<label class="field">Align<select class="input" name="align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label></div>' +
-        '<label class="check"><input type="checkbox" name="blank"> Open in new tab</label>',
+      showDialog(T('Insert button'),
+        '<label class="field">' + T('Button text') + '<input class="input" name="text" placeholder="' + T('Read more') + '"></label>' +
+        '<label class="field">' + T('URL') + '<input class="input" name="url" placeholder="https://…"></label>' +
+        '<div class="field-row"><label class="field">' + T('Style') + '<select class="input" name="style"><option value="">' + T('Filled') + '</option><option value="btn-outline">' + T('Outline') + '</option></select></label>' +
+        '<label class="field">' + T('Align') + '<select class="input" name="align"><option value="left">' + T('Left') + '</option><option value="center">' + T('Center') + '</option><option value="right">' + T('Right') + '</option></select></label></div>' +
+        '<label class="check"><input type="checkbox" name="blank"> ' + T('Open in new tab') + '</label>',
         function (b) {
           var t = $('[name=text]', b).value.trim(), href = safeHref($('[name=url]', b).value);
-          if (!t || !href) { toast('Enter button text and a valid URL', true); return false; }
+          if (!t || !href) { toast(T('Enter button text and a valid URL'), true); return false; }
           var cls = 'btn-link' + ($('[name=style]', b).value ? ' ' + $('[name=style]', b).value : '');
           var blank = $('[name=blank]', b).checked;
           insertHTML('<p style="text-align: ' + $('[name=align]', b).value + '"><a class="' + cls + '" href="' + attr(href) + '"' + (blank ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(t) + '</a></p><p><br></p>');
@@ -272,7 +274,7 @@
 
     /* Drag & drop images into the editor */
     function uploadAndInsert(files) {
-      toast('Uploading ' + files.length + ' image(s)…');
+      toast(T('Uploading :n image(s)…', { n: files.length }));
       var chain = Promise.resolve();
       files.forEach(function (f) {
         chain = chain.then(function () { return window.adminUpload(f, null, 'image').then(function (it) { insertHTML(imageHTML(it)); }).catch(function (err) { toast(err.message, true); }); });
@@ -290,10 +292,10 @@
     /* Click image: edit alt text */
     area.addEventListener('dblclick', function (e) {
       var img = e.target.closest('img'); if (!img) return;
-      showDialog('Image settings',
-        '<label class="field">Alternative text<input class="input" name="alt" value="' + attr(img.getAttribute('alt') || '') + '"></label>' +
-        '<label class="field">Caption<input class="input" name="cap" value="' + attr(img.closest('figure') && img.closest('figure').querySelector('figcaption') ? img.closest('figure').querySelector('figcaption').textContent : '') + '"></label>' +
-        '<label class="check"><input type="checkbox" name="rm"> Remove image</label>',
+      showDialog(T('Image settings'),
+        '<label class="field">' + T('Alternative text') + '<input class="input" name="alt" value="' + attr(img.getAttribute('alt') || '') + '"></label>' +
+        '<label class="field">' + T('Caption') + '<input class="input" name="cap" value="' + attr(img.closest('figure') && img.closest('figure').querySelector('figcaption') ? img.closest('figure').querySelector('figcaption').textContent : '') + '"></label>' +
+        '<label class="check"><input type="checkbox" name="rm"> ' + T('Remove image') + '</label>',
         function (b) {
           var fig = img.closest('figure');
           if ($('[name=rm]', b).checked) { (fig || img).remove(); sync(); return; }
@@ -305,7 +307,7 @@
             else if (fc) fc.remove();
           }
           sync();
-        }, 'Apply');
+        }, T('Apply'));
     });
   });
 })();

@@ -30,7 +30,7 @@ final class InstallController
         }
         // Lock file present without config (or vice versa) — refuse to continue silently.
         if (is_file(INSTALL_LOCK) && !is_file(CONFIG_FILE)) {
-            $this->view('locked', ['error' => 'An installation lock exists but the configuration file is missing. Restore app/config/config.php or delete storage/installed.lock via FTP / File Manager to reinstall.']);
+            $this->view('locked', ['error' => __('An installation lock exists but the configuration file is missing. Restore app/config/config.php or delete storage/installed.lock via FTP / File Manager to reinstall.')]);
             return;
         }
 
@@ -55,7 +55,7 @@ final class InstallController
         $errors = [];
         if (Request::isPost()) {
             if (!Csrf::verify()) {
-                $errors[] = 'Your session expired. Please submit the form again.';
+                $errors[] = __('Your session expired. Please submit the form again.');
             } else {
                 $method = 'post' . ucfirst($step);
                 $errors = method_exists($this, $method) ? $this->$method($state) : [];
@@ -97,26 +97,26 @@ final class InstallController
         };
         $gdWebp = function_exists('imagewebp') && function_exists('imagecreatefromwebp');
         return [
-            ['PHP version ≥ 8.2', version_compare(PHP_VERSION, MIN_PHP_VERSION, '>='), PHP_VERSION, true],
-            ['PDO MySQL extension', extension_loaded('pdo_mysql'), extension_loaded('pdo_mysql') ? 'Enabled' : 'Missing', true],
-            ['mbstring extension', extension_loaded('mbstring'), '', true],
-            ['GD image extension', extension_loaded('gd'), extension_loaded('gd') ? 'Enabled' : 'Missing — thumbnails cannot be generated', true],
-            ['GD WebP support', $gdWebp, $gdWebp ? 'Enabled' : 'WEBP thumbnails disabled', false],
-            ['fileinfo extension', extension_loaded('fileinfo'), '', true],
-            ['DOM extension', extension_loaded('dom'), '', true],
-            ['OpenSSL extension', extension_loaded('openssl'), '', true],
-            ['JSON extension', function_exists('json_encode'), '', true],
-            ['Session support', function_exists('session_start'), '', true],
-            ['ZIP extension (media backups)', class_exists('ZipArchive'), class_exists('ZipArchive') ? 'Enabled' : 'Media backups disabled', false],
-            ['EXIF extension (photo orientation)', function_exists('exif_read_data'), '', false],
-            ['Intl extension (better slugs)', extension_loaded('intl'), '', false],
-            ['Argon2id password hashing', defined('PASSWORD_ARGON2ID'), defined('PASSWORD_ARGON2ID') ? 'Argon2id' : 'bcrypt will be used', false],
-            ['app/config is writable', $writable(APP_PATH . '/config'), APP_PATH . '/config', true],
-            ['storage is writable', $writable(STORAGE_PATH) && $writable(STORAGE_PATH . '/backups') && $writable(STORAGE_PATH . '/logs') && $writable(STORAGE_PATH . '/cache'), 'storage/', true],
-            ['uploads is writable', $writable(UPLOAD_PATH), 'uploads/', true],
-            ['upload_max_filesize', true, (string) ini_get('upload_max_filesize'), false],
-            ['post_max_size', true, (string) ini_get('post_max_size'), false],
-            ['HTTPS connection', Request::isHttps(), Request::isHttps() ? 'Secure' : 'Recommended: enable SSL (Let\'s Encrypt in DirectAdmin)', false],
+            [__('PHP version ≥ 8.2'), version_compare(PHP_VERSION, MIN_PHP_VERSION, '>='), PHP_VERSION, true],
+            [__('PDO MySQL extension'), extension_loaded('pdo_mysql'), extension_loaded('pdo_mysql') ? __('Enabled') : __('Missing'), true],
+            [__('mbstring extension'), extension_loaded('mbstring'), '', true],
+            [__('GD image extension'), extension_loaded('gd'), extension_loaded('gd') ? __('Enabled') : __('Missing — thumbnails cannot be generated'), true],
+            [__('GD WebP support'), $gdWebp, $gdWebp ? __('Enabled') : __('WEBP thumbnails disabled'), false],
+            [__('fileinfo extension'), extension_loaded('fileinfo'), '', true],
+            [__('DOM extension'), extension_loaded('dom'), '', true],
+            [__('OpenSSL extension'), extension_loaded('openssl'), '', true],
+            [__('JSON extension'), function_exists('json_encode'), '', true],
+            [__('Session support'), function_exists('session_start'), '', true],
+            [__('ZIP extension (media backups)'), class_exists('ZipArchive'), class_exists('ZipArchive') ? __('Enabled') : __('Media backups disabled'), false],
+            [__('EXIF extension (photo orientation)'), function_exists('exif_read_data'), '', false],
+            [__('Intl extension (better slugs)'), extension_loaded('intl'), '', false],
+            [__('Argon2id password hashing'), defined('PASSWORD_ARGON2ID'), defined('PASSWORD_ARGON2ID') ? 'Argon2id' : __('bcrypt will be used'), false],
+            [__('app/config is writable'), $writable(APP_PATH . '/config'), APP_PATH . '/config', true],
+            [__('storage is writable'), $writable(STORAGE_PATH) && $writable(STORAGE_PATH . '/backups') && $writable(STORAGE_PATH . '/logs') && $writable(STORAGE_PATH . '/cache'), 'storage/', true],
+            [__('uploads is writable'), $writable(UPLOAD_PATH), 'uploads/', true],
+            [__('upload_max_filesize'), true, (string) ini_get('upload_max_filesize'), false],
+            [__('post_max_size'), true, (string) ini_get('post_max_size'), false],
+            [__('HTTPS connection'), Request::isHttps(), Request::isHttps() ? __('Secure') : __('Recommended: enable SSL (Let\'s Encrypt in DirectAdmin)'), false],
         ];
     }
 
@@ -124,7 +124,7 @@ final class InstallController
     {
         foreach ($this->requirements() as [$label, $ok, , $required]) {
             if ($required && !$ok) {
-                return ['Some required server checks failed. Fix them and reload this page.'];
+                return [__('Some required server checks failed. Fix them and reload this page.')];
             }
         }
         return [];
@@ -140,31 +140,31 @@ final class InstallController
         $state['db'] = ['host' => $host, 'port' => $port, 'name' => $name, 'user' => $user, 'pass' => $pass, 'reset' => Request::bool('db_reset')];
 
         if ($host === '' || $name === '' || $user === '') {
-            return ['Database host, name and username are required.'];
+            return [__('Database host, name and username are required.')];
         }
         if (!preg_match('/^[A-Za-z0-9_\-$]+$/', $name)) {
-            return ['Database name may contain only letters, numbers, underscore, dash and $.'];
+            return [__('Database name may contain only letters, numbers, underscore, dash and $.')];
         }
         if ($port < 1 || $port > 65535) {
-            return ['Invalid database port.'];
+            return [__('Invalid database port.')];
         }
         try {
             $pdo = Database::connect($host, $name, $user, $pass, $port);
             $version = (string) $pdo->query('SELECT VERSION()')->fetchColumn();
             $existing = $pdo->query("SHOW TABLES LIKE 'administrators'")->fetchColumn();
             if ($existing && !$state['db']['reset']) {
-                return ['This database already contains a nurlan.az installation (table "administrators" exists). Use an empty database, or tick "Replace existing nurlan.az tables" to wipe them.'];
+                return [__('This database already contains a nurlan.az installation (table "administrators" exists). Use an empty database, or tick "Replace existing nurlan.az tables" to wipe them.')];
             }
             $state['db']['version'] = $version;
         } catch (\PDOException $e) {
             $msg = $e->getMessage();
             $hint = match (true) {
-                str_contains($msg, 'Access denied') => 'Access denied — check the username and password, and that the user is assigned to this database in DirectAdmin → MySQL Management.',
-                str_contains($msg, 'Unknown database') => 'Database "' . $name . '" does not exist. Create it first in DirectAdmin → MySQL Management.',
-                str_contains($msg, 'getaddrinfo') || str_contains($msg, 'No such host') || str_contains($msg, 'Connection refused') || str_contains($msg, "Can't connect") => 'Cannot reach the database server "' . $host . '". On DirectAdmin it is usually "localhost".',
-                default => 'Database connection failed.',
+                str_contains($msg, 'Access denied') => __('Access denied — check the username and password, and that the user is assigned to this database in DirectAdmin → MySQL Management.'),
+                str_contains($msg, 'Unknown database') => __('Database ":name" does not exist. Create it first in DirectAdmin → MySQL Management.', ['name' => $name]),
+                str_contains($msg, 'getaddrinfo') || str_contains($msg, 'No such host') || str_contains($msg, 'Connection refused') || str_contains($msg, "Can't connect") => __('Cannot reach the database server ":host". On DirectAdmin it is usually "localhost".', ['host' => $host]),
+                default => __('Database connection failed.'),
             };
-            return [$hint, 'Details: ' . mb_substr(preg_replace('/SQLSTATE\[\w+\]\s*\[\d+\]\s*/', '', $msg) ?? $msg, 0, 200)];
+            return [$hint, __('Details:') . ' ' . mb_substr(preg_replace('/SQLSTATE\[\w+\]\s*\[\d+\]\s*/', '', $msg) ?? $msg, 0, 200)];
         }
         return [];
     }
@@ -178,13 +178,13 @@ final class InstallController
         $state['site'] = ['name' => $name, 'url' => $url, 'description' => $desc, 'timezone' => $tz];
         $errors = [];
         if ($name === '') {
-            $errors[] = 'Website name is required.';
+            $errors[] = __('Website name is required.');
         }
         if (!preg_match('#^https?://[^\s/$.?\#].[^\s]*$#i', $url) || !parse_url($url, PHP_URL_HOST)) {
-            $errors[] = 'Please enter a valid website URL, e.g. https://nurlan.az';
+            $errors[] = __('Please enter a valid website URL, e.g. https://nurlan.az');
         }
         if (!in_array($tz, \DateTimeZone::listIdentifiers(), true)) {
-            $errors[] = 'Please choose a valid time zone.';
+            $errors[] = __('Please choose a valid time zone.');
         }
         return $errors;
     }
@@ -200,24 +200,24 @@ final class InstallController
 
         $errors = [];
         if ($full === '') {
-            $errors[] = 'Full name is required.';
+            $errors[] = __('Full name is required.');
         }
         if (!preg_match('/^[A-Za-z0-9_.\-]{3,60}$/', $username)) {
-            $errors[] = 'Username must be 3–60 characters: letters, numbers, dot, dash or underscore.';
+            $errors[] = __('Username must be 3–60 characters: letters, numbers, dot, dash or underscore.');
         } elseif (in_array(strtolower($username), ['admin', 'administrator', 'root', 'test', 'user', 'demo'], true)) {
-            $errors[] = 'Please choose a less predictable username than "' . $username . '".';
+            $errors[] = __('Please choose a less predictable username than ":username".', ['username' => $username]);
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = 'Please enter a valid e-mail address.';
+            $errors[] = __('Please enter a valid e-mail address.');
         }
         if ($err = Auth::passwordError($pass)) {
             $errors[] = $err;
         }
         if ($pass !== $confirm) {
-            $errors[] = 'Passwords do not match.';
+            $errors[] = __('Passwords do not match.');
         }
         if (strcasecmp($pass, $username) === 0) {
-            $errors[] = 'Password must not equal the username.';
+            $errors[] = __('Password must not equal the username.');
         }
         if ($errors) {
             return $errors;
@@ -228,7 +228,7 @@ final class InstallController
             $this->install($state, $full, $username, $email, $pass, $log);
         } catch (\Throwable $e) {
             error_log('Install failed: ' . $e);
-            $log[] = ['Installation failed: ' . $e->getMessage(), false];
+            $log[] = [__('Installation failed: :error', ['error' => $e->getMessage()]), false];
             // Roll back written files so the wizard can be retried.
             if (is_file(INSTALL_LOCK)) {
                 @unlink(INSTALL_LOCK);
@@ -236,7 +236,7 @@ final class InstallController
             if (is_file(CONFIG_FILE)) {
                 @unlink(CONFIG_FILE);
             }
-            return ['Installation failed: ' . $e->getMessage()];
+            return [__('Installation failed: :error', ['error' => $e->getMessage()])];
         }
 
         $site = $state['site'];
@@ -257,7 +257,7 @@ final class InstallController
                 $pdo->exec("DROP TABLE IF EXISTS `$t`");
             }
             $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
-            $log[] = ['Removed previous nurlan.az tables', true];
+            $log[] = [__('Removed previous nurlan.az tables'), true];
         }
         $sql = (string) file_get_contents(APP_PATH . '/database/schema.sql');
         $sql = preg_replace('/^--.*$/m', '', $sql) ?? '';
@@ -268,14 +268,14 @@ final class InstallController
                 $count++;
             }
         }
-        $log[] = ["Created $count database tables", true];
+        $log[] = [__('Created :n database tables', ['n' => $count]), true];
 
         $now = date('Y-m-d H:i:s');
         // 2. Administrator
         $stmt = $pdo->prepare('INSERT INTO administrators (full_name, username, email, password_hash, bio, social_links, is_verified, created_at) VALUES (?,?,?,?,?,?,1,?)');
         $stmt->execute([$full, $username, $email, Auth::hash($password), '', '{}', $now]);
         $adminId = (int) $pdo->lastInsertId();
-        $log[] = ['Created administrator account "' . $username . '"', true];
+        $log[] = [__('Created administrator account ":username"', ['username' => $username]), true];
 
         // 3. Settings
         $site = $state['site'];
@@ -286,7 +286,8 @@ final class InstallController
             'seo_default_description' => $site['description'],
             'timezone' => $site['timezone'],
             'contact_email' => $email,
-            'copyright_text' => '© ' . date('Y') . ' ' . $site['name'] . '. All rights reserved.',
+            'copyright_text' => '© ' . date('Y') . ' ' . $site['name'] . '. ' . __('All rights reserved.'),
+            'site_language' => locale(),
             'installed_at' => $now,
             'app_version' => APP_VERSION,
         ];
@@ -294,19 +295,19 @@ final class InstallController
         foreach ($settings as $k => $v) {
             $stmt->execute([$k, $v]);
         }
-        $log[] = ['Saved website settings', true];
+        $log[] = [__('Saved website settings'), true];
 
         // 4. Starter structure (real, editable data — no demo content)
-        $pdo->prepare('INSERT INTO categories (name, slug, description, created_at) VALUES (?,?,?,?)')->execute(['General', 'general', 'General posts', $now]);
+        $pdo->prepare('INSERT INTO categories (name, slug, description, created_at) VALUES (?,?,?,?)')->execute([__('General'), 'general', __('General posts'), $now]);
         $menu = $pdo->prepare('INSERT INTO menus (location, label, url, sort_order, created_at) VALUES (?,?,?,?,?)');
         foreach ([['Home', '/'], ['Explore', '/explore'], ['Likes', '/likes'], ['Profile', '/profile']] as $i => [$label, $u]) {
-            $menu->execute(['drawer', $label, $u, $i, $now]);
+            $menu->execute(['drawer', __($label), $u, $i, $now]);
         }
-        $menu->execute(['footer', 'Sitemap', '/sitemap.xml', 0, $now]);
+        $menu->execute(['footer', __('Sitemap'), '/sitemap.xml', 0, $now]);
         $menu->execute(['footer', 'RSS', '/feed', 1, $now]);
         $pdo->prepare('INSERT INTO activity_log (admin_id, action, description, ip_address, created_at) VALUES (?,?,?,?,?)')
             ->execute([$adminId, 'install', 'Website installed', Request::ip(), $now]);
-        $log[] = ['Created default category and navigation menu', true];
+        $log[] = [__('Created default category and navigation menu'), true];
 
         // 5. Configuration file (outside public access, protected by .htaccess)
         $config = [
@@ -317,17 +318,17 @@ final class InstallController
         ];
         $php = "<?php\n// nurlan.az configuration — generated by the installer on {$now}.\n// KEEP THIS FILE PRIVATE.\ndefined('BASE_PATH') || exit;\n\nreturn " . var_export($config, true) . ";\n";
         if (@file_put_contents(CONFIG_FILE, $php, LOCK_EX) === false) {
-            throw new \RuntimeException('Cannot write app/config/config.php — make the app/config folder writable.');
+            throw new \RuntimeException(__('Cannot write app/config/config.php — make the app/config folder writable.'));
         }
         @chmod(CONFIG_FILE, 0640);
-        $log[] = ['Wrote secure configuration file', true];
+        $log[] = [__('Wrote secure configuration file'), true];
 
         // 6. Installation lock
         $lock = json_encode(['installed_at' => $now, 'version' => APP_VERSION, 'by' => $username]);
         if (@file_put_contents(INSTALL_LOCK, $lock, LOCK_EX) === false) {
-            throw new \RuntimeException('Cannot write storage/installed.lock — make the storage folder writable.');
+            throw new \RuntimeException(__('Cannot write storage/installed.lock — make the storage folder writable.'));
         }
         @chmod(INSTALL_LOCK, 0640);
-        $log[] = ['Created installation lock (re-installation disabled)', true];
+        $log[] = [__('Created installation lock (re-installation disabled)'), true];
     }
 }

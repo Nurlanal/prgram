@@ -50,7 +50,7 @@ final class CommentsController extends AdminController
             db()->update('comments', ['status' => $s], 'id = :id', ['id' => (int) $id]);
             Post::recountComments((int) $c['post_id']);
             log_activity('comment', "Marked comment by {$c['author_name']} as $s", 'comment', (int) $id);
-            flash('success', 'Comment marked as ' . $s . '.');
+            flash('success', __('Comment marked as :status.', ['status' => __($s)]));
         }
         Response::back('/admin/comments');
     }
@@ -60,7 +60,7 @@ final class CommentsController extends AdminController
         $c = db()->fetch('SELECT * FROM comments WHERE id = :id', ['id' => (int) $id]);
         $content = Request::str('content', '', 3000);
         if (!$c || mb_strlen($content) < 1) {
-            flash('error', 'Reply cannot be empty.');
+            flash('error', __('Reply cannot be empty.'));
             Response::back('/admin/comments');
         }
         $me = Auth::user();
@@ -81,7 +81,7 @@ final class CommentsController extends AdminController
         }
         Post::recountComments((int) $c['post_id']);
         log_activity('comment', "Replied to {$c['author_name']}", 'comment', (int) $id);
-        flash('success', 'Reply published.');
+        flash('success', __('Reply published.'));
         Response::back('/admin/comments');
     }
 
@@ -92,7 +92,7 @@ final class CommentsController extends AdminController
             db()->delete('comments', 'id = :id', ['id' => (int) $id]);
             Post::recountComments((int) $c['post_id']);
             log_activity('delete', "Deleted comment by {$c['author_name']}", 'comment', (int) $id);
-            flash('success', 'Comment deleted.');
+            flash('success', __('Comment deleted.'));
         }
         Response::back('/admin/comments');
     }
@@ -102,7 +102,7 @@ final class CommentsController extends AdminController
         $ids = array_values(array_filter(array_map('intval', Request::arr('ids'))));
         $action = Request::str('bulk_action');
         if (!$ids || !in_array($action, ['approved', 'pending', 'spam', 'delete'], true)) {
-            flash('error', 'Select comments and an action.');
+            flash('error', __('Select comments and an action.'));
             Response::back('/admin/comments');
         }
         [$in, $params] = Database::in($ids);
@@ -116,7 +116,7 @@ final class CommentsController extends AdminController
             Post::recountComments((int) $pid);
         }
         log_activity('comment', count($ids) . " comments: $action (bulk)");
-        flash('success', count($ids) . ' comments updated.');
+        flash('success', __(':n comments updated.', ['n' => count($ids)]));
         Response::back('/admin/comments');
     }
 }

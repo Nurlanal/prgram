@@ -58,7 +58,7 @@ final class PagesController extends AdminController
         ];
         if ($title === '') {
             $_SESSION['_page_old'] = $data + ['id' => $id];
-            flash('error', 'Page title is required.');
+            flash('error', __('Page title is required.'));
             Response::redirect($id ? "/admin/pages/$id/edit" : '/admin/pages/new');
         }
         if ($id) {
@@ -67,7 +67,7 @@ final class PagesController extends AdminController
             $id = db()->insert('pages', $data + ['author_id' => Auth::id(), 'created_at' => now(), 'updated_at' => now()]);
         }
         log_activity('update', "Saved page “{$title}”", 'page', $id);
-        flash('success', $data['status'] === 'published' ? 'Page published.' : 'Page saved as draft.');
+        flash('success', $data['status'] === 'published' ? __('Page published.') : __('Page saved as draft.'));
         Response::redirect("/admin/pages/$id/edit");
     }
 
@@ -77,7 +77,7 @@ final class PagesController extends AdminController
         if ($p) {
             db()->delete('pages', 'id = :id', ['id' => (int) $id]);
             log_activity('delete', "Deleted page “{$p['title']}”", 'page', (int) $id);
-            flash('success', 'Page deleted.');
+            flash('success', __('Page deleted.'));
         }
         Response::redirect('/admin/pages');
     }

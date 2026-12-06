@@ -19,10 +19,10 @@ final class Auth
     public static function passwordError(string $password): ?string
     {
         if (mb_strlen($password) < 10) {
-            return 'Password must be at least 10 characters long.';
+            return __('Password must be at least 10 characters long.');
         }
         if (!preg_match('/[a-z]/u', $password) || !preg_match('/[A-Z]/u', $password) || !preg_match('/\d/', $password)) {
-            return 'Password must contain upper-case and lower-case letters and a number.';
+            return __('Password must contain upper-case and lower-case letters and a number.');
         }
         return null;
     }

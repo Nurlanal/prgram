@@ -40,6 +40,11 @@ final class App
         $path = Request::path();
 
         if (!self::isInstalled()) {
+            if (str_starts_with($path, '/lang/')) {
+                self::switchLanguage(substr($path, 6));
+            }
+            $c = $_COOKIE[Lang::COOKIE] ?? null;
+            Lang::set(Lang::valid($c) ? $c : 'az');
             $installer = new \App\Controllers\InstallController();
             if (!str_starts_with($path, '/install')) {
                 Response::redirect('/install');
@@ -52,6 +57,10 @@ final class App
         date_default_timezone_set(Settings::get('timezone', 'Asia/Baku') ?: 'UTC');
         self::db()->syncTimezone();
         self::publishScheduled();
+        Lang::set(Lang::detectFront());
+        if (str_starts_with($path, '/lang/')) {
+            self::switchLanguage(substr($path, 6));
+        }
 
         if (str_starts_with($path, '/install')) {
             http_response_code(403);
@@ -69,6 +78,20 @@ final class App
         $router = new Router();
         require APP_PATH . '/routes.php';
         $router->dispatch(Request::method() === 'HEAD' ? 'GET' : Request::method(), $path);
+    }
+
+    /** /lang/{code}: remember the visitor's interface language and go back. */
+    private static function switchLanguage(string $code): never
+    {
+        if (Lang::valid($code)) {
+            Lang::remember($code);
+        }
+        $back = Request::str('r');
+        if ($back === '' || !str_starts_with($back, '/') || str_starts_with($back, '//') || str_starts_with($back, '/\\')) {
+            $back = '/';
+        }
+        header('Location: ' . (Request::basePath() ?: '') . $back, true, 302);
+        exit;
     }
 
     /** Promote scheduled posts whose publish time has passed (throttled to once per minute). */

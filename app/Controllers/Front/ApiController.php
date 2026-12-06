@@ -16,13 +16,13 @@ final class ApiController extends Controller
     {
         $post = db()->fetch('SELECT p.id FROM posts p WHERE p.id = :id AND ' . Post::publicCondition(), ['id' => (int) $id, 'now' => now()]);
         if (!$post) {
-            Response::json(['ok' => false, 'error' => 'Post not found'], 404);
+            Response::json(['ok' => false, 'error' => __('Post not found')], 404);
         }
         // Basic flood protection: max 60 like toggles per visitor per 10 minutes.
         $key = 'like_rate';
         $_SESSION[$key] = array_values(array_filter($_SESSION[$key] ?? [], static fn($t) => $t > time() - 600));
         if (count($_SESSION[$key]) >= 60) {
-            Response::json(['ok' => false, 'error' => 'Too many requests'], 429);
+            Response::json(['ok' => false, 'error' => __('Too many requests')], 429);
         }
         $_SESSION[$key][] = time();
         [$liked, $count] = Post::toggleLike((int) $id);
@@ -101,7 +101,7 @@ final class ApiController extends Controller
             $items[] = [
                 'type' => 'post',
                 'title' => $p['title'],
-                'text' => 'New post' . ($p['category_name'] ? ' in ' . $p['category_name'] : ''),
+                'text' => $p['category_name'] ? __('New post in :category', ['category' => $p['category_name']]) : __('New post'),
                 'url' => post_url($p),
                 'image' => $p['featured'] ? media_src($p['featured'], 'thumb') : '',
                 'time' => strtotime((string) $p['published_at']),
@@ -110,7 +110,7 @@ final class ApiController extends Controller
         }
         foreach (array_slice(Story::active(), 0, 5) as $s) {
             $items[] = [
-                'type' => 'story', 'title' => $s['title'], 'text' => 'New story', 'url' => url('/') . '#story-' . $s['id'],
+                'type' => 'story', 'title' => $s['title'], 'text' => __('New story'), 'url' => url('/') . '#story-' . $s['id'],
                 'image' => $s['thumb'], 'time' => strtotime($s['created_at']), 'ago' => $s['created'], 'story' => $s['id'],
             ];
         }

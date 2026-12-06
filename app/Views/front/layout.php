@@ -10,7 +10,7 @@ $themeDefault = in_array(setting('dark_mode'), ['light', 'dark', 'auto'], true) 
 $drawerMenu = App\Models\Taxonomy::menu('drawer');
 $footerMenu = App\Models\Taxonomy::menu('footer');
 $sideCats = App\Models\Taxonomy::categories(true);
-$lang = (string) setting('site_language', 'az');
+$lang = locale();
 $favicon = setting('site_favicon');
 $logo = setting('site_logo');
 ?>
@@ -31,48 +31,48 @@ $logo = setting('site_logo');
 </head>
 <body class="nav-<?= e($nav ?: 'none') ?> layout-<?= e(setting('homepage_layout', 'feed')) ?>">
 <?php require VIEW_PATH . '/shared/icons.php'; ?>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main"><?= __('Skip to content') ?></a>
 
 <header class="topbar" id="topbar">
-  <button class="icon-btn" type="button" data-open="drawer" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><?= icon('grid') ?></button>
+  <button class="icon-btn" type="button" data-open="drawer" aria-label="<?= __('Open menu') ?>" aria-controls="drawer" aria-expanded="false"><?= icon('grid') ?></button>
   <a class="brand" href="<?= e(url('/')) ?>" aria-label="<?= e($siteName) ?> home">
     <?php if ($logo): ?><img src="<?= e(media_url($logo)) ?>" alt="<?= e($siteName) ?>" class="brand-logo" height="32"><?php else: ?><span><?= e($siteName) ?></span><?php endif; ?>
   </a>
   <div class="topbar-actions">
-    <button class="icon-btn" type="button" data-open="search" aria-label="Search" aria-controls="search-panel"><?= icon('search') ?></button>
-    <button class="icon-btn notif-btn" type="button" data-open="notifications" aria-label="Notifications" aria-controls="notif-panel"><?= icon('bell') ?><span class="notif-dot" hidden></span></button>
+    <button class="icon-btn" type="button" data-open="search" aria-label="<?= __('Search') ?>" aria-controls="search-panel"><?= icon('search') ?></button>
+    <button class="icon-btn notif-btn" type="button" data-open="notifications" aria-label="<?= __('Notifications') ?>" aria-controls="notif-panel"><?= icon('bell') ?><span class="notif-dot" hidden></span></button>
   </div>
 </header>
 
 <div class="shell">
-  <aside class="side-left" aria-label="Sidebar navigation">
+  <aside class="side-left" aria-label="<?= __('Sidebar navigation') ?>">
     <nav class="side-nav">
-      <a href="<?= e(url('/')) ?>" class="<?= $nav === 'home' ? 'active' : '' ?>"><?= icon('home') ?><span>Home</span></a>
-      <a href="<?= e(url('/explore')) ?>" class="<?= $nav === 'explore' ? 'active' : '' ?>"><?= icon('compass') ?><span>Explore</span></a>
-      <a href="<?= e(url('/likes')) ?>" class="<?= $nav === 'likes' ? 'active' : '' ?>"><?= icon('heart') ?><span>Likes</span></a>
-      <a href="<?= e(url('/profile')) ?>" class="<?= $nav === 'profile' ? 'active' : '' ?>"><?= icon('user') ?><span>Profile</span></a>
-      <button type="button" data-open="search"><?= icon('search') ?><span>Search</span></button>
-      <button type="button" data-open="notifications"><?= icon('bell') ?><span>Notifications</span></button>
+      <a href="<?= e(url('/')) ?>" class="<?= $nav === 'home' ? 'active' : '' ?>"><?= icon('home') ?><span><?= __('Home') ?></span></a>
+      <a href="<?= e(url('/explore')) ?>" class="<?= $nav === 'explore' ? 'active' : '' ?>"><?= icon('compass') ?><span><?= __('Explore') ?></span></a>
+      <a href="<?= e(url('/likes')) ?>" class="<?= $nav === 'likes' ? 'active' : '' ?>"><?= icon('heart') ?><span><?= __('Likes') ?></span></a>
+      <a href="<?= e(url('/profile')) ?>" class="<?= $nav === 'profile' ? 'active' : '' ?>"><?= icon('user') ?><span><?= __('Profile') ?></span></a>
+      <button type="button" data-open="search"><?= icon('search') ?><span><?= __('Search') ?></span></button>
+      <button type="button" data-open="notifications"><?= icon('bell') ?><span><?= __('Notifications') ?></span></button>
     </nav>
     <?php if ($sideCats): ?>
       <div class="side-block">
-        <h3 lang="en">Categories</h3>
+        <h3><?= __('Categories') ?></h3>
         <?php foreach ($sideCats as $c): ?>
           <a class="side-link" href="<?= e(url('/category/' . $c['slug'])) ?>"><span><?= e($c['name']) ?></span><small><?= (int) $c['post_count'] ?></small></a>
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
-    <?php if (is_admin()): ?><a class="btn btn-dark btn-block side-admin" href="<?= e(url('/admin')) ?>"><?= icon('dashboard') ?> Dashboard</a><?php endif; ?>
+    <?php if (is_admin()): ?><a class="btn btn-dark btn-block side-admin" href="<?= e(url('/admin')) ?>"><?= icon('dashboard') ?> <?= __('Dashboard') ?></a><?php endif; ?>
   </aside>
 
   <main id="main" class="main" tabindex="-1">
     <?php foreach (flashes() as $f): ?>
-      <div class="flash flash-<?= e($f['type']) ?>" role="status"><?= e($f['message']) ?><button type="button" class="flash-x" aria-label="Dismiss">×</button></div>
+      <div class="flash flash-<?= e($f['type']) ?>" role="status"><?= e($f['message']) ?><button type="button" class="flash-x" aria-label="<?= __('Dismiss') ?>">×</button></div>
     <?php endforeach; ?>
     <?= $content ?>
   </main>
 
-  <aside class="side-right" aria-label="About">
+  <aside class="side-right" aria-label="<?= __('About') ?>">
     <?php require __DIR__ . '/partials/sidebar.php'; ?>
   </aside>
 </div>
@@ -82,25 +82,26 @@ $logo = setting('site_logo');
     <nav class="footer-nav"><?php foreach ($footerMenu as $m): ?><a href="<?= e(link_url($m['url'])) ?>"<?= $m['target'] === '_blank' ? ' target="_blank" rel="noopener"' : '' ?>><?= e($m['label']) ?></a><?php endforeach; ?></nav>
   <?php endif; ?>
   <?php if (setting('footer_text')): ?><p class="footer-text"><?= nl2br(e(setting('footer_text'))) ?></p><?php endif; ?>
+  <?php $langClass = 'lang-switch footer-lang'; require VIEW_PATH . '/shared/lang-switch.php'; ?>
   <p class="copyright"><?= e(setting('copyright_text') ?: '© ' . date('Y') . ' ' . $siteName) ?></p>
 </footer>
 
-<nav class="bottom-nav" aria-label="Main navigation">
-  <a href="<?= e(url('/')) ?>" class="<?= $nav === 'home' ? 'active' : '' ?>" aria-label="Home"<?= $nav === 'home' ? ' aria-current="page"' : '' ?>><?= icon('home') ?></a>
-  <a href="<?= e(url('/explore')) ?>" class="<?= $nav === 'explore' ? 'active' : '' ?>" aria-label="Explore"<?= $nav === 'explore' ? ' aria-current="page"' : '' ?>><?= icon('compass', 'icon-compass') ?></a>
-  <a href="<?= e(url('/likes')) ?>" class="<?= $nav === 'likes' ? 'active' : '' ?>" aria-label="Likes"<?= $nav === 'likes' ? ' aria-current="page"' : '' ?>><?= icon('heart') ?></a>
-  <a href="<?= e(url('/profile')) ?>" class="<?= $nav === 'profile' ? 'active' : '' ?>" aria-label="Profile"<?= $nav === 'profile' ? ' aria-current="page"' : '' ?>><?= icon('user') ?></a>
+<nav class="bottom-nav" aria-label="<?= __('Main navigation') ?>">
+  <a href="<?= e(url('/')) ?>" class="<?= $nav === 'home' ? 'active' : '' ?>" aria-label="<?= __('Home') ?>"<?= $nav === 'home' ? ' aria-current="page"' : '' ?>><?= icon('home') ?></a>
+  <a href="<?= e(url('/explore')) ?>" class="<?= $nav === 'explore' ? 'active' : '' ?>" aria-label="<?= __('Explore') ?>"<?= $nav === 'explore' ? ' aria-current="page"' : '' ?>><?= icon('compass', 'icon-compass') ?></a>
+  <a href="<?= e(url('/likes')) ?>" class="<?= $nav === 'likes' ? 'active' : '' ?>" aria-label="<?= __('Likes') ?>"<?= $nav === 'likes' ? ' aria-current="page"' : '' ?>><?= icon('heart') ?></a>
+  <a href="<?= e(url('/profile')) ?>" class="<?= $nav === 'profile' ? 'active' : '' ?>" aria-label="<?= __('Profile') ?>"<?= $nav === 'profile' ? ' aria-current="page"' : '' ?>><?= icon('user') ?></a>
 </nav>
 
 <!-- Drawer -->
 <div class="overlay" data-overlay hidden></div>
-<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+<aside class="drawer" id="drawer" aria-label="<?= __('Menu') ?>" aria-hidden="true">
   <div class="drawer-head">
     <a href="<?= e(url('/profile')) ?>" class="drawer-profile">
       <?php if (!empty($owner['avatar'])): ?><img src="<?= e(media_url($owner['avatar'])) ?>" alt="" width="48" height="48"><?php else: ?><span class="avatar-fallback"><?= e(mb_strtoupper(mb_substr($owner['full_name'] ?? $siteName, 0, 1))) ?></span><?php endif; ?>
       <span><strong><?= e($owner['full_name'] ?? $siteName) ?></strong><small>@<?= e($owner['username'] ?? '') ?></small></span>
     </a>
-    <button class="icon-btn" type="button" data-close aria-label="Close menu"><?= icon('close') ?></button>
+    <button class="icon-btn" type="button" data-close aria-label="<?= __('Close menu') ?>"><?= icon('close') ?></button>
   </div>
   <nav class="drawer-nav">
     <?php foreach ($drawerMenu as $m): ?>
@@ -108,54 +109,57 @@ $logo = setting('site_logo');
     <?php endforeach; ?>
   </nav>
   <?php if ($sideCats): ?>
-    <h3 class="drawer-title" lang="en">Categories</h3>
+    <h3 class="drawer-title"><?= __('Categories') ?></h3>
     <div class="chips"><?php foreach ($sideCats as $c): ?><a class="chip" href="<?= e(url('/category/' . $c['slug'])) ?>"><?= e($c['name']) ?></a><?php endforeach; ?></div>
   <?php endif; ?>
-  <h3 class="drawer-title" lang="en">Appearance</h3>
-  <div class="theme-switch" role="radiogroup" aria-label="Theme">
-    <button type="button" data-theme-set="light"><?= icon('sun') ?> Light</button>
-    <button type="button" data-theme-set="dark"><?= icon('moon') ?> Dark</button>
-    <button type="button" data-theme-set="auto"><?= icon('auto') ?> Auto</button>
+  <h3 class="drawer-title"><?= __('Appearance') ?></h3>
+  <div class="theme-switch" role="radiogroup" aria-label="<?= __('Theme') ?>">
+    <button type="button" data-theme-set="light"><?= icon('sun') ?> <?= __('Light') ?></button>
+    <button type="button" data-theme-set="dark"><?= icon('moon') ?> <?= __('Dark') ?></button>
+    <button type="button" data-theme-set="auto"><?= icon('auto') ?> <?= __('Auto') ?></button>
   </div>
-  <?php if (is_admin()): ?><a class="btn btn-dark btn-block" href="<?= e(url('/admin')) ?>"><?= icon('dashboard') ?> Admin dashboard</a><?php endif; ?>
+  <h3 class="drawer-title"><?= __('Language') ?></h3>
+  <?php require VIEW_PATH . '/shared/lang-switch.php'; ?>
+  <?php if (is_admin()): ?><a class="btn btn-dark btn-block" href="<?= e(url('/admin')) ?>"><?= icon('dashboard') ?> <?= __('Admin dashboard') ?></a><?php endif; ?>
 </aside>
 
 <!-- Search -->
-<div class="search-panel" id="search-panel" role="dialog" aria-modal="true" aria-label="Search" hidden>
+<div class="search-panel" id="search-panel" role="dialog" aria-modal="true" aria-label="<?= __('Search') ?>" hidden>
   <form class="search-box" action="<?= e(url('/search')) ?>" method="get" role="search">
     <?= icon('search') ?>
-    <input type="search" name="q" placeholder="Search posts, topics, tags…" autocomplete="off" aria-label="Search" maxlength="100">
-    <button type="button" class="icon-btn" data-close aria-label="Close search"><?= icon('close') ?></button>
+    <input type="search" name="q" placeholder="<?= __('Search posts, topics, tags…') ?>" autocomplete="off" aria-label="<?= __('Search') ?>" maxlength="100">
+    <button type="button" class="icon-btn" data-close aria-label="<?= __('Close search') ?>"><?= icon('close') ?></button>
   </form>
   <div class="search-results" aria-live="polite"></div>
 </div>
 
 <!-- Notifications -->
-<div class="notif-panel" id="notif-panel" role="dialog" aria-label="Notifications" hidden>
-  <div class="notif-head"><strong>Notifications</strong><button type="button" class="link-btn" data-mark-read>Mark all as read</button></div>
-  <div class="notif-list"><p class="muted center pad">Loading…</p></div>
+<div class="notif-panel" id="notif-panel" role="dialog" aria-label="<?= __('Notifications') ?>" hidden>
+  <div class="notif-head"><strong><?= __('Notifications') ?></strong><button type="button" class="link-btn" data-mark-read><?= __('Mark all as read') ?></button></div>
+  <div class="notif-list"><p class="muted center pad"><?= __('Loading…') ?></p></div>
 </div>
 
 <!-- Story viewer -->
-<div class="story-viewer" id="story-viewer" role="dialog" aria-modal="true" aria-label="Stories" hidden>
+<div class="story-viewer" id="story-viewer" role="dialog" aria-modal="true" aria-label="<?= __('Stories') ?>" hidden>
   <div class="sv-frame">
     <div class="sv-progress"></div>
     <div class="sv-head">
       <span class="sv-avatar"><?php if (!empty($owner['avatar'])): ?><img src="<?= e(media_url($owner['avatar'])) ?>" alt=""><?php else: ?><?= e(mb_strtoupper(mb_substr($siteName, 0, 1))) ?><?php endif; ?></span>
       <span class="sv-meta"><strong class="sv-title"></strong><small class="sv-time"></small></span>
-      <button type="button" class="sv-btn sv-sound" aria-label="Toggle sound" hidden><?= icon('mute') ?></button>
-      <button type="button" class="sv-btn sv-pause" aria-label="Pause"><?= icon('pause') ?></button>
-      <button type="button" class="sv-btn sv-close" aria-label="Close stories"><?= icon('close') ?></button>
+      <button type="button" class="sv-btn sv-sound" aria-label="<?= __('Toggle sound') ?>" hidden><?= icon('mute') ?></button>
+      <button type="button" class="sv-btn sv-pause" aria-label="<?= __('Pause') ?>"><?= icon('pause') ?></button>
+      <button type="button" class="sv-btn sv-close" aria-label="<?= __('Close stories') ?>"><?= icon('close') ?></button>
     </div>
     <div class="sv-media"></div>
-    <button type="button" class="sv-nav sv-prev" aria-label="Previous story"><?= icon('chev-left') ?></button>
-    <button type="button" class="sv-nav sv-next" aria-label="Next story"><?= icon('chev-right') ?></button>
+    <button type="button" class="sv-nav sv-prev" aria-label="<?= __('Previous story') ?>"><?= icon('chev-left') ?></button>
+    <button type="button" class="sv-nav sv-next" aria-label="<?= __('Next story') ?>"><?= icon('chev-right') ?></button>
     <a class="sv-link" href="#" hidden><?= icon('link') ?><span></span></a>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script>window.I18N=<?= json_encode(locale() === 'en' ? new stdClass() : App\Core\Lang::forJs(require APP_PATH . '/lang/js-keys.php'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script>window.APP=<?= json_encode(['base' => App\Core\Request::basePath(), 'csrf' => csrf_token(), 'site' => $siteName], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="<?= asset('assets/js/app.js') ?>" defer></script>
 </body>
