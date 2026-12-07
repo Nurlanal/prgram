@@ -266,6 +266,6 @@ function billForTable(ctx, tableId) {
 }
 
 module.exports = {
-  CONSOLE_TYPES, computeCharge, list, get, save, remove, start, pause, resume, stop, move,
+  CONSOLE_TYPES, computeCharge, roundingMinutes, list, get, save, remove, start, pause, resume, stop, move,
   cancelSession, billForTable, openSessionFor, getTable
 };

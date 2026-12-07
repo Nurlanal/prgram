@@ -1,5 +1,8 @@
+# İşPOS – Windows quraşdırıcısı (NSIS)
+# Electron 22.3.27 – Windows 7 SP1 / 8 / 8.1 / 10 / 11 dəstəkləyən son Electron xətti.
 appId: az.ispos.app
-productName: İşPOS
+productName: IsPOS
+copyright: "© İşPOS"
 directories:
   output: dist
   buildResources: build
@@ -7,16 +10,46 @@ files:
   - src/**/*
   - package.json
   - "!**/*.map"
+  - "!node_modules/canvas/**"
+  - "!node_modules/path2d-polyfill/**"
+  - "!node_modules/pdfjs-dist/build/**"
+  - "!node_modules/pdfjs-dist/web/**"
+  - "!node_modules/pdfjs-dist/types/**"
+  - "!node_modules/pdfjs-dist/image_decoders/**"
+  - "!node_modules/pdfjs-dist/legacy/web/**"
+  - "!node_modules/pdfjs-dist/legacy/image_decoders/**"
+  - "!node_modules/sql.js/dist/sql-asm*"
+  - "!node_modules/sql.js/dist/*-debug*"
+  - "!node_modules/sql.js/dist/*.zip"
+  - "!node_modules/sql.js/dist/worker*"
+  - "!node_modules/xlsx/dist/**"
 asar: true
+npmRebuild: false
+buildDependenciesFromSource: false
 win:
+  icon: build/icon.ico
   signAndEditExecutable: false
+  legalTrademarks: İşPOS
   artifactName: "IsPOS-Setup-${version}-${arch}.${ext}"
+  target:
+    - target: nsis
+      arch: [x64, ia32]
 nsis:
   oneClick: false
   perMachine: false
+  allowElevation: true
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: İşPOS
   uninstallDisplayName: İşPOS
+  menuCategory: false
+  runAfterFinish: true
   deleteAppDataOnUninstall: false
+  installerLanguages: [az_AZ]
+  language: "1068"
+  unicode: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  license: build/license.txt

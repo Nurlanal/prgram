@@ -1,0 +1,193 @@
+﻿# Header, don't edit
+NLF v6
+# Start editing here
+# Language ID
+1068
+# Font and size - dash (-) means default
+-
+-
+# Codepage - dash (-) means ASCII code page
+1254
+# RTL - anything else than RTL means LTR
+-
+# Azərbaycan dili – İşPOS üçün
+# Based on Turkish translation by ?atay Dilsiz(chagy) (amigos_cagi@hotmail.com)
+# Corrections by Mozilla Türkiye Yerelleştirme Topluluğu tarafından çevrilmiştir. http://mozilla.org.tr
+# ^Branding
+Nullsoft Install System %s
+# ^SetupCaption
+$(^Name) quraşdırılması
+# ^UninstallCaption
+$(^Name) silinməsi
+# ^LicenseSubCaption
+: Lisenziya razılaşması
+# ^ComponentsSubCaption
+: Quraşdırma seçimləri
+# ^DirSubCaption
+: Quraşdırma qovluğu
+# ^InstallingSubCaption
+: Quraşdırılır
+# ^CompletedSubCaption
+: Tamamlandı
+# ^UnComponentsSubCaption
+: Silinmə seçimləri
+# ^UnDirSubCaption
+: Silinəcək qovluq
+# ^ConfirmSubCaption
+: Təsdiq
+# ^UninstallingSubCaption
+: Silinir
+# ^UnCompletedSubCaption
+: Tamamlandı
+# ^BackBtn
+< &Geri
+# ^NextBtn
+İ&rəli >
+# ^AgreeBtn
+&Razıyam
+# ^AcceptBtn
+Lisenziya razılaşmasının şərtlərini &qəbul edirəm
+# ^DontAcceptBtn
+Lisenziya razılaşmasının şərtlərini qəbul et&mirəm
+# ^InstallBtn
+&Quraşdır
+# ^UninstallBtn
+&Sil
+# ^CancelBtn
+İmtina
+# ^CloseBtn
+&Bağla
+# ^BrowseBtn
+&Seç...
+# ^ShowDetailsBtn
+&Ətraflı göstər
+# ^ClickNext
+Davam etmək üçün İrəli düyməsini sıxın.
+# ^ClickInstall
+Quraşdırmağa başlamaq üçün Quraşdır düyməsini sıxın.
+# ^ClickUninstall
+Silməyə başlamaq üçün Sil düyməsini sıxın.
+# ^Name
+Ad
+# ^Completed
+Tamamlandı
+# ^LicenseText
+$(^NameDA) proqramını quraşdırmazdan əvvəl lisenziya razılaşmasını oxuyun. Bütün şərtləri qəbul edirsinizsə, Razıyam düyməsini sıxın.
+# ^LicenseTextCB
+$(^NameDA) proqramını quraşdırmazdan əvvəl lisenziya razılaşmasını oxuyun. Bütün şərtləri qəbul edirsinizsə, aşağıdakı xananı işarələyin. $_CLICK
+# ^LicenseTextRB
+$(^NameDA) proqramını quraşdırmazdan əvvəl lisenziya razılaşmasını oxuyun. Bütün şərtləri qəbul edirsinizsə, aşağıdakı birinci variantı seçin. $_CLICK
+# ^UnLicenseText
+$(^NameDA) proqramını silməzdən əvvəl lisenziya razılaşmasını oxuyun. Bütün şərtləri qəbul edirsinizsə, Razıyam düyməsini sıxın.
+# ^UnLicenseTextCB
+$(^NameDA) proqramını silməzdən əvvəl lisenziya razılaşmasını oxuyun. Bütün şərtləri qəbul edirsinizsə, aşağıdakı xananı işarələyin. $_CLICK
+# ^UnLicenseTextRB
+$(^NameDA) proqramını silməzdən əvvəl lisenziya razılaşmasını oxuyun. Bütün şərtləri qəbul edirsinizsə, aşağıdakı birinci variantı seçin. $_CLICK
+# ^Custom
+Xüsusi
+# ^ComponentsText
+Quraşdırmaq istədiyiniz komponentləri işarələyin, istəmədiklərinizi işarəsiz saxlayın. $_CLICK
+# ^ComponentsSubText1
+Quraşdırma növünü seçin:
+# ^ComponentsSubText2_NoInstTypes
+Quraşdırılacaq komponentləri seçin:
+# ^ComponentsSubText2
+və ya quraşdırmaq istədiyiniz əlavə komponentləri seçin:
+# ^UnComponentsText
+Silmək istədiyiniz komponentləri işarələyin, istəmədiklərinizi işarəsiz saxlayın. $_CLICK
+# ^UnComponentsSubText1
+Silinmə növünü seçin:
+# ^UnComponentsSubText2_NoInstTypes
+Silinəcək komponentləri seçin:
+# ^UnComponentsSubText2
+və ya silmək istədiyiniz əlavə komponentləri seçin:
+# ^DirText
+$(^NameDA) aşağıdakı qovluğa quraşdırılacaq. Başqa qovluq seçmək üçün Seç düyməsini sıxın. $_CLICK
+# ^DirSubText
+Təyinat qovluğu
+# ^DirBrowseText
+$(^NameDA) proqramının quraşdırılacağı qovluğu seçin:
+# ^UnDirText
+$(^NameDA) aşağıdakı qovluqdan silinəcək. Başqa qovluq seçmək üçün Seç düyməsini sıxın. $_CLICK
+# ^UnDirSubText
+""
+# ^UnDirBrowseText
+$(^NameDA) proqramının silinəcəyi qovluğu seçin:
+# ^SpaceAvailable
+"Boş yer: "
+# ^SpaceRequired
+"Tələb olunan yer: "
+# ^UninstallingText
+$(^NameDA) aşağıdakı qovluqdan silinəcək. $_CLICK
+# ^UninstallingSubText
+Silinir:
+# ^FileError
+Faylı yazmaq üçün açarkən xəta baş verdi: \r\n\r\n$0\r\n\r\nQuraşdırmanı dayandırmaq üçün Dayandır,\r\nyenidən cəhd etmək üçün Təkrarla,\r\nbu faylı ötürmək üçün Ötür düyməsini sıxın.
+# ^FileError_NoIgnore
+Faylı yazmaq üçün açarkən xəta baş verdi: \r\n\r\n$0\r\n\r\nYenidən cəhd etmək üçün Təkrarla,\r\nquraşdırmanı dayandırmaq üçün İmtina düyməsini sıxın.
+# ^CantWrite
+"Yazıla bilmədi: "
+# ^CopyFailed
+Kopyalama alınmadı
+# ^CopyTo
+"Kopyalanır: "
+# ^Registering
+"Qeydiyyat: "
+# ^Unregistering
+"Qeydiyyatdan çıxarılır: "
+# ^SymbolNotFound
+"Simvol tapılmadı: "
+# ^CouldNotLoad
+"Yüklənə bilmədi: "
+# ^CreateFolder
+"Qovluq yaradılır: "
+# ^CreateShortcut
+"Qısayol yaradılır: "
+# ^CreatedUninstaller
+"Silmə proqramı yaradıldı: "
+# ^Delete
+"Fayl silinir: "
+# ^DeleteOnReboot
+"Yenidən başladıqda silinəcək: "
+# ^ErrorCreatingShortcut
+"Qısayol yaradılarkən xəta: "
+# ^ErrorCreating
+"Yaradılarkən xəta: "
+# ^ErrorDecompressing
+Məlumatlar açılarkən xəta baş verdi! Quraşdırıcı fayl zədələnib?
+# ^ErrorRegistering
+DLL qeydiyyatında xəta
+# ^ExecShell
+"ExecShell: "
+# ^Exec
+"İşə salınır: "
+# ^Extract
+"Çıxarılır: "
+# ^ErrorWriting
+"Çıxarma: fayla yazarkən xəta "
+# ^InvalidOpcode
+Quraşdırıcı zədələnib: yanlış kod
+# ^NoOLE
+"OLE yoxdur: "
+# ^OutputFolder
+"Qovluq: "
+# ^RemoveFolder
+"Qovluq silinir: "
+# ^RenameOnReboot
+"Yenidən başladıqda adı dəyişdiriləcək: "
+# ^Rename
+"Ad dəyişdirilir: "
+# ^Skipped
+"Ötürüldü: "
+# ^CopyDetails
+Təfərrüatları buferə köçür
+# ^LogInstall
+Quraşdırma jurnalını saxla
+# ^Byte
+B
+# ^Kilo
+ K
+# ^Mega
+ M
+# ^Giga
+ G

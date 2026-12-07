@@ -10,9 +10,9 @@
   "scripts": {
     "start": "electron .",
     "test": "node tests/run-tests.js",
-    "dist:win": "electron-builder --win nsis --x64 --ia32",
-    "dist:win64": "electron-builder --win nsis --x64",
-    "dist:win32": "electron-builder --win nsis --ia32"
+    "dist:win": "node scripts/build-win.js",
+    "dist:win64": "node scripts/build-win.js x64",
+    "dist:win32": "node scripts/build-win.js ia32"
   },
   "dependencies": {
     "pdfjs-dist": "3.11.174",
@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "electron": "22.3.27",
-    "electron-builder": "24.13.3"
+    "electron-builder": "24.13.3",
+    "resedit": "2.0.3"
   }
 }

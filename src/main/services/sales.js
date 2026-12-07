@@ -20,10 +20,14 @@ function nextReceiptNo(ctx) {
   return prefix + String(n).padStart(4, '0');
 }
 
-function fmtDuration(ms) {
-  const m = Math.round(ms / 60000);
+function fmtMinutes(m) {
   const h = Math.floor(m / 60);
-  return (h ? h + ' saat ' : '') + (m % 60) + ' dəq';
+  return (h ? h + ' saat ' : '') + (m % 60 || !h ? (m % 60) + ' dəq' : '').trim();
+}
+function fmtDuration(ms) {
+  const s = Math.floor(ms / 1000);
+  const p = n => String(n).padStart(2, '0');
+  return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
 }
 
 function orderLines(order) {
@@ -42,9 +46,10 @@ function buildLines(ctx, args) {
     const { table, session } = tables.billForTable(ctx, int(args.table_id, 'Masa'));
     out.table_name = table.name;
     out.session_id = session.id;
+    const charge = tables.computeCharge(session, session.ended_at, tables.roundingMinutes(db));
     out.lines.push({
       kind: 'ps', product_id: null, ref_id: session.id,
-      name: `${table.name} (${table.console_type}) – ${fmtDuration(session.total_ms)}`,
+      name: `${table.name} (${table.console_type}) – ${fmtMinutes(charge.billed_minutes)} [${fmtDuration(session.total_ms)}]`,
       qty: 1, unit_price: session.amount, unit_cost: 0, total: session.amount, stock_deducted: 0
     });
     const os = db.all("SELECT id FROM orders WHERE session_id = ? AND status IN ('open','held')", [session.id]);

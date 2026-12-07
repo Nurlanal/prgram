@@ -36,7 +36,7 @@ function createBackup(db, dir, tag = 'manual', keep = 30) {
   const file = path.join(dir, `ispos-${stamp()}-${tag}.db`);
   const data = db.export();
   fs.writeFileSync(file, data);
-  if (tag === 'auto') prune(dir, 'auto', keep);
+  if (tag !== 'manual') prune(dir, tag, keep);
   return file;
 }
 

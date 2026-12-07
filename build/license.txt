@@ -1,0 +1,10 @@
+İşPOS – PlayStation klub və POS idarəetmə proqramı
+
+İSTİFADƏ ŞƏRTLƏRİ
+
+1. Bu proqram müəssisənin satış, kassa, anbar və PlayStation masalarının idarə edilməsi üçün nəzərdə tutulub.
+2. Bütün məlumatlar yalnız bu kompüterdə (lokal SQLite bazasında) saxlanılır. Proqram internet tələb etmir və heç bir məlumatı kənara göndərmir.
+3. Məlumatların təhlükəsizliyi üçün müntəzəm olaraq ehtiyat nüsxə (backup) götürün və nüsxələri başqa diskdə və ya fləş yaddaşda saxlayın.
+4. Proqramın silinməsi (uninstall) verilənlər bazasını silmir. Baza bu qovluqda qalır: %APPDATA%\IsPOS
+
+Quraşdırmanı davam etdirmək üçün "Razıyam" düyməsini sıxın.
