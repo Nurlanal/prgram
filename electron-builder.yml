@@ -1,0 +1,22 @@
+appId: az.ispos.app
+productName: İşPOS
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**/*
+  - package.json
+  - "!**/*.map"
+asar: true
+win:
+  signAndEditExecutable: false
+  artifactName: "IsPOS-Setup-${version}-${arch}.${ext}"
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: İşPOS
+  uninstallDisplayName: İşPOS
+  deleteAppDataOnUninstall: false

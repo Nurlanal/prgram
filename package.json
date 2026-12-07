@@ -1,0 +1,26 @@
+{
+  "name": "ispos",
+  "productName": "İşPOS",
+  "version": "1.0.0",
+  "description": "İşPOS – PlayStation klub, kafe, çap xidməti və aksesuar satışı üçün POS proqramı",
+  "main": "src/main/main.js",
+  "author": "İşPOS",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/run-tests.js",
+    "dist:win": "electron-builder --win nsis --x64 --ia32",
+    "dist:win64": "electron-builder --win nsis --x64",
+    "dist:win32": "electron-builder --win nsis --ia32"
+  },
+  "dependencies": {
+    "pdfjs-dist": "3.11.174",
+    "sql.js": "1.10.3",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "24.13.3"
+  }
+}
