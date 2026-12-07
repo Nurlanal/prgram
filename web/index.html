@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Orb Temple</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- In-game HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-left">
+    <div class="hud-box"><span class="lbl" data-t="score"></span> <b id="hud-score">0</b></div>
+    <div class="hud-box" id="hud-lives-box"><span id="hud-lives"></span></div>
+  </div>
+  <div class="hud-center">
+    <div id="hud-title"></div>
+    <div class="bar"><div id="hud-bar"></div></div>
+  </div>
+  <div class="hud-right">
+    <div class="hud-box" id="hud-time-box"><b id="hud-time">0:00</b></div>
+    <button id="btn-pause" class="round" aria-label="pause">II</button>
+  </div>
+  <div id="hud-effects"></div>
+  <button id="btn-swap" class="round big" aria-label="swap">⟲</button>
+  <div id="hud-tip"></div>
+</div>
+
+<!-- Main menu -->
+<section id="scr-menu" class="screen">
+  <div class="logo"><div class="logo-main">ORB TEMPLE</div><div class="logo-sub" data-t="subtitle"></div></div>
+  <div class="menu-col">
+    <button class="btn primary" id="m-resume" data-t="resume"></button>
+    <button class="btn primary" id="m-play" data-t="play"></button>
+    <button class="btn" id="m-levels" data-t="levelSelect"></button>
+    <button class="btn" id="m-modes" data-t="modes"></button>
+    <div class="row2">
+      <button class="btn small" id="m-settings" data-t="settings"></button>
+      <button class="btn small" id="m-stats" data-t="stats"></button>
+    </div>
+    <button class="btn small danger" id="m-exit" data-t="exit"></button>
+  </div>
+  <div class="ver">v1.0 · offline</div>
+</section>
+
+<!-- Level selection -->
+<section id="scr-levels" class="screen hidden">
+  <div class="panel wide tall">
+    <div class="panel-head">
+      <button class="btn small" data-back data-t="back"></button>
+      <h2 data-t="levelSelect"></h2>
+      <div class="stars-total">★ <span id="lv-stars"></span> / 150</div>
+    </div>
+    <div id="level-grid"></div>
+  </div>
+</section>
+
+<!-- Game modes -->
+<section id="scr-modes" class="screen hidden">
+  <div class="panel wide">
+    <h2 data-t="modes"></h2>
+    <div class="modes">
+      <button class="mode-card" data-mode="classic"><div class="mode-ico">🏛</div><b data-t="classic"></b><p data-t="classicD"></p><small class="best" data-best="classic"></small></button>
+      <button class="mode-card" data-mode="arcade"><div class="mode-ico">💥</div><b data-t="arcade"></b><p data-t="arcadeD"></p><small class="best" data-best="arcade"></small></button>
+      <button class="mode-card" data-mode="time"><div class="mode-ico">⏳</div><b data-t="time"></b><p data-t="timeD"></p><small class="best" data-best="time"></small></button>
+      <button class="mode-card" data-mode="endless"><div class="mode-ico">♾</div><b data-t="endless"></b><p data-t="endlessD"></p><small class="best" data-best="endless"></small></button>
+    </div>
+    <button class="btn small back" data-back data-t="back"></button>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="scr-settings" class="screen hidden">
+  <div class="panel">
+    <h2 data-t="settings"></h2>
+    <div class="set-row"><span data-t="music"></span><button class="toggle" id="s-music"></button></div>
+    <div class="set-row"><span data-t="sound"></span><button class="toggle" id="s-sfx"></button></div>
+    <div class="set-row"><span data-t="vibration"></span><button class="toggle" id="s-vib"></button></div>
+    <div class="set-row"><span data-t="language"></span><div class="langs" id="s-langs"></div></div>
+    <div class="set-row"><button class="btn small danger" id="s-reset" data-t="resetProgress"></button></div>
+    <button class="btn small back" data-back data-t="back"></button>
+  </div>
+</section>
+
+<!-- Statistics -->
+<section id="scr-stats" class="screen hidden">
+  <div class="panel">
+    <h2 data-t="stats"></h2>
+    <table id="stats-table"></table>
+    <button class="btn small back" data-back data-t="back"></button>
+  </div>
+</section>
+
+<!-- Pause -->
+<section id="scr-pause" class="screen hidden dim">
+  <div class="panel">
+    <h2 data-t="paused"></h2>
+    <div class="menu-col">
+      <button class="btn primary" id="p-continue" data-t="continue"></button>
+      <button class="btn" id="p-restart" data-t="restart"></button>
+      <button class="btn" id="p-settings" data-t="settings"></button>
+      <button class="btn small" id="p-menu" data-t="mainMenu"></button>
+    </div>
+  </div>
+</section>
+
+<!-- Result -->
+<section id="scr-result" class="screen hidden dim">
+  <div class="panel">
+    <h2 id="r-title"></h2>
+    <div id="r-stars" class="big-stars"><span>★</span><span>★</span><span>★</span></div>
+    <div id="r-lines"></div>
+    <div id="r-record" class="record hidden" data-t="newRecord"></div>
+    <div class="row-btns">
+      <button class="btn primary" id="r-next" data-t="next"></button>
+      <button class="btn" id="r-retry" data-t="retry"></button>
+      <button class="btn small" id="r-menu" data-t="mainMenu"></button>
+    </div>
+  </div>
+</section>
+
+<!-- Banner (life lost, stage start) -->
+<div id="banner" class="hidden"></div>
+
+<!-- Confirm dialog -->
+<div id="dialog" class="hidden">
+  <div class="panel">
+    <p id="d-text"></p>
+    <div class="row-btns">
+      <button class="btn primary" id="d-yes" data-t="yes"></button>
+      <button class="btn" id="d-no" data-t="no"></button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script src="js/util.js"></script>
+<script src="js/paths.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
