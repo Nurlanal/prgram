@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Retro Tank Battle</string>
+    <string name="title_activity_main">Retro Tank Battle</string>
+    <string name="package_name">az.retrotank.battle</string>
+    <string name="custom_url_scheme">az.retrotank.battle</string>
+</resources>

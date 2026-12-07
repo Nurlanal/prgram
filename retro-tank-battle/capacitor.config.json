@@ -1,0 +1,12 @@
+{
+  "appId": "az.retrotank.battle",
+  "appName": "Retro Tank Battle",
+  "webDir": "build",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#000000"
+  },
+  "plugins": {}
+}

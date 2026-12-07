@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="screen-orientation" content="landscape">
+  <title>Retro Tank Battle</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="bg"><div class="grid"></div></div>
+
+  <!-- Oyun sahəsi -->
+  <div id="stage" class="hidden"><canvas id="game" width="288" height="224"></canvas></div>
+
+  <!-- Sensor idarəetmə (telefon) -->
+  <div id="touch" class="hidden">
+    <div id="dpad">
+      <div class="dp up" data-dir="0">▲</div>
+      <div class="dp right" data-dir="1">▶</div>
+      <div class="dp down" data-dir="2">▼</div>
+      <div class="dp left" data-dir="3">◀</div>
+      <div class="dp-center"></div>
+    </div>
+    <div id="tright">
+      <button id="tpause" class="tbtn" aria-label="Pauza">II</button>
+      <button id="tfire" class="tbtn" aria-label="Atəş">ATƏŞ</button>
+    </div>
+  </div>
+
+  <!-- ƏSAS MENYU -->
+  <section class="screen" id="scr-menu">
+    <div class="title-wrap">
+      <canvas id="title-tank" width="64" height="16"></canvas>
+      <h1 class="title"><span>RETRO</span> <span>TANK</span> <span>BATTLE</span></h1>
+      <div class="subtitle">QARTALI QORU · DÜŞMƏNİ MƏHV ET</div>
+    </div>
+    <nav class="menu">
+      <button class="btn big" data-act="start">OYUNA BAŞLA</button>
+      <div class="row">
+        <button class="btn mode" data-act="mode1">1 OYUNÇU</button>
+        <button class="btn mode" data-act="mode2">2 OYUNÇU</button>
+      </div>
+      <button class="btn" data-act="levels">SƏVİYYƏ SEÇ</button>
+      <button class="btn" data-act="editor">SƏVİYYƏ REDAKTORU</button>
+      <button class="btn" data-act="records">REKORDLAR</button>
+      <button class="btn" data-act="settings">PARAMETRLƏR</button>
+      <button class="btn" data-act="about">HAQQINDA</button>
+    </nav>
+    <button class="btn small corner" data-act="mute" id="mute-btn">♪ SƏS</button>
+    <div class="foot">© 2026 RETRO TANK BATTLE · V<span id="ver"></span></div>
+  </section>
+
+  <!-- SƏVİYYƏ SEÇ -->
+  <section class="screen" id="scr-levels">
+    <h2>SƏVİYYƏ SEÇ</h2>
+    <div class="row">
+      <button class="btn mode" data-act="mode1">1 OYUNÇU</button>
+      <button class="btn mode" data-act="mode2">2 OYUNÇU</button>
+    </div>
+    <div class="scroll">
+      <h3>HAZIR SƏVİYYƏLƏR</h3>
+      <div id="level-grid" class="grid-btns"></div>
+      <h3>ÖZ SƏVİYYƏLƏRİM</h3>
+      <div id="custom-grid" class="list"></div>
+    </div>
+    <button class="btn" data-act="menu">◀ GERİ</button>
+  </section>
+
+  <!-- SƏVİYYƏ REDAKTORU -->
+  <section class="screen" id="scr-editor">
+    <div class="ed-wrap">
+      <div class="ed-tools" id="ed-tools">
+        <button class="btn tool" data-tool="#"><i class="sw sw-brick"></i>KƏRPİC</button>
+        <button class="btn tool" data-tool="@"><i class="sw sw-steel"></i>POLAD</button>
+        <button class="btn tool" data-tool="~"><i class="sw sw-water"></i>SU</button>
+        <button class="btn tool" data-tool="%"><i class="sw sw-bush"></i>KOL</button>
+        <button class="btn tool" data-tool="."><i class="sw sw-empty"></i>BOŞ</button>
+        <button class="btn tool" data-tool="base"><i class="sw sw-base"></i>BAZA</button>
+        <button class="btn tool" data-tool="spawn"><i class="sw sw-spawn"></i>ÇIXIŞ</button>
+      </div>
+      <div class="ed-canvas-wrap"><canvas id="ed-canvas" width="208" height="208"></canvas></div>
+      <div class="ed-side">
+        <input id="ed-name" maxlength="16" placeholder="SƏVİYYƏ ADI" autocomplete="off">
+        <button class="btn small" data-ed="diff" id="ed-diff">ÇƏTİNLİK: 1</button>
+        <button class="btn small" data-ed="new">YENİ</button>
+        <button class="btn small" data-ed="preview">ÖNİZLƏ</button>
+        <button class="btn small" data-ed="save">SAXLA</button>
+        <button class="btn small" data-ed="play">OYNA</button>
+        <button class="btn small" data-ed="list">SİYAHI</button>
+        <button class="btn small" data-ed="back">◀ GERİ</button>
+      </div>
+    </div>
+    <div class="ed-hint" id="ed-hint">ALƏT SEÇ VƏ XANALARA TOXUN</div>
+    <div class="modal hidden" id="ed-list">
+      <div class="box">
+        <h2>SAXLANILAN SƏVİYYƏLƏR</h2>
+        <div class="list scroll" id="ed-list-items"></div>
+        <button class="btn" data-ed="list-close">BAĞLA</button>
+      </div>
+    </div>
+    <div class="modal hidden" id="ed-preview">
+      <div class="box">
+        <h2 id="ed-preview-title">ÖNİZLƏMƏ</h2>
+        <canvas id="ed-preview-canvas" width="208" height="208"></canvas>
+        <div class="row">
+          <button class="btn" data-ed="play">OYNA</button>
+          <button class="btn" data-ed="preview-close">BAĞLA</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REKORDLAR -->
+  <section class="screen" id="scr-records">
+    <h2>REKORDLAR</h2>
+    <div class="scroll"><table class="records" id="records-table"></table></div>
+    <div class="row">
+      <button class="btn" data-act="menu">◀ GERİ</button>
+      <button class="btn small danger" data-act="clear-records">SIFIRLA</button>
+    </div>
+  </section>
+
+  <!-- PARAMETRLƏR -->
+  <section class="screen" id="scr-settings">
+    <h2>PARAMETRLƏR</h2>
+    <div class="menu settings scroll">
+      <button class="btn" data-set="sound"></button>
+      <button class="btn" data-set="volume"></button>
+      <button class="btn" data-set="difficulty"></button>
+      <button class="btn" data-set="touch"></button>
+      <button class="btn" data-set="touchSize"></button>
+      <button class="btn" data-set="showFps"></button>
+      <button class="btn" data-set="fullscreen">TAM EKRAN</button>
+    </div>
+    <button class="btn" data-act="menu">◀ GERİ</button>
+  </section>
+
+  <!-- HAQQINDA -->
+  <section class="screen" id="scr-about">
+    <h2>HAQQINDA</h2>
+    <div class="about scroll">
+      <p><b>RETRO TANK BATTLE</b> — 8-bit üslubda tank döyüşü. Məqsəd: qartal simvolu olan bazanı qorumaq və hər səviyyədəki 20 düşmən tankını məhv etmək.</p>
+      <h3>İDARƏETMƏ</h3>
+      <p><b>1 OYUNÇU:</b> WASD və ya oxlar — hərəkət, SPACE — atəş.<br>
+         <b>2 OYUNÇU:</b> I oyunçu WASD + SPACE, II oyunçu oxlar + ENTER.<br>
+         <b>P / ESC</b> — fasilə, <b>M</b> — səs.<br>
+         <b>GAMEPAD:</b> joystick/D-pad — hərəkət, A/B/X/Y — atəş, START — fasilə. İki pult dəstəklənir.<br>
+         <b>TELEFON:</b> solda istiqamət düymələri, sağda ATƏŞ və fasilə.</p>
+      <h3>DÜŞMƏNLƏR</h3>
+      <p>ADİ — orta sürət · SÜRƏTLİ — çox sürətli · GÜCLÜ — sürətli güllə və tez-tez atəş · ZİREHLİ — 4 zərbə, hər zərbədə rəngi dəyişir. Qırmızı yanıb-sönən tank vurulanda bonus yaranır.</p>
+      <h3>BONUSLAR</h3>
+      <p>★ ULDUZ — silah gücü · QUMBARA — ekrandakı düşmənləri məhv edir · SAAT — düşmənləri dondurur · DƏBİLQƏ — qalxan · KÜRƏK — bazanın ətrafı polad olur · TANK — +1 can.</p>
+      <h3>XƏRİTƏ</h3>
+      <p>Kərpic hissə-hissə dağılır, polad yalnız 3 ulduzlu silahla, sudan tank keçmir (güllə keçir), kol tankı gizlədir.</p>
+      <p class="dim">Oyun tamamilə internetsiz işləyir. Bütün qrafika və səslər proqram daxilində yaradılır.</p>
+    </div>
+    <button class="btn" data-act="menu">◀ GERİ</button>
+  </section>
+
+  <!-- FASİLƏ -->
+  <section class="screen overlay" id="scr-pause">
+    <div class="box">
+      <h2 class="blink">FASİLƏ</h2>
+      <nav class="menu">
+        <button class="btn" data-act="resume">DAVAM ET</button>
+        <button class="btn" data-act="restart">YENİDƏN BAŞLA</button>
+        <button class="btn" data-act="mute" id="pause-mute">SƏS</button>
+        <button class="btn" data-act="quit">ƏSAS MENYU</button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section class="screen" id="scr-over">
+    <h1 class="gameover" id="over-title">GAME OVER</h1>
+    <div id="over-stats" class="stats"></div>
+    <div id="over-record" class="newrec hidden">★ YENİ REKORD! ★</div>
+    <nav class="menu">
+      <button class="btn" data-act="again">YENİDƏN OYNA</button>
+      <button class="btn hidden" data-act="editor" id="over-editor">REDAKTORA QAYIT</button>
+      <button class="btn" data-act="menu">ƏSAS MENYU</button>
+    </nav>
+  </section>
+
+  <!-- Dialoq -->
+  <div class="modal hidden" id="dialog">
+    <div class="box">
+      <p id="dialog-text"></p>
+      <div class="row">
+        <button class="btn" id="dialog-yes">BƏLİ</button>
+        <button class="btn" id="dialog-no">XEYR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate"><div>⟳</div><p>TELEFONU ÜFÜQİ VƏZİYYƏTƏ ÇEVİRİN</p></div>
+  <div id="scanlines"></div>
+</div>
+
+<script src="js/font.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

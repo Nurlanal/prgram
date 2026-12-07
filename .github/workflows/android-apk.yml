@@ -1,0 +1,56 @@
+# Retro Tank Battle — Android APK-nın avtomatik build edilməsi (GitHub Actions)
+# Nəticə: "Actions" bölməsində "RetroTankBattle-apk" artefaktı (app-debug.apk)
+name: Android APK
+
+on:
+  push:
+    paths:
+      - 'retro-tank-battle/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: retro-tank-battle
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Asılılıqları quraşdır
+        run: npm ci
+
+      - name: Veb build + Capacitor sync
+        run: npm run build && npx cap sync android
+
+      - name: APK build (debug)
+        run: |
+          chmod +x android/gradlew
+          cd android && ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: İnternet icazəsi olmadığını yoxla
+        run: |
+          MERGED=$(find android/app/build/intermediates -name AndroidManifest.xml -path '*merged_manifest*' | head -1)
+          echo "$MERGED"
+          if grep -q 'android.permission.INTERNET' "$MERGED"; then echo "INTERNET icazəsi tapıldı!"; exit 1; fi
+          echo "OK: INTERNET icazəsi yoxdur"
+
+      - name: APK adını dəyiş
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk RetroTankBattle-1.0.0-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RetroTankBattle-apk
+          path: retro-tank-battle/RetroTankBattle-1.0.0-debug.apk
