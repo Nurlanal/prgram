@@ -9,6 +9,9 @@ on:
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -57,3 +60,12 @@ jobs:
         with:
           name: RetroTankBattle-apk
           path: retro-tank-battle/RetroTankBattle-1.0.0-debug.apk
+
+      - name: APK-nı GitHub Release-ə yüklə (apk-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk-latest >/dev/null 2>&1 || \
+            gh release create apk-latest --prerelease --target "$GITHUB_SHA" \
+              --title "Retro Tank Battle APK (son build)" --notes "Avtomatik build edilmiş debug APK."
+          gh release upload apk-latest RetroTankBattle-1.0.0-debug.apk --clobber
