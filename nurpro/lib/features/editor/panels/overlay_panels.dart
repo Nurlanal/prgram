@@ -10,6 +10,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../data/catalogs/content_catalog.dart';
 import '../../../data/models/project.dart';
 import '../../../data/repositories/project_repository.dart';
+import '../../../services/remote/remote_service.dart';
 import '../editor_controller.dart';
 import 'common.dart';
 
@@ -227,6 +228,35 @@ void openStickers(BuildContext context, EditorController ed) {
               ),
           ],
         );
+      } else if (tab == 3) {
+        // Stickers published from the admin panel.
+        final remote = RemoteService.instance.stickers;
+        body = GridView.count(
+          crossAxisCount: 4,
+          padding: const EdgeInsets.all(12),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          children: [
+            for (final st in remote)
+              InkWell(
+                onTap: () async {
+                  if (!proGate(context, st.pro)) return;
+                  try {
+                    final path = await RemoteService.instance.localFile(st.url);
+                    await ed.addImageSticker(path);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  } catch (_) {
+                    if (context.mounted) toast(context, tr('failed'));
+                  }
+                },
+                child: Stack(children: [
+                  Positioned.fill(child: Image.network(st.url, fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, color: NurColors.textDim))),
+                  if (st.pro) const Positioned(top: 2, right: 2, child: ProBadge(small: true)),
+                ]),
+              ),
+          ],
+        );
       } else {
         body = ListView(padding: const EdgeInsets.all(16), children: [
           GradientButton(
@@ -258,7 +288,12 @@ void openStickers(BuildContext context, EditorController ed) {
       }
       return Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          for (final (i, l) in [tr('ed.emoji'), 'Animated', tr('ed.custom')].indexed)
+          for (final (i, l) in [
+            tr('ed.emoji'),
+            'Animated',
+            tr('ed.custom'),
+            if (RemoteService.instance.stickers.isNotEmpty) 'Nurpro',
+          ].indexed)
             TextButton(
                 onPressed: () => setState(() => tab = i),
                 child: Text(l, style: TextStyle(color: tab == i ? NurColors.pink : NurColors.textDim))),

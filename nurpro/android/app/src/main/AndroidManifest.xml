@@ -84,6 +84,11 @@
         <package android:name="com.instagram.android"/>
         <package android:name="com.google.android.youtube"/>
         <package android:name="com.whatsapp"/>
+        <!-- Announcement links (url_launcher). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
         <intent>
             <action android:name="android.speech.RecognitionService"/>
         </intent>

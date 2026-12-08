@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../data/models/project.dart';
 import '../media/ffmpeg_service.dart';
+import '../remote/remote_service.dart';
 import 'composition_builder.dart';
 import 'overlay_renderer.dart';
 
@@ -157,6 +158,7 @@ class ExportService extends ChangeNotifier {
         state = ExportState.cancelled;
       } else if (r.ok && File(settings.outPath).existsSync()) {
         state = ExportState.done;
+        RemoteService.instance.logExport();
         progress = 1;
         outputPath = settings.outPath;
       } else {

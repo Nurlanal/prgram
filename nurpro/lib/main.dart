@@ -22,6 +22,7 @@ import 'services/export/export_service.dart';
 import 'services/media/ffmpeg_service.dart';
 import 'services/monetization/ads_service.dart';
 import 'services/monetization/pro_service.dart';
+import 'services/remote/remote_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,6 +56,8 @@ Future<void> main() async {
 
     // Non-blocking startup work; failures here must not take the app down.
     pro.init().catchError((Object e) => debugPrint('Billing init failed: $e'));
+    // Admin panel connection (remote content, users, stats). No-op without Firebase config.
+    RemoteService.instance.init(locale: locale.code);
     if (!pro.isPro) {
       AdsService.instance.init().catchError((Object e) => debugPrint('Ads init failed: $e'));
     }

@@ -15,9 +15,13 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import '../remote/remote_service.dart';
+
 class ProService extends ChangeNotifier {
   ProService(this._box) {
     _isPro = _box.get('isPro', defaultValue: false) as bool;
+    // Pro can also be granted from the admin panel.
+    RemoteService.instance.addListener(notifyListeners);
   }
 
   static const monthly = 'nurpro_pro_monthly';
@@ -30,7 +34,13 @@ class ProService extends ChangeNotifier {
   StreamSubscription<List<PurchaseDetails>>? _sub;
 
   bool _isPro = false;
-  bool get isPro => _isPro;
+  bool get isPro => _isPro || RemoteService.instance.proGranted;
+
+  /// Free exports get a watermark unless the admin switched it off globally.
+  bool get watermark => !isPro && RemoteService.instance.watermarkEnabled;
+
+  /// Ads show for free users unless the admin switched them off globally.
+  bool get showAds => !isPro && RemoteService.instance.adsEnabled;
   bool available = false;
   bool loading = false;
   String? lastError;
@@ -58,7 +68,10 @@ class ProService extends ChangeNotifier {
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
       if (p.status == PurchaseStatus.purchased || p.status == PurchaseStatus.restored) {
-        if (ids.contains(p.productID)) _setPro(true);
+        if (ids.contains(p.productID)) {
+          if (p.status == PurchaseStatus.purchased) RemoteService.instance.logPurchase(p.productID);
+          _setPro(true);
+        }
       }
       if (p.status == PurchaseStatus.error) lastError = p.error?.message;
       if (p.pendingCompletePurchase) await _iap.completePurchase(p);

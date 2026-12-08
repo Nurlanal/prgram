@@ -41,10 +41,10 @@ class _ExportScreenState extends State<ExportScreen> {
     return mb >= 1024 ? '${(mb / 1024).toStringAsFixed(2)} GB' : '${mb.toStringAsFixed(1)} MB';
   }
 
-  Future<void> _start(bool isPro) async {
-    if (!isPro) await AdsService.instance.showInterstitial();
+  Future<void> _start(ProService pro) async {
+    if (pro.showAds) await AdsService.instance.showInterstitial();
     final out = ProjectRepository.newFile(widget.project.id, 'mp4');
-    final settings = ExportSettings(shortSide: res, fps: fps, watermark: !isPro, outPath: out);
+    final settings = ExportSettings(shortSide: res, fps: fps, watermark: pro.watermark, outPath: out);
     await svc.export(widget.project, settings);
   }
 
@@ -73,7 +73,7 @@ class _ExportScreenState extends State<ExportScreen> {
   }
 
   Widget _settings(ProService pro) {
-    final settings = ExportSettings(shortSide: res, fps: fps, watermark: !pro.isPro, outPath: '');
+    final settings = ExportSettings(shortSide: res, fps: fps, watermark: pro.watermark, outPath: '');
     final (w, h) = widget.project.ratio.sizeFor(res);
     return ListView(padding: const EdgeInsets.all(20), children: [
       if (svc.state == ExportState.failed)
@@ -139,18 +139,18 @@ class _ExportScreenState extends State<ExportScreen> {
         contentPadding: EdgeInsets.zero,
         leading: const Icon(Icons.branding_watermark),
         title: Text(tr('ex.watermark')),
-        subtitle: pro.isPro ? null : Text(tr('ex.removeWatermark'), style: const TextStyle(color: NurColors.pink, fontSize: 12)),
+        subtitle: pro.watermark ? Text(tr('ex.removeWatermark'), style: const TextStyle(color: NurColors.pink, fontSize: 12)) : null,
         trailing: Switch(
-          value: !pro.isPro,
+          value: pro.watermark,
           onChanged: (_) {
-            if (!pro.isPro) {
+            if (pro.watermark) {
               Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PaywallScreen()));
             }
           },
         ),
       ),
       const SizedBox(height: 20),
-      GradientButton(label: tr('ex.start'), icon: Icons.file_upload, expand: true, height: 54, onPressed: () => _start(pro.isPro)),
+      GradientButton(label: tr('ex.start'), icon: Icons.file_upload, expand: true, height: 54, onPressed: () => _start(pro)),
     ]);
   }
 

@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
@@ -15,6 +16,7 @@ import '../../services/media/media_importer.dart';
 import '../../services/media/thumbnail_cache.dart';
 import '../../services/monetization/ads_service.dart';
 import '../../services/monetization/pro_service.dart';
+import '../../services/remote/remote_service.dart';
 import '../editor/editor_screen.dart';
 import '../editor/panels/common.dart';
 import '../pro/paywall_screen.dart';
@@ -148,6 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
         SafeArea(
           child: CustomScrollView(slivers: [
             SliverToBoxAdapter(child: _header(pro)),
+            for (final a in RemoteService.instance.announcements) SliverToBoxAdapter(child: _announcement(a)),
             SliverToBoxAdapter(child: _newProjectCard()),
             if (!pro.isPro) SliverToBoxAdapter(child: _proBanner()),
             SliverToBoxAdapter(child: _sectionTitle(tr('home.templates'))),
@@ -178,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SliverToBoxAdapter(child: SizedBox(height: 80)),
           ]),
         ),
-        if (!pro.isPro) const Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(child: Center(child: NurBanner()))),
+        if (pro.showAds) const Positioned(left: 0, right: 0, bottom: 0, child: SafeArea(child: Center(child: NurBanner()))),
         if (_importing)
           Positioned.fill(
             child: ColoredBox(
@@ -301,16 +304,72 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Text(t, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
       );
 
+  /// Banner published from the admin panel.
+  Widget _announcement(Announcement a) {
+    final lang = AppStrings.current;
+    final title = a.titleFor(lang), body = a.bodyFor(lang);
+    final link = a.link;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: link == null || link.isEmpty
+            ? null
+            : () => launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: NurColors.surface2,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: NurColors.purple.withValues(alpha: .6)),
+          ),
+          child: Row(children: [
+            const Icon(Icons.campaign, color: NurColors.pink),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (title.isNotEmpty) Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+                if (body.isNotEmpty)
+                  Text(body, style: const TextStyle(fontSize: 12, color: NurColors.textDim)),
+              ]),
+            ),
+            if (link != null && link.isNotEmpty) const Icon(Icons.chevron_right, color: NurColors.textDim),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// Built-in templates, filtered and ordered by the admin panel (trending first).
+  List<TemplateDef> _visibleTemplates() {
+    final o = RemoteService.instance.templates;
+    final list = [
+      for (final (i, t) in TemplateCatalog.all.indexed)
+        if (o[t.id]?.visible ?? true) (t, i),
+    ];
+    list.sort((a, b) {
+      final oa = o[a.$1.id], ob = o[b.$1.id];
+      final ta = (oa?.trending ?? false) ? 0 : 1, tb = (ob?.trending ?? false) ? 0 : 1;
+      if (ta != tb) return ta - tb;
+      final c = (oa?.order ?? 100).compareTo(ob?.order ?? 100);
+      return c != 0 ? c : a.$2.compareTo(b.$2);
+    });
+    return list.map((e) => e.$1).toList();
+  }
+
   Widget _templates() {
+    final templates = _visibleTemplates();
+    final managed = RemoteService.instance.templates.isNotEmpty;
     return SizedBox(
       height: 190,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: TemplateCatalog.all.length,
+        itemCount: templates.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (_, i) {
-          final t = TemplateCatalog.all[i];
+          final t = templates[i];
+          final hot = !managed || (RemoteService.instance.templates[t.id]?.trending ?? false);
           return GestureDetector(
             onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => TemplateScreen(template: t))),
             child: Container(
@@ -323,7 +382,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.all(10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Icon(Icons.local_fire_department, color: Colors.orangeAccent, size: 16),
+                  if (hot) const Icon(Icons.local_fire_department, color: Colors.orangeAccent, size: 16),
                   const Spacer(),
                   if (t.pro) const ProBadge(small: true),
                 ]),

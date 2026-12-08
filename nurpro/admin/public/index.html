@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nurpro Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="login hidden">
+    <div class="card login-card">
+      <div class="brand"><span class="logo">▶</span> Nurpro <b>Admin</b></div>
+      <form id="loginForm">
+        <label>E-poçt <input type="email" id="email" required autocomplete="username"></label>
+        <label>Şifrə <input type="password" id="password" required autocomplete="current-password"></label>
+        <button class="btn primary" type="submit">Daxil ol</button>
+        <p id="loginError" class="error"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- Not configured -->
+  <section id="setup" class="login hidden">
+    <div class="card login-card">
+      <div class="brand"><span class="logo">▶</span> Nurpro <b>Admin</b></div>
+      <p>Firebase konfiqurasiyası boşdur. <code>public/config.js</code> faylını doldurun (ADMIN.md, addım 3).</p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="layout hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="logo">▶</span> Nurpro <b>Admin</b></div>
+      <nav>
+        <button data-page="dashboard" class="active">📊 Statistika</button>
+        <button data-page="content">🎵 Məzmun</button>
+        <button data-page="templates">🔥 Şablonlar</button>
+        <button data-page="users">👤 İstifadəçilər</button>
+        <button data-page="announcements">📣 Elanlar</button>
+        <button data-page="settings">⚙️ Ayarlar</button>
+      </nav>
+      <div class="me"><span id="meEmail"></span><button id="logout" class="btn ghost small">Çıxış</button></div>
+    </aside>
+
+    <main>
+      <!-- Dashboard -->
+      <section id="page-dashboard" class="page">
+        <h1>Statistika</h1>
+        <div class="tiles">
+          <div class="tile"><div class="tile-label">Ümumi istifadəçi</div><div class="tile-value" id="tUsers">–</div></div>
+          <div class="tile"><div class="tile-label">Pro (admin verib)</div><div class="tile-value" id="tPro">–</div></div>
+          <div class="tile"><div class="tile-label">Bu gün aktiv</div><div class="tile-value" id="tActive">–</div></div>
+          <div class="tile"><div class="tile-label">Bu gün ixrac</div><div class="tile-value" id="tExports">–</div></div>
+        </div>
+        <div class="card">
+          <div class="row between">
+            <h2 id="chartTitle">Son 30 gün</h2>
+            <div class="row">
+              <select id="metric">
+                <option value="activeUsers">Aktiv istifadəçilər</option>
+                <option value="newUsers">Yeni istifadəçilər</option>
+                <option value="exports">İxraclar</option>
+                <option value="proPurchases">Pro alışlar</option>
+              </select>
+              <button id="toggleTable" class="btn ghost small">Cədvəl</button>
+            </div>
+          </div>
+          <div id="chart" class="chart" role="img"></div>
+          <div id="chartTip" class="tip hidden"></div>
+          <table id="statsTable" class="table hidden"><thead><tr><th>Tarix</th><th>Aktiv</th><th>Yeni</th><th>İxrac</th><th>Pro alış</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+
+      <!-- Content -->
+      <section id="page-content" class="page hidden">
+        <h1>Məzmun: musiqi, səs effektləri, stikerlər</h1>
+        <div class="card">
+          <h2>Yeni əlavə et</h2>
+          <form id="contentForm" class="grid-form">
+            <label>Növ
+              <select id="cType"><option value="music">Musiqi</option><option value="sfx">Səs effekti</option><option value="sticker">Stiker (PNG/GIF)</option></select>
+            </label>
+            <label>Ad <input id="cTitle" required placeholder="məs. Baku Nights"></label>
+            <label>Kateqoriya <input id="cCategory" required placeholder="Happy, Chill, Love…" list="catList"></label>
+            <datalist id="catList"><option>Happy</option><option>Chill</option><option>Energetic</option><option>Cinematic</option><option>Lo-fi</option><option>Romantic</option><option>Transition</option><option>Cartoon</option><option>Impact</option><option>UI</option></datalist>
+            <label class="audio-only">BPM <input id="cBpm" type="number" min="0" value="0"></label>
+            <label class="audio-only">Lisenziya <input id="cLicense" placeholder="Hüquq sənədinin qısa adı" value="Nurpro library"></label>
+            <label>Fayl (yüklə) <input id="cFile" type="file"></label>
+            <label>və ya birbaşa URL <input id="cUrl" type="url" placeholder="https://…"></label>
+            <label class="check"><input id="cPro" type="checkbox"> Yalnız Pro</label>
+            <div class="full">
+              <button class="btn primary" type="submit">Əlavə et</button>
+              <span id="cStatus" class="muted"></span>
+            </div>
+          </form>
+          <p class="muted small">Yalnız istifadə hüququnuz olan musiqini yükləyin. Fayl yükləmək Firebase Storage tələb edir (ADMIN.md, addım 2); yoxdursa, URL yapışdırın.</p>
+        </div>
+        <div class="card">
+          <div class="row between"><h2>Mövcud məzmun</h2>
+            <select id="cFilter"><option value="">Hamısı</option><option value="music">Musiqi</option><option value="sfx">Səs effekti</option><option value="sticker">Stiker</option></select>
+          </div>
+          <table class="table"><thead><tr><th></th><th>Ad</th><th>Növ</th><th>Kateqoriya</th><th>Sıra</th><th>Pro</th><th>Aktiv</th><th></th></tr></thead><tbody id="contentRows"></tbody></table>
+        </div>
+      </section>
+
+      <!-- Templates -->
+      <section id="page-templates" class="page hidden">
+        <h1>Şablonlar</h1>
+        <div class="card">
+          <p class="muted">Tətbiqdəki hazır şablonların ana səhifədə görünməsini, "trend" (🔥) nişanını və sırasını idarə edin. Trend olanlar əvvəldə göstərilir.</p>
+          <table class="table"><thead><tr><th>Şablon</th><th>Görünür</th><th>Trend 🔥</th><th>Sıra</th></tr></thead><tbody id="templateRows"></tbody></table>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="page-users" class="page hidden">
+        <h1>İstifadəçilər</h1>
+        <div class="card">
+          <div class="row">
+            <input id="uSearch" placeholder="İstifadəçi ID (UID) ilə axtar">
+            <button id="uSearchBtn" class="btn">Axtar</button>
+            <button id="uRecent" class="btn ghost">Son aktivlər</button>
+            <button id="uProList" class="btn ghost">Pro verilənlər</button>
+          </div>
+          <p class="muted small">İstifadəçinin ID-si tətbiqdə: Ayarlar → "İstifadəçi ID" (kopyalamaq üçün toxunun).</p>
+          <table class="table"><thead><tr><th>UID</th><th>Platforma</th><th>Dil</th><th>Qeydiyyat</th><th>Son giriş</th><th>İxrac</th><th>Mağaza Pro</th><th>Admin Pro</th></tr></thead><tbody id="userRows"></tbody></table>
+        </div>
+      </section>
+
+      <!-- Announcements -->
+      <section id="page-announcements" class="page hidden">
+        <h1>Elanlar</h1>
+        <div class="card">
+          <h2>Yeni elan (ana səhifədə banner)</h2>
+          <form id="annForm" class="grid-form">
+            <label>Başlıq (AZ) <input id="aTitleAz" required></label>
+            <label>Başlıq (EN) <input id="aTitleEn"></label>
+            <label>Başlıq (RU) <input id="aTitleRu"></label>
+            <label>Mətn (AZ) <textarea id="aBodyAz" rows="2"></textarea></label>
+            <label>Mətn (EN) <textarea id="aBodyEn" rows="2"></textarea></label>
+            <label>Mətn (RU) <textarea id="aBodyRu" rows="2"></textarea></label>
+            <label>Link (istəyə görə) <input id="aLink" type="url" placeholder="https://…"></label>
+            <label>Başlama <input id="aStart" type="datetime-local"></label>
+            <label>Bitmə <input id="aEnd" type="datetime-local"></label>
+            <div class="full"><button class="btn primary" type="submit">Dərc et</button> <span id="aStatus" class="muted"></span></div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Bütün elanlar</h2>
+          <table class="table"><thead><tr><th>Başlıq</th><th>Müddət</th><th>Aktiv</th><th></th></tr></thead><tbody id="annRows"></tbody></table>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="page-settings" class="page hidden">
+        <h1>Ayarlar</h1>
+        <div class="card">
+          <label class="switch-row"><input type="checkbox" id="sAds"> Pulsuz istifadəçilərə reklam göstər</label>
+          <label class="switch-row"><input type="checkbox" id="sWatermark"> Pulsuz ixraclara su nişanı (watermark) qoy</label>
+          <p class="muted small">Dəyişikliklər tətbiqdə dərhal (internet varsa) tətbiq olunur.</p>
+          <span id="sStatus" class="muted"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

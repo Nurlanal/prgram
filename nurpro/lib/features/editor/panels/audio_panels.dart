@@ -12,6 +12,7 @@ import '../../../data/models/project.dart';
 import '../../../data/repositories/project_repository.dart';
 import '../../../services/ai/tts_service.dart';
 import '../../../services/media/media_importer.dart';
+import '../../../services/remote/remote_service.dart';
 import '../editor_controller.dart';
 import 'common.dart';
 
@@ -58,11 +59,20 @@ void openAudioMenu(BuildContext context, EditorController ed) {
 void openLibrary(BuildContext context, EditorController ed, {required bool music}) {
   final player = AudioPlayer();
   String? playing;
-  final cats = music ? MusicCatalog.moods : SfxCatalog.effects.map((e) => e.category).toSet().toList();
-  var cat = cats.first;
+  // Built-in tracks plus anything published from the admin panel.
+  List<AudioAsset> all() => music
+      ? [...RemoteService.instance.music, ...MusicCatalog.tracks]
+      : [...RemoteService.instance.sfx, ...SfxCatalog.effects];
+  List<String> categories() => music
+      ? {...RemoteService.instance.music.map((e) => e.category), ...MusicCatalog.moods}.toList()
+      : all().map((e) => e.category).toSet().toList();
+  var cat = categories().first;
+  var downloading = false;
   showToolSheet<void>(context, editor: ed, title: music ? tr('ed.music') : tr('ed.sfx'), heightFactor: .55, builder: (ctx) {
     return StatefulBuilder(builder: (ctx, setState) {
-      final list = (music ? MusicCatalog.tracks : SfxCatalog.effects).where((t) => t.category == cat).toList();
+      final cats = categories();
+      if (!cats.contains(cat)) cat = cats.first;
+      final list = all().where((t) => t.category == cat).toList();
       return Column(children: [
         CategoryChips(items: cats, selected: cat, onSelect: (v) => setState(() => cat = v)),
         Expanded(
@@ -76,7 +86,7 @@ void openLibrary(BuildContext context, EditorController ed, {required bool music
                       await player.stop();
                       setState(() => playing = null);
                     } else {
-                      await player.play(AssetSource(t.asset.substring(7)));
+                      await player.play(t.asset.startsWith('http') ? UrlSource(t.asset) : AssetSource(t.asset.substring(7)));
                       setState(() => playing = t.id);
                     }
                   },
@@ -89,11 +99,26 @@ void openLibrary(BuildContext context, EditorController ed, {required bool music
                     '${t.duration.toStringAsFixed(t.duration < 2 ? 1 : 0)}s${t.bpm > 0 ? ' · ${t.bpm} BPM' : ''} · ${t.license}',
                     style: const TextStyle(fontSize: 11, color: NurColors.textDim)),
                 trailing: IconButton(
-                  icon: const Icon(Icons.add_circle, color: Colors.white),
+                  icon: downloading
+                      ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.add_circle, color: Colors.white),
                   onPressed: () async {
-                    if (!proGate(context, t.pro)) return;
+                    if (downloading || !proGate(context, t.pro)) return;
                     await player.stop();
-                    await ed.addAudio(t.asset, music ? AudioKind.music : AudioKind.sfx,
+                    var path = t.asset;
+                    if (path.startsWith('http')) {
+                      setState(() => downloading = true);
+                      try {
+                        path = await RemoteService.instance.localFile(path);
+                      } catch (_) {
+                        if (ctx.mounted) {
+                          setState(() => downloading = false);
+                          toast(context, tr('failed'));
+                        }
+                        return;
+                      }
+                    }
+                    await ed.addAudio(path, music ? AudioKind.music : AudioKind.sfx,
                         title: t.title, sourceDuration: t.duration);
                     if (ctx.mounted) Navigator.pop(ctx);
                   },

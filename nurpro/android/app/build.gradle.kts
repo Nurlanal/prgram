@@ -49,6 +49,11 @@ android {
         }
     }
 
+    // Release lint needs extra downloads and can fail on flaky mirrors; checks run in debug/CI instead.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // Many plugins here (FFmpegKit, WorkManager/Room, ML Kit, billing, ads) use
