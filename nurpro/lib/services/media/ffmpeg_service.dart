@@ -34,7 +34,8 @@ class FfmpegService {
   int? _currentSessionId;
 
   /// Runs FFmpeg with [args]. [onTimeMs] reports processed output time.
-  Future<FfmpegResult> run(List<String> args, {void Function(int timeMs)? onTimeMs, bool collectLogs = true}) async {
+  Future<FfmpegResult> run(List<String> args,
+      {void Function(int timeMs)? onTimeMs, bool collectLogs = true, bool background = false}) async {
     final done = Completer<FfmpegResult>();
     final logs = StringBuffer();
     debugPrint('ffmpeg ${args.join(' ')}');
@@ -49,9 +50,10 @@ class FfmpegService {
       collectLogs ? (log) => logs.write(log.getMessage()) : null,
       onTimeMs == null ? null : (stat) => onTimeMs(stat.getTime().toInt()),
     );
-    _currentSessionId = session.getSessionId();
+    // Background jobs (preview proxies) must not be what cancel() stops.
+    if (!background) _currentSessionId = session.getSessionId();
     final r = await done.future;
-    _currentSessionId = null;
+    if (!background) _currentSessionId = null;
     if (!r.ok && !r.cancelled) {
       final tail = r.logs.length > 1500 ? r.logs.substring(r.logs.length - 1500) : r.logs;
       debugPrint('ffmpeg failed: $tail');

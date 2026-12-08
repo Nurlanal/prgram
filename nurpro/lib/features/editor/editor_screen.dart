@@ -312,12 +312,12 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
                               borderRadius: BorderRadius.circular(24),
                               child: ColoredBox(
                                 color: NurColors.preview,
-                                child: PreviewCanvas(
+                                child: RepaintBoundary(child: PreviewCanvas(
                                   editor: ed,
                                   engine: engine,
                                   onEditText: (o) => openTextEditor(context, ed, existing: o),
                                   onRegionSelected: _onRegion,
-                                ),
+                                )),
                               ),
                             ),
                     ),
@@ -336,13 +336,13 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
                       child: Column(children: [
                         _timelineHeader(),
                         Expanded(
-                          child: TimelineView(
+                          child: RepaintBoundary(child: TimelineView(
                             editor: ed,
                             engine: engine,
                             onAddClip: _addClips,
                             onTransition: (i) => openTransition(context, ed, i),
                             onReorder: _reorder,
-                          ),
+                          )),
                         ),
                       ]),
                     ),

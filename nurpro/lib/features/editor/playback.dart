@@ -11,11 +11,20 @@ import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../data/models/project.dart';
+import '../../services/media/proxy_cache.dart';
 import 'editor_controller.dart';
 
 class PlaybackEngine extends ChangeNotifier {
-  PlaybackEngine(this.editor);
+  PlaybackEngine(this.editor) {
+    ProxyCache.instance.addListener(_onProxy);
+  }
   final EditorController editor;
+
+  // A preview copy finished: swap it in at the next pause (or right away when paused).
+  void _onProxy() {
+    if (_disposed) return;
+    if (!editor.playing) notifyListeners();
+  }
 
   final _videos = <String, _PooledVideo>{}; // key: clip id
   final _audio = <String, AudioPlayer>{}; // key: audio clip id
@@ -23,6 +32,8 @@ class PlaybackEngine extends ChangeNotifier {
   static const _maxVideos = 5;
 
   DateTime? _lastTick;
+  String? _clockClipId; // main clip whose video currently drives the playhead
+  double _waited = 0; // seconds the clock has waited for a starting video
   bool _disposed = false;
 
   Project get p => editor.project;
@@ -32,26 +43,44 @@ class PlaybackEngine extends ChangeNotifier {
   /// Initialized controller for [c] (null while loading).
   VideoPlayerController? videoFor(MediaClip c) {
     if (c.isImage) return null;
+    final want = ProxyCache.instance.previewPath(c.path, c.width, c.height);
     final pv = _videos[c.id];
-    if (pv != null && pv.path == c.path) {
+    // Keep the running player while playing; switch to the proxy at the next pause.
+    if (pv != null && pv.source == c.path && (pv.path == want || (editor.playing && pv.ready))) {
       pv.lastUsed = DateTime.now();
-      return pv.ready ? pv.ctrl : null;
+      if (pv.ready) return pv.ctrl;
+      final old = _videos['${c.id}#old'];
+      return old != null && old.ready ? old.ctrl : null;
     }
-    pv?.dispose();
-    final ctrl = VideoPlayerController.file(File(c.path), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
-    final entry = _PooledVideo(c.path, ctrl);
+    // While swapping to the proxy keep showing the old frame until the new one is ready.
+    final ctrl = VideoPlayerController.file(File(want), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+    final entry = _PooledVideo(want, ctrl)..source = c.path;
+    final old = pv != null && pv.source == c.path && pv.ready ? pv : null;
+    if (old == null) pv?.dispose();
+    if (old != null) {
+      _videos['${c.id}#old'] = old;
+    }
     _videos[c.id] = entry;
     ctrl.initialize().then((_) {
       if (_disposed) return;
       entry.ready = true;
       ctrl.setVolume(0); // sync() sets the clip's volume
       _seekVideo(c, entry, force: true);
+      _videos.remove('${c.id}#old')?.dispose();
       notifyListeners();
     }).catchError((Object e) {
       debugPrint('video init failed: $e');
+      if (_disposed || want == c.path) return;
+      // Broken preview copy: go back to the original file.
+      ProxyCache.instance.reject(c.path);
+      if (_videos[c.id] == entry) _videos.remove(c.id);
+      entry.dispose();
+      final o = _videos.remove('${c.id}#old');
+      if (o != null) _videos[c.id] = o;
+      notifyListeners();
     });
     _evict();
-    return null;
+    return old?.ctrl;
   }
 
   void _evict() {
@@ -76,10 +105,24 @@ class PlaybackEngine extends ChangeNotifier {
     }
     local = local.clamp(0.0, c.duration);
     final src = c.trimStart + c.sourceOffsetAt(local);
-    final pos = v.ctrl.value.position.inMilliseconds / 1000;
-    final drift = (pos - src).abs();
-    if (force || (!editor.playing && drift > 0.04) || (editor.playing && drift > 0.3)) {
-      v.ctrl.seekTo(Duration(milliseconds: (src * 1000).round()));
+    final drift = (v.estimatedPosition - src).abs();
+    bool go;
+    if (force) {
+      go = true;
+    } else if (!editor.playing) {
+      go = drift > 0.04;
+    } else {
+      // While playing, a seek makes the decoder stop and rebuffer (a visible
+      // hitch), so only correct real desyncs and never more than once a second.
+      // The clip that drives the clock is never "behind" by definition.
+      final isClock = _clockClipId == c.id;
+      final limit = isClock ? 1.5 : 0.6;
+      go = drift > limit && DateTime.now().difference(v.lastSeek).inMilliseconds > 1000;
+    }
+    if (go) {
+      final ms = (src * 1000).round();
+      v.markSeek(ms);
+      v.ctrl.seekTo(Duration(milliseconds: ms));
     }
   }
 
@@ -105,6 +148,7 @@ class PlaybackEngine extends ChangeNotifier {
     if (editor.time >= editor.duration - 0.05) editor.seek(0);
     editor.playing = true;
     _lastTick = DateTime.now();
+    _waited = 0;
     editor.refresh();
     sync();
   }
@@ -128,34 +172,49 @@ class PlaybackEngine extends ChangeNotifier {
     final now = DateTime.now();
     final dt = now.difference(_lastTick ?? now).inMicroseconds / 1e6;
     _lastTick = now;
-    var nt = editor.time + dt;
+    var nt = editor.time + math.min(dt, 0.1);
     if (nt >= editor.duration) {
       editor.seek(editor.duration);
       pause();
       return;
     }
-    // Follow the playing main video so picture, its sound and the playhead never
-    // drift apart (re-seeking a playing video/audio is what causes audio glitches).
-    final vt = _videoClockAt(nt);
-    if (vt != null && (vt - nt).abs() < 0.25 && vt >= editor.time) nt = vt;
+    // The playhead follows the main video instead of a separate timer, so the
+    // picture is never re-seeked to "catch up" (that is what made it stutter).
+    final (vt, starting) = _videoClockAt(editor.time, nt);
+    if (vt != null) {
+      _waited = 0;
+      if ((vt - nt).abs() < 0.5) {
+        // Never step backwards: overlays and the timeline would jitter.
+        nt = math.max(editor.time, vt);
+      }
+    } else if (starting && _waited < 0.5) {
+      // Video was told to play but hasn't produced frames yet: hold the clock.
+      _waited += dt;
+      nt = editor.time;
+    }
     editor.time = nt;
     editor.refresh();
     sync();
   }
 
-  /// Timeline time derived from the main video under [t], or null when unusable.
-  double? _videoClockAt(double t) {
+  /// Timeline time derived from the main video under the playhead, or null when
+  /// unusable. `starting` is true when that video is loaded but not running yet.
+  (double?, bool) _videoClockAt(double now, double t) {
+    _clockClipId = null;
     final i = p.clipIndexAt(t);
-    if (i < 0) return null;
+    if (i < 0 || p.clipIndexAt(now) != i) return (null, false); // crossing a cut: use the timer
     final c = p.clips[i];
-    if (c.isImage) return null;
+    if (c.isImage) return (null, false);
     final v = _videos[c.id];
-    if (v == null || !v.ready || !v.ctrl.value.isPlaying) return null;
-    final local = t - p.clipStarts()[i];
-    final sp = c.speedAtLocal(local);
-    if (sp < 0.25 || sp > 4.0) return null; // preview speed is clamped; video can't be the clock
-    final src = v.ctrl.value.position.inMicroseconds / 1e6 - c.trimStart;
-    return p.clipStarts()[i] + c.localAtSourceOffset(src.clamp(0.0, c.trimmedSource));
+    if (v == null || !v.ready) return (null, false);
+    final start = p.clipStarts()[i];
+    final sp = c.speedAtLocal(t - start);
+    if (sp < 0.25 || sp > 4.0) return (null, false); // preview speed is clamped; video can't be the clock
+    final val = v.ctrl.value;
+    if (!val.isPlaying || val.isBuffering) return (null, val.isPlaying || val.isBuffering);
+    _clockClipId = c.id;
+    final src = v.estimatedPosition - c.trimStart;
+    return (start + c.localAtSourceOffset(src.clamp(0.0, c.trimmedSource)), false);
   }
 
   /// Bring all players in line with the playhead.
@@ -168,6 +227,7 @@ class PlaybackEngine extends ChangeNotifier {
       if (!isActive) {
         final v = _videos[c.id];
         if (v != null && v.ready && v.ctrl.value.isPlaying) v.ctrl.pause();
+        if (editor.playing && _upcoming(c)) _preload(c);
         continue;
       }
       videoFor(c);
@@ -182,12 +242,32 @@ class PlaybackEngine extends ChangeNotifier {
         final local = _localTime(c);
         final sp = c.speedAtLocal(local).clamp(0.25, 4.0);
         if ((v.ctrl.value.playbackSpeed - sp).abs() > 0.01) v.ctrl.setPlaybackSpeed(sp);
+        v.preloaded = false;
         if (!v.ctrl.value.isPlaying) v.ctrl.play();
       } else if (v.ctrl.value.isPlaying) {
         v.ctrl.pause();
       }
     }
     _syncAudio();
+  }
+
+  /// Main clip that starts within the next 1.5 s.
+  bool _upcoming(MediaClip c) {
+    final i = editor.indexOfClip(c.id);
+    if (i < 0) return false;
+    final until = p.clipStarts()[i] - editor.time;
+    return until > 0 && until < 1.5;
+  }
+
+  /// Load the next clip and park it on its first frame, so the cut is instant.
+  void _preload(MediaClip c) {
+    videoFor(c);
+    final v = _videos[c.id];
+    if (v == null || !v.ready || v.preloaded) return;
+    v.preloaded = true;
+    final ms = (c.trimStart * 1000).round();
+    v.markSeek(ms);
+    v.ctrl.seekTo(Duration(milliseconds: ms));
   }
 
   double _localTime(MediaClip c) {
@@ -278,6 +358,7 @@ class PlaybackEngine extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    ProxyCache.instance.removeListener(_onProxy);
     for (final v in _videos.values) {
       v.dispose();
     }
@@ -289,10 +370,51 @@ class PlaybackEngine extends ChangeNotifier {
 }
 
 class _PooledVideo {
-  _PooledVideo(this.path, this.ctrl);
+  _PooledVideo(this.path, this.ctrl) {
+    ctrl.addListener(_onValue);
+  }
   final String path;
+  late String source = path; // original media path (path may be its proxy)
   final VideoPlayerController ctrl;
   bool ready = false;
+  bool preloaded = false;
   DateTime lastUsed = DateTime.now();
-  void dispose() => ctrl.dispose();
+  DateTime lastSeek = DateTime.fromMillisecondsSinceEpoch(0);
+
+  // video_player reports position only every ~100 ms (and late, over a platform
+  // channel). Remember when it last changed and extrapolate in between so the
+  // playhead moves every frame instead of in steps.
+  final _clock = Stopwatch()..start();
+  int _posUs = 0;
+  int _sampleAtUs = 0;
+
+  void _onValue() {
+    final us = ctrl.value.position.inMicroseconds;
+    if (us != _posUs) {
+      _posUs = us;
+      _sampleAtUs = _clock.elapsedMicroseconds;
+    }
+  }
+
+  /// Best guess of the frame on screen right now, in source seconds.
+  double get estimatedPosition {
+    final v = ctrl.value;
+    var us = _posUs.toDouble();
+    if (v.isPlaying && !v.isBuffering) {
+      final since = math.min(_clock.elapsedMicroseconds - _sampleAtUs, 250000);
+      us += since * v.playbackSpeed;
+    }
+    return us / 1e6;
+  }
+
+  void markSeek(int ms) {
+    lastSeek = DateTime.now();
+    _posUs = ms * 1000;
+    _sampleAtUs = _clock.elapsedMicroseconds;
+  }
+
+  void dispose() {
+    ctrl.removeListener(_onValue);
+    ctrl.dispose();
+  }
 }
