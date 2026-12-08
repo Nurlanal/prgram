@@ -101,9 +101,6 @@ Future<void> openTextEditor(BuildContext context, EditorController ed, {OverlayI
               ),
             ),
             LabeledSlider(
-                label: tr('ed.size'), value: x.fontSize, min: 16, max: 160,
-                onChanged: (v) => ed.live(() => x.fontSize = v), onEnd: ed.endEdit),
-            LabeledSlider(
                 label: tr('ed.spacing'), value: x.letterSpacing, min: -2, max: 20,
                 onChanged: (v) => ed.live(() => x.letterSpacing = v), onEnd: ed.endEdit),
             LabeledSlider(
@@ -128,7 +125,11 @@ Future<void> openTextEditor(BuildContext context, EditorController ed, {OverlayI
             onChanged: (v) => ed.live(() => o.text!.text = v.isEmpty ? ' ' : v),
           ),
         ),
-        const SizedBox(height: 6),
+        // Size is always visible (not hidden in a tab behind the keyboard).
+        LabeledSlider(
+            label: tr('ed.size'), value: o.text!.fontSize.clamp(16, 200), min: 16, max: 200,
+            format: (v) => v.round().toString(),
+            onChanged: (v) => ed.live(() => o.text!.fontSize = v), onEnd: ed.endEdit),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           for (final (i, label) in [tr('ed.templates'), tr('ed.font'), tr('ed.style'), tr('ed.alignment')].indexed)
             TextButton(
@@ -311,6 +312,26 @@ void openIntroOutro(BuildContext context, EditorController ed) {
 }
 
 // ----------------------------------------------------- Opacity & keyframes
+
+/// Size of the selected text/sticker/PIP (scales its transform, keyframe-aware).
+void openOverlaySize(BuildContext context, EditorController ed) {
+  final o = ed.selectedOverlay;
+  if (o == null) return;
+  showToolSheet<void>(context, editor: ed, title: tr('ed.size'), heightFactor: .25, builder: (_) {
+    final k = ed.overlayTransformNow(o);
+    return Column(children: [
+      LabeledSlider(
+        label: tr('ed.size'),
+        value: (k.scale * 100).clamp(10, 800),
+        min: 10,
+        max: 800,
+        format: (v) => '${v.round()}%',
+        onChanged: (v) => ed.setOverlayTransform(o, k.copy()..scale = v / 100),
+        onEnd: ed.endEdit,
+      ),
+    ]);
+  });
+}
 
 void openOpacity(BuildContext context, EditorController ed) {
   final o = ed.selectedOverlay;

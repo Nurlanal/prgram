@@ -279,6 +279,8 @@ class _OverlayView extends StatefulWidget {
 class _OverlayViewState extends State<_OverlayView> {
   Keyframe? _start;
   double _startScale = 1, _startRot = 0;
+  // Corner handle drag: vector from the overlay centre to the finger.
+  Offset _handle0 = Offset.zero, _handle = Offset.zero;
 
   OverlayItem get o => widget.item;
 
@@ -314,6 +316,53 @@ class _OverlayViewState extends State<_OverlayView> {
       case OverlayKind.doodle:
         return Image.file(File(o.imagePath!), width: s.width, height: s.height, fit: BoxFit.fill, gaplessPlayback: true);
     }
+  }
+
+  /// One-finger resize/rotate handle on the bottom-right corner of the selection.
+  Widget _resizeHandle(OverlayItem o, double cx, double cy, Size size, double scale, double angle) {
+    final ed = widget.editor;
+    const r = 14.0;
+    final corner = Offset(size.width * scale / 2, size.height * scale / 2);
+    final rc = Offset(
+      corner.dx * math.cos(angle) - corner.dy * math.sin(angle),
+      corner.dx * math.sin(angle) + corner.dy * math.cos(angle),
+    );
+    return Positioned(
+      left: cx + rc.dx - r,
+      top: cy + rc.dy - r,
+      width: r * 2,
+      height: r * 2,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onPanStart: (_) {
+          _start = ed.overlayTransformNow(o).copy();
+          _startScale = _start!.scale;
+          _startRot = _start!.rotation;
+          _handle0 = rc;
+          _handle = rc;
+        },
+        onPanUpdate: (d) {
+          if (_start == null || _handle0.distance < 1) return;
+          _handle += d.delta;
+          final nk = ed.overlayTransformNow(o).copy()
+            ..scale = (_startScale * _handle.distance / _handle0.distance).clamp(0.1, 8.0)
+            ..rotation = _startRot + (_handle.direction - _handle0.direction) * 180 / math.pi;
+          ed.setOverlayTransform(o, nk);
+        },
+        onPanEnd: (_) {
+          _start = null;
+          ed.endEdit();
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 4)],
+          ),
+          child: const Icon(Icons.open_in_full, size: 16, color: Colors.black87),
+        ),
+      ),
+    );
   }
 
   @override
@@ -387,6 +436,7 @@ class _OverlayViewState extends State<_OverlayView> {
         ),
       ),
       IgnorePointer(child: Stack(children: [positioned])),
+      if (selected) _resizeHandle(o, cx, cy, size, scale, (k.rotation + m.rot) * math.pi / 180),
     ]);
   }
 }

@@ -106,6 +106,7 @@ class AppStrings {
     'ed.captions': ['Subtitrlər', 'Captions', 'Субтитры'],
     'ed.paint': ['Rəsm', 'Paint', 'Рисование'],
     'ed.split': ['Böl', 'Split', 'Разделить'],
+    'ed.splitHint': ['Göstəricini klipin içinə (kənarlardan uzaq) gətirin', 'Move the playhead inside the clip (away from its edges)', 'Поставьте курсор внутрь клипа (не у края)'],
     'ed.trim': ['Kəs', 'Trim', 'Обрезать'],
     'ed.speed': ['Sürət', 'Speed', 'Скорость'],
     'ed.volume': ['Səs', 'Volume', 'Громкость'],

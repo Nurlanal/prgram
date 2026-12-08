@@ -105,10 +105,10 @@ void main() {
     for (final m in cmd.masks) {
       await ff(['-f', 'lavfi', '-i', 'color=c=white:s=${m.width}x${m.height}', '-frames:v', '1', m.path]);
     }
-    final r = await Process.run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...cmd.args]);
+    final r = await Process.run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...cmd.softwareArgs]);
     if (r.exitCode != 0) {
       // ignore: avoid_print
-      print(cmd.args.join(' '));
+      print(cmd.softwareArgs.join(' '));
     }
     expect(r.exitCode, 0, reason: r.stderr.toString());
     final probe = await Process.run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', '${dir.path}/out.mp4']);

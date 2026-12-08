@@ -175,6 +175,11 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
     if (mounted) toast(context, ok ? tr('success') : tr('failed'));
   }
 
+  void _split() {
+    engine.pause();
+    if (!ed.split()) toast(context, tr('ed.splitHint'));
+  }
+
   // --------------------------------------------------------------- tools
 
   List<_Tool> _tools() {
@@ -183,7 +188,7 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
     final a = ed.selectedAudio;
     final e = ed.selectedEffect;
     final common = [
-      _Tool(Icons.content_cut, tr('ed.split'), ed.split),
+      _Tool(Icons.content_cut, tr('ed.split'), _split),
       _Tool(Icons.copy, tr('duplicate'), ed.duplicateSelected),
       _Tool(Icons.delete_outline, tr('delete'), () async {
         if (await _confirmDelete()) ed.deleteSelected();
@@ -218,6 +223,7 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
         case OverlayKind.text:
           return [
             _Tool(Icons.edit, tr('ed.edit'), () => openTextEditor(context, ed, existing: o)),
+            _Tool(Icons.format_size, tr('ed.size'), () => openOverlaySize(context, ed)),
             _Tool(Icons.animation, tr('ed.animation'), () => openAnimation(context, ed)),
             _Tool(Icons.opacity, tr('ed.opacity'), () => openOpacity(context, ed)),
             _Tool(Icons.track_changes, tr('ed.track'), () => _startRegion('track'), pro: true),
@@ -226,6 +232,7 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
         case OverlayKind.sticker:
         case OverlayKind.doodle:
           return [
+            _Tool(Icons.photo_size_select_large, tr('ed.size'), () => openOverlaySize(context, ed)),
             _Tool(Icons.animation, tr('ed.animation'), () => openAnimation(context, ed)),
             _Tool(Icons.opacity, tr('ed.opacity'), () => openOpacity(context, ed)),
             _Tool(Icons.track_changes, tr('ed.track'), () => _startRegion('track'), pro: true),
@@ -235,6 +242,7 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
           ];
         case OverlayKind.pip:
           return [
+            _Tool(Icons.photo_size_select_large, tr('ed.size'), () => openOverlaySize(context, ed)),
             _Tool(Icons.animation, tr('ed.animation'), () => openAnimation(context, ed)),
             _Tool(Icons.opacity, tr('ed.opacity'), () => openOpacity(context, ed)),
             ...clipTools(o.clip!, pip: true),
@@ -256,6 +264,7 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
       return [_Tool(Icons.auto_awesome, tr('ed.effects'), () => openEffects(context, ed)), ...common];
     }
     return [
+      _Tool(Icons.content_cut, tr('ed.split'), _split),
       _Tool(Icons.movie_edit, tr('ed.edit'), () {
         final i = ed.project.clipIndexAt(ed.time);
         if (i >= 0) ed.select(Selection(SelKind.clip, ed.project.clips[i].id));

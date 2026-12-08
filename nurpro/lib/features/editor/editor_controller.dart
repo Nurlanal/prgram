@@ -267,11 +267,13 @@ class EditorController extends ChangeNotifier {
   }
 
   /// Split whatever is selected (or the main clip under the playhead) at the playhead.
-  void split() {
+  /// Splits the selected item (or, with nothing selected, the main clip) at the
+  /// playhead. Returns false when the playhead is not inside it.
+  bool split() {
     final o = selectedOverlay;
     if (o != null) {
       final cut = time - o.start;
-      if (cut <= 0.1 || cut >= o.duration - 0.1) return;
+      if (cut <= 0.1 || cut >= o.duration - 0.1) return false;
       edit(() {
         final b = OverlayItem.fromJson(o.toJson())
           ..id = newId()
@@ -292,12 +294,12 @@ class EditorController extends ChangeNotifier {
         project.overlays.add(b);
         selection = Selection(SelKind.overlay, b.id);
       });
-      return;
+      return true;
     }
     final a = selectedAudio;
     if (a != null) {
       final cut = time - a.start;
-      if (cut <= 0.1 || cut >= a.duration - 0.1) return;
+      if (cut <= 0.1 || cut >= a.duration - 0.1) return false;
       edit(() {
         final b = AudioClip.fromJson(a.toJson())
           ..id = newId()
@@ -310,12 +312,12 @@ class EditorController extends ChangeNotifier {
         project.audio.add(b);
         selection = Selection(SelKind.audio, b.id);
       });
-      return;
+      return true;
     }
     final e = selectedEffect;
     if (e != null) {
       final cut = time - e.start;
-      if (cut <= 0.1 || cut >= e.duration - 0.1) return;
+      if (cut <= 0.1 || cut >= e.duration - 0.1) return false;
       edit(() {
         final b = EffectClip.fromJson(e.toJson())
           ..id = newId()
@@ -324,14 +326,14 @@ class EditorController extends ChangeNotifier {
         e.duration = cut;
         project.effects.add(b);
       });
-      return;
+      return true;
     }
     // Main clip
     final i = selectedClip != null ? indexOfClip(selectedClip!.id) : project.clipIndexAt(time);
-    if (i < 0) return;
+    if (i < 0) return false;
     final c = project.clips[i];
     final local = time - project.clipStarts()[i];
-    if (local <= 0.1 || local >= c.duration - 0.1) return;
+    if (local <= 0.1 || local >= c.duration - 0.1) return false;
     edit(() {
       final src = c.trimStart + c.sourceOffsetAt(local);
       final b = MediaClip.fromJson(c.toJson())
@@ -347,6 +349,7 @@ class EditorController extends ChangeNotifier {
       project.clips.insert(i + 1, b);
       selection = Selection(SelKind.clip, b.id);
     });
+    return true;
   }
 
   void deleteSelected() {

@@ -17,6 +17,9 @@ import 'overlay_renderer.dart';
 enum ExportState { idle, preparing, running, done, failed, cancelled }
 
 class ExportService extends ChangeNotifier {
+  /// Set once the hardware encoder failed on this device (skip it next time this session).
+  static bool _hardwareFailed = false;
+
   ExportService._();
   static final instance = ExportService._();
 
@@ -129,7 +132,7 @@ class ExportService extends ChangeNotifier {
       state = ExportState.running;
       notifyListeners();
       var lastPct = -1;
-      final r = await FfmpegService.instance.run(cmd.args, onTimeMs: (ms) {
+      void onTime(int ms) {
         progress = (ms / 1000 / cmd.duration).clamp(0.0, 1.0);
         final pct = (progress * 100).floor();
         if (pct != lastPct) {
@@ -137,7 +140,19 @@ class ExportService extends ChangeNotifier {
           _notify('$pct%');
           notifyListeners();
         }
-      });
+      }
+
+      // Hardware encoder first; fall back to x264 if this device's MediaCodec refuses.
+      var r = _hardwareFailed
+          ? await FfmpegService.instance.run(cmd.softwareArgs, onTimeMs: onTime)
+          : await FfmpegService.instance.run(cmd.args, onTimeMs: onTime);
+      if (!r.ok && !r.cancelled && !_hardwareFailed) {
+        _hardwareFailed = true;
+        progress = 0;
+        lastPct = -1;
+        notifyListeners();
+        r = await FfmpegService.instance.run(cmd.softwareArgs, onTimeMs: onTime);
+      }
       if (r.cancelled) {
         state = ExportState.cancelled;
       } else if (r.ok && File(settings.outPath).existsSync()) {

@@ -46,8 +46,14 @@ class MaskRequest {
 }
 
 class BuiltCommand {
-  BuiltCommand(this.args, this.duration, this.masks);
+  BuiltCommand(this.args, this.duration, this.masks, {List<String>? softwareArgs}) : softwareArgs = softwareArgs ?? args;
+
+  /// Preferred command: hardware H.264 encoder (MediaCodec) — several times faster.
   final List<String> args;
+
+  /// Fallback command with the software x264 encoder, for devices whose
+  /// MediaCodec encoder rejects the settings.
+  final List<String> softwareArgs;
   final double duration;
   final List<MaskRequest> masks;
 }
@@ -183,19 +189,24 @@ class CompositionBuilder {
     }
 
     final kbps = settings.videoKbps;
-    final args = <String>[
-      ..._inputs,
-      '-filter_complex', _graph.join(';'),
-      '-map', '[$vout]', '-map', '[$aout]',
-      '-c:v', 'libx264', '-preset', settings.shortSide >= 1440 ? 'faster' : 'veryfast',
-      '-b:v', '${kbps}k', '-maxrate', '${(kbps * 1.5).round()}k', '-bufsize', '${kbps * 2}k',
-      '-pix_fmt', 'yuv420p', '-r', '$fps',
-      '-c:a', 'aac', '-b:a', '${ExportSettings.audioKbps}k', '-ar', '44100',
-      '-movflags', '+faststart',
-      '-t', n(total),
-      settings.outPath,
-    ];
-    return BuiltCommand(args, total, _masks);
+    List<String> command(List<String> videoCodec) => <String>[
+          ..._inputs,
+          '-filter_complex', _graph.join(';'),
+          '-map', '[$vout]', '-map', '[$aout]',
+          ...videoCodec,
+          '-b:v', '${kbps}k',
+          '-pix_fmt', 'yuv420p', '-r', '$fps',
+          '-c:a', 'aac', '-b:a', '${ExportSettings.audioKbps}k', '-ar', '44100',
+          '-movflags', '+faststart',
+          '-t', n(total),
+          settings.outPath,
+        ];
+    final args = command(['-c:v', 'h264_mediacodec', '-g', '$fps']);
+    final softwareArgs = command([
+      '-c:v', 'libx264', '-preset', 'superfast',
+      '-maxrate', '${(kbps * 1.5).round()}k', '-bufsize', '${kbps * 2}k',
+    ]);
+    return BuiltCommand(args, total, _masks, softwareArgs: softwareArgs);
   }
 
   // ===================================================================
