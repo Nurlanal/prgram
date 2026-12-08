@@ -14,11 +14,11 @@
     <application
         android:label="Nurpro"
         android:requestLegacyExternalStorage="true"
-        android:name="${applicationName}"
+        android:name=".NurproApplication"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
-            android:exported="true"
+            android:exported="false"
             android:launchMode="singleTop"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
@@ -33,6 +33,13 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+        </activity>
+        <!-- Launcher: forwards to MainActivity, or shows the previous crash report. -->
+        <activity
+            android:name=".EntryActivity"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

@@ -31,20 +31,68 @@ Future<void> main() async {
     systemNavigationBarColor: NurColors.bg,
   ));
 
-  await Hive.initFlutter();
-  final projectsBox = await Hive.openBox<String>('projects');
-  final settingsBox = await Hive.openBox('settings');
-  await ProjectRepository.initDirs();
-  await FfmpegService.instance.configure();
-  ExportService.initForegroundTask();
+  // Each startup step is labelled so a failure screen can say exactly what broke.
+  var step = 'storage';
+  try {
+    await Hive.initFlutter();
+    final projectsBox = await Hive.openBox<String>('projects');
+    final settingsBox = await Hive.openBox('settings');
+    step = 'project folders';
+    await ProjectRepository.initDirs();
+    step = 'ffmpeg';
+    try {
+      await FfmpegService.instance.configure();
+    } catch (e) {
+      debugPrint('FFmpeg configure failed: $e'); // non-fatal: export tools report it later
+    }
+    step = 'export service';
+    ExportService.initForegroundTask();
 
-  final pro = ProService(settingsBox);
-  final locale = LocaleController(settingsBox);
-  runApp(NurproApp(repo: ProjectRepository(projectsBox), pro: pro, locale: locale));
+    step = 'ui';
+    final pro = ProService(settingsBox);
+    final locale = LocaleController(settingsBox);
+    runApp(NurproApp(repo: ProjectRepository(projectsBox), pro: pro, locale: locale));
 
-  // Non-blocking startup work.
-  pro.init();
-  if (!pro.isPro) AdsService.instance.init();
+    // Non-blocking startup work; failures here must not take the app down.
+    pro.init().catchError((Object e) => debugPrint('Billing init failed: $e'));
+    if (!pro.isPro) {
+      AdsService.instance.init().catchError((Object e) => debugPrint('Ads init failed: $e'));
+    }
+  } catch (e, st) {
+    runApp(StartupErrorApp(step: step, error: '$e\n\n$st'));
+  }
+}
+
+/// Shown instead of a frozen splash screen if startup throws.
+class StartupErrorApp extends StatelessWidget {
+  const StartupErrorApp({super.key, required this.step, required this.error});
+  final String step;
+  final String error;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = 'Startup step: $step\n\n$error';
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.dark(),
+      home: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('Nurpro could not start', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Expanded(child: SingleChildScrollView(child: SelectableText(text, style: const TextStyle(fontSize: 11)))),
+              GradientButton(
+                label: 'Copy',
+                onPressed: () => Clipboard.setData(ClipboardData(text: text)),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class NurproApp extends StatelessWidget {
