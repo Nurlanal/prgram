@@ -35,7 +35,6 @@ Future<void> openTextEditor(BuildContext context, EditorController ed, {OverlayI
               for (final p in TextPresets.styles)
                 GestureDetector(
                   onTap: () {
-                    if (!proGate(context, p.pro)) return;
                     ed.edit(() {
                       final keep = t.text;
                       final n = p.build(keep);
@@ -46,7 +45,6 @@ Future<void> openTextEditor(BuildContext context, EditorController ed, {OverlayI
                     decoration: BoxDecoration(color: NurColors.surface2, borderRadius: BorderRadius.circular(10)),
                     child: Stack(children: [
                       Center(child: _PresetPreview(p.build('Aa'))),
-                      if (p.pro) const Positioned(top: 3, right: 3, child: ProBadge(small: true)),
                     ]),
                   ),
                 ),
@@ -240,7 +238,6 @@ void openStickers(BuildContext context, EditorController ed) {
             for (final st in remote)
               InkWell(
                 onTap: () async {
-                  if (!proGate(context, st.pro)) return;
                   try {
                     final path = await RemoteService.instance.localFile(st.url);
                     await ed.addImageSticker(path);
@@ -252,7 +249,6 @@ void openStickers(BuildContext context, EditorController ed) {
                 child: Stack(children: [
                   Positioned.fill(child: Image.network(st.url, fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, color: NurColors.textDim))),
-                  if (st.pro) const Positioned(top: 2, right: 2, child: ProBadge(small: true)),
                 ]),
               ),
           ],

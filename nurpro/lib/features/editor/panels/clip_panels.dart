@@ -13,6 +13,8 @@ import '../../../data/catalogs/effects.dart';
 import '../../../data/catalogs/filters.dart';
 import '../../../data/models/project.dart';
 import '../../../services/media/ffmpeg_service.dart';
+import '../../../services/media/look.dart';
+import '../../../services/media/thumbnail_cache.dart';
 import '../editor_controller.dart';
 import 'common.dart';
 
@@ -134,7 +136,7 @@ class _CurvePainter extends CustomPainter {
   final MediaClip c;
   @override
   void paint(Canvas canvas, Size size) {
-    final grid = Paint()..color = Colors.white12;
+    final grid = Paint()..color = NurColors.surface3;
     for (final s in [0.1, 1.0, 10.0]) {
       final y = _CurveEditor._toY(s) * size.height;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
@@ -217,10 +219,8 @@ void openVolume(BuildContext context, EditorController ed) {
         subtitle: const Text('Noise reduction · Clear voice', style: TextStyle(fontSize: 12, color: NurColors.textDim)),
         value: c?.voiceEnhance ?? a!.enhance,
         onChanged: (v) {
-          if (!proGate(context, true)) return;
           ed.edit(() => c != null ? c.voiceEnhance = v : a!.enhance = v);
         },
-        secondary: const ProBadge(),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
@@ -231,9 +231,7 @@ void openVolume(BuildContext context, EditorController ed) {
         selected: (v) => v?.id == (c?.voiceEffect ?? a!.voiceEffect),
         label: (v) => v?.name ?? tr('none'),
         leading: (v) => Text(v?.icon ?? '🚫', style: const TextStyle(fontSize: 24)),
-        isPro: (v) => v?.pro ?? false,
         onTap: (v) {
-          if (!proGate(context, v?.pro ?? false)) return;
           ed.edit(() => c != null ? c.voiceEffect = v?.id : a!.voiceEffect = v?.id);
         },
       ),
@@ -283,10 +281,8 @@ void openAnimation(BuildContext context, EditorController ed) {
           items: [null, ...AnimationCatalog.ofType(tab)],
           selected: (a) => a?.id == cur()?.id,
           label: (a) => a?.name ?? tr('none'),
-          leading: (a) => Text(a?.icon ?? '🚫', style: const TextStyle(fontSize: 22, color: Colors.white)),
-          isPro: (a) => a?.pro ?? false,
+          leading: (a) => Text(a?.icon ?? '🚫', style: const TextStyle(fontSize: 22, color: NurColors.ink)),
           onTap: (a) {
-            if (!proGate(context, a?.pro ?? false)) return;
             set(a == null ? null : AnimSpec(a.id, duration: tab == AnimType.loop ? 1.2 : 0.5));
           },
         ),
@@ -328,18 +324,12 @@ void openFilters(BuildContext context, EditorController ed) {
       return ListView(children: [
         CategoryChips(items: FilterCatalog.categories, selected: cat, onSelect: (v) => setState(() => cat = v)),
         const SizedBox(height: 8),
-        TileStrip<FilterDef?>(
+        _FilterStrip(
+          clip: c,
           items: [null, ...items],
-          selected: (f) => f?.id == c.filterId,
-          label: (f) => f?.name ?? tr('none'),
-          color: (f) => f?.swatch ?? NurColors.surface2,
-          leading: (f) => f == null ? const Icon(Icons.block) : const SizedBox.shrink(),
-          isPro: (f) => f?.pro ?? false,
-          onTap: (f) {
-            if (!proGate(context, f?.pro ?? false)) return;
-            ed.edit(() => c.filterId = f?.id);
-          },
+          onTap: (f) => ed.edit(() => c.filterId = f?.id),
         ),
+        const SizedBox(height: 8),
         if (c.filterId != null)
           LabeledSlider(
             label: tr('intensity'),
@@ -387,7 +377,6 @@ void openAdjust(BuildContext context, EditorController ed) {
 void openHsl(BuildContext context, EditorController ed) {
   final c = ed.targetClip;
   if (c == null) return toast(context, tr('selectClipFirst'));
-  if (!proGate(context, true)) return;
   var ch = hslChannels.first;
   const colors = {
     'red': Colors.red,
@@ -419,7 +408,7 @@ void openHsl(BuildContext context, EditorController ed) {
                   decoration: BoxDecoration(
                     color: colors[k],
                     shape: BoxShape.circle,
-                    border: Border.all(color: k == ch ? Colors.white : Colors.transparent, width: 3),
+                    border: Border.all(color: k == ch ? NurColors.ink : Colors.transparent, width: 3),
                   ),
                 ),
               ),
@@ -460,7 +449,7 @@ void openMask(BuildContext context, EditorController ed) {
         items: [null, ...MaskShape.values],
         selected: (s) => s == m?.shape,
         label: (s) => s?.name ?? tr('none'),
-        leading: (s) => Icon(s == null ? Icons.block : icons[s], color: Colors.white),
+        leading: (s) => Icon(s == null ? Icons.block : icons[s], color: NurColors.ink),
         onTap: (s) => ed.edit(() => c.mask = s == null ? null : MaskData(shape: s, feather: m?.feather ?? .1)),
       ),
       if (m != null) ...[
@@ -547,10 +536,8 @@ void openTransition(BuildContext context, EditorController ed, int index) {
           items: [null, ...items],
           selected: (t) => t?.id == c.transition?.id,
           label: (t) => t?.name ?? tr('none'),
-          leading: (t) => Text(t?.icon ?? '🚫', style: const TextStyle(fontSize: 24, color: Colors.white)),
-          isPro: (t) => t?.pro ?? false,
+          leading: (t) => Text(t?.icon ?? '🚫', style: const TextStyle(fontSize: 24, color: NurColors.ink)),
           onTap: (t) {
-            if (!proGate(context, t?.pro ?? false)) return;
             ed.edit(() => c.transition = t == null ? null : TransitionSpec(t.id, duration: c.transition?.duration ?? .5));
           },
         ),
@@ -702,9 +689,7 @@ void openEffects(BuildContext context, EditorController ed) {
           selected: (e) => e.id == current?.effectId,
           label: (e) => e.name,
           leading: (e) => Text(e.icon, style: const TextStyle(fontSize: 26)),
-          isPro: (e) => e.pro,
           onTap: (e) {
-            if (!proGate(context, e.pro)) return;
             ed.edit(() {
               if (current != null) {
                 current.effectId = e.id;
@@ -733,4 +718,91 @@ void openEffects(BuildContext context, EditorController ed) {
       ]);
     });
   });
+}
+
+
+/// "Preset filters" row: a frame of the clip rendered through each filter.
+class _FilterStrip extends StatelessWidget {
+  const _FilterStrip({required this.clip, required this.items, required this.onTap});
+  final MediaClip clip;
+  final List<FilterDef?> items;
+  final void Function(FilterDef?) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final frames = ThumbnailCache.instance.strip(clip.path, isImage: clip.isImage);
+    final frame = frames.isEmpty ? null : frames[frames.length ~/ 2];
+    return SizedBox(
+      height: 148,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (_, i) {
+          final f = items[i];
+          final sel = f?.id == clip.filterId;
+          final probe = MediaClip.fromJson(clip.toJson())
+            ..filterId = f?.id
+            ..filterIntensity = 1;
+          Widget img = frame != null && File(frame).existsSync()
+              ? Image.file(File(frame), fit: BoxFit.cover, cacheWidth: 200, gaplessPlayback: true)
+              : ColoredBox(color: f?.swatch ?? NurColors.surface3);
+          if (f != null) img = ColorFiltered(colorFilter: ColorFilter.matrix(Look.ofClip(probe).toMatrix()), child: img);
+          return GestureDetector(
+            onTap: () => onTap(f),
+            child: SizedBox(
+              width: 88,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(
+                  width: 88,
+                  height: 112,
+                  child: Stack(fit: StackFit.expand, children: [
+                    ClipRRect(borderRadius: BorderRadius.circular(18), child: img),
+                    if (f == null)
+                      const Center(child: Icon(Icons.block, color: Colors.white70, size: 26)),
+                    Positioned(
+                      left: 6,
+                      right: 6,
+                      bottom: 6,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+                        decoration: BoxDecoration(color: NurColors.ink.withValues(alpha: .85), borderRadius: BorderRadius.circular(20)),
+                        child: Text(f?.name ?? tr('none'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                    if (sel)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: const BoxDecoration(color: NurColors.success, shape: BoxShape.circle),
+                          child: const Icon(Icons.check, size: 14, color: Colors.white),
+                        ),
+                      ),
+                    if (sel)
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18), border: Border.all(color: NurColors.ink, width: 2.5)),
+                      ),
+                  ]),
+                ),
+                const SizedBox(height: 6),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Text(f?.category ?? 'Original',
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: NurColors.textDim)),
+                ),
+              ]),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }

@@ -6,7 +6,7 @@
 //   services/  FFmpeg, export, AI (captions, TTS, cutout, beats, tracking),
 //              monetization (billing, ads), platform (share)
 //   features/  home, editor (controller, preview, timeline, panels), export,
-//              templates, tutorials, pro, settings
+//              settings
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,8 +20,6 @@ import 'data/repositories/project_repository.dart';
 import 'features/home/home_screen.dart';
 import 'services/export/export_service.dart';
 import 'services/media/ffmpeg_service.dart';
-import 'services/monetization/ads_service.dart';
-import 'services/monetization/pro_service.dart';
 import 'services/remote/remote_service.dart';
 
 Future<void> main() async {
@@ -29,7 +27,10 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    systemNavigationBarColor: NurColors.bg,
+    statusBarIconBrightness: Brightness.dark,
+    statusBarBrightness: Brightness.light,
+    systemNavigationBarColor: NurColors.surface,
+    systemNavigationBarIconBrightness: Brightness.dark,
   ));
 
   // Each startup step is labelled so a failure screen can say exactly what broke.
@@ -50,17 +51,12 @@ Future<void> main() async {
     ExportService.initForegroundTask();
 
     step = 'ui';
-    final pro = ProService(settingsBox);
     final locale = LocaleController(settingsBox);
-    runApp(NurproApp(repo: ProjectRepository(projectsBox), pro: pro, locale: locale));
+    runApp(NurproApp(repo: ProjectRepository(projectsBox), locale: locale));
 
     // Non-blocking startup work; failures here must not take the app down.
-    pro.init().catchError((Object e) => debugPrint('Billing init failed: $e'));
     // Admin panel connection (remote content, users, stats). No-op without Firebase config.
     RemoteService.instance.init(locale: locale.code);
-    if (!pro.isPro) {
-      AdsService.instance.init().catchError((Object e) => debugPrint('Ads init failed: $e'));
-    }
   } catch (e, st) {
     runApp(StartupErrorApp(step: step, error: '$e\n\n$st'));
   }
@@ -77,7 +73,7 @@ class StartupErrorApp extends StatelessWidget {
     final text = 'Startup step: $step\n\n$error';
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark(),
+      theme: AppTheme.light(),
       home: Scaffold(
         body: SafeArea(
           child: Padding(
@@ -99,9 +95,8 @@ class StartupErrorApp extends StatelessWidget {
 }
 
 class NurproApp extends StatelessWidget {
-  const NurproApp({super.key, required this.repo, required this.pro, required this.locale});
+  const NurproApp({super.key, required this.repo, required this.locale});
   final ProjectRepository repo;
-  final ProService pro;
   final LocaleController locale;
 
   @override
@@ -109,8 +104,8 @@ class NurproApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: repo),
-        ChangeNotifierProvider.value(value: pro),
         ChangeNotifierProvider.value(value: locale),
+        ChangeNotifierProvider.value(value: RemoteService.instance),
       ],
       child: Consumer<LocaleController>(
         builder: (_, loc, __) => MaterialApp(
@@ -118,7 +113,7 @@ class NurproApp extends StatelessWidget {
           key: ValueKey(loc.code),
           title: 'Nurpro',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark(),
+          theme: AppTheme.light(),
           locale: loc.locale,
           supportedLocales: AppStrings.supported.map(Locale.new),
           localizationsDelegates: const [

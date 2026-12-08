@@ -76,7 +76,5 @@
 	<string>Nurpro uses speech recognition to create auto captions.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Nurpro can capture new clips with the camera.</string>
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
 </dict>
 </plist>

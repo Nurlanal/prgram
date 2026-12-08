@@ -181,8 +181,8 @@ class _TimelineViewState extends State<TimelineView> {
                     child: Container(
                       width: 2,
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .6), blurRadius: 4)],
+                        color: NurColors.ink,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   ),
@@ -239,11 +239,11 @@ class _TimelineViewState extends State<TimelineView> {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                color: has ? NurColors.pink : Colors.white,
+                color: has ? NurColors.purple : NurColors.surface,
                 borderRadius: BorderRadius.circular(5),
-                boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 3)],
+                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 4)],
               ),
-              child: Icon(has ? Icons.swap_horiz : Icons.add, size: 15, color: has ? Colors.white : Colors.black),
+              child: Icon(has ? Icons.swap_horiz : Icons.add, size: 15, color: has ? Colors.white : NurColors.ink),
             ),
           ),
         ));
@@ -263,8 +263,8 @@ class _TimelineViewState extends State<TimelineView> {
         onHorizontalDragUpdate: (d) => onDrag(d.delta.dx),
         onHorizontalDragEnd: (_) => ed.endEdit(),
         child: Container(
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
-          child: const Center(child: Icon(Icons.drag_indicator, size: 12, color: Colors.black)),
+          decoration: BoxDecoration(color: NurColors.ink, borderRadius: BorderRadius.circular(4)),
+          child: const Center(child: Icon(Icons.drag_indicator, size: 12, color: Colors.white)),
         ),
       ),
     );
@@ -285,11 +285,11 @@ class _TimelineViewState extends State<TimelineView> {
           onHorizontalDragUpdate: selected ? (d) => ed.moveItem(deltaStart: d.delta.dx / ed.pps) : null,
           onHorizontalDragEnd: selected ? (_) => ed.endEdit() : null,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               color: it.color.withValues(alpha: selected ? 1 : .8),
-              borderRadius: BorderRadius.circular(6),
-              border: selected ? Border.all(color: Colors.white, width: 2) : null,
+              borderRadius: BorderRadius.circular(_laneH / 2),
+              border: selected ? Border.all(color: NurColors.ink, width: 2) : null,
             ),
             child: Row(children: [
               if (it.icon != null) ...[Icon(it.icon, size: 13, color: Colors.white), const SizedBox(width: 4)],
@@ -329,8 +329,8 @@ class _ClipTile extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: NurColors.trackVideo,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: selected ? Colors.white : Colors.transparent, width: 2),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: selected ? NurColors.ink : Colors.transparent, width: 2.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(fit: StackFit.expand, children: [
@@ -374,7 +374,7 @@ class _AddButton extends StatelessWidget {
         child: Container(
           width: 44,
           height: 44,
-          decoration: BoxDecoration(gradient: NurColors.gradient, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: NurColors.ink, borderRadius: BorderRadius.circular(12)),
           child: const Icon(Icons.add, color: Colors.white),
         ),
       );
@@ -415,7 +415,7 @@ class _RulerPainter extends CustomPainter {
     for (final b in ed.project.beats) {
       canvas.drawCircle(Offset(x(b), size.height - 2), 3, beat);
     }
-    final mark = Paint()..color = NurColors.pink;
+    final mark = Paint()..color = NurColors.purple;
     for (final m in ed.project.markers) {
       final px = x(m);
       canvas.drawPath(

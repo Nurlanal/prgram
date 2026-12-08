@@ -291,114 +291,199 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
     return PopScope(
       onPopInvokedWithResult: (_, __) => ed.saveIfDirty(),
       child: Scaffold(
-        backgroundColor: NurColors.bg,
-        body: SafeArea(
-          child: ListenableBuilder(
-            listenable: Listenable.merge([ed, engine]),
-            builder: (context, _) => Stack(children: [
-              Column(children: [
-                _topBar(),
-                Expanded(
-                  flex: 11,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    child: ed.project.clips.isEmpty && ed.project.overlays.isEmpty
-                        ? Center(
-                            child: GradientButton(label: tr('ed.addClip'), icon: Icons.add, onPressed: _addClips))
-                        : PreviewCanvas(
+        backgroundColor: NurColors.mint,
+        body: DecoratedBox(
+          decoration: const BoxDecoration(gradient: NurColors.backdrop),
+          child: SafeArea(
+            bottom: false,
+            child: ListenableBuilder(
+              listenable: Listenable.merge([ed, engine]),
+              builder: (context, _) => Stack(children: [
+                Column(children: [
+                  _topBar(),
+                  Expanded(
+                    flex: 11,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+                      child: ed.project.clips.isEmpty && ed.project.overlays.isEmpty
+                          ? Center(
+                              child: GradientButton(label: tr('ed.addClip'), icon: Icons.add, onPressed: _addClips))
+                          : ClipRRect(
+                              borderRadius: BorderRadius.circular(24),
+                              child: ColoredBox(
+                                color: NurColors.preview,
+                                child: PreviewCanvas(
+                                  editor: ed,
+                                  engine: engine,
+                                  onEditText: (o) => openTextEditor(context, ed, existing: o),
+                                  onRegionSelected: _onRegion,
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                  _transport(),
+                  Expanded(
+                    flex: 7,
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                      decoration: BoxDecoration(
+                        color: NurColors.surface,
+                        borderRadius: BorderRadius.circular(26),
+                        boxShadow: NurColors.softShadow,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(children: [
+                        _timelineHeader(),
+                        Expanded(
+                          child: TimelineView(
                             editor: ed,
                             engine: engine,
-                            onEditText: (o) => openTextEditor(context, ed, existing: o),
-                            onRegionSelected: _onRegion,
+                            onAddClip: _addClips,
+                            onTransition: (i) => openTransition(context, ed, i),
+                            onReorder: _reorder,
                           ),
+                        ),
+                      ]),
+                    ),
                   ),
-                ),
-                _transport(),
-                Expanded(
-                  flex: 7,
-                  child: TimelineView(
-                    editor: ed,
-                    engine: engine,
-                    onAddClip: _addClips,
-                    onTransition: (i) => openTransition(context, ed, i),
-                    onReorder: _reorder,
-                  ),
-                ),
-                _toolbar(),
+                  _toolbar(),
+                ]),
+                if (ed.busy != null) _busyOverlay(),
               ]),
-              if (ed.busy != null) _busyOverlay(),
-            ]),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _topBar() {
-    return SizedBox(
-      height: 52,
-      child: Row(children: [
-        IconButton(
-          icon: const Icon(Icons.close),
-          onPressed: () async {
-            await ed.saveIfDirty();
-            if (mounted) Navigator.pop(context);
-          },
+  Widget _circleBtn(IconData icon, VoidCallback? onTap, {Color? bg, Color? fg, double size = 40, double iconSize = 22}) =>
+      SizedBox(
+        width: size,
+        height: size,
+        child: Material(
+          color: bg ?? NurColors.surface,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: Icon(icon,
+                size: iconSize, color: onTap == null ? NurColors.textDim.withValues(alpha: .5) : (fg ?? NurColors.ink)),
+          ),
         ),
+      );
+
+  Widget _topBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      child: Row(children: [
+        _circleBtn(Icons.chevron_left_rounded, () async {
+          await ed.saveIfDirty();
+          if (mounted) Navigator.pop(context);
+        }, iconSize: 28),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(ed.project.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+            Text(ed.project.name,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
             if (ed.lastSaved != null)
               Text(tr('ed.autosaved'), style: const TextStyle(fontSize: 10, color: NurColors.textDim)),
           ]),
         ),
-        IconButton(
-            tooltip: tr('ed.undo'), icon: const Icon(Icons.undo), onPressed: ed.canUndo ? ed.undo : null),
-        IconButton(
-            tooltip: tr('ed.redo'), icon: const Icon(Icons.redo), onPressed: ed.canRedo ? ed.redo : null),
-        Padding(
-          padding: const EdgeInsets.only(right: 10, left: 4),
-          child: GradientButton(label: tr('ed.export'), height: 36, radius: 10, onPressed: _export),
+        InkPill(ed.project.ratio.label,
+            trailing: Icons.keyboard_arrow_down_rounded, onTap: () => openRatio(context, ed)),
+        const SizedBox(width: 8),
+        InkPill(tr('ed.export'), icon: Icons.ios_share_rounded, onTap: _export),
+      ]),
+    );
+  }
+
+  Widget _timelineHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 2),
+      child: Row(children: [
+        Text(tr('ed.timeline'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+        const SizedBox(width: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(color: NurColors.surface2, borderRadius: BorderRadius.circular(20)),
+          child: Text('${fmtTime(ed.time)} / ${fmtTime(ed.duration)}',
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, fontFeatures: [FontFeature.tabularFigures()])),
         ),
+        const Spacer(),
+        IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: tr('ed.undo'),
+            icon: const Icon(Icons.undo_rounded, size: 20),
+            onPressed: ed.canUndo ? ed.undo : null),
+        IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: tr('ed.redo'),
+            icon: const Icon(Icons.redo_rounded, size: 20),
+            onPressed: ed.canRedo ? ed.redo : null),
       ]),
     );
   }
 
   Widget _transport() {
     final o = ed.selectedOverlay;
-    return SizedBox(
-      height: 44,
-      child: Row(children: [
-        const SizedBox(width: 12),
-        Text('${fmtTime(ed.time)} / ${fmtTime(ed.duration)}', style: const TextStyle(fontSize: 12, fontFeatures: [])),
-        const Spacer(),
-        IconButton(
-          iconSize: 34,
-          icon: Icon(ed.playing ? Icons.pause_circle_filled : Icons.play_circle_fill),
-          onPressed: engine.toggle,
-        ),
-        const Spacer(),
-        if (o != null)
-          IconButton(
-            tooltip: tr('ed.keyframe'),
-            icon: Icon(ed.hasKeyframeNow(o) ? Icons.diamond : Icons.diamond_outlined,
-                color: o.keyframes.isEmpty ? Colors.white : NurColors.gold),
-            onPressed: () => ed.toggleKeyframe(o),
+    void jump(double d) {
+      engine.pause();
+      ed.seek((ed.time + d).clamp(0, ed.duration));
+      engine.sync();
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+          decoration: BoxDecoration(
+            color: NurColors.surface,
+            borderRadius: BorderRadius.circular(40),
+            boxShadow: NurColors.softShadow,
           ),
-        IconButton(tooltip: tr('ed.fullscreen'), icon: const Icon(Icons.fullscreen), onPressed: _fullscreen),
-        const SizedBox(width: 4),
-      ]),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            _circleBtn(
+              o != null && ed.hasKeyframeNow(o) ? Icons.diamond : Icons.diamond_outlined,
+              o == null ? null : () => ed.toggleKeyframe(o),
+              bg: Colors.transparent,
+              fg: o != null && o.keyframes.isNotEmpty ? NurColors.gold : NurColors.ink,
+              iconSize: 18,
+            ),
+            const SizedBox(width: 4),
+            _circleBtn(Icons.replay_5_rounded, () => jump(-5), bg: Colors.transparent),
+            const SizedBox(width: 6),
+            _circleBtn(ed.playing ? Icons.pause_rounded : Icons.play_arrow_rounded, engine.toggle,
+                bg: NurColors.ink, fg: Colors.white, size: 46, iconSize: 28),
+            const SizedBox(width: 6),
+            _circleBtn(Icons.forward_5_rounded, () => jump(5), bg: Colors.transparent),
+            const SizedBox(width: 4),
+            _circleBtn(Icons.fullscreen_rounded, _fullscreen, bg: Colors.transparent),
+          ]),
+        ),
+      ),
     );
   }
 
   Widget _toolbar() {
     final tools = _tools();
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return Container(
-      height: 74,
-      decoration: const BoxDecoration(color: NurColors.surface, border: Border(top: BorderSide(color: Colors.white10))),
+      height: 76 + bottom,
+      padding: EdgeInsets.only(bottom: bottom),
+      decoration: BoxDecoration(
+        color: NurColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        boxShadow: NurColors.softShadow,
+      ),
       child: Row(children: [
         if (!ed.selection.isNone)
-          IconButton(icon: const Icon(Icons.keyboard_arrow_down), onPressed: () => ed.select(Selection.none)),
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
+            child: _circleBtn(Icons.keyboard_arrow_down_rounded, () => ed.select(Selection.none), bg: NurColors.surface2),
+          ),
         Expanded(
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
@@ -407,24 +492,21 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
             itemBuilder: (_, i) {
               final t = tools[i];
               return InkWell(
+                borderRadius: BorderRadius.circular(16),
                 onTap: () {
                   HapticFeedback.selectionClick();
-                  if (!proGate(context, t.pro)) return;
                   engine.pause();
                   t.onTap();
                 },
                 child: SizedBox(
-                  width: 66,
+                  width: 68,
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Stack(clipBehavior: Clip.none, children: [
-                      Icon(t.icon, color: Colors.white, size: 24),
-                      if (t.pro) const Positioned(right: -14, top: -6, child: ProBadge(small: true)),
-                    ]),
-                    const SizedBox(height: 5),
+                    Icon(t.icon, color: NurColors.ink, size: 24),
+                    const SizedBox(height: 6),
                     Text(t.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 10.5, color: NurColors.textDim)),
+                        style: const TextStyle(fontSize: 10.5, color: NurColors.textDim, fontWeight: FontWeight.w600)),
                   ]),
                 ),
               );
@@ -443,12 +525,12 @@ class _EditorScreenState extends State<EditorScreen> with SingleTickerProviderSt
           child: Container(
             width: 240,
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(color: NurColors.surface2, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: NurColors.surface, borderRadius: BorderRadius.circular(24)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               SizedBox(
                 width: 54,
                 height: 54,
-                child: CircularProgressIndicator(value: ed.busyProgress, strokeWidth: 5, color: NurColors.pink),
+                child: CircularProgressIndicator(value: ed.busyProgress, strokeWidth: 5, color: NurColors.purple),
               ),
               const SizedBox(height: 14),
               Text(ed.busy!, textAlign: TextAlign.center),
@@ -481,7 +563,7 @@ class _FullscreenPreview extends StatelessWidget {
             Positioned(
               top: 8,
               left: 8,
-              child: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+              child: IconButton(color: Colors.white, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
             ),
             Positioned(
               left: 16,
@@ -489,6 +571,7 @@ class _FullscreenPreview extends StatelessWidget {
               bottom: 16,
               child: Row(children: [
                 IconButton(
+                  color: Colors.white,
                   icon: Icon(editor.playing ? Icons.pause : Icons.play_arrow),
                   onPressed: engine.toggle,
                 ),
@@ -503,7 +586,7 @@ class _FullscreenPreview extends StatelessWidget {
                     },
                   ),
                 ),
-                Text(fmtTime(editor.time), style: const TextStyle(fontSize: 12)),
+                Text(fmtTime(editor.time), style: const TextStyle(fontSize: 12, color: Colors.white)),
               ]),
             ),
           ]),

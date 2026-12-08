@@ -1,14 +1,11 @@
 // Connection to the Nurpro admin panel (Firebase).
 //
 // Firestore layout (managed from admin/ web panel):
-//   users/{uid}          one doc per install: createdAt, lastSeen, platform, locale,
-//                        exports, storePro; proGranted (admin only)
+//   users/{uid}          one doc per install: createdAt, lastSeen, platform, locale, exports
 //   content/{id}         remote music / sfx / stickers: type, title, category, url,
 //                        duration, bpm, pro, active, order
-//   templates/{id}       overrides for built-in templates: visible, trending, order
 //   announcements/{id}   home banner: title{az,en,ru}, body{..}, link, active, startAt, endAt
-//   config/app           adsEnabled, watermarkEnabled
-//   stats/{yyyy-mm-dd}   activeUsers, newUsers, exports, proPurchases (counters)
+//   stats/{yyyy-mm-dd}   activeUsers, newUsers, exports (counters)
 //
 // Everything is optional: with no Firebase config (or no network) the app keeps
 // working with its built-in content.
@@ -31,12 +28,6 @@ class RemoteSticker {
   final bool pro;
 }
 
-class TemplateOverride {
-  TemplateOverride({this.visible = true, this.trending = false, this.order = 100});
-  final bool visible, trending;
-  final int order;
-}
-
 class Announcement {
   Announcement(this.id, this.title, this.body, this.link);
   final String id;
@@ -57,11 +48,7 @@ class RemoteService extends ChangeNotifier {
   List<AudioAsset> music = [];
   List<AudioAsset> sfx = [];
   List<RemoteSticker> stickers = [];
-  Map<String, TemplateOverride> templates = {};
   List<Announcement> announcements = [];
-  bool adsEnabled = true;
-  bool watermarkEnabled = true;
-  bool proGranted = false;
 
   final _subs = <StreamSubscription<dynamic>>[];
   FirebaseFirestore get _db => FirebaseFirestore.instance;
@@ -99,7 +86,7 @@ class RemoteService extends ChangeNotifier {
       'locale': locale,
     };
     if (!snap.exists) {
-      await ref.set({...data, 'createdAt': FieldValue.serverTimestamp(), 'exports': 0, 'storePro': false});
+      await ref.set({...data, 'createdAt': FieldValue.serverTimestamp(), 'exports': 0});
       await stats.set({'newUsers': FieldValue.increment(1), 'activeUsers': FieldValue.increment(1)}, SetOptions(merge: true));
     } else {
       final wasToday = snap.data()?['lastDay'] == today;
@@ -109,11 +96,6 @@ class RemoteService extends ChangeNotifier {
   }
 
   void _listen() {
-    _subs.add(_db.collection('users').doc(uid).snapshots().listen((s) {
-      proGranted = s.data()?['proGranted'] == true;
-      notifyListeners();
-    }, onError: _err));
-
     _subs.add(_db.collection('content').where('active', isEqualTo: true).snapshots().listen((q) {
       final m = <AudioAsset>[], x = <AudioAsset>[], st = <RemoteSticker>[];
       final docs = q.docs.toList()..sort((a, b) => ((a.data()['order'] ?? 100) as num).compareTo((b.data()['order'] ?? 100) as num));
@@ -141,18 +123,6 @@ class RemoteService extends ChangeNotifier {
       notifyListeners();
     }, onError: _err));
 
-    _subs.add(_db.collection('templates').snapshots().listen((q) {
-      templates = {
-        for (final d in q.docs)
-          d.id: TemplateOverride(
-            visible: d.data()['visible'] != false,
-            trending: d.data()['trending'] == true,
-            order: ((d.data()['order'] ?? 100) as num).toInt(),
-          ),
-      };
-      notifyListeners();
-    }, onError: _err));
-
     _subs.add(_db.collection('announcements').where('active', isEqualTo: true).snapshots().listen((q) {
       final now = DateTime.now();
       Map<String, String> loc(dynamic v) => v is Map ? v.map((k, e) => MapEntry('$k', '$e')) : <String, String>{};
@@ -162,12 +132,6 @@ class RemoteService extends ChangeNotifier {
               (d.data()['endAt'] as Timestamp?)?.toDate().isBefore(now) != true)
             Announcement(d.id, loc(d.data()['title']), loc(d.data()['body']), d.data()['link'] as String?),
       ];
-      notifyListeners();
-    }, onError: _err));
-
-    _subs.add(_db.collection('config').doc('app').snapshots().listen((s) {
-      adsEnabled = s.data()?['adsEnabled'] != false;
-      watermarkEnabled = s.data()?['watermarkEnabled'] != false;
       notifyListeners();
     }, onError: _err));
   }
@@ -181,16 +145,6 @@ class RemoteService extends ChangeNotifier {
     try {
       await _db.collection('users').doc(uid).set({'exports': FieldValue.increment(1)}, SetOptions(merge: true));
       await _db.collection('stats').doc(_day(DateTime.now())).set({'exports': FieldValue.increment(1)}, SetOptions(merge: true));
-    } catch (e) {
-      _err(e);
-    }
-  }
-
-  Future<void> logPurchase(String productId) async {
-    if (!enabled) return;
-    try {
-      await _db.collection('users').doc(uid).set({'storePro': true, 'storeProduct': productId}, SetOptions(merge: true));
-      await _db.collection('stats').doc(_day(DateTime.now())).set({'proPurchases': FieldValue.increment(1)}, SetOptions(merge: true));
     } catch (e) {
       _err(e);
     }

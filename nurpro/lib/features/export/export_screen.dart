@@ -1,7 +1,6 @@
 // Export: resolution / fps with size estimate, background export with
 // progress, then save to gallery or share to TikTok, Instagram, YouTube, WhatsApp.
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
@@ -9,11 +8,8 @@ import '../../data/models/project.dart';
 import '../../data/repositories/project_repository.dart';
 import '../../services/export/composition_builder.dart';
 import '../../services/export/export_service.dart';
-import '../../services/monetization/ads_service.dart';
-import '../../services/monetization/pro_service.dart';
 import '../../services/platform/share_service.dart';
 import '../editor/panels/common.dart';
-import '../pro/paywall_screen.dart';
 
 class ExportScreen extends StatefulWidget {
   const ExportScreen({super.key, required this.project});
@@ -23,7 +19,7 @@ class ExportScreen extends StatefulWidget {
 }
 
 class _ExportScreenState extends State<ExportScreen> {
-  static const resolutions = [(480, '480p', false), (720, '720p', false), (1080, '1080p', false), (1440, '2K', true), (2160, '4K', true)];
+  static const resolutions = [(480, '480p'), (720, '720p'), (1080, '1080p'), (1440, '2K'), (2160, '4K')];
   static const fpsList = [24, 25, 30, 50, 60];
   int res = 1080;
   int fps = 30;
@@ -41,16 +37,14 @@ class _ExportScreenState extends State<ExportScreen> {
     return mb >= 1024 ? '${(mb / 1024).toStringAsFixed(2)} GB' : '${mb.toStringAsFixed(1)} MB';
   }
 
-  Future<void> _start(ProService pro) async {
-    if (pro.showAds) await AdsService.instance.showInterstitial();
+  Future<void> _start() async {
     final out = ProjectRepository.newFile(widget.project.id, 'mp4');
-    final settings = ExportSettings(shortSide: res, fps: fps, watermark: pro.watermark, outPath: out);
+    final settings = ExportSettings(shortSide: res, fps: fps, watermark: false, outPath: out);
     await svc.export(widget.project, settings);
   }
 
   @override
   Widget build(BuildContext context) {
-    final pro = context.watch<ProService>();
     return Scaffold(
       appBar: AppBar(title: Text(tr('ex.title'))),
       body: ListenableBuilder(
@@ -65,15 +59,15 @@ class _ExportScreenState extends State<ExportScreen> {
             case ExportState.failed:
             case ExportState.cancelled:
             case ExportState.idle:
-              return _settings(pro);
+              return _settings();
           }
         },
       ),
     );
   }
 
-  Widget _settings(ProService pro) {
-    final settings = ExportSettings(shortSide: res, fps: fps, watermark: pro.watermark, outPath: '');
+  Widget _settings() {
+    final settings = ExportSettings(shortSide: res, fps: fps, watermark: false, outPath: '');
     final (w, h) = widget.project.ratio.sizeFor(res);
     return ListView(padding: const EdgeInsets.all(20), children: [
       if (svc.state == ExportState.failed)
@@ -90,11 +84,9 @@ class _ExportScreenState extends State<ExportScreen> {
           ChoiceChip(
             label: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(r.$2),
-              if (r.$3) const Padding(padding: EdgeInsets.only(left: 4), child: ProBadge(small: true)),
             ]),
             selected: res == r.$1,
             onSelected: (_) {
-              if (!proGate(context, r.$3)) return;
               setState(() => res = r.$1);
             },
           ),
@@ -107,11 +99,9 @@ class _ExportScreenState extends State<ExportScreen> {
           ChoiceChip(
             label: Row(mainAxisSize: MainAxisSize.min, children: [
               Text('$f'),
-              if (f >= 50) const Padding(padding: EdgeInsets.only(left: 4), child: ProBadge(small: true)),
             ]),
             selected: fps == f,
             onSelected: (_) {
-              if (!proGate(context, f >= 50)) return;
               setState(() => fps = f);
             },
           ),
@@ -134,23 +124,8 @@ class _ExportScreenState extends State<ExportScreen> {
           ),
         ]),
       ),
-      const SizedBox(height: 12),
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: const Icon(Icons.branding_watermark),
-        title: Text(tr('ex.watermark')),
-        subtitle: pro.watermark ? Text(tr('ex.removeWatermark'), style: const TextStyle(color: NurColors.pink, fontSize: 12)) : null,
-        trailing: Switch(
-          value: pro.watermark,
-          onChanged: (_) {
-            if (pro.watermark) {
-              Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PaywallScreen()));
-            }
-          },
-        ),
-      ),
       const SizedBox(height: 20),
-      GradientButton(label: tr('ex.start'), icon: Icons.file_upload, expand: true, height: 54, onPressed: () => _start(pro)),
+      GradientButton(label: tr('ex.start'), icon: Icons.file_upload, expand: true, height: 54, onPressed: _start),
     ]);
   }
 

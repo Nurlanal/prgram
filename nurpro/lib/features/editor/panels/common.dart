@@ -1,11 +1,8 @@
 // Shared building blocks for the editor's tool panels.
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../services/monetization/pro_service.dart';
-import '../../pro/paywall_screen.dart';
 import '../editor_controller.dart';
 
 /// Opens a tool panel as a bottom sheet that keeps the preview visible and
@@ -65,24 +62,36 @@ class LabeledSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String valueText() {
+      if (format != null) return format!(value);
+      // Ranges like 0..100 or -100..100 read naturally as percentages.
+      if (max == 100 && (min == 0 || min == -100)) return '${value.round()}%';
+      return value.round().toString();
+    }
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(children: [
-        SizedBox(width: 92, child: Text(label, style: const TextStyle(color: NurColors.textDim, fontSize: 13))),
-        Expanded(
-          child: Slider(
-            value: value.clamp(min, max),
-            min: min,
-            max: max,
-            divisions: divisions,
-            onChanged: onChanged,
-            onChangeEnd: (_) => onEnd?.call(),
-          ),
-        ),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5))),
+          Text(valueText(), style: const TextStyle(fontSize: 13, color: NurColors.textDim, fontWeight: FontWeight.w600)),
+        ]),
         SizedBox(
-          width: 48,
-          child: Text(format?.call(value) ?? value.round().toString(),
-              textAlign: TextAlign.right, style: const TextStyle(fontSize: 12)),
+          height: 34,
+          child: SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              overlayShape: SliderComponentShape.noOverlay,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+            ),
+            child: Slider(
+              value: value.clamp(min, max),
+              min: min,
+              max: max,
+              divisions: divisions,
+              onChanged: onChanged,
+              onChangeEnd: (_) => onEnd?.call(),
+            ),
+          ),
         ),
       ]),
     );
@@ -98,7 +107,6 @@ class TileStrip<T> extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.leading,
-    this.isPro,
     this.color,
     this.height = 92,
   });
@@ -107,7 +115,6 @@ class TileStrip<T> extends StatelessWidget {
   final String Function(T) label;
   final void Function(T) onTap;
   final Widget Function(T)? leading;
-  final bool Function(T)? isPro;
   final Color Function(T)? color;
   final double height;
 
@@ -133,11 +140,10 @@ class TileStrip<T> extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: color?.call(it) ?? NurColors.surface2,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: sel ? NurColors.pink : Colors.transparent, width: 2.5),
+                    border: Border.all(color: sel ? NurColors.ink : Colors.transparent, width: 2.5),
                   ),
                   child: Center(child: leading?.call(it)),
                 ),
-                if (isPro?.call(it) ?? false) const Positioned(right: 2, top: 2, child: ProBadge(small: true)),
               ]),
               const SizedBox(height: 4),
               SizedBox(
@@ -146,7 +152,7 @@ class TileStrip<T> extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: sel ? Colors.white : NurColors.textDim)),
+                    style: TextStyle(fontSize: 11, fontWeight: sel ? FontWeight.w700 : FontWeight.w500, color: sel ? NurColors.ink : NurColors.textDim)),
               ),
             ]),
           );
@@ -213,24 +219,15 @@ class ColorRow extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Color(c),
                   shape: BoxShape.circle,
-                  border: Border.all(color: c == selected ? NurColors.pink : Colors.white24, width: c == selected ? 3 : 1),
+                  border: Border.all(color: c == selected ? NurColors.ink : NurColors.surface3, width: c == selected ? 3 : 1),
                 ),
-                child: (c >> 24) == 0 ? const Icon(Icons.block, size: 16, color: Colors.white54) : null,
+                child: (c >> 24) == 0 ? const Icon(Icons.block, size: 16, color: NurColors.textDim) : null,
               ),
             ),
         ],
       ),
     );
   }
-}
-
-/// Returns true when the user may use a Pro item; otherwise opens the paywall.
-bool proGate(BuildContext context, bool itemIsPro) {
-  if (!itemIsPro) return true;
-  final pro = context.read<ProService>();
-  if (pro.isPro) return true;
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PaywallScreen()));
-  return false;
 }
 
 void toast(BuildContext context, String msg) {

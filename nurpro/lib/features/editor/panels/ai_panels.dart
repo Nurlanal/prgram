@@ -64,7 +64,6 @@ void openAiTools(BuildContext context, EditorController ed, {required void Funct
         for (final t in tools)
           InkWell(
             onTap: () {
-              if (!proGate(context, t.$3)) return;
               Navigator.pop(ctx);
               t.$4();
             },
@@ -76,7 +75,6 @@ void openAiTools(BuildContext context, EditorController ed, {required void Funct
                   decoration: BoxDecoration(gradient: NurColors.gradient, borderRadius: BorderRadius.circular(16)),
                   child: Icon(t.$1, color: Colors.white),
                 ),
-                if (t.$3) const Positioned(right: 0, top: 0, child: ProBadge(small: true)),
               ]),
               const SizedBox(height: 6),
               Text(t.$2, style: const TextStyle(fontSize: 11), textAlign: TextAlign.center, maxLines: 2),
@@ -175,12 +173,13 @@ void openRatio(BuildContext context, EditorController ed) {
               width: 40 * (r.value > 1 ? 1 : r.value),
               height: 40 / (r.value > 1 ? r.value : 1),
               decoration: BoxDecoration(
-                border: Border.all(color: ed.project.ratio == r ? NurColors.pink : Colors.white54, width: 2),
+                color: ed.project.ratio == r ? NurColors.ink : NurColors.surface2,
+                border: Border.all(color: ed.project.ratio == r ? NurColors.ink : NurColors.surface3, width: 2),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
             const SizedBox(height: 6),
-            Text(r.label, style: TextStyle(color: ed.project.ratio == r ? NurColors.pink : Colors.white)),
+            Text(r.label, style: TextStyle(fontWeight: FontWeight.w700, color: ed.project.ratio == r ? NurColors.ink : NurColors.textDim)),
           ]),
         ),
     ]);

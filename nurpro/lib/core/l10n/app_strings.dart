@@ -101,6 +101,7 @@ class AppStrings {
     'ed.filters': ['Filtrlər', 'Filters', 'Фильтры'],
     'ed.adjust': ['Tənzimlə', 'Adjust', 'Настройка'],
     'ed.ratio': ['Format', 'Ratio', 'Формат'],
+    'ed.timeline': ['Zaman xətti', 'Timeline', 'Таймлайн'],
     'ed.background': ['Fon', 'Background', 'Фон'],
     'ed.ai': ['AI alətləri', 'AI tools', 'ИИ-инструменты'],
     'ed.captions': ['Subtitrlər', 'Captions', 'Субтитры'],

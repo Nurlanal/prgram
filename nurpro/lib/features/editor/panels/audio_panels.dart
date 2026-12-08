@@ -28,7 +28,7 @@ void openAudioMenu(BuildContext context, EditorController ed) {
               width: 54,
               height: 54,
               decoration: BoxDecoration(color: NurColors.surface2, borderRadius: BorderRadius.circular(14)),
-              child: Icon(i, color: Colors.white),
+              child: Icon(i, color: NurColors.ink),
             ),
             const SizedBox(height: 6),
             Text(l, style: const TextStyle(fontSize: 11), textAlign: TextAlign.center),
@@ -93,7 +93,6 @@ void openLibrary(BuildContext context, EditorController ed, {required bool music
                 ),
                 title: Row(children: [
                   Flexible(child: Text(t.title)),
-                  if (t.pro) const Padding(padding: EdgeInsets.only(left: 6), child: ProBadge(small: true)),
                 ]),
                 subtitle: Text(
                     '${t.duration.toStringAsFixed(t.duration < 2 ? 1 : 0)}s${t.bpm > 0 ? ' · ${t.bpm} BPM' : ''} · ${t.license}',
@@ -101,9 +100,9 @@ void openLibrary(BuildContext context, EditorController ed, {required bool music
                 trailing: IconButton(
                   icon: downloading
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.add_circle, color: Colors.white),
+                      : const Icon(Icons.add_circle, color: NurColors.ink),
                   onPressed: () async {
-                    if (downloading || !proGate(context, t.pro)) return;
+                    if (downloading) return;
                     await player.stop();
                     var path = t.asset;
                     if (path.startsWith('http')) {
@@ -197,7 +196,6 @@ void openRecorder(BuildContext context, EditorController ed) {
 // ---------------------------------------------------------------- AI speech
 
 void openTts(BuildContext context, EditorController ed) {
-  if (!proGate(context, true)) return;
   final text = TextEditingController();
   const langs = [('az', 'az-AZ', 'Azərbaycanca'), ('en', 'en-US', 'English'), ('ru', 'ru-RU', 'Русский'), ('tr', 'tr-TR', 'Türkçe')];
   var lang = langs.firstWhere((l) => l.$1 == AppStrings.current, orElse: () => langs[1]);
