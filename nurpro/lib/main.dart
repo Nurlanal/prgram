@@ -1,0 +1,83 @@
+// Nurpro — all-in-one video editor for short social videos.
+//
+// Architecture (clean, feature-first):
+//   core/      theme + localization
+//   data/      models, catalogs (filters, effects, music…), repository (Hive)
+//   services/  FFmpeg, export, AI (captions, TTS, cutout, beats, tracking),
+//              monetization (billing, ads), platform (share)
+//   features/  home, editor (controller, preview, timeline, panels), export,
+//              templates, tutorials, pro, settings
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart';
+
+import 'core/l10n/app_strings.dart';
+import 'core/l10n/locale_controller.dart';
+import 'core/theme/app_theme.dart';
+import 'data/repositories/project_repository.dart';
+import 'features/home/home_screen.dart';
+import 'services/export/export_service.dart';
+import 'services/media/ffmpeg_service.dart';
+import 'services/monetization/ads_service.dart';
+import 'services/monetization/pro_service.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: NurColors.bg,
+  ));
+
+  await Hive.initFlutter();
+  final projectsBox = await Hive.openBox<String>('projects');
+  final settingsBox = await Hive.openBox('settings');
+  await ProjectRepository.initDirs();
+  await FfmpegService.instance.configure();
+  ExportService.initForegroundTask();
+
+  final pro = ProService(settingsBox);
+  final locale = LocaleController(settingsBox);
+  runApp(NurproApp(repo: ProjectRepository(projectsBox), pro: pro, locale: locale));
+
+  // Non-blocking startup work.
+  pro.init();
+  if (!pro.isPro) AdsService.instance.init();
+}
+
+class NurproApp extends StatelessWidget {
+  const NurproApp({super.key, required this.repo, required this.pro, required this.locale});
+  final ProjectRepository repo;
+  final ProService pro;
+  final LocaleController locale;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: repo),
+        ChangeNotifierProvider.value(value: pro),
+        ChangeNotifierProvider.value(value: locale),
+      ],
+      child: Consumer<LocaleController>(
+        builder: (_, loc, __) => MaterialApp(
+          // Key forces a full rebuild so every tr() call picks up the new language.
+          key: ValueKey(loc.code),
+          title: 'Nurpro',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark(),
+          locale: loc.locale,
+          supportedLocales: AppStrings.supported.map(Locale.new),
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: const HomeScreen(),
+        ),
+      ),
+    );
+  }
+}
