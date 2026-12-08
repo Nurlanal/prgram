@@ -34,8 +34,9 @@ object CrashReport {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val seen = prefs.getLong(KEY_SEEN, 0L)
         val am = context.getSystemService(ActivityManager::class.java) ?: return null
-        val info = am.getHistoricalProcessExitReasons(context.packageName, 0, 5)
-            .firstOrNull { it.timestamp > seen } ?: return null
+        // Only the main process (the ":entry" launcher process is ignored).
+        val info = am.getHistoricalProcessExitReasons(context.packageName, 0, 10)
+            .firstOrNull { it.timestamp > seen && it.processName == context.packageName } ?: return null
         prefs.edit().putLong(KEY_SEEN, info.timestamp).apply()
         if (info.reason != ApplicationExitInfo.REASON_CRASH &&
             info.reason != ApplicationExitInfo.REASON_CRASH_NATIVE &&
@@ -49,6 +50,7 @@ object CrashReport {
                 else -> "Initialization failure"
             }
         ).append('\n')
+        sb.append("Process: ").append(info.processName).append('\n')
         sb.append("Description: ").append(info.description ?: "-").append('\n')
         if (Build.VERSION.SDK_INT >= 31 && info.reason == ApplicationExitInfo.REASON_CRASH_NATIVE) {
             // The tombstone is a protobuf; pull out its readable strings (frames, libs, abort message).

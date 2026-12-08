@@ -34,9 +34,12 @@
               android:resource="@style/NormalTheme"
               />
         </activity>
-        <!-- Launcher: forwards to MainActivity, or shows the previous crash report. -->
+        <!-- Launcher: forwards to MainActivity, or shows the previous crash report.
+             Runs in its own light process (no content providers), so it still works
+             when the main process crashes during startup. -->
         <activity
             android:name=".EntryActivity"
+            android:process=":entry"
             android:exported="true"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme">
