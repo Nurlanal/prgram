@@ -182,10 +182,10 @@ class CompositionBuilder {
     }
     final aout = _newLabel('aout');
     if (mixInputs.length == 1) {
-      _graph.add('[$mainPadded]atrim=duration=${n(total)},alimiter=limit=0.95[$aout]');
+      _graph.add('[$mainPadded]atrim=duration=${n(total)},alimiter=limit=0.95:level=0[$aout]');
     } else {
       _graph.add('${mixInputs.map((e) => '[$e]').join()}amix=inputs=${mixInputs.length}:duration=first:normalize=0,'
-          'atrim=duration=${n(total)},alimiter=limit=0.95[$aout]');
+          'atrim=duration=${n(total)},alimiter=limit=0.95:level=0[$aout]');
     }
 
     final kbps = settings.videoKbps;

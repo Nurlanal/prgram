@@ -44,7 +44,7 @@ class PlaybackEngine extends ChangeNotifier {
     ctrl.initialize().then((_) {
       if (_disposed) return;
       entry.ready = true;
-      ctrl.setVolume(0); // audio is handled per-clip below for correct mixing
+      ctrl.setVolume(0); // sync() sets the clip's volume
       _seekVideo(c, entry, force: true);
       notifyListeners();
     }).catchError((Object e) {
@@ -128,15 +128,34 @@ class PlaybackEngine extends ChangeNotifier {
     final now = DateTime.now();
     final dt = now.difference(_lastTick ?? now).inMicroseconds / 1e6;
     _lastTick = now;
-    final nt = editor.time + dt;
+    var nt = editor.time + dt;
     if (nt >= editor.duration) {
       editor.seek(editor.duration);
       pause();
       return;
     }
+    // Follow the playing main video so picture, its sound and the playhead never
+    // drift apart (re-seeking a playing video/audio is what causes audio glitches).
+    final vt = _videoClockAt(nt);
+    if (vt != null && (vt - nt).abs() < 0.25 && vt >= editor.time) nt = vt;
     editor.time = nt;
     editor.refresh();
     sync();
+  }
+
+  /// Timeline time derived from the main video under [t], or null when unusable.
+  double? _videoClockAt(double t) {
+    final i = p.clipIndexAt(t);
+    if (i < 0) return null;
+    final c = p.clips[i];
+    if (c.isImage) return null;
+    final v = _videos[c.id];
+    if (v == null || !v.ready || !v.ctrl.value.isPlaying) return null;
+    final local = t - p.clipStarts()[i];
+    final sp = c.speedAtLocal(local);
+    if (sp < 0.25 || sp > 4.0) return null; // preview speed is clamped; video can't be the clock
+    final src = v.ctrl.value.position.inMicroseconds / 1e6 - c.trimStart;
+    return p.clipStarts()[i] + c.localAtSourceOffset(src.clamp(0.0, c.trimmedSource));
   }
 
   /// Bring all players in line with the playhead.
@@ -155,6 +174,10 @@ class PlaybackEngine extends ChangeNotifier {
       final v = _videos[c.id];
       if (v == null || !v.ready) continue;
       _seekVideo(c, v);
+      // The clip's own sound plays from its video player (in sync with the picture).
+      final isMain = editor.indexOfClip(c.id) >= 0;
+      final vol = c.hasAudio ? (c.volume * (isMain ? p.mainVolume : 1.0)).clamp(0.0, 1.0) : 0.0;
+      if ((v.ctrl.value.volume - vol).abs() > 0.01) v.ctrl.setVolume(vol);
       if (editor.playing) {
         final local = _localTime(c);
         final sp = c.speedAtLocal(local).clamp(0.25, 4.0);
@@ -193,32 +216,12 @@ class PlaybackEngine extends ChangeNotifier {
   }
 
   final _audioBusy = <String>{};
+  final _audioChecked = <String, DateTime>{};
+  final _audioVol = <String, double>{};
 
   void _syncAudio() {
     final t = editor.time;
     final wanted = <String, (String path, double srcPos, double vol, double rate)>{};
-    final starts = p.clipStarts();
-    for (var i = 0; i < p.clips.length; i++) {
-      final c = p.clips[i];
-      if (!c.hasAudio || c.isImage || c.volume == 0) continue;
-      if (t >= starts[i] && t < starts[i] + c.duration) {
-        final local = t - starts[i];
-        wanted['clip_${c.id}'] = (
-          c.path,
-          c.trimStart + c.sourceOffsetAt(local),
-          math.min(1.0, c.volume * p.mainVolume),
-          c.speedAtLocal(local).clamp(0.5, 2.0)
-        );
-      }
-    }
-    for (final o in p.overlays) {
-      final c = o.clip;
-      if (c == null || !c.hasAudio || c.isImage || c.volume == 0) continue;
-      if (t >= o.start && t < o.end) {
-        final local = t - o.start;
-        wanted['pip_${c.id}'] = (c.path, c.trimStart + c.sourceOffsetAt(local), math.min(1.0, c.volume), 1.0);
-      }
-    }
     for (final a in p.audio) {
       if (t >= a.start && t < a.end) {
         final local = t - a.start;
@@ -235,17 +238,29 @@ class PlaybackEngine extends ChangeNotifier {
       }
     }
     if (!editor.playing) return;
+    final now = DateTime.now();
     for (final e in wanted.entries) {
       if (_audioBusy.contains(e.key)) continue;
+      // Running players are checked a few times per second, not every frame.
+      final running = _audio[e.key]?.state == PlayerState.playing;
+      final last = _audioChecked[e.key];
+      final fadeChange = (e.value.$3 - (_audioVol[e.key] ?? -1)).abs() > 0.05;
+      if (running && !fadeChange && last != null && now.difference(last).inMilliseconds < 400) continue;
+      _audioChecked[e.key] = now;
       _audioBusy.add(e.key);
       () async {
         try {
           final pl = await _player(e.key, e.value.$1);
-          await pl.setVolume(e.value.$3);
-          final pos = (await pl.getCurrentPosition())?.inMilliseconds ?? 0;
+          if ((e.value.$3 - (_audioVol[e.key] ?? -1)).abs() > 0.01) {
+            _audioVol[e.key] = e.value.$3;
+            await pl.setVolume(e.value.$3);
+          }
           final target = (e.value.$2 * 1000).round();
-          if (pl.state != PlayerState.playing || (pos - target).abs() > 350) {
+          if (pl.state != PlayerState.playing) {
             await pl.seek(Duration(milliseconds: target));
+          } else {
+            final pos = (await pl.getCurrentPosition())?.inMilliseconds ?? target;
+            if ((pos - target).abs() > 400) await pl.seek(Duration(milliseconds: target));
           }
           if (pl.state != PlayerState.playing && editor.playing) {
             await pl.setPlaybackRate(e.value.$4);
