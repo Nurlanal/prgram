@@ -16,3 +16,10 @@
 # package:jni (used by some plugins) is called from native code too.
 -keep class com.github.dart_lang.jni.** { *; }
 -keep class com.github.dart_lang.jni_flutter.** { *; }
+
+# WorkManager / Room create the generated *_Impl database class by reflection
+# ("Failed to create an instance of androidx.work.impl.WorkDatabase" otherwise).
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class androidx.work.** { *; }
+-keep class androidx.room.** { *; }
+

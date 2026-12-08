@@ -51,6 +51,10 @@ android {
 
     buildTypes {
         release {
+            // Many plugins here (FFmpegKit, WorkManager/Room, ML Kit, billing, ads) use
+            // reflection/JNI; R8 shrinking broke them at startup, so it is turned off.
+            isMinifyEnabled = false
+            isShrinkResources = false
             signingConfig = if (keystorePropertiesFile.exists())
                 signingConfigs.getByName("release")
             else
