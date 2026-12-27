@@ -21,6 +21,7 @@ Azərbaycan kəndində keçən, tam oflayn 3D qaçış oyunu (Android, portret, 
 cd game
 godot --headless --fixed-fps 60 -s ../tools/dev/test.gd                      # düymələr, jestlər, maneələr, heyvanlar, rekord
 godot --headless --fixed-fps 60 -s ../tools/dev/test_vehicles.gd             # traktor, velosipedlilər, sürət və çətinlik
+godot --headless --fixed-fps 60 -s ../tools/dev/test_weather.gd              # hava və günün vaxtı: menyu, pauza, avto
 godot --headless --fixed-fps 60 -s ../tools/dev/soak.gd -- --bot 1 300       # bot 300 saniyə oynayır
 ```
 

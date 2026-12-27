@@ -74,6 +74,10 @@ def traktor():
     t = T(1.0); z = np.zeros(len(t))
     for d in (0, .075, .15, .42, .495, .57): u = np.clip(t - d, 0, 9); z += (t >= d) * sum(a * np.sin(2 * np.pi * fr * u) * np.exp(-u * k) for fr, a, k in ((2350, 1, 9), (3890, .6, 13), (5600, .35, 18)))
     save('zeng', z, .5)
+def goy():
+    """göy gurultusu: uzaq, yuvarlanan"""
+    t = T(4.2); n = R.normal(size=len(t)); y = sum(a * np.clip((t - d) * 14, 0, 1) * np.exp(-np.clip(t - d, 0, 9) * k) for d, a, k in ((0, 1, 1.5), (.35, .8, 1.3), (.9, .9, 1.1), (1.6, .5, 1.2)))
+    s = band(n, 28, 170) * y * 3 + band(R.normal(size=len(t)), 150, 700) * y ** 2 * .5; save('goy', np.tanh(s / np.abs(s).max() * 1.8) * np.clip((4.2 - t) * 1.5, 0, 1), .85)
 def loopify(x, f=.6): k = int(f * SR); w = np.linspace(0, 1, k)[(slice(None),) + (None,) * (x.ndim - 1)]; y = x[:-k].copy(); y[:k] = x[:k] * w ** .5 + x[-k:] * (1 - w) ** .5; return y
 def beds():
     n = int(8.6 * SR); a = band(R.normal(size=(n)), 500, 9000) * .5 + low(R.normal(size=n), 500) * .8; b = band(R.normal(size=(n)), 500, 9000) * .5 + low(R.normal(size=n), 500) * .8; d = np.zeros((n, 2))

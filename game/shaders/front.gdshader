@@ -17,6 +17,7 @@ void fragment() {
 	vec3 c = t * 1.3 * mix(vec3(1.0), COLOR.rgb, 0.30) * (1.0 + (m - 0.5) * macro) * (1.0 - 0.32 * wet);
 	vec3 nt = texture(nrm, UV).rgb; float gl = nt.b; vec3 n = unpack_n(nt, depth, TANGENT, BINORMAL, NORMAL);
 	if (!FRONT_FACING) n = -n;
+	float sn = snow > 0.01 ? smoothstep(0.45, 0.80, (INV_VIEW_MATRIX * vec4(n, 0.0)).y + (snow - 1.0) * 0.8) : 0.0; c = mix(c, SNOW, sn * 0.9);
 	NORMAL = n; ALBEDO = c;
 	float on = step(0.30, fract(sin(dot(floor(wp.xz * 0.45), vec2(12.98, 78.23))) * 43758.5)); // gecə işıqlı evlər
 	float fr = 0.10 + 0.6 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);

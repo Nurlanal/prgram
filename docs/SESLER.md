@@ -12,6 +12,7 @@ Aşağıdakılar oyunda səslənir, amma kompüterdə sintez olunub. Real yazı 
 | Yıxılma, zərbə | 1 san | maneəyə dəyəndə | crash, bonk |
 | Tullanma, sürüşmə | 1 san | jestlərdə | jump, slide |
 | Yağış | 10–20 san | yağışda | rain |
+| Göy gurultusu | 3–5 san | tufanda ildırımdan sonra | goy |
 | Kənd səhəri: quşlar, külək | 20–30 san | gündüz fonu | amb_day |
 | Gecə: cırcırama | 20–30 san | gecə fonu | amb_night |
 | Fon musiqisi (tar, saz, qarmon; hüququ sizdə olan) | 30–60 san | bütün oyun | music |

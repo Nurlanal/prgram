@@ -8,8 +8,8 @@ uniform float glow = 0.0;
 void vertex() { VERTEX = bent(VERTEX); }
 void fragment() {
 	vec3 c = pow(COLOR.rgb, vec3(2.2)) * tint;
+	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz; if (snow > 0.01 && glow < 0.01) c = mix(c, SNOW, 0.85 * smoothstep(0.55, 0.90, wn.y + (snow - 1.0) * 0.8));
 	ALBEDO = c; ROUGHNESS = rough - 0.3 * wet * rough; SPECULAR = spec + 0.2 * wet;
-	vec3 wn = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	EMISSION = c * hemi(wn) + c * glow * (0.45 + fr) + sky_refl.rgb * fr * (1.0 - rough) * 0.8;
 }

@@ -18,8 +18,10 @@ void fragment() {
 	float fr = pow(1.0 - clamp(dot(normalize(VIEW), vec3(0.0, 1.0, 0.0) * mat3(INV_VIEW_MATRIX)), 0.0, 1.0), 3.0);
 	float rp = texture(noise, wp.xz * 0.9 + vec2(0.0, TIME * 1.7)).r - 0.5;
 	c *= 1.0 - 0.45 * wet; c = mix(c, c * 0.5, pud);
+	float tr = smoothstep(0.42, 0.20, abs(abs(wp.x) - 1.15) + (n - 0.5) * 0.5); // təkər izləri
+	float sn = snow * clamp(0.94 - 0.55 * tr - 0.35 * smoothstep(0.55, 0.70, n2) * (1.0 - side), 0.0, 0.94); c = mix(c, SNOW * (0.90 + 0.12 * n), sn);
 	vec3 nn = unpack_n(nm, 0.65 - 0.5 * pud, TANGENT, BINORMAL, NORMAL);
 	NORMAL = nn; ALBEDO = c;
-	EMISSION = c * hemi((INV_VIEW_MATRIX * vec4(nn, 0.0)).xyz) * ao + sky_refl.rgb * wet * (0.08 + 1.1 * pud) * clamp(fr + 0.16 * pud + 0.05 + rp * 0.16 * pud, 0.0, 1.0);
+	EMISSION = c * hemi((INV_VIEW_MATRIX * vec4(nn, 0.0)).xyz) * ao + sky_refl.rgb * wet * (0.08 + 0.75 * pud) * clamp(fr + 0.16 * pud + 0.05 + rp * 0.16 * pud, 0.0, 1.0);
 	ROUGHNESS = mix(0.90, 0.20, max(wet * 0.45, pud)); SPECULAR = 0.25 + 0.5 * wet;
 }

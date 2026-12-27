@@ -51,11 +51,11 @@ func _set_q(q: int) -> void:
 
 func to_menu() -> void:
 	get_tree().paused = false; state = S.MENU; spawn.reset(); player.reset(); world.reset(); speed = 0.0; player.speed = 0.0; menu_t = 0.0
-	player.anim("Idle", 0.0); world.tod = 0.05 if Save.time_mode != 2 else 0.66; world.wet_to = 1.0 if Save.rain_mode == 1 else 0.0; hud.show_menu(); Sfx.duck = 1.0
+	player.anim("Idle", 0.0); apply_weather(); hud.show_menu(); Sfx.duck = 1.0
 
 func start_game() -> void:
 	Sfx.start_beds(); spawn.reset(); player.reset(); world.reset(); dist = 0.0; score = 0.0; coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false; level = 0; reply_t = 0.0
-	rain_at = randf_range(380.0, 620.0); rain_end = 0.0; state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
+	apply_weather(); state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
 
 func resume_run() -> void:
 	state = S.RUN; player.invul = 2.6; player.start_run()
@@ -227,15 +227,18 @@ func _camera(dt: float) -> void:
 	if state == S.RUN or state == S.INTRO: cam.look_at(look + sh)
 	else: var tr := cam.global_transform.looking_at(look + sh); cam.global_transform.basis = Basis(cam.global_transform.basis.get_rotation_quaternion().slerp(tr.basis.get_rotation_quaternion(), minf(1.0, dt * 9.0)))
 
+const TOD := [0.05, 0.1, 0.66, 0.45] # Save.time_mode üzrə günün vaxtı
 func _weather(dt: float) -> void:
-	if Save.time_mode == 1: world.tod = move_toward(world.tod, 0.1, dt * 0.2)
-	elif Save.time_mode == 2: world.tod = move_toward(world.tod, 0.66, dt * 0.3)
+	if Save.time_mode > 0: world.tod = move_toward(world.tod, TOD[Save.time_mode], dt * 0.3)
 	elif state == S.RUN: world.tod = fmod(world.tod + speed * dt / 1700.0, 1.0)
-	if Save.rain_mode == 1: world.wet_to = 1.0
-	elif Save.rain_mode == 2: world.wet_to = 0.0
+	if Save.weather > 0: world.set_weather(Save.weather)
 	elif state == S.RUN:
-		if world.wet_to < 0.5 and dist > rain_at: world.wet_to = 1.0; rain_end = dist + randf_range(220.0, 380.0); hud.pop("Yağış başladı!", Color("a8d4ff"))
-		elif world.wet_to > 0.5 and dist > rain_end: world.wet_to = 0.0; rain_at = dist + randf_range(500.0, 900.0)
+		if rain_end <= 0.0 and dist > rain_at:
+			var k: int = [World.RAIN, World.RAIN, World.STORM, World.FOG, World.CLOUD].pick_random(); world.set_weather(k); rain_end = dist + randf_range(220.0, 380.0); hud.pop({World.RAIN: "Yağış başladı!", World.STORM: "Tufan gəlir!", World.FOG: "Duman çökdü!", World.CLOUD: "Hava tutuldu!"}[k], Color("a8d4ff"))
+		elif rain_end > 0.0 and dist > rain_end: world.set_weather(World.CLEAR); rain_end = 0.0; rain_at = dist + randf_range(500.0, 900.0)
+
+func apply_weather() -> void: # menyudan seçim dərhal görünür
+	world.tod = TOD[Save.time_mode]; world.set_weather(maxi(Save.weather, World.CLEAR), true); rain_end = 0.0; rain_at = dist + randf_range(380.0, 620.0); world.light(0.0, cam.position, state == S.MENU)
 
 func _perf(dt: float) -> void:
 	if Save.quality >= 0 or state != S.RUN: return

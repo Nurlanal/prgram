@@ -3,6 +3,8 @@ global uniform vec2 bend;
 global uniform float player_z;
 global uniform float wet;
 global uniform float night;
+global uniform float snow;
+const vec3 SNOW = vec3(0.80, 0.85, 0.93);
 global uniform vec4 sky_refl : source_color;
 vec3 bent(vec3 w) {
 	float d = max(0.0, player_z - w.z);

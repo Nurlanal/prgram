@@ -118,6 +118,7 @@ func show_menu() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); v.anchor_left = 0.5; v.anchor_right = 0.5; v.anchor_top = 1; v.anchor_bottom = 1; v.offset_left = -270; v.offset_right = 270; v.offset_top = -420; v.offset_bottom = -40; v.grow_vertical = Control.GROW_DIRECTION_BEGIN; menu.add_child(v)
 	v.add_child(label("Rekord: %s xal   |   %s ₼" % [_fmt(Save.record), _fmt(Save.coins)], 32, CREAM, 10)); v.add_child(button("OYNA", func() -> void: main.start_game(), Color("3f9a34"), 62, 126))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); v.add_child(h)
+	var hb := button("Hava: " + WNAME[Save.weather], show_weather, Color("2f6f9f"), 34, 80); v.add_child(hb); v.move_child(hb, h.get_index())
 	for q in [["Ayarlar", show_settings], ["Necə oynanır", show_help]]: var b := button(q[0], q[1], Color("96602c"), 34, 88); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(b)
 	if not OS.has_feature("web"): v.add_child(button("Çıxış", func() -> void: Save.store(); get_tree().quit(), Color("7a3b2c"), 30, 72))
 
@@ -139,6 +140,7 @@ func _panel(title: String) -> VBoxContainer:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); p.add_child(v); v.add_child(label(title, 60, Color("ffc23c"), 14, title_f)); return v
 func close_panel() -> bool:
 	if is_instance_valid(panel) and not panel.is_queued_for_deletion():
+		if panel.has_meta("wx"): _weather_done(); return true
 		if main and main.get_tree().paused and panel.has_meta("pause"): main.toggle_pause(); return true
 		panel.queue_free(); panel = null; return true
 	return false
@@ -147,7 +149,7 @@ func show_pause(on: bool) -> void:
 	if is_instance_valid(panel): panel.queue_free(); panel = null
 	if not on: return
 	var v := _panel("Fasilə"); panel.set_meta("pause", true); v.add_child(button("Davam et", func() -> void: main.toggle_pause())); v.add_child(button("Yenidən başla", func() -> void: main.toggle_pause(); main.start_game(), Color("c8791e")))
-	_toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Baş menyu", func() -> void: main.toggle_pause(); main.to_menu(), Color("7a3b2c")))
+	_toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(button("Baş menyu", func() -> void: main.toggle_pause(); main.to_menu(), Color("7a3b2c")))
 
 func _toggle(v: VBoxContainer, txt: String, key: String) -> void:
 	var b: Button = button("", func() -> void: pass, Color("6b4a2a"), 34, 80); var upd := func() -> void: b.text = "%s: %s" % [txt, "açıq" if Save.get(key) else "bağlı"]
@@ -161,7 +163,28 @@ func _cycle(v: VBoxContainer, txt: String, key: String, names: Array, from: int,
 
 func show_settings() -> void:
 	var v := _panel("Ayarlar"); _toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); _cycle(v, "Qrafika", "quality", ["Avto", "Aşağı", "Orta", "Yüksək"], -1, main.apply_quality)
-	_cycle(v, "Vaxt", "time_mode", ["Avto", "Gündüz", "Gecə"], 0); _cycle(v, "Hava", "rain_mode", ["Avto", "Yağışlı", "Yağışsız"], 0); v.add_child(button("Foto müəllifləri", show_credits, Color("96602c"), 30, 76)); v.add_child(button("Bağla", func() -> void: close_panel()))
+	v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(button("Foto müəllifləri", show_credits, Color("96602c"), 30, 76)); v.add_child(button("Bağla", func() -> void: close_panel()))
+const WNAME := ["Avto", "Günəşli", "Buludlu", "Dumanlı", "Yağışlı", "Tufan", "Qarlı"]
+func show_weather() -> void: # aşağıda panel, yuxarıda kənd: seçilən hava dərhal görünür
+	if is_instance_valid(panel) and panel.has_meta("pause"): panel.remove_meta("pause") # pauza davam edir
+	var v := _panel("Hava"); panel.set_meta("wx", true); (panel.get_child(0) as ColorRect).color = Color(0, 0, 0, 0.0); var cc: CenterContainer = panel.get_child(1); cc.anchor_top = 0.42
+	if is_instance_valid(menu): menu.visible = false
+	_choice(v, "weather", 4, [[WNAME[0], 0], [WNAME[1], 1], [WNAME[2], 2], [WNAME[3], 3], [WNAME[4], 4], [WNAME[5], 5], [WNAME[6], 6]])
+	v.add_child(label("Günün vaxtı", 34)); _choice(v, "time_mode", 4, [["Avto", 0], ["Gündüz", 1], ["Axşam", 3], ["Gecə", 2]]); v.add_child(button("Hazırdır", func() -> void: close_panel(), Color("3f9a34"), 38, 84))
+
+func _choice(v: VBoxContainer, key: String, cols: int, opts: Array) -> void:
+	var g := GridContainer.new(); g.columns = cols; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 12); v.add_child(g); var bs: Array[Button] = []
+	var upd := func() -> void:
+		for i in bs.size(): bs[i].self_modulate = Color.WHITE if Save.get(key) == opts[i][1] else Color(0.42, 0.40, 0.42); bs[i].add_theme_color_override("font_color", Color.WHITE if Save.get(key) == opts[i][1] else Color(2.0, 1.9, 1.7))
+	for o in opts:
+		var b := button(o[0], func() -> void: Save.set(key, o[1]); Save.store(); main.apply_weather(); upd.call(), Color("c8791e"), 28, 74); b.custom_minimum_size.x = 142; b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bs.append(b); g.add_child(b)
+	upd.call()
+
+func _weather_done() -> void:
+	panel.queue_free(); panel = null
+	if main.get_tree().paused: show_pause(true)
+	elif main.state == main.S.MENU: show_menu()
+
 func show_credits() -> void:
 	var v := _panel("Foto müəllifləri"); var l := label("Dağ, ev, daş, kirəmit, qapı və pəncərə fotoları:\n\n" + CREDITS + "\n\nGoogle Open Images / Flickr. Lisenziya: CC BY 2.0\ncreativecommons.org/licenses/by/2.0\nFotolar oyun üçün kəsilib və dəyişdirilib.\n\nBitki toxumaları: ez-tree, Daniel Greenheck (MIT)", 24); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; v.add_child(l); v.add_child(button("Geri", show_settings))
 func show_help() -> void:

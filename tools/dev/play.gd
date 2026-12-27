@@ -7,8 +7,8 @@ func _init() -> void:
 	var m: Node = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m)
 	for i in 5: await process_frame
 	root.get_node("Save").quality = (int(OS.get_environment("Q")) if OS.has_environment("Q") else 2); m.apply_quality()
-	if a.size() > 4: m.world.tod = float(a[4]); m.world.wet = float(a[5]); m.world.wet_to = float(a[5])
-	if a.size() > 5 and float(a[5]) > 0: root.get_node("Save").rain_mode = 1
+	if a.size() > 4: m.world.tod = float(a[4]); m.world.set_weather(4 if float(a[5]) > 0 else 1, true)
+	if a.size() > 5 and float(a[5]) > 0: root.get_node("Save").weather = 4
 	for i in 4: await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(a[1] + "_menu.png"); m.start_game()

@@ -23,9 +23,15 @@ var bend_to := Vector2(0.0, -0.0006)
 var bend_t := 0.0
 var tod := 0.0
 var wet := 0.0
-var wet_to := 0.0
-var night := 0.0
+enum { AUTO, CLEAR, CLOUD, FOG, RAIN, STORM, SNOW }
+#              bulud yağış duman qar yaş_yer qaranlıq
+const WX := [[0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.85, 0.0, 0.0, 0.0, 0.0, 0.0], [0.35, 0.0, 1.0, 0.0, 0.15, 0.0], [1.0, 0.8, 0.0, 0.0, 1.0, 0.0], [1.0, 1.3, 0.12, 0.0, 1.0, 1.0], [0.45, 0.0, 0.12, 1.0, 0.0, 0.0]]
+var weather := CLEAR
+var wx: Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var flash := 0.0
+var thunder := 0.0
+var bolt := 3.0
+var night := 0.0
 var occl: Array = []
 ## Evlərin yeri (tərəf, x, z, en, hündürlük) – occlusion culling üçün
 var houses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://models/houses.json"))
@@ -134,14 +140,18 @@ func tick(dt: float, pz: float, speed: float) -> void:
 			var w: Vector3 = o[1]; var d := maxf(0.0, pz - (s.z + w.z)); o[0].position = w + Vector3(bend.x, bend.y, 0) * d * d
 
 func light(dt: float, cam: Vector3, front := false) -> void:
-	wet = move_toward(wet, wet_to, dt * 0.35)
+	for i in 6: wx[i] = move_toward(wx[i], WX[weather][i], dt * 0.35)
+	var cl: float = wx[0]; var fall: float = wx[1]; var fogk: float = wx[2]; var snow: float = wx[3]; wet = wx[4]; _storm(dt)
 	var a: Array = KEYS[0]; var b: Array = KEYS[1]
 	for i in KEYS.size() - 1:
 		if tod >= KEYS[i][0] and tod <= KEYS[i + 1][0]: a = KEYS[i]; b = KEYS[i + 1]
 	var k: float = smoothstep(a[0], b[0], tod); var g := Color("8b97a3")
 	var top := Color(a[1]).lerp(Color(b[1]), k); var hor := Color(a[2]).lerp(Color(b[2]), k); var sc := Color(a[3]).lerp(Color(b[3]), k); var se := lerpf(a[4], b[4], k)
 	night = lerpf(a[7], b[7], k); var ac := Color(a[5]).lerp(Color(b[5]), k); var ae := lerpf(a[6], b[6], k)
-	var dim := lerpf(1.0, 0.42, night); hor = hor.lerp(g * dim, wet * 0.72); top = top.lerp(Color("5a6672") * dim, wet * 0.8); se *= 1.0 - lerpf(0.62, 0.15, night) * wet; ae *= 1.0 + lerpf(0.10, 0.75, night) * wet
+	var dim := lerpf(1.0, 0.42, night); hor = hor.lerp(g * dim, cl * 0.72); top = top.lerp(Color("5a6672") * dim, cl * 0.8); se *= 1.0 - lerpf(0.62, 0.15, night) * cl; ae *= 1.0 + lerpf(0.10, 0.75, night) * cl
+	var pale := Color("c3cad0") * dim; hor = hor.lerp(pale, maxf(fogk * 0.85, snow * 0.6)); top = top.lerp(pale * 0.92, maxf(fogk * 0.8, snow * 0.45)); se *= 1.0 - 0.35 * fogk
+	var dk: float = wx[5] * (1.0 - 0.75 * night); hor *= 1.0 - 0.42 * dk; top *= 1.0 - 0.52 * dk; se *= 1.0 - 0.35 * dk; ae *= 1.0 - 0.28 * dk
+	if flash > 0.0: hor = hor.lerp(Color("dfe6ff"), flash * 0.45); top = top.lerp(Color("c9d4ff"), flash * 0.45); ae += flash * 0.7
 	var el := deg_to_rad(lerpf(a[8], b[8], k)); var az := deg_to_rad(lerpf(a[9], b[9], k))
 	var dir := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
 	var ld := Vector3(-0.34, maxf(0.42, dir.y), 0.62).normalized() if night < 0.6 else Vector3(0.4, 0.8, 0.3).normalized()
@@ -150,11 +160,24 @@ func light(dt: float, cam: Vector3, front := false) -> void:
 	var al := ac.srgb_to_linear() * ae * AMB * (1.0 + 1.4 * night); var gl := sc.srgb_to_linear() * se * 0.36 * Color(1.0, 0.86, 0.66) + al * 0.60 # yerdən qayıdan işıq
 	RenderingServer.global_shader_parameter_set("amb_sky", al.linear_to_srgb()); RenderingServer.global_shader_parameter_set("amb_gnd", gl.linear_to_srgb())
 	var lo := smoothstep(0.30, 0.42, tod) * (1.0 - smoothstep(0.52, 0.56, tod)) + smoothstep(0.82, 0.90, tod) * (1.0 - smoothstep(0.94, 1.0, tod)); sky_m.set_shader_parameter("duskk", lo)
-	env.ambient_light_color = ac; env.ambient_light_energy = ae; env.fog_light_color = hor; env.background_color = hor; env.fog_depth_end = lerpf(190.0, 120.0, wet); env.fog_depth_begin = lerpf(35.0, 12.0, wet)
+	env.ambient_light_color = ac; env.ambient_light_energy = ae; env.fog_light_color = hor; env.background_color = hor; env.fog_depth_end = lerpf(lerpf(190.0, 120.0, maxf(cl, snow * 0.8)), 58.0, fogk); env.fog_depth_begin = lerpf(lerpf(35.0, 12.0, cl), 3.0, fogk)
 	for m in [sky_m, mnt_m]: m.set_shader_parameter("hor", hor); m.set_shader_parameter("sun_dir", dir if m == sky_m else ld)
-	sky_m.set_shader_parameter("top", top); sky_m.set_shader_parameter("sun_col", sc * (1.0 - wet)); sky_m.set_shader_parameter("nightk", night * (1.0 - wet * 0.8)); sky_m.set_shader_parameter("cover", lerpf(0.24, 1.0, wet))
-	mnt_m.set_shader_parameter("light", sc * se * 1.0 + ac * ae * 0.3); mnt_m.set_shader_parameter("haze", wet * 0.35)
-	RenderingServer.global_shader_parameter_set("wet", wet); RenderingServer.global_shader_parameter_set("night", clampf(night + wet * 0.25, 0.0, 1.0)); RenderingServer.global_shader_parameter_set("sky_refl", hor.lerp(top, 0.35))
-	backdrop.position = Vector3(cam.x * 0.5, 0, cam.z); rain_node.position = cam + Vector3(0, 0, -1.5); rain_node.visible = wet > 0.03
-	for c in rain_node.get_children(): (c.material_override as ShaderMaterial).set_shader_parameter("amount", wet)
-	Sfx.night = night; Sfx.wet = wet
+	sky_m.set_shader_parameter("top", top); sky_m.set_shader_parameter("sun_col", sc * (1.0 - maxf(cl, fogk))); sky_m.set_shader_parameter("nightk", night * (1.0 - maxf(cl, fogk) * 0.8)); sky_m.set_shader_parameter("cover", lerpf(0.24, 1.0, maxf(cl, fogk)))
+	mnt_m.set_shader_parameter("light", sc * se * 1.0 + ac * ae * 0.3); mnt_m.set_shader_parameter("haze", maxf(cl * 0.30, fogk * 0.85)); mnt_m.set_shader_parameter("snowk", snow)
+	RenderingServer.global_shader_parameter_set("wet", wet); RenderingServer.global_shader_parameter_set("snow", snow); RenderingServer.global_shader_parameter_set("night", clampf(night + cl * 0.25, 0.0, 1.0)); RenderingServer.global_shader_parameter_set("sky_refl", hor.lerp(top, 0.35))
+	backdrop.position = Vector3(cam.x * 0.5, 0, cam.z); rain_node.position = cam + Vector3(0, 0, -1.5); rain_node.visible = fall > 0.03 or snow > 0.03
+	for c in rain_node.get_children(): (c.material_override as ShaderMaterial).set_shader_parameter("amount", fall); (c.material_override as ShaderMaterial).set_shader_parameter("flakes", snow)
+	Sfx.night = night; Sfx.wet = fall
+
+func set_weather(k: int, now := false) -> void:
+	weather = k
+	if now: wx = WX[k].duplicate(); flash = 0.0
+
+func _storm(dt: float) -> void: # ildırım: tək yumşaq parıltı, dalınca göy gurultusu
+	flash = move_toward(flash, 0.0, dt * 1.8)
+	if thunder > 0.0:
+		thunder -= dt
+		if thunder <= 0.0: Sfx.play("goy", -3.0, randf_range(0.88, 1.08))
+	if weather != 5: return
+	bolt -= dt
+	if bolt <= 0.0: bolt = randf_range(6.0, 12.0); flash = 1.0; thunder = randf_range(0.5, 1.6)

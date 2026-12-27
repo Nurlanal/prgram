@@ -4,7 +4,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_dis
 uniform vec3 hor : source_color; uniform vec3 light : source_color; uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);
 uniform sampler2D far_t : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D near_t : source_color, filter_linear_mipmap, repeat_disable;
-uniform float haze = 0.0;
+uniform float haze = 0.0; uniform float snowk = 0.0;
 varying vec3 p;
 void vertex() { p = VERTEX; }
 float tri(float x) { return abs(mod(x + 1.0, 2.0) - 1.0); }
@@ -17,6 +17,7 @@ void fragment() {
 	vec3 lt = light * 0.80;
 	vec3 fc = mix(a.rgb * lt, hor, clamp(0.20 + haze * 1.3 + 0.35 * smoothstep(0.14, 0.0, el), 0.0, 0.97));
 	vec3 nc = mix(b.rgb * lt, hor, clamp(0.10 + haze + 0.18 * smoothstep(0.06, -0.02, el), 0.0, 0.95));
+	nc = mix(nc, mix(vec3(0.80, 0.85, 0.93) * lt * 1.5 * (0.45 + 0.9 * b.g), hor, 0.25 + haze), snowk * 0.8);
 	float m = b.a;
 	ALBEDO = mix(fc, nc, m); ALPHA = max(a.a, m);
 }

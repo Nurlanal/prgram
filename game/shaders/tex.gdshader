@@ -17,7 +17,8 @@ void fragment() {
 	vec3 c = t * mix(vec3(1.0), COLOR.rgb, 0.72) * (1.0 + (m - 0.5) * macro) * (1.0 - 0.32 * wet);
 	vec3 n = unpack_n(texture(nrm, UV * uvk).rgb, depth, TANGENT, BINORMAL, NORMAL);
 	if (!FRONT_FACING) n = -n;
+	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz; float sn = snow > 0.01 ? smoothstep(0.30, 0.70, wn.y + (m - 0.5) * 0.7 + (snow - 1.0) * 0.8) : 0.0; c = mix(c, SNOW, sn * 0.94);
 	NORMAL = n; ALBEDO = c;
-	EMISSION = c * hemi((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz) * ao;
+	EMISSION = c * hemi(wn) * mix(ao, 1.0, sn * 0.6);
 	ROUGHNESS = clamp(rough + 0.12 - t.g * 0.25 - 0.45 * wet, 0.12, 1.0); SPECULAR = (spec + 0.35 * wet) * ao;
 }

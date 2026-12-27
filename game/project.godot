@@ -82,6 +82,10 @@ wet={
 "type": "float",
 "value": 0.0
 }
+snow={
+"type": "float",
+"value": 0.0
+}
 night={
 "type": "float",
 "value": 0.0
