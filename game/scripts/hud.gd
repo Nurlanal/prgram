@@ -123,6 +123,7 @@ func hint() -> void:
 var line: Control
 var veil: ColorRect
 func talk(who: String, txt: String) -> void: # söhbətin yazısı aşağıda, “Keç” düyməsi sağda
+	if is_instance_valid(hint_l): hint_l.visible = false
 	end_talk(); route.visible = false; line = Control.new(); line.set_anchors_preset(Control.PRESET_FULL_RECT); line.mouse_filter = Control.MOUSE_FILTER_IGNORE; line.process_mode = Node.PROCESS_MODE_PAUSABLE; game.add_child(line)
 	var b := button("Keç", func() -> void: main.end_talk(), Color("3a3f48"), 30, 70); b.process_mode = Node.PROCESS_MODE_PAUSABLE; b.custom_minimum_size.x = 150; b.anchor_left = 1; b.anchor_right = 1; b.anchor_top = 1; b.anchor_bottom = 1; b.offset_left = -176; b.offset_right = -26; b.offset_top = -104; b.offset_bottom = -34; line.add_child(b)
 	if txt == "": return

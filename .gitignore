@@ -11,6 +11,7 @@ __pycache__/
 tools/ref/
 tools/web/poster.jpg
 game/ui/icon.png
+game/ui/icon_*.png
 game/textures/miris_faces.png
 game/textures/miris_a.png
 game/models/miris.glb
