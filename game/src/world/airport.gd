@@ -83,7 +83,7 @@ static func pbr(c: Color, r := .6, mt := 0.0, tex := "", scale := 1.0) -> Standa
 	if tex != "": m.albedo_texture = load("res://assets/tex/%s.webp" % tex); m.uv1_scale = Vector3.ONE*scale; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
 func _buildings() -> void:
-	var glass := pbr(Color(.72, .85, .92), .06, .55, "curtain"); glass.emission_enabled = true; glass.emission = Color(1, .82, .55); glass.emission_texture = load("res://assets/tex/curtain.webp"); glass.emission_energy_multiplier = 0.0; glass_mats.append(glass)
+	var glass := pbr(Color(.72, .85, .92), .06, .55, "curtain"); glass.emission_enabled = true; glass.emission = Color(1, .82, .55); glass.emission_texture = load("res://assets/tex/curtain.webp"); glass.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY; glass.emission_energy_multiplier = 0.0; glass_mats.append(glass)
 	var wall := pbr(Color(.86, .85, .82), .8); var roof := pbr(Color(.62, .64, .66), .7); var groups := {glass: [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()], wall: [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()], roof: [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]}
 	for b in d.buildings:
 		var P: Array = b.p; var g0 := 1e9
@@ -131,7 +131,7 @@ func _parked(ac: Array) -> void:
 	for i in range(1, mini(d.stands.size(), ac.size()+1)):
 		var s: Array = d.stands[i]; var n: Node3D = ac[i-1].call(); n.position = v3([s[0], s[1]], -n.get_meta("ground")); n.rotation.y = -deg_to_rad(s[2]); add_child(n)
 func tick(dt: float, night: float) -> void:
-	for m in glass_mats: m.emission_energy_multiplier = night*1.1
+	for m in glass_mats: m.emission_energy_multiplier = night*0.38
 	var S: Array = d.stands; var n := S.size()
 	for m in movers:
 		m.t += dt*m.v; var tot := 0.0; var pts: Array[Vector2] = []

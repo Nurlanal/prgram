@@ -6,7 +6,7 @@ void sky(){
 	vec3 d = EYEDIR; float y = d.y; float m = max(y,0.0); float cs = dot(d,sun_dir);
 	vec3 c = mix(horizon, zenith, 1.0-exp(-m*4.2)); float low = exp(-abs(y)*7.0);
 	c += sunset*low*pow(0.5+0.5*cs, 3.0); c += (1.0-night)*sun_col*(0.22*pow(max(cs,0.0),8.0)*low+0.16*pow(max(cs,0.0),64.0)+0.5*pow(max(cs,0.0),900.0))*(1.0-haze*0.8);
-	if (cirrus > 0.0 && y > 0.02) { vec2 uv = d.xz/(y+0.10); float n = texture(noise,uv*0.09+vec2(t*0.0004,0.0)).b*0.6+texture(noise,uv*vec2(0.22,0.6)+vec2(t*0.0007,0.1)).g*0.4; float a = smoothstep(0.52,0.85,n)*cirrus*smoothstep(0.02,0.25,y); c = mix(c, mix(horizon,sun_col,0.45)*(1.0-0.9*night)+sunset*0.3, a*0.6); }
+	if (cirrus > 0.0 && y > 0.02) { vec2 uv = d.xz/(y+0.10); float n = texture(noise,uv*0.09+vec2(t*0.0004,0.0)).b*0.6+texture(noise,uv*vec2(0.22,0.6)+vec2(t*0.0007,0.1)).g*0.4; float a = smoothstep(0.52,0.85,n)*cirrus*smoothstep(0.02,0.25,y); c = mix(c, mix(horizon,sun_col,0.45)*(1.0-night)+sunset*0.3, a*0.6); }
 	if (y < 0.0) c = mix(c, ground, smoothstep(0.0,-0.12,y));
 	if (night > 0.01 && y > 0.0) {
 		vec3 q = floor(d*220.0); float s = h31(q); float st = step(0.9972,s)*smoothstep(0.0,0.25,y); vec3 f = fract(d*220.0)-0.5; c += vec3(0.9,0.95,1.0)*st*smoothstep(0.5,0.05,length(f))*night*(1.0-haze)*(0.35+1.2*fract(s*917.0));

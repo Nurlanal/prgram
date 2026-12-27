@@ -21,7 +21,7 @@ void vertex(){
 }
 void fragment(){
 	vec3 a = texture(alb, UV).rgb; vec3 x = texture(aux, UV).rgb;
-	float w = smoothstep(0.42, 0.62, x.r);
+	float w = smoothstep(0.42, 0.62, x.r); float nd = 1.0-smoothstep(0.004, 0.02, a.r+a.g+a.b); a = mix(a, vec3(0.17,0.16,0.09), nd);   // peyk örtüyündən kənar
 	float near = 1.0-smoothstep(300.0, 4500.0, dist);
 	vec3 d1 = texture(detail, wp/7.3).rgb; vec3 d2 = texture(detail, wp/61.0).rgb; vec3 d3 = texture(detail, wp/512.0).rgb;
 	float green = clamp((a.g-max(a.r,a.b))*8.0, 0.0, 1.0);
@@ -31,15 +31,15 @@ void fragment(){
 	float slope = 1.0-normalize(wn).y; a = mix(a, vec3(0.21,0.19,0.165)*(0.6+0.8*d2.r), smoothstep(0.30,0.55,slope)*near*0.7);
 	float sn = g_snow*smoothstep(0.55,0.25,slope+0.25*(d3.g-0.5)); sn = max(sn, smoothstep(3300.0,3900.0,wpos.y+500.0*(d3.g-0.5)-900.0*slope)*0.9);
 	a = mix(a, vec3(0.80,0.83,0.88), sn*(1.0-w));
-	a = mix(vec3(dot(a,vec3(0.3,0.59,0.11))), a, 1.12)*0.70; a *= 1.0-0.35*g_wet*(1.0-w);
+	a = mix(vec3(dot(a,vec3(0.3,0.59,0.11))), a, 1.15)*0.50; a *= 1.0-0.35*g_wet*(1.0-w);
 	float rough = mix(0.95, 0.62, g_wet); vec3 nm = normalize(NORMAL + (VIEW_MATRIX*vec4((d1.r-0.5)*0.5*near, 0.0, (d1.g-0.5)*0.5*near, 0.0)).xyz);
 	// su
 	if (w > 0.01) {
-		vec2 t = vec2(g_time*0.011, g_time*0.007); float fl = 1.0-smoothstep(400.0, 9000.0, dist);
+		vec2 t = vec2(g_time*0.011, g_time*0.007); float fl = 1.0-smoothstep(400.0, 9000.0, dist); float f1 = 1.0-smoothstep(150.0, 1400.0, dist); float f2 = 1.0-smoothstep(700.0, 5500.0, dist); float f3 = 1.0-smoothstep(5000.0, 40000.0, dist);
 		vec3 n1 = texture(waves, wp/23.0+t).rgb*2.0-1.0; vec3 n2 = texture(waves, wp/97.0-t*0.6).rgb*2.0-1.0; vec3 n3 = texture(waves, wp/640.0+t*0.12).rgb*2.0-1.0;
-		vec2 nn = (n1.xy*0.35*fl+n2.xy*0.45*(0.3+0.7*fl)+n3.xy*0.30)*0.35;
+		vec2 nn = (n1.xy*0.35*f1+n2.xy*0.45*f2+n3.xy*0.30*f3)*0.35;
 		vec3 wnv = normalize((VIEW_MATRIX*vec4(nn.x, 1.0, nn.y, 0.0)).xyz);
-		vec3 deep = mix(vec3(0.010,0.036,0.052), a*0.55, 0.28); a = mix(a, deep, w); nm = mix(nm, wnv, w); rough = mix(rough, mix(0.20, 0.07, fl), w);
+		vec3 deep = mix(vec3(0.010,0.036,0.052), a*0.55, 0.28); a = mix(a, deep, w); nm = mix(nm, wnv, w); rough = mix(rough, mix(0.24, 0.09, fl), w);
 	}
 	// bulud kölgəsi
 	float sh = 0.0;

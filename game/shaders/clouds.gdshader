@@ -28,7 +28,7 @@ void fragment(){
 				float jit = fract(52.9829189*fract(dot(FRAGCOORD.xy, vec2(0.06711056,0.00583715)))); float cs = dot(rd,g_sun); float ph = mix(0.75, 1.0, 0.0)+1.1*pow(max(cs,0.0),10.0)+0.25*cs*cs; float n = float(steps); float len = t1-t0; float ex = mix(1.0, 2.2, smoothstep(6000.0,30000.0,len)); float prev = t0;
 				float dT = -1.0;
 				for (int i = 0; i < steps; i++) {
-					float u = (float(i)+jit)/n; float t = t0+len*pow(u,ex); float ds = t-prev; prev = t; vec3 p = ro+rd*t; float d = dens(p, t > 22000.0 ? 1.0 : 0.0);
+					float u = (float(i)+0.2+jit*0.6)/n; float t = t0+len*pow(u,ex); float ds = t-prev; prev = t; vec3 p = ro+rd*t; float d = dens(p, t > 22000.0 ? 1.0 : 0.0);
 					if (d > 0.005) {
 						if (dT < 0.0) dT = t;
 						float l = dens(p+g_sun*180.0,1.0)*220.0+dens(p+g_sun*520.0,1.0)*420.0; float ext = 0.0050*density; float beer = exp(-l*ext)*0.72+exp(-l*ext*0.22)*0.28; float h = clamp((p.y-g_cloud_base)/(g_cloud_top-g_cloud_base),0.0,1.0);

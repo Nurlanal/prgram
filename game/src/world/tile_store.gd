@@ -7,11 +7,13 @@ var files: PackedStringArray = []
 var _hc := {}; var _hc_order: Array[int] = []; var _mx := Mutex.new(); var _fh := {}
 static func key(kind: int, l: int, c: int, r: int) -> int: return (kind << 24 | l << 20) << 32 | c << 16 | r
 
+## Paketlərin uzantısı ".jet"-dir: Godot-un Android ixracı bu uzantını APK-da SIXMADAN saxlayır,
+## beləliklə f.seek() ani olur (".bin" sıxılardı və hər xana oxunuşunda bütün paket açılardı).
 func open_all() -> void:
 	for d in ["res://data/world/", "user://regions/"]:
 		if not DirAccess.dir_exists_absolute(d): continue
 		for f in DirAccess.get_files_at(d):
-			if f.ends_with(".bin"): _index(d+f)
+			if f.ends_with(".jet") or f.ends_with(".bin"): _index(d+f)
 
 func _index(p: String) -> void:
 	var f := FileAccess.open(p, FileAccess.READ)

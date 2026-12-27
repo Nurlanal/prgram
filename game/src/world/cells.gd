@@ -8,7 +8,7 @@ var radius := 7000.0; var tree_r := 3000.0; var bld_max := 6000; var tree_n := 1
 var box: ArrayMesh; var house: ArrayMesh; var quad: ArrayMesh; var tree: ArrayMesh; var m_b: ShaderMaterial; var m_r: ShaderMaterial; var m_t: ShaderMaterial; var m_l: ShaderMaterial
 func setup(st: TileStore) -> void:
 	store = st; box = _box(false); house = _box(true); tree = _tree(); quad = Quad.make()
-	m_b = _mat("building", {facade="facade", facade_e="facade_e"}); m_r = _mat("road", {asphalt="asphalt"}); m_t = _mat("tree", {tex="trees"}); m_l = _mat("light", {glow="glow"}); m_l.set_shader_parameter("gain", 1.6)
+	m_b = _mat("building", {facade="facade", facade_e="facade_e"}); m_r = _mat("road", {asphalt="asphalt"}); m_t = _mat("tree", {tex="trees"}); m_l = _mat("light", {glow="glow"}); m_l.set_shader_parameter("gain", 1.6); m_l.set_shader_parameter("street", true)
 	box.surface_set_material(0, m_b); house.surface_set_material(0, m_b); tree.surface_set_material(0, m_t); quad.surface_set_material(0, m_l)
 static func _mat(s: String, t: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % s)

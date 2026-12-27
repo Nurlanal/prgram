@@ -16,5 +16,6 @@ void fragment(){
 		for (int i = 1; i < 6; i++) { if (i == 3) continue; float t = 150.0*float(i); float k = i < 3 ? 3.0 : (i < 5 ? 2.0 : 1.0); float q = ax-wid*0.18; mk = max(mk, bx(mod(q,3.0),0.0,1.8,wx)*step(0.0,q)*step(q,k*3.0)*bx(y,t,t+22.5,wy)); }
 	} else if (kind == 1) { mc = vec3(0.82,0.62,0.05); mk = bx(abs(p.x),-1.0,0.10,wx); mk = max(mk, bx(abs(p.x),wid*0.5-1.2,wid*0.5-0.95,wx)); mk *= clamp(1.4-wx*1.5,0.0,1.0); }
 	a = mix(a, mc*(0.75+0.25*n), mk*0.92); a = mix(a, vec3(0.78,0.81,0.85), g_snow*0.55*smoothstep(0.35,0.7,n+n2*0.3));
-	float pud = smoothstep(0.45,0.62, texture(detail,p/47.0).b); float w = g_wet*(0.45+0.55*pud); ALBEDO = a*(1.0-0.5*w); ROUGHNESS = mix(0.88-0.2*mk, mix(0.22,0.045,pud), g_wet); SPECULAR = mix(0.4,0.7,w); METALLIC = 0.0; NORMAL = normalize((VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz);
+	float pud = smoothstep(0.45,0.62, texture(detail,p/47.0).b); float w = g_wet*(0.45+0.55*pud); ALBEDO = a*(1.0-0.5*w); ROUGHNESS = mix(0.88-0.2*mk, mix(0.22,0.045,pud), g_wet); SPECULAR = mix(0.4,0.7,w); METALLIC = 0.0; if (kind == 2) EMISSION = a*vec3(1.0,0.84,0.58)*g_night*(0.10+0.10*texture(detail,p/310.0).g);   // perron projektorları (təxmini)
+	NORMAL = normalize((VIEW_MATRIX*vec4(0.0,1.0,0.0,0.0)).xyz);
 }

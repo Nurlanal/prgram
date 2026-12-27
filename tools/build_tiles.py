@@ -1,4 +1,4 @@
-"""Bütün mənbələr → oyun üçün region paketləri (game/data/world/r_*.bin).
+"""Bütün mənbələr → oyun üçün region paketləri (game/data/world/r_*.jet).
 Paket: 'AZW1' | u32 n | n×(u8 növ,u8 lvl,u16 col,u16 row,u32 off,u32 size) | bloklar
 növ 0: hündürlük 67×67 WebP lossless (R,G = u16, 0.1 m, +100 m)  1: peyk 256² WebP
     2: aux 128² WebP (R su, G gecə işığı, B meşə)  3: binalar  4: yollar  5: dəniz xanası (boş)"""
@@ -109,7 +109,7 @@ def region(a):
     for f,kd in((bcell,3),(rcell,4)):
         for (cc,rr),v in f.items():
             if cc>>5==c and rr>>5==r: o.append((kd,8,cc,rr,v))
-    write(f"{OUT}/r_{c}_{r}.bin",o); s={}
+    write(f"{OUT}/r_{c}_{r}.jet",o); s={}
     for k in o: s[k[0]]=s.get(k[0],0)+len(k[4])
     print(a,len(o),s,round(time.time()-t),flush=True); return a,len(o),s
 def write(fn,o):
@@ -154,7 +154,7 @@ if __name__=='__main__':
     for l in range(3):
         for r in range(1<<l):
             for c in range(1<<l): o+=emit(l,c,r)
-    write(f'{OUT}/base.bin',o)
+    write(f'{OUT}/base.jet',o)
     T={}
     for a,n,s in R:
         for k,v in s.items(): T[k]=T.get(k,0)+v/1e6

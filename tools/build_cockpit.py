@@ -117,7 +117,7 @@ def cabin(k,fw,fh,seats):
         ys=[fy,wy-hh-.12,wy-hh]; 
         def patch(y0,y1,za,zb,m=W,k=4):
             G=[[q(y,z) for z in(za,zb)] for y in np.linspace(y0,y1,k)]; m.grid(G); v,nn=m.v[-1],m.n[-1]; nn[(nn*(A([0,0,0])-v)*[1,1,0]).sum(1)<0]*=-1
-        patch(fy,wy-hh,z0,-z0); patch(wy+hh,ry*.72,z0,-z0,k=5)
+        patch(fy,wy-hh,z0,-z0); patch(wy+hh,ry*.86,z0,-z0,k=6)
         zz=np.arange(z0+pit*.33,-z0,.533); e=z0
         for c in zz:
             patch(wy-hh,wy+hh,e,c-hw,k=2); e=c+hw
@@ -125,14 +125,14 @@ def cabin(k,fw,fh,seats):
             t=np.linspace(0,2*np.pi,29); rr=lambda s:[(np.sign(np.cos(u))*abs(np.cos(u))**.55*hw*s,np.sign(np.sin(u))*abs(np.sin(u))**.55*hh*s) for u in t]
             sq=[(np.clip(np.cos(u)*1.5,-1,1)*hw,np.clip(np.sin(u)*1.5,-1,1)*hh) for u in t]
             o=[q(wy+b,c+a_) for a_,b in sq]; i1=[q(wy+b,c+a_) for a_,b in rr(.86)]; i2=[(p[0]+sd*.10,p[1],p[2]) for p in [q(wy+b,c+a_) for a_,b in rr(.74)]]
-            W.grid([o,i1],N=np.tile([-sd,0,0.],(2,29,1))); B.grid([i1,i2],N=np.array([[(-sd*.5,-b,-a_) for a_,b in rr(1)]]*2))
+            ob=[(p_[0]-sd*.004,p_[1],p_[2]) for p_ in [q(wy+b*1.10,c+a_*1.14) for a_,b in sq]]; W.grid([ob,o,i1],N=np.tile([-sd,0,0.],(3,29,1))); B.grid([i1,i2],N=np.array([[(-sd*.5,-b,-a_) for a_,b in rr(1)]]*2))
             if int(c*10)%3==0: B.poly([q(wy+.02,c-hw*.9),q(wy+.02,c+hw*.9),q(wy+hh*.95,c+hw*.9),q(wy+hh*.95,c-hw*.9)],n=(-sd,0,0),two=True)
         patch(wy-hh,wy+hh,e,-z0,k=2)
         # baqaj rəfləri
         bw=fw*.20; y1=ry*.62; B.rbox((sd*(rx*.80-bw*.35),y1+.10,0),(bw*1.25,.36,-2*z0),.09)
         for i in range(n+1): W.rbox((sd*(rx*.80-bw*.95-.0),y1+.10,z0+i*pit),(.02,.30,.012),.004)
         Lt.rbox((sd*(rx*.80-bw*1.05),y1+.30,0),(.06,.03,-2*z0*.99),.012)
-    W.grid([[(x,ry*.80+.10*(1-(x/rx)**2),z) for z in(z0,-z0)] for x in np.linspace(-rx*.55,rx*.55,9)],N=np.tile([0,-1,0.],(9,2,1))); Fl.poly([(-rx,fy,z0),(rx,fy,z0),(rx,fy,-z0),(-rx,fy,-z0)],n=(0,1,0))
+    W.grid([[(x,ry*.80+.10*(1-(x/rx)**2),z) for z in(z0,-z0)] for x in np.linspace(-rx*.74,rx*.74,9)],N=np.tile([0,-1,0.],(9,2,1))); Fl.poly([(-rx,fy,z0),(rx,fy,z0),(rx,fy,-z0),(-rx,fy,-z0)],n=(0,1,0))
     for z in(z0,-z0): W.poly([(-rx*1.05,-ry,z),(rx*1.05,-ry,z),(rx*1.05,ry,z),(-rx*1.05,ry,z)],n=(0,0,-np.sign(z)))
     blocks={4:[2,2],6:[3,3],7:[2,3,2],9:[3,3,3]}[seats]; sw=.455; ai=.50; tot=sum(blocks)*sw+ai*(len(blocks)-1); x=-tot/2; X=[]
     for b in blocks: X+= [x+sw*(j+.5) for j in range(b)]; x+=b*sw+ai
