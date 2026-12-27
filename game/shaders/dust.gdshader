@@ -6,6 +6,6 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 void fragment() {
-	ALBEDO = mix(vec3(0.72, 0.60, 0.44), vec3(0.75, 0.82, 0.90), wet);
+	ALBEDO = mix(COLOR.rgb, vec3(0.75, 0.82, 0.90), wet);
 	ALPHA = COLOR.a * smoothstep(0.5, 0.05, length(UV - 0.5)) * (1.0 - 0.82 * wet); // yaş yolda toz qalxmır
 }

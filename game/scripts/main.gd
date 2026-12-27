@@ -59,14 +59,14 @@ func _ready() -> void:
 	add_child(player.dress); bride = Bride.new(); add_child(bride); bride.setup(self)
 	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material); guard = Guard.new(); guard.main = self; add_child(guard)
 	hud = Hud.new(); hud.main = self; add_child(hud)
-	bot = "--bot" in OS.get_cmdline_user_args(); apply_quality(); to_menu()
+	contact = Contact.new(); add_child(contact); bot = "--bot" in OS.get_cmdline_user_args(); apply_quality(); to_menu()
 
 func pick_quality() -> void: Save.safe = 0; Save.store(); apply_quality(); guard.watch() # əl ilə seçiləndə effektlər yenidən sınanır
 func apply_quality() -> void:
 	q_now = Save.quality if Save.quality >= 0 else (1 if OS.has_feature("mobile") or OS.has_feature("web") else 2)
 	_set_q(q_now)
 func _set_q(q: int) -> void:
-	q_now = q; world.quality(q); fx.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2][q]; guard.apply()
+	q_now = q; world.quality(q); fx.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0, 1.25][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2, 0.7][q]; guard.apply()
 
 func to_menu() -> void:
 	get_tree().paused = false; state = S.MENU; stage = 1; player.visible = true; spawn.reset(); player.reset(); world.reset(); speed = 0.0; player.speed = 0.0; menu_t = 0.0; bride.begin(false)
@@ -205,6 +205,7 @@ func _process(dt: float) -> void:
 	if state != S.MENU and state != S.FIN: bride.tick(dt, state in [S.RUN, S.INTRO])
 	if state == S.RUN: _salam()
 	_reply(dt); Sfx.motor = spawn.engine(player.position.z) if state in [S.RUN, S.DOWN] else 0.0
+	player.asphalt = world.city(player.position.z); _glance(dt); contact.tick(self)
 	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _blur(); _weather(dt); world.light(dt, cam.position, state == S.MENU); fx.tick(dt, dressing); _perf(dt)
 	if dressing: world.sun.light_energy *= 0.80
 
@@ -302,6 +303,16 @@ func _game_over() -> void:
 	else: Save.record_m = maxi(Save.record_m, int(dist))
 	Save.store(); Sfx.duck = 0.5; Sfx.play("record" if nr else "over", -4.0); hud.show_over(int(score), int(dist), got, nr)
 	if bot: get_tree().create_timer(3.0).timeout.connect(start_game)
+
+var contact: Contact
+var look_t := 6.0
+func _glance(dt: float) -> void: # Miriş qaçanda hərdən çiyni üstündən gəlinə baxır, menyuda ətrafa göz gəzdirir
+	look_t -= dt; var h := player.look
+	if state == S.RUN and not player.air and player.slide_t <= 0.0:
+		if look_t <= 0.0: look_t = randf_range(6.0, 11.0) if h.yaw != 0.0 else 0.75; h.yaw = 0.0 if h.yaw != 0.0 else (-1.15 if bride.position.x > player.position.x else 1.15)
+	elif state == S.MENU and not dressing:
+		if look_t <= 0.0: look_t = randf_range(1.6, 3.8); h.yaw = [0.0, 0.0, 0.45, -0.45, 0.25].pick_random(); h.pitch = randf_range(-0.06, 0.10)
+	else: h.yaw = 0.0; h.pitch = 0.0
 
 func _blur() -> void: # hərəkət bulanıqlığı: yalnız qaçanda, sürətə görə
 	if not post.visible: return

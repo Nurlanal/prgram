@@ -5,6 +5,8 @@ var pos := PackedVector3Array()
 var vel := PackedVector3Array()
 var age := PackedFloat32Array()
 var emitting := false
+const EARTH := Color(0.72, 0.60, 0.44)
+var tint := EARTH           # asfaltda boz və seyrək
 var i := 0
 var acc := 0.0
 
@@ -25,4 +27,4 @@ func tick(dt: float, at: Vector3) -> void:
 		age[k] += dt; var a := age[k] / 0.7
 		if a >= 1.0: multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), at - Vector3(0, 5, 0))); continue
 		pos[k] += vel[k] * dt; vel[k] *= 1.0 - dt * 2.0
-		multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * (0.3 + a * 0.9)), pos[k])); multimesh.set_instance_color(k, Color(1, 1, 1, (1.0 - a) * 0.42))
+		multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * (0.3 + a * 0.9)), pos[k])); multimesh.set_instance_color(k, Color(tint, (1.0 - a) * (0.42 if tint == EARTH else 0.16)))

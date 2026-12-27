@@ -226,6 +226,9 @@ def baki_nisani(): # kənd yolunun sonunda böyük "BAKI" nişanı
 # ================= maşınlar (üzü +Z) =================
 def loft(s, m, secs, col=(1, 1, 1), r=.12, k=3):
     """yumru künclü en kəsiklər (z, yarımen, y0, y1): qapalı gövdə"""
+    if len(secs) >= 5: # uzun gövdə: kəsiklər arası hamar əyri
+        from scipy.interpolate import PchipInterpolator as Pc
+        A = np.array(secs, float); t = np.linspace(0, len(A) - 1, (len(A) - 1) * 3 + 1); secs = Pc(np.arange(len(A)), A)(t); k += 2
     R_ = []
     for z, hw, y0, y1 in secs:
         rr = min(r, hw * .9, (y1 - y0) * .45); P = []

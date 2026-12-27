@@ -36,12 +36,15 @@ static func named(n: String) -> Material:
 	elif n == "deniz": m = sh("deniz"); m.set_shader_parameter("noise", t("noise"))
 	elif n == "pool": m = sh("pool")
 	elif n == "glass": m = sh("glass")
-	elif n == "metal": m = paint(0.45, 0.5, 0.0, Color(0.32, 0.31, 0.30))
+	elif n == "metal": m = _wear(paint(0.45, 0.5, 0.0, Color(0.44, 0.44, 0.44)), 0.9, 0.45, 0.9)
 	elif n == "gold": m = paint(0.3, 0.6, 0.16, Color(0.86, 0.50, 0.08)); m.set_shader_parameter("coat", 1.0)
 	elif n == "gloss": m = paint(0.25, 0.5, 0.14, Color(0.80, 0.80, 0.80)); m.set_shader_parameter("coat", 1.0)
-	elif n == "lak": m = paint(0.42, 0.4); m.set_shader_parameter("coat", 1.0) # maşın boyası
-	else: m = paint(0.85, 0.12)
+	elif n == "lak": m = _wear(paint(0.42, 0.4), 0.35, 0.0, 0.0); m.set_shader_parameter("coat", 1.0) # maşın boyası
+	else: m = _wear(paint(0.80, 0.16), 0.55, 0.22, 0.25)
 	cache[key] = m; return m
+
+static func _wear(m: ShaderMaterial, w: float, r: float, st: float) -> ShaderMaterial: # köhnəlmə, pas, metal əksi
+	m.set_shader_parameter("noise", t("noise")); m.set_shader_parameter("wear", w); m.set_shader_parameter("rust", r); m.set_shader_parameter("steel", st); return m
 
 static func skin(n: String) -> ShaderMaterial:
 	var k := "skin_" + n

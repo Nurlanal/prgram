@@ -3,6 +3,9 @@ extends Node
 var streams := {}
 var pool: Array[AudioStreamPlayer] = []
 var idx := 0
+var pool3: Array[AudioStreamPlayer3D] = [] # məkan səsi: heyvan və maşın hansı tərəfdədirsə, səs oradan gəlir
+var src: Array = []
+var idx3 := 0
 var music: AudioStreamPlayer
 var day: AudioStreamPlayer
 var nightp: AudioStreamPlayer
@@ -37,6 +40,8 @@ func _ready() -> void:
 		var f := "res://audio/%s.ogg" % n; streams[n] = load(f) if ResourceLoader.exists(f) and not n in OFF else null
 	for i in 14:
 		var p := AudioStreamPlayer.new(); add_child(p); pool.append(p)
+	for i in 8:
+		var q := AudioStreamPlayer3D.new(); q.unit_size = 26.0; q.attenuation_filter_cutoff_hz = 20500.0; q.panning_strength = 0.8; add_child(q); pool3.append(q); src.append(null)
 	music = _loop("music"); day = _loop("amb_day"); nightp = _loop("amb_night"); rain = _loop("rain"); engine = _loop("traktor")
 
 func _loop(n: String) -> AudioStreamPlayer:
@@ -47,7 +52,10 @@ func start_beds() -> void:
 	for p in [music, day, nightp, rain, engine]:
 		if not p.playing: p.play()
 
-func play(n: String, vol := 0.0, pitch := 1.0) -> void:
+func play_at(n: String, at: Node3D, vol := 0.0, pitch := 1.0) -> void:
+	idx3 = (idx3 + 1) % pool3.size(); src[idx3] = weakref(at); play(n, vol, pitch, pool3[idx3])
+
+func play(n: String, vol := 0.0, pitch := 1.0, p3: AudioStreamPlayer3D = null) -> void:
 	var g := gain(Save.get(group(n)))
 	if not Save.sound or g <= 0.0: return
 	if VAR.has(n): # eyni səs dalbadal təkrarlanmasın
@@ -55,10 +63,15 @@ func play(n: String, vol := 0.0, pitch := 1.0) -> void:
 		if o.size() > 1: o.erase(last.get(n, ""))
 		if o.size() > 0: var c: String = o.pick_random(); last[n] = c; n = c
 	if streams.get(n) == null: return
+	if p3: p3.stream = streams[n]; p3.volume_db = vol + linear_to_db(g); p3.max_db = minf(3.0, p3.volume_db); p3.pitch_scale = pitch; p3.global_position = src[idx3].get_ref().global_position; p3.play(); return
 	var p := pool[idx]; idx = (idx + 1) % pool.size()
 	p.stream = streams[n]; p.volume_db = vol + linear_to_db(g); p.pitch_scale = pitch; p.play()
 
 func _process(dt: float) -> void:
+	for i in pool3.size():
+		if not pool3[i].playing or src[i] == null: continue
+		var o = src[i].get_ref()
+		if o and o.is_inside_tree(): pool3[i].global_position = o.global_position
 	var on := 1.0 if Save.sound else 0.0; var nat := on * gain(Save.v_nature)
 	_fade(music, (0.30 * gain(Save.v_music) if Save.music else 0.0) * duck, dt); _fade(day, 0.50 * (1.0 - night) * (1.0 - wet * 0.8) * nat, dt)
 	_fade(nightp, 0.45 * night * (1.0 - wet * 0.7) * nat, dt); _fade(rain, 0.55 * wet * nat, dt); _motor(dt, on * gain(Save.v_road))

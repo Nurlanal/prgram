@@ -80,3 +80,10 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - Yoxlama nöqtəsi hər 500 m-dədir. Finişdə 500 ₼, ulduzlar, şəhər kostyumu və şlyapa verilir.
 - Modellər: `tools/baku.py`; səthlər: `tools/seher_tex.py`; lövhələr, palma və üfüq: `tools/seher_atlas.py`.
 - Sınaq: `tools/dev/test_baki.gd`; şəkillər: `tools/dev/baki.gd`, `tools/dev/baki_menu.gd`.
+
+## Realizm keçidi
+- Keyfiyyət pillələri: Aşağı, Orta, Yüksək, Ultra (Ultra: 1.25x render, 4096 kölgə xəritəsi, 60 m kölgə, daha iti güzgü əksi, dumanda 8 addım). "Avto" Ultra seçmir.
+- `paint.gdshader`: ləkə, axıntı izi, yol tozu, pas və metalda səma əksi; naxış obyektin öz koordinatındadır.
+- `contact.gd`: təmas kölgəsi, bir çəkiliş; `head_look.gd`: başın və boynun dönməsi; `vehicle.gd` `_suspend`: yaylı asqı; `Sfx.play_at`: heyvan və maşın səsi öz yerindən gəlir; addım səsi qaçış animasiyasına bağlıdır.
+- `gl_compatibility` renderində yoxdur: SSAO, SDFGI (qlobal işıq). Əvəzi: modellərə əvvəlcədən hesablanmış AO, səma/yer işığı və təmas kölgəsi.
+- Şəkil çəkəndə `Save.safe = 0` və `guard.set_process(false)` lazımdır, yoxsa qoruyucu boş kadrı qara səhnə sayıb effektləri söndürür.

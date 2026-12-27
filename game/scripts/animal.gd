@@ -51,7 +51,7 @@ func begin(pos: Vector3, target_x: float) -> void:
 
 func call_out(vol := -4.0) -> void:
 	if called: return
-	called = true; Sfx.play(d.snd, vol, randf_range(0.93, 1.08))
+	called = true; Sfx.play_at(d.snd, self, vol, randf_range(0.93, 1.08))
 
 func struck(_from_x: float) -> void:
 	state = "hit"; t = 0.0; called = false; call_out(0.0); play("Call"); vel = Vector3(-4.2, 0, -1.5) if not kind.begins_with("piyada") else Vector3(-1.2, 0, 0.6)
@@ -117,18 +117,18 @@ func _dog(dt: float, dist: float, px: float, pspeed: float) -> void:
 	if state == "wait" and dist < 34.0: state = "go"; t = 0.0; play("Run"); call_out(-2.0)
 	elif state == "go":
 		vel.z = -pspeed * 0.62; vel.x = clampf((tx - position.x) * 4.0, -5.0, 5.0)
-		if t > 1.2: t = 0.0; tx = clampi(roundi(position.x / Player.LANE) + randi_range(-1, 1), -1, 1) * Player.LANE; Sfx.play("it", -7.0, randf_range(0.9, 1.15))
+		if t > 1.2: t = 0.0; tx = clampi(roundi(position.x / Player.LANE) + randi_range(-1, 1), -1, 1) * Player.LANE; Sfx.play_at("it", self, -7.0, randf_range(0.9, 1.15))
 		if dist < -1.5: state = "chase"; t = 0.0
 	elif state == "chase":
 		vel.z = -(pspeed * 0.93 if t < 3.0 else pspeed * 0.4); vel.x = clampf((px + 0.9 - position.x) * 3.0, -4.0, 4.0)
-		if fmod(t, 0.9) < dt: Sfx.play("it", -8.0, randf_range(0.95, 1.1))
+		if fmod(t, 0.9) < dt: Sfx.play_at("it", self, -8.0, randf_range(0.95, 1.1))
 
 func _bird(dt: float, dist: float, px: float) -> void:
 	if state == "wait":
 		if kind == "xoruz" and dist < 32.0 and not called: call_out(-3.0); play("Call"); yaw = 0.0
 		if dist < 11.5 and dist > -1.0:
 			state = "flee"; t = 0.0; var s := 1.0 if position.x - px + randf_range(-0.8, 0.8) >= 0.0 else -1.0
-			vel = Vector3(s * d.run * randf_range(0.8, 1.5), 0, randf_range(-6.0, -1.0)); play("Run", 1.2); Sfx.play("toyuq2", -7.0, randf_range(0.9, 1.2))
+			vel = Vector3(s * d.run * randf_range(0.8, 1.5), 0, randf_range(-6.0, -1.0)); play("Run", 1.2); Sfx.play_at("toyuq2", self, -7.0, randf_range(0.9, 1.2))
 	elif state == "flee":
 		var lift := 1.5 if kind == "xoruz" else 0.45; position.y = maxf(0.0, sin(minf(t * 1.7, PI)) * lift)
 		if fmod(t, 0.35) < dt: vel.x += randf_range(-1.5, 1.5)

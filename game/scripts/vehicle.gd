@@ -61,18 +61,28 @@ func begin(pos: Vector3, zigzag := false) -> void:
 	if ap: ap.play("Ride"); ap.advance(randf()); ap.speed_scale = 0.0
 
 func struck(px: float) -> void: # uşaq yıxılmır: yana sürüb keçir; traktor əyləc verir
-	hit = true; Sfx.play(d.snd, -2.0)
+	hit = true; Sfx.play_at(d.snd, self, -2.0)
 	if light(): tx = position.x + (1.0 if position.x >= px else -1.0) * 1.3; vel.z = 1.6
 	else: vel.z = 0.0
 
 func shove(px: float) -> void: # çay gücü: yoldan kənara çəkilir
-	hit = true; tx = position.x + (3.4 if position.x > px + 0.05 or (absf(position.x - px) <= 0.05 and position.x > 0.0) else -3.4); Sfx.play(d.snd, -2.0); vel.z = d.v
+	hit = true; tx = position.x + (3.4 if position.x > px + 0.05 or (absf(position.x - px) <= 0.05 and position.x > 0.0) else -3.4); Sfx.play_at(d.snd, self, -2.0); vel.z = d.v
+
+# asqı: kuzov yaylı-amortizatorlu; yolun nahamarlığı və dönmə onu yellədir
+var sp := Vector3.ZERO   # y, x-meyl, z-meyl
+var sv := Vector3.ZERO
+var bump_t := 0.0
+func _suspend(dt: float) -> void:
+	var soft := 1.0 if not town() else 0.55; bump_t -= dt * minf(1.0, vel.z)
+	if bump_t <= 0.0: bump_t = randf_range(0.18, 0.7); sv += Vector3(randf_range(0.05, 0.16), randf_range(-0.10, 0.10), randf_range(-0.09, 0.09)) * soft
+	var goal := Vector3(0, 0, clampf(vel.x * (-0.05 if light() else 0.022), -0.12, 0.12)); var h := minf(dt, 0.033)
+	sv += ((goal - sp) * 140.0 - sv * 9.0) * h; sp += sv * h; body.position.y = clampf(sp.x, -0.03, 0.04); body.rotation.x = clampf(sp.y, -0.04, 0.04); body.rotation.z = clampf(sp.z, -0.15, 0.15)
 
 func tick(dt: float, pz: float, pspeed: float) -> void:
 	var dist := pz - position.z; t += dt
 	if ap: ap.active = dist < 75.0
 	if not going and dist < d.trig + pspeed: going = true; vel.z = d.v
-	if not called and dist > 0.0 and dist < pspeed * 1.6 + 8.0: called = true; Sfx.play(d.snd, -7.0 if bike() else -5.0, randf_range(0.96, 1.05) * (1.12 if town() else 1.0))
+	if not called and dist > 0.0 and dist < pspeed * 1.6 + 8.0: called = true; Sfx.play_at(d.snd, self, -7.0 if bike() else -5.0, randf_range(0.96, 1.05) * (1.12 if town() else 1.0))
 	if zig and dist < pspeed * 1.7 + 9.0: zig = false; tx = Player.LANE * [-1, 1].pick_random() if absf(tx) < 0.5 else 0.0
 	var side := 6.0 if hit else 2.6; vel.x = clampf((tx - position.x) * 4.0, -side, side); position += vel * dt
 	rotation.y = lerp_angle(rotation.y, atan2(vel.x, maxf(vel.z, 1.5)) * 0.8, minf(1.0, dt * 7.0))
@@ -80,4 +90,4 @@ func tick(dt: float, pz: float, pspeed: float) -> void:
 		ap.speed_scale = vel.z / (TAU * 0.27 * 2.0) * 1.15; rotation.z = lerpf(rotation.z, -vel.x * 0.09 + sin(t * 3.1) * 0.025, minf(1.0, dt * 7.0))
 	else:
 		for w in wheels: w.rotation.x += vel.z * dt / float(w.get_meta("r"))
-		body.position.y = absf(sin(t * 17.0)) * (0.004 if town() else 0.012); body.rotation.z = sin(t * 5.3) * (0.003 if town() else 0.008) * minf(1.0, vel.z) - (vel.x * 0.06 if light() else 0.0)
+		_suspend(dt)

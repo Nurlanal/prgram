@@ -28,9 +28,9 @@ void fragment() {
 	if (blur > 0.001) {
 		vec2 d = SCREEN_UV - ctr; float asp = SCREEN_PIXEL_SIZE.x / SCREEN_PIXEL_SIZE.y; float w = blur * smoothstep(0.10, 0.55, length(d * vec2(1.0, 1.0 / max(asp, 0.4)) * vec2(1.0, asp))) * away(SCREEN_UV, hero) * away(SCREEN_UV, bride);
 		if (w > 0.01) {
-			vec2 st = d * w * 0.013; float j = fract(52.9829 * fract(dot(FRAGCOORD.xy, vec2(0.06711, 0.00584)))) - 0.5; vec3 m = vec3(0.0);
-			for (int i = 0; i < 6; i++) m += textureLod(scr, SCREEN_UV - st * (float(i) - 2.5 + j), 0.0).rgb;
-			c = mix(c, m / 6.0, smoothstep(0.01, 0.12, w));
+			vec2 st = d * w * 0.0058; float j = fract(52.9829 * fract(dot(FRAGCOORD.xy, vec2(0.06711, 0.00584)))) - 0.5; vec3 m = vec3(0.0);
+			for (int i = 0; i < 8; i++) m += textureLod(scr, SCREEN_UV - st * (float(i) - 3.5 + j), 0.0).rgb;
+			c = mix(c, m / 8.0, smoothstep(0.01, 0.12, w));
 		}
 	}
 	float l = dot(c, vec3(0.3, 0.59, 0.11)); float s = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));

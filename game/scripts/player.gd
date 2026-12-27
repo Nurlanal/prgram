@@ -15,7 +15,6 @@ var slide_t := 0.0
 var invul := 0.0
 var speed := 0.0
 var face_t := 0.0
-var step_t := 0.0
 var step_i := 0
 var locked := false
 var stars: Node3D
@@ -23,6 +22,8 @@ var dust: Dust
 var aura: MeshInstance3D
 var queued := 0
 var dress: Dress
+var asphalt := false
+var look: HeadLook
 
 func _ready() -> void:
 	model = (load("res://models/miris.glb") as PackedScene).instantiate(); add_child(model); model.rotation.y = PI
@@ -32,6 +33,7 @@ func _ready() -> void:
 	for mi in Mats.meshes(model): mi.material_override = mat; mi.extra_cull_margin = 4.0
 	ap = model.find_child("AnimationPlayer", true, false)
 	for a in ["Run", "Walk", "Idle", "Laugh", "Angry"]: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	look = HeadLook.new(); (model.find_child("Skeleton3D", true, false) as Skeleton3D).add_child(look)
 	stars = Node3D.new(); add_child(stars); stars.visible = false
 	for i in 5:
 		var s := Mats.make("i_star", false); stars.add_child(s); s.position = Vector3(cos(i * TAU / 5), 0, sin(i * TAU / 5)) * 0.42; s.scale = Vector3.ONE * 0.8
@@ -97,10 +99,13 @@ func tick(dt: float) -> void:
 		if ap.current_animation == "" or (ap.current_animation == "Run"): 
 			if ap.current_animation == "": anim("Run", 0.1, run_rate())
 			ap.speed_scale = 1.0
-		step_t -= dt * speed
-		if step_t <= 0.0: step_t = 2.9; step_i = 1 - step_i; dust.burst(position, 1, 0.12); Sfx.play("step%d" % step_i, -13.0, randf_range(0.9, 1.1))
+		var ph := ap.current_animation_position / 0.6 if ap.current_animation == "Run" else 0.0; var st := 1 if ph > 0.40 and ph < 0.90 else 0 # ayaq yerə dəyən an
+		if st != step_i:
+			step_i = st
+			if not asphalt: dust.burst(position, 1, 0.12)
+			Sfx.play("step%d" % step_i, -13.0, randf_range(0.93, 1.07) * (1.12 if asphalt else 0.98))
 	dust.emitting = speed > 6.0 and not air and (slide_t > 0.0 or locked)
-	dust.tick(dt, position); invul = maxf(0.0, invul - dt)
+	dust.tint = Color(0.50, 0.49, 0.48) if asphalt else Dust.EARTH; dust.tick(dt, position); invul = maxf(0.0, invul - dt)
 
 func _process(dt: float) -> void:
 	if face_t > 0.0:

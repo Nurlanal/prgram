@@ -6,7 +6,8 @@ uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 varying vec3 wp;
 void vertex() {
 	vec3 w = VERTEX; wp = w;
-	float s = sin(TIME * 1.6 + w.x * 0.7 + w.z * 0.9) * (0.018 + 0.03 * wet) * clamp(w.y, 0.0, 3.0) + sin(TIME * 5.1 + w.x * 3.0 + w.y * 4.0) * 0.008 * clamp(w.y, 0.0, 2.0);
+	float gust = 0.55 + 1.5 * smoothstep(0.35, 0.75, textureLod(noise, w.xz * 0.012 + vec2(TIME * 0.045, TIME * 0.02), 0.0).r);
+	float s = (sin(TIME * 1.6 + w.x * 0.7 + w.z * 0.9) * (0.018 + 0.03 * wet) * clamp(w.y, 0.0, 3.0) + sin(TIME * 5.1 + w.x * 3.0 + w.y * 4.0) * 0.008 * clamp(w.y, 0.0, 2.0)) * gust;
 	w.x += s; w.z += s * 0.6;
 	VERTEX = bent(w);
 }

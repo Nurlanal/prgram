@@ -76,8 +76,8 @@ func _mountains() -> CylinderMesh: # foto-panorama üçün silindr
 
 func quality(q: int) -> void:
 	env.glow_enabled = q > 0
-	sun.shadow_enabled = q > 0; ahead = [3, 4, 4][q]; sun.directional_shadow_max_distance = [20.0, 28.0, 44.0][q]
-	RenderingServer.directional_shadow_atlas_set_size([1024, 1024, 2048][q], true)
+	sun.shadow_enabled = q > 0; ahead = [3, 4, 4, 5][q]; sun.directional_shadow_max_distance = [20.0, 28.0, 44.0, 60.0][q]
+	RenderingServer.directional_shadow_atlas_set_size([1024, 1024, 2048, 4096][q], true)
 
 func _seg(type: int) -> Dictionary:
 	if free.has(type) and not free[type].is_empty(): return free[type].pop_back()
@@ -218,9 +218,11 @@ func light(dt: float, cam: Vector3, front := false) -> void:
 	var dir := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
 	var ld := Vector3(-0.34, maxf(0.42, dir.y), 0.62).normalized() if night < 0.6 else Vector3(0.4, 0.8, 0.3).normalized()
 	if front: ld = Vector3(-0.38, 0.5, -0.9).normalized()
+	var tn: float = ufuq_k * night; sc = sc.lerp(Color("c9bda8"), 0.62 * tn); ac = ac.lerp(Color("8f8d96"), 0.55 * tn) # şəhər gecəsi: göy ay işığı yox, isti küçə işığı
 	sun.look_at_from_position(ld * 10.0, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se * SUN
 	var al := ac.srgb_to_linear() * ae * AMB * (1.0 + 1.4 * night); var gl := sc.srgb_to_linear() * se * 0.36 * Color(1.0, 0.86, 0.66) + al * 0.60 # yerdən qayıdan işıq
-	var tn: float = ufuq_k * night; gl += Color(0.105, 0.066, 0.030) * tn; al += Color(0.030, 0.026, 0.022) * tn # gecə şəhər işığı
+	env.glow_intensity = lerpf(0.45, 0.85, night); env.glow_hdr_threshold = lerpf(1.0, 0.82, night) # gecə fənər və pəncərələr parıldayır
+	gl += Color(0.105, 0.066, 0.030) * tn; al += Color(0.058, 0.052, 0.046) * tn # gecə şəhər işığı
 	RenderingServer.global_shader_parameter_set("amb_sky", al.linear_to_srgb()); RenderingServer.global_shader_parameter_set("amb_gnd", gl.linear_to_srgb())
 	var lo := smoothstep(0.30, 0.42, tod) * (1.0 - smoothstep(0.52, 0.56, tod)) + smoothstep(0.82, 0.90, tod) * (1.0 - smoothstep(0.94, 1.0, tod)); sky_m.set_shader_parameter("duskk", lo); lowsun = lo * (1.0 - cl); sun_dir = dir; sun_rgb = sc
 	env.ambient_light_color = ac; env.ambient_light_energy = ae; env.fog_light_color = hor; env.background_color = hor; env.fog_depth_end = lerpf(lerpf(190.0, 120.0, maxf(cl, snow * 0.8)), 58.0, fogk); env.fog_depth_begin = lerpf(lerpf(35.0, 12.0, cl), 3.0, fogk)

@@ -1,9 +1,9 @@
 class_name Fx extends Node3D
 ## Görüntü effektləri: planar əks (güzgü kamerası), həcmli duman, sıçrantılar, bloom və rəng korreksiyası.
 const LAYER := 2        # yol, yağış bu qatdadır: güzgü kamerası onları görmür
-const SIZE := [0.0, 0.30, 0.5]
+const SIZE := [0.0, 0.30, 0.5, 0.7]
 const ROADS := ["road_dirt", "road_stone", "road_asfalt", "road_zebra"]
-const STEPS := [0, 3, 5]
+const STEPS := [0, 3, 5, 8]
 var world: World
 var cam: Camera3D
 var q := 1
@@ -39,7 +39,7 @@ func setup(w: World, c: Camera3D, p: ShaderMaterial) -> void:
 	spl_m = Mats.sh("splash"); splash.material_override = spl_m; add_child(splash); splash.visible = false
 
 func quality(k: int) -> void:
-	q = k; (splash.multimesh as MultiMesh).visible_instance_count = [0, 130, 220][q]
+	q = k; (splash.multimesh as MultiMesh).visible_instance_count = [0, 130, 220, 220][q]
 	if q == 0: mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 func mirrored() -> bool: return q > 0 and safe < 1 and world.wet > 0.05 and world.wx[3] < 0.5
@@ -51,7 +51,7 @@ func tick(dt: float, plain := false) -> void: # plain: geyim otağı, effektsiz
 	if on:
 		var vs := Vector2(get_viewport().get_visible_rect().size); var s := Vector2i(vs * SIZE[q] * minf(1.0, 1280.0 / vs.y)).maxi(16)
 		if mirror.size != s: mirror.size = s
-		if q == 2 or frame % 2 == 0:
+		if q >= 2 or frame % 2 == 0:
 			var t := cam.global_transform; var m := func(v: Vector3) -> Vector3: return Vector3(v.x, -v.y, v.z)
 			mcam.global_transform = Transform3D(Basis(m.call(t.basis.x), -m.call(t.basis.y), m.call(t.basis.z)), m.call(t.origin)); mcam.fov = cam.fov; mcam.keep_aspect = cam.keep_aspect
 			var e := w.env; menv.background_color = e.background_color; menv.ambient_light_color = e.ambient_light_color; menv.ambient_light_energy = e.ambient_light_energy; menv.fog_light_color = e.fog_light_color; menv.fog_depth_begin = e.fog_depth_begin; menv.fog_depth_end = e.fog_depth_end; menv.fog_depth_curve = e.fog_depth_curve; menv.fog_density = e.fog_density
