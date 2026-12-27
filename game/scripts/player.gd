@@ -53,7 +53,7 @@ func run_rate() -> float: return clampf(speed / 10.5, 0.85, 1.55)
 func shift(d: int) -> void:
 	if locked: return
 	var n := clampi(lane + d, 0, 2)
-	if n != lane: prev_lane = lane; lane = n; Sfx.play("jump", -14.0, 1.5)
+	if n != lane: prev_lane = lane; lane = n
 
 func jump() -> void:
 	if locked: return

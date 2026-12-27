@@ -186,7 +186,7 @@ func _weather_done() -> void:
 	if main.get_tree().paused: show_pause(true)
 	elif main.state == main.S.MENU: show_menu()
 
-const SOUNDS := [["Musiqi", "v_music", ""], ["Danışıq", "v_voice", "m_ey"], ["Heyvanlar", "v_animal", "qoyun"], ["Traktor, velosiped", "v_road", "siqnal"], ["Təbiət", "v_nature", ""], ["Oyun effektləri", "v_fx", "coin"]]
+const SOUNDS := [["Musiqi", "v_music", ""], ["Danışıq", "v_voice", "m_salam"], ["Heyvanlar", "v_animal", "qoyun"], ["Traktor, velosiped", "v_road", "siqnal"], ["Təbiət", "v_nature", ""], ["Oyun effektləri", "v_fx", "coin"]]
 func show_sound() -> void: # hər səs qrupu: azalt, çoxalt və ya zolağa toxun
 	var from := "pause" if is_instance_valid(panel) and panel.has_meta("pause") else "settings"
 	if from == "pause": panel.remove_meta("pause") # pauza davam edir

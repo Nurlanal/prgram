@@ -18,6 +18,8 @@ Aşağıdakılar oyunda səslənir, amma kompüterdə sintez olunub. Real yazı 
 | Fon musiqisi (tar, saz, qarmon; hüququ sizdə olan) | 30–60 san | bütün oyun | music |
 
 ## Mirişin səsləri (ayrı-ayrı, 1–2 saniyə)
+Sintez variantları sahibin istəyi ilə söndürülüb (`Sfx.OFF`); real yazı gələnə qədər bu anlar səssizdir.
+
 | Səs | Nə vaxt | Fayl |
 |---|---|---|
 | “Uf!” | yana dəyəndə (yıxılanda real “Ay Allah” var: m_allah) | m_uf |

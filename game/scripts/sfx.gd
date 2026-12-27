@@ -17,6 +17,8 @@ const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "
 
 const VAR := {"inek": ["inek", "inek_b"], "keci": ["keci", "keci_b", "keci_c"], "xoruz": ["xoruz", "xoruz_b"],
 	"qoyun": ["qoyun_r"], "quzu": ["quzu_r", "quzu_r2", "quzu_r3"], "essek": ["essek_r"], "it": ["it_r", "it_r2", "it_r3"], "toyuq": ["toyuq_r", "toyuq_r2"], "toyuq2": ["toyuq2_r"]} # real səslərin variantları
+# sahib istəmədi: Mirişin sintez nidaları və ulduz cingiltisi. Real yazı gələndə ad buradan silinir.
+const OFF := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "stars"]
 var last := {}
 
 static func gain(level: int) -> float: return pow(level / 7.0, 1.9)
@@ -32,7 +34,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -0.5; AudioServer.add_bus_effect(0, lim) # səslər artırılanda xırıltı olmasın
 	for n in NAMES:
-		var f := "res://audio/%s.ogg" % n; streams[n] = load(f) if ResourceLoader.exists(f) else null
+		var f := "res://audio/%s.ogg" % n; streams[n] = load(f) if ResourceLoader.exists(f) and not n in OFF else null
 	for i in 14:
 		var p := AudioStreamPlayer.new(); add_child(p); pool.append(p)
 	music = _loop("music"); day = _loop("amb_day"); nightp = _loop("amb_night"); rain = _loop("rain"); engine = _loop("traktor")

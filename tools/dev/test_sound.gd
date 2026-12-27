@@ -22,6 +22,8 @@ func lv(k: String) -> void: # − / + düyməsinə toxunur
 func _init() -> void:
 	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await w(3); var sv := root.get_node("Save"); var sx := root.get_node("Sfx")
 	for k in sv.LEVELS: sv.set(k, 7)
+	var i1: int = sx.idx; for n in sx.OFF: sx.play(n)
+	chk("sintez nidalar çalınmır", sx.idx == i1)
 	sv.sound = true; sv.music = true; m.to_menu(); await w(3); chk("adi səviyyə əvvəlki səsdir", is_equal_approx(sx.gain(7), 1.0) and sx.gain(10) > 1.9 and sx.gain(0) == 0.0)
 	await press("Ayarlar"); await press("Səs səviyyəsi"); chk("panel açılır", m.hud.panel.has_meta("snd"))
 	var bx: Rect2 = m.hud.panel.get_child(1).get_child(0).get_global_rect(); chk("panel ekrana sığır", bx.position.y >= 0.0 and bx.end.y <= m.hud.root.size.y and bx.end.x <= m.hud.root.size.x)
@@ -29,7 +31,7 @@ func _init() -> void:
 		await lv(k + "+"); chk(k + " çoxalır", sv.get(k) == 8); await lv(k + "-"); await lv(k + "-"); chk(k + " azalır", sv.get(k) == 6)
 	for q in 5: await lv("v_fx+")
 	chk("yuxarı hədd", sv.v_fx == 10)
-	for q in [["m_ay", "v_voice"], ["a_xeyir", "v_voice"], ["it", "v_animal"], ["zeng", "v_road"], ["goy", "v_nature"], ["coin", "v_fx"]]:
+	for q in [["m_allah", "v_voice"], ["a_xeyir", "v_voice"], ["it", "v_animal"], ["zeng", "v_road"], ["goy", "v_nature"], ["coin", "v_fx"]]:
 		sv.set(q[1], 7); sx.play(q[0]); var a: float = sx.pool[(sx.idx - 1 + sx.pool.size()) % sx.pool.size()].volume_db; sv.set(q[1], 3); sx.play(q[0]); var b: float = sx.pool[(sx.idx - 1 + sx.pool.size()) % sx.pool.size()].volume_db
 		sv.set(q[1], 0); var i0: int = sx.idx; sx.play(q[0]); chk(q[0] + " səviyyəyə tabedir", absf(a) < 0.01 and b < -10.0 and sx.idx == i0)
 	sv.v_music = 10; for q in 400: sx._process(0.016)

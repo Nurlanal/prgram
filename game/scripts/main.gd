@@ -148,7 +148,7 @@ func _run(dt: float) -> void:
 	if bot: _bot()
 	player.tick(dt); spawn.generate(player.position.z, speed, dist); spawn.tick(dt, player, magnet > 0.0); _collide(); hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, tea, dbl)
 	if int(dist / 250.0) > level:
-		level = int(dist / 250.0); hud.pop(["Sürət artır!", "Daha sürətli!", "Qaç, Miriş, qaç!"][level % 3], Color("ffb14a"), true); Sfx.play("power", -9.0, 1.15)
+		level = int(dist / 250.0); hud.pop(["Sürət artır!", "Daha sürətli!", "Qaç, Miriş, qaç!"][level % 3], Color("ffb14a"), true)
 	if not best_said and Save.record > 0 and int(score) > Save.record: best_said = true; hud.pop("YENİ REKORD!", Color("ffd94a"), true); Sfx.play("record", -3.0); Sfx.play("m_wow"); player.face(2, 2.0)
 
 func _collide() -> void:
@@ -184,8 +184,8 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop("Ay Allah!", Color("ff8a6a"), true)
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
 
-func _cry() -> void: # yıxılanda "Ay Allah"; səs faylı yoxdursa, köhnə nidalar
-	Sfx.play("m_allah" if Sfx.streams["m_allah"] else ["m_vay", "m_ay", "m_oy"].pick_random(), 3.0)
+func _cry() -> void: # yıxılanda "Ay Allah"; sahibin səsi
+	Sfx.play("m_allah", 3.0)
 
 func _knock(o: Spawner.Obj) -> void:
 	if o.hx > 2.0: return
