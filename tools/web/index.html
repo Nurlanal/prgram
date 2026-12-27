@@ -9,9 +9,10 @@
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#1d2a17;color:#fff3da;font:18px/1.4 Nunito,system-ui,sans-serif;touch-action:none}
-#stage{position:fixed;inset:0;display:grid;place-items:center}
-#box{position:relative;height:100%;width:100%;max-width:62vh}
-canvas{display:block;width:100%;height:100%;outline:0;touch-action:none}
+/* ölçü yalnız pəncərədən asılıdır: kətan qutunu böyüdə bilsəydi, hər kadrda yenidən ölçülənib qara qalardı */
+#stage{position:fixed;inset:0;overflow:hidden}
+#box{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:62vh;overflow:hidden}
+canvas{position:absolute;top:0;left:0;display:block;width:100%;height:100%;outline:0;touch-action:none}
 #load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px 12vh;text-align:center;background:#3a5a2a url(poster.jpg) 50% 60%/cover}
 #load div{width:min(340px,80%);height:26px;border-radius:13px;background:#2a160ccc;overflow:hidden;border:3px solid #c08a4a}
 #bar{display:block;height:100%;width:0;background:#ffb52e}
@@ -60,9 +61,11 @@ canvas{display:block;width:100%;height:100%;outline:0;touch-action:none}
     const engine = new Engine({ args: [], canvasResizePolicy: 0, executable: 'index', canvas: document.getElementById('canvas'),
       fileSizes: { 'index.pck': SIZES['index.pck'].raw, 'index.wasm': SIZES['index.wasm'].raw }, focusCanvas: true, gdextensionLibs: [], ensureCrossOriginIsolationHeaders: false });
     const cv = document.getElementById('canvas'), box = document.getElementById('box');
-    const fit = () => { const r = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(box.clientWidth * r); cv.height = Math.round(box.clientHeight * r); };
+    const fit = () => { const r = Math.min(window.devicePixelRatio || 1, 2); const w = Math.max(1, Math.round(box.clientWidth * r)), h = Math.max(1, Math.round(box.clientHeight * r)); if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; };
     fit(); new ResizeObserver(fit).observe(box);
-    engine.startGame().then(() => load.remove(), fail);
+    cv.addEventListener('webglcontextlost', () => { box.append(load); msg.textContent = 'Telefonun qrafika yaddaşı çatmadı. Başqa səhifələri bağlayıb yenidən açın.'; });
+    // yükləmə şəkli ilk kadrlar çəkilənə qədər qalır ki, arada qara ekran görünməsin
+    engine.startGame().then(() => { let n = 0; const f = () => ++n > 3 ? load.remove() : requestAnimationFrame(f); f(); }, fail);
   }
 }
 </script>
