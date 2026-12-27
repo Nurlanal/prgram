@@ -77,7 +77,9 @@ func dress_room(on: bool) -> void: # geyim otağı: hava və vaxt müvəqqəti a
 	world.tod = 0.1; world.set_weather(World.CLEAR, true); world.light(0.0, cam.position, true); player.anim("Idle", 0.2); player.face(0, 0.0)
 
 var spot := -1            # demoda seçilmiş yer: “Yenidən başla” ora qaytarır
-func jump(i: int) -> void: start_game(Demo.SPOTS[i][1], Demo.SPOTS[i][2]); spot = i
+func jump(i: int) -> void:
+	if Demo.SPOTS[i][1] == 0: hud.show_dress(); player.anim("Laugh", 0.2); player.face(2, 5.0); return
+	start_game(Demo.SPOTS[i][1], Demo.SPOTS[i][2]); spot = i
 func restart() -> void: jump(spot) if spot >= 0 else start_game()
 
 func start_game(st := -1, from := 0.0, sc := 0.0) -> void: # st: səviyyə (-1 – indiki), from: şəhərdə başlanğıc metr

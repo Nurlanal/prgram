@@ -83,12 +83,18 @@ ear = lambda q: ss(.70, .76, np.abs(q[..., 0])) * ss(.24, .30, q[..., 2]) * ss(.
 def hair(q):
     y, z = q[..., 1] - ey, q[..., 2]; fr = np.interp(y, [-.7, -.4, -.25, 0, .3, .6], [.05, .2, .58, .64, .80, 1.05]); yl = np.interp(z, [-.2, .1, .3, .45, .6], [-.72, -.62, -.42, -.26, -.24])
     return ss(fr + .05, fr - .06, z) * ss(yl - .05, yl + .09, y) * (1 - ear(q))
+TMP = {'laugh': .43, 'shock': .47} # gicgah ləkəsinin başladığı en (üzün eni ±.67)
+TSG = 1 # ləkə olan tərəf
 def head_color(k):
     def f(q, n, uv):
         base = np.clip(samp(SKT, uv) / SK0 * SKIN, 0, 1); base = mix(base, SKIN * [.95, .84, .80], .25); base = base * (1 - .10 * ss(ey - .55, ey - .9, q[..., 1]) * ss(.2, .8, q[..., 2]))[..., None]
         if K: return AG.haircol(q, np.clip(samp(SKT, uv) / SK0 * SKIN, 0, 1), ey, ss(.30, .62, hair(q)))
         lg = np.stack([map_coordinates(LOW[k][..., i], [(q[..., 1] - LGY[0]) / (LGY[1] - LGY[0]), (q[..., 0] - LGX[0]) / (LGX[1] - LGX[0])], order=1, mode='nearest') for i in range(3)], -1)
-        c = mix(base, np.clip(face_col(k, q[..., 0], q[..., 1]) * lg, 0, 1), fmask(q)); st = noise(np.stack([q[..., 0], q[..., 1] * .22, q[..., 2]], -1), 90); st2 = noise(np.stack([q[..., 0], q[..., 1] * .3, q[..., 2]], -1), 34)
+        fc = np.clip(face_col(k, q[..., 0], q[..., 1]) * lg, 0, 1); m = fmask(q)
+        if k in TMP and q.ndim == 3: # foto izi: bir gicgahda (qaşdan kənarda) papaqdan düşən tünd ləkə dəri ilə əvəz olunur
+            dx, dy = q[..., 0] * TSG, q[..., 1] - ey; zone = ss(TMP[k], TMP[k] + .03, dx) * ss(-.32, -.22, dy); dark = (fc.mean(-1) < .84 * base.mean(-1)) * zone > .5
+            m = m * (1 - np.clip(gaussian_filter((gaussian_filter(dark * 1., 3) > .06) * 1., 5.0) * 1.5, 0, 1))
+        c = mix(base, fc, m); st = noise(np.stack([q[..., 0], q[..., 1] * .22, q[..., 2]], -1), 90); st2 = noise(np.stack([q[..., 0], q[..., 1] * .3, q[..., 2]], -1), 34)
         hr = np.array([.085, .080, .078]) + (.02 + .13 * st ** 2)[..., None] + (.10 * st2 * np.exp(-((q[..., 1] - ey) / .35) ** 2))[..., None]; return mix(c, hr, ss(.30, .62, hair(q) + .35 * (st - .5)))
     return f
 
@@ -338,5 +344,6 @@ if __name__ == '__main__':
     lm = M.albedo ** 2.2 @ [.3, .59, .11]; print('orta parlaqliq', [round(float(lm[q].mean()), 4) for q in (mk[..., 0] > .5, mk[..., 1] > .5, np.pad((mk[1366:2046, :680, 2] > .5), ((1366, 2), (0, 1368))), np.pad(np.ones((330, 668), bool), ((1368, 350), (688, 692))))])
     Image.fromarray((mk * 255).astype(np.uint8)).resize((512, 512), 1).save(OUT + '/textures/miris_m.png')
     r = RAW[0]; q, n, uv, a = r['baked']; x, y, w, h = r['rect']; m = (fmask(q) > .004) & (uv[..., 0] > .75); yy, xx = np.where(m); x0, x1, y0, y1 = max(xx.min() - 6, 0), min(xx.max() + 6, w), max(yy.min() - 6, 0), min(yy.max() + 6, h); s = np.s_[y0:y1, x0:x1]
-    st = [np.clip(head_color(k)(q[s], n[s], uv[s]) * (1 - .72 * (1 - np.clip(a[s] * 1.08, 0, 1)))[..., None], 0, 1) for k in ('neutral', 'angry', 'laugh', 'shock')]; print('uz', x1 - x0, y1 - y0)
+    mo = ss(.40, .30, np.abs(q[s][..., 0])) * ss(.26, .18, np.abs(q[s][..., 1] - ey + .72)) # ağızın içi: yarığın kölgəsi dişlərin üstünə düşməsin
+    st = [np.clip(head_color(k)(q[s], n[s], uv[s]) * (1 - .72 * (1 - np.clip(np.maximum(a[s], ({"laugh": .93, "shock": .93}.get(k, .62)) * mo) * 1.08, 0, 1)))[..., None], 0, 1) for k in ('neutral', 'angry', 'laugh', 'shock')]; print('uz', x1 - x0, y1 - y0)
     Image.fromarray((np.hstack(st) * 255).astype(np.uint8)).save(OUT + '/textures/miris_faces.png'); json.dump(dict(rect=[(x + x0) / ATL, (y + y0) / ATL, (x1 - x0) / ATL, (y1 - y0) / ATL]), open(OUT + '/models/miris_face.json', 'w'))
