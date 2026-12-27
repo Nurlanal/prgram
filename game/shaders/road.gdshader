@@ -12,7 +12,7 @@ void fragment() {
 	// təkrarı gizlətmək üçün yolun güzgü nüsxəsi ilə hamar qarışdırılır
 	vec2 uv2 = vec2(1.0 - uv.x, uv.y * 0.83 + 0.41); float k = smoothstep(0.42, 0.58, n2);
 	vec3 c = mix(texture(tex, uv).rgb, texture(tex, uv2).rgb, k); vec3 nm = mix(texture(nrm, uv).rgb, texture(nrm, uv2).rgb * vec3(-1.0, 1.0, 1.0) + vec3(1.0, 0.0, 0.0), k);
-	c *= 0.80 + 0.42 * n;
+	c *= (0.80 + 0.42 * n) * vec3(0.90, 0.905, 0.93);
 	float side = smoothstep(2.6, 3.8, abs(wp.x)); float ao = 1.0 - 0.30 * side;
 	float pud = smoothstep(0.60, 0.68, n * 0.7 + n2 * 0.3) * wet;
 	float fr = pow(1.0 - clamp(dot(normalize(VIEW), vec3(0.0, 1.0, 0.0) * mat3(INV_VIEW_MATRIX)), 0.0, 1.0), 3.0);

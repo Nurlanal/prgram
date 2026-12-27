@@ -327,6 +327,11 @@ if __name__ == '__main__':
     for q, a_ in (('_a', M.albedo), ('_n', M.normal)): Image.fromarray((np.clip(a_, 0, 1) * 255 + .5).astype(np.uint8)).save(OUT + '/textures/' + M.name + q + '.png') if not K else Image.fromarray((np.clip(a_, 0, 1) * 255 + .5).astype(np.uint8)).resize((1024, 1024) if q == '_a' else (512, 512), 1).save(OUT + '/textures/' + M.name + q + '.png')
     print('verts %d tris %d' % (len(M.V), len(M.F)))
     if K: sys.exit()
+    # geyim maskası (Dress/skin.gdshader): R pencək, G şalvar, B şalvarda hündürlük (uzunboğaz çəkmə üçün) / ayaqqabı dərisi
+    mk = np.zeros((ATL, ATL, 3)); sr = next(r for r in RAW if 'kind' in r); fr = RAW[RAW.index(sr) + 1]; x, y, w, h = sr['rect']; ISL_IMG_ = ISL_IMG; hy = (sr['baked'][0][..., 1] - ymin) * SC
+    mk[y:y + h, x:x + w] = np.stack([ISL_IMG_ == 0, ISL_IMG_ == 2, (ISL_IMG_ == 2) * np.clip(hy / .8, 0, 1)], -1); x, y, w, h = fr['rect']; al = M.albedo[y:y + h, x:x + w]; mk[y:y + h, x:x + w, 2] = al[..., 0] - al[..., 2] < .14
+    lm = M.albedo ** 2.2 @ [.3, .59, .11]; print('orta parlaqliq', [round(float(lm[q].mean()), 4) for q in (mk[..., 0] > .5, mk[..., 1] > .5, np.pad((mk[1366:2046, :680, 2] > .5), ((1366, 2), (0, 1368))), np.pad(np.ones((330, 668), bool), ((1368, 350), (688, 692))))])
+    Image.fromarray((mk * 255).astype(np.uint8)).resize((512, 512), 1).save(OUT + '/textures/miris_m.png')
     r = RAW[0]; q, n, uv, a = r['baked']; x, y, w, h = r['rect']; m = (fmask(q) > .004) & (uv[..., 0] > .75); yy, xx = np.where(m); x0, x1, y0, y1 = max(xx.min() - 6, 0), min(xx.max() + 6, w), max(yy.min() - 6, 0), min(yy.max() + 6, h); s = np.s_[y0:y1, x0:x1]
     st = [np.clip(head_color(k)(q[s], n[s], uv[s]) * (1 - .72 * (1 - np.clip(a[s] * 1.08, 0, 1)))[..., None], 0, 1) for k in ('neutral', 'angry', 'laugh', 'shock')]; print('uz', x1 - x0, y1 - y0)
     Image.fromarray((np.hstack(st) * 255).astype(np.uint8)).save(OUT + '/textures/miris_faces.png'); json.dump(dict(rect=[(x + x0) / ATL, (y + y0) / ATL, (x1 - x0) / ATL, (y1 - y0) / ATL]), open(OUT + '/models/miris_face.json', 'w'))

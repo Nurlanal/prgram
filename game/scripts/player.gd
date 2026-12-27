@@ -22,6 +22,7 @@ var stars: Node3D
 var dust: Dust
 var aura: MeshInstance3D
 var queued := 0
+var dress: Dress
 
 func _ready() -> void:
 	model = (load("res://models/miris.glb") as PackedScene).instantiate(); add_child(model); model.rotation.y = PI
@@ -35,6 +36,7 @@ func _ready() -> void:
 	for i in 5:
 		var s := Mats.make("i_star", false); stars.add_child(s); s.position = Vector3(cos(i * TAU / 5), 0, sin(i * TAU / 5)) * 0.42; s.scale = Vector3.ONE * 0.8
 	dust = Dust.new(); add_child(dust)
+	dress = Dress.new(); dress.setup(model, mat)
 	aura = MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = 1.0; sm.height = 2.1; aura.mesh = sm; var am := ShaderMaterial.new(); am.shader = Shader.new()
 	am.shader.code = "shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, shadows_disabled; void fragment(){ float r = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.5); ALBEDO = vec3(1.0, 0.62, 0.15) * r * (0.7 + 0.3 * sin(TIME * 9.0 + UV.y * 20.0)); }"
 	aura.material_override = am; aura.position.y = 0.95; aura.visible = false; add_child(aura)

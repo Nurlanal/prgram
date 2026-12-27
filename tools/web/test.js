@@ -14,7 +14,7 @@ srv.listen(0, async () => {
   const tap = async (x, y) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x * k, y: y * k }] }); await wait(120); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(700); };
   const swipe = async (dx, dy) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 135, y: 250 }] }); for (let i = 1; i < 5; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 135 + dx * i, y: 250 + dy * i }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
   const shot = n => p.screenshot({ path: `${out}/w_${n}.png` });
-  await wait(1500); await shot(0); await tap(360, 1093); await tap(430, 873); await wait(600); await shot(1); /* Hava -> Qarlı */ await tap(360, 1122); await wait(400); await tap(360, 973); await wait(3500); await shot(2);
+  await wait(1500); await shot(0); await tap(226, 1093); await wait(900); await tap(360, 1000); await wait(400); await shot(6); /* Geyim */ await tap(360, 1222); await wait(400); await tap(494, 1093); await tap(430, 873); await wait(600); await shot(1); /* Hava -> Qarlı */ await tap(360, 1122); await wait(400); await tap(360, 973); await wait(3500); await shot(2);
   await swipe(15, 0); await wait(900); await shot(3); await swipe(0, -15); await wait(450); await shot(4); await tap(72, 80); await shot(5);
   console.log('xətalar:', errs, 'xarici sorğular:', ext); await b.close(); srv.close();
 });

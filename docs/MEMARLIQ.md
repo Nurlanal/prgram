@@ -42,3 +42,9 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 
 ## Oflayn
 Şəbəkə kodu, reklam, analitika, giriş yoxdur. Android preset-ində `INTERNET` icazəsi söndürülüb.
+
+## Geyim və aydın görüntü
+- `dress.gd` (Dress): geyimlərin cədvəli (`ITEMS`), otaq səhnəsi, papaq modelləri. Pencək, şalvar və ayaqqabı ayrıca tekstura deyil: `skin.gdshader` `miris_m.png` maskası ilə rəngi və naxışı dəyişir. Papaqlar (`h_papaq`, `h_hesir`) baş sümüyünə bağlanır – `tools/geyim.py` ilə yaradılır; maska `tools/miris.py`-dən çıxır.
+- `dress_panel.gd`: ekran. Toxunmaq yalnız yoxlamaqdır; almaq və geymək ayrıca düymədədir. `Save.worn` və `Save.owned` yaddaşda qalır, zədəli yaddaş `_fix_dress()` ilə düzəlir.
+- `post.gdshader`: orta və yüksək keyfiyyətdə son keçid (itiləşdirmə, rəng dərinliyi, yumşaq kənar). Orta keyfiyyət tam ölçüdə çəkilir; kadr sayı 40-dan aşağı düşəndə avto rejim əvvəl ölçünü 0.82-yə endirir, sonra keyfiyyət pilləsini.
+- Sınaq: `tools/dev/test_geyim.gd`; şəkil: `tools/dev/geyim.gd`.

@@ -17,8 +17,10 @@ var v_animal := 7
 var v_road := 7    # traktor, velosiped
 var v_nature := 7  # quşlar, gecə, yağış, göy gurultusu
 var v_fx := 7      # pul, addım, tullanma, zərbə, düymə
+var worn: Array = [0, 0, 0, 0]          # geyilən: papaq, pencək, şalvar, ayaqqabı (Dress.ITEMS)
+var owned: Array = [[0], [0], [0], [0]]  # alınanlar
 const LEVELS := ["v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
-const KEYS := ["record", "record_m", "coins", "runs", "music", "sound", "quality", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
+const KEYS := ["record", "record_m", "coins", "runs", "music", "sound", "quality", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
 
 func _ready() -> void:
 	var c := ConfigFile.new()
@@ -27,6 +29,15 @@ func _ready() -> void:
 		if not c.has_section_key("miris", "weather"): weather = [0, 4, 1][clampi(c.get_value("miris", "rain_mode", 0), 0, 2)] # köhnə ayar
 		weather = clampi(weather, 0, 6); time_mode = clampi(time_mode, 0, 3)
 		for k in LEVELS: set(k, clampi(int(get(k)), 0, 10))
+		_fix_dress()
+
+func _fix_dress() -> void: # köhnə və ya zədəli yaddaş oyunu poza bilməz
+	if worn.size() != 4: worn = [0, 0, 0, 0]
+	if owned.size() != 4: owned = [[0], [0], [0], [0]]
+	for s in 4:
+		var o: Array = owned[s] if owned[s] is Array else []; o = o.filter(func(i: Variant) -> bool: return i is int and i >= 0 and i < Dress.ITEMS[s].size())
+		if not 0 in o: o.append(0)
+		owned[s] = o; worn[s] = worn[s] if worn[s] is int and worn[s] in o else 0
 
 func store() -> void:
 	var c := ConfigFile.new()

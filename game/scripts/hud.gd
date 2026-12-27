@@ -118,7 +118,8 @@ func show_menu() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); v.anchor_left = 0.5; v.anchor_right = 0.5; v.anchor_top = 1; v.anchor_bottom = 1; v.offset_left = -270; v.offset_right = 270; v.offset_top = -420; v.offset_bottom = -40; v.grow_vertical = Control.GROW_DIRECTION_BEGIN; menu.add_child(v)
 	v.add_child(label("Rekord: %s xal   |   %s ₼" % [_fmt(Save.record), _fmt(Save.coins)], 32, CREAM, 10)); v.add_child(button("OYNA", func() -> void: main.start_game(), Color("3f9a34"), 62, 126))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); v.add_child(h)
-	var hb := button("Hava: " + WNAME[Save.weather], show_weather, Color("2f6f9f"), 34, 80); v.add_child(hb); v.move_child(hb, h.get_index())
+	var h0 := HBoxContainer.new(); h0.add_theme_constant_override("separation", 16); v.add_child(h0); v.move_child(h0, h.get_index())
+	for q in [["Geyim", show_dress, Color("8a4fa0")], ["Hava: " + WNAME[Save.weather], show_weather, Color("2f6f9f")]]: var b := button(q[0], q[1], q[2], 34 if q[0] == "Geyim" else 28, 80); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.size_flags_stretch_ratio = 1.0; b.custom_minimum_size.x = 262; h0.add_child(b)
 	for q in [["Ayarlar", show_settings], ["Necə oynanır", show_help]]: var b := button(q[0], q[1], Color("96602c"), 34, 88); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(b)
 	if not OS.has_feature("web"): v.add_child(button("Çıxış", func() -> void: Save.store(); get_tree().quit(), Color("7a3b2c"), 30, 72))
 
@@ -142,6 +143,7 @@ func close_panel() -> bool:
 	if is_instance_valid(panel) and not panel.is_queued_for_deletion():
 		if panel.has_meta("wx"): _weather_done(); return true
 		if panel.has_meta("snd"): _sound_done(); return true
+		if panel.has_meta("dress"): _dress_done(); return true
 		if main and main.get_tree().paused and panel.has_meta("pause"): main.toggle_pause(); return true
 		panel.queue_free(); panel = null; return true
 	return false
@@ -185,6 +187,13 @@ func _weather_done() -> void:
 	panel.queue_free(); panel = null
 	if main.get_tree().paused: show_pause(true)
 	elif main.state == main.S.MENU: show_menu()
+
+func show_dress() -> void: # ortada canlı Miriş, yanlarda dörd yer, aşağıda seçilmiş yerin geyimləri
+	close_panel(); main.dress_room(true)
+	if is_instance_valid(menu): menu.visible = false
+	panel = DressPanel.new(); panel.hud = self; panel.set_meta("dress", true); panel.set_anchors_preset(Control.PRESET_FULL_RECT); root.add_child(panel)
+func _dress_done() -> void:
+	panel.queue_free(); panel = null; main.dress_room(false); show_menu()
 
 const SOUNDS := [["Musiqi", "v_music", ""], ["Danışıq", "v_voice", "m_salam"], ["Heyvanlar", "v_animal", "qoyun"], ["Traktor, velosiped", "v_road", "siqnal"], ["Təbiət", "v_nature", ""], ["Oyun effektləri", "v_fx", "coin"]]
 func show_sound() -> void: # hər səs qrupu: azalt, çoxalt və ya zolağa toxun
