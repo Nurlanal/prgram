@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_front, depth_draw_never, shadows_disabled, fog_disabled;
+#include "res://shaders/common.gdshaderinc"
 uniform vec3 top : source_color; uniform vec3 hor : source_color; uniform vec3 sun_col : source_color;
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);
 uniform float nightk = 0.0; uniform float cover = 0.35;
@@ -33,4 +34,5 @@ void fragment() {
 		c = mix(c, mix(cc, cc * 0.35, nightk * 0.6), k * 0.92 * max(smoothstep(0.3, 0.8, cover), nightk));
 	}
 	ALBEDO = c;
+	vec4 vf = VFOG; ALBEDO = mix(ALBEDO, vf.rgb, vf.a);
 }

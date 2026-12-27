@@ -8,4 +8,5 @@ void fragment() {
 	vec3 c = vec3(0.86, 0.84, 0.80); vec3 n = FRONT_FACING ? NORMAL : -NORMAL; NORMAL = n;
 	ALBEDO = c * 0.5; ALPHA = mix(0.30, 0.72, smoothstep(w + 0.012, w - 0.012, d)) + 0.22 * pow(1.0 - abs(dot(n, VIEW)), 2.0); ROUGHNESS = 0.8; SPECULAR = 0.1;
 	EMISSION = c * (amb_sky.rgb * 0.75 + amb_gnd.rgb * 0.35);
+	vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;
 }

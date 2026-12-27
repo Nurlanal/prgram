@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+#include "res://shaders/common.gdshaderinc"
 // Real dağ fotoları: arxada qarlı zirvələr, öndə yaşıl dərə. Güzgülü təkrar, tikiş görünmür.
 uniform vec3 hor : source_color; uniform vec3 light : source_color; uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);
 uniform sampler2D far_t : source_color, filter_linear_mipmap, repeat_disable;
@@ -20,4 +21,5 @@ void fragment() {
 	nc = mix(nc, mix(vec3(0.80, 0.85, 0.93) * lt * 1.5 * (0.45 + 0.9 * b.g), hor, 0.25 + haze), snowk * 0.8);
 	float m = b.a;
 	ALBEDO = mix(fc, nc, m); ALPHA = max(a.a, m);
+	vec4 vf = VFOG; ALBEDO = mix(ALBEDO, vf.rgb, vf.a);
 }

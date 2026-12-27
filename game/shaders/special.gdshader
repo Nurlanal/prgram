@@ -31,4 +31,5 @@ void fragment() {
 		float f = pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5); ALBEDO = vec3(0.9); ROUGHNESS = 0.1; EMISSION = vec3(1.0, 0.86, 0.58) * (0.35 + f) * mix(1.1, 3.2, night); }
 	else { ALBEDO = texture(tex, UV).rgb; ALBEDO *= vec3(0.80, 0.66, 0.42); EMISSION = ALBEDO * (0.12 + amb_sky.rgb * 0.8) + sky_refl.rgb * vec3(1.0, 0.8, 0.4) * 0.35 * pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.0); ROUGHNESS = 0.3; SPECULAR = 0.7;
 		if (kind == 5) { CLEARCOAT = 1.0; CLEARCOAT_ROUGHNESS = 0.10; EMISSION += vec3(1.0, 0.86, 0.55) * coat_refl((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz); } }
+	vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;
 }

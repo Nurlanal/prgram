@@ -40,6 +40,7 @@ var turn := 0.0        # geyim ekranında barmaqla döndərmə
 var bride: Bride
 var blur_k := 0.0
 var fx: Fx
+var guard: Guard
 var post: CanvasLayer  # görüntünü itiləşdirən son keçid
 
 func _ready() -> void:
@@ -47,15 +48,16 @@ func _ready() -> void:
 	world = World.new(); add_child(world); player = Player.new(); add_child(player); spawn = Spawner.new(); add_child(spawn); spawn.prewarm()
 	cam = Camera3D.new(); cam.far = 420.0; cam.near = 0.15; cam.fov = 66.0; add_child(cam); cam.current = true
 	add_child(player.dress); bride = Bride.new(); add_child(bride); bride.setup(self)
-	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material)
+	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material); guard = Guard.new(); guard.main = self; add_child(guard)
 	hud = Hud.new(); hud.main = self; add_child(hud)
 	bot = "--bot" in OS.get_cmdline_user_args(); apply_quality(); to_menu()
 
+func pick_quality() -> void: Save.safe = 0; Save.store(); apply_quality(); guard.watch() # əl ilə seçiləndə effektlər yenidən sınanır
 func apply_quality() -> void:
 	q_now = Save.quality if Save.quality >= 0 else (1 if OS.has_feature("mobile") or OS.has_feature("web") else 2)
 	_set_q(q_now)
 func _set_q(q: int) -> void:
-	q_now = q; world.quality(q); fx.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2][q]
+	q_now = q; world.quality(q); fx.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2][q]; guard.apply()
 
 func to_menu() -> void:
 	get_tree().paused = false; state = S.MENU; spawn.reset(); player.reset(); world.reset(); speed = 0.0; player.speed = 0.0; menu_t = 0.0; bride.begin(false)
@@ -68,7 +70,7 @@ func dress_room(on: bool) -> void: # geyim otağı: hava və vaxt müvəqqəti a
 
 func start_game() -> void:
 	Sfx.start_beds(); spawn.reset(); player.reset(); world.reset(); dist = 0.0; score = 0.0; coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false; level = 0; reply_t = 0.0
-	bride.begin(); apply_weather(); state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
+	bride.begin(); guard.watch(); apply_weather(); state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
 
 func resume_run() -> void:
 	state = S.RUN; player.invul = 2.6; player.start_run()

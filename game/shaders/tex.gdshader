@@ -24,4 +24,5 @@ void fragment() {
 	float gl = 1.0 - rg; vec3 wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	EMISSION = c * hemi(wn) * mix(ao, 1.0, sn * 0.6) + coat_refl(wn, wv) * gl * gl * ao * mix(vec3(1.0), c * 6.0, metal) * (1.0 + 2.0 * metal);
 	ROUGHNESS = rg; METALLIC = metal * (1.0 - sn); SPECULAR = (spec + 0.35 * wet) * ao;
+	vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;
 }

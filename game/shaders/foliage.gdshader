@@ -22,4 +22,5 @@ void fragment() {
 	EMISSION = c * hemi(wn) * COLOR.g;
 	ROUGHNESS = 0.55 - 0.2 * wet; SPECULAR = 0.22;
 	BACKLIGHT = c * vec3(0.55, 0.60, 0.25);
+	vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;
 }

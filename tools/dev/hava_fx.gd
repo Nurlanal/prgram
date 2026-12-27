@@ -7,5 +7,5 @@ func _init() -> void:
 		sv.weather = v[0]; sv.time_mode = v[1]; m.apply_weather(); for q in 70: m.player.invul = 1.0; m.spawn.reset(); await process_frame
 		if v[0] == 4: m.spawn.vehicle("traktor", 1, m.player.position.z - 9.0); m.spawn.solid("o_barrel", -1, m.player.position.z - 5.0); await process_frame
 		RenderingServer.render_loop_enabled = true; for q in 4: m.player.invul = 0.0; await process_frame
-		await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("%s_%d.png" % [a[0], i]); i += 1; RenderingServer.render_loop_enabled = false
+		await RenderingServer.frame_post_draw; print("qara? ", m.guard.dark(), " rejim ", sv.safe); root.get_texture().get_image().save_png("%s_%d.png" % [a[0], i]); i += 1; RenderingServer.render_loop_enabled = false
 	quit()

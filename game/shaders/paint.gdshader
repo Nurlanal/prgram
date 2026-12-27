@@ -17,4 +17,5 @@ void fragment() {
 		float k = coat * smoothstep(0.03, 0.20, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))); CLEARCOAT = k; CLEARCOAT_ROUGHNESS = 0.12;
 		EMISSION += k * coat_refl(wn, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	}
+	vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;
 }

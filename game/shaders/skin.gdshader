@@ -52,4 +52,5 @@ void fragment() {
 	float fr = pow(1.0 - clamp(dot(nn, VIEW), 0.0, 1.0), 3.0);
 	EMISSION = ALBEDO * hemi((INV_VIEW_MATRIX * vec4(nn, 0.0)).xyz) + (c * rim + sky_refl.rgb * gloss * 0.22 + sky_refl.rgb * 0.10 * rim * 4.0 * c.g) * fr * (1.0 - 0.6 * night);
 	CLEARCOAT = gloss; CLEARCOAT_ROUGHNESS = 0.15; EMISSION += gloss * 0.8 * coat_refl((INV_VIEW_MATRIX * vec4(nn, 0.0)).xyz, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz); // laklı ayaqqabı, məxmər parıltısı
+	vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;
 }

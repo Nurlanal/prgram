@@ -65,7 +65,8 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 ## PBR, planar əks, həcmli duman, bloom, rəng korreksiyası, yağış
 - `tools/pbr.py` hər səth üçün `<ad>_p.png` yaradır (R kələ-kötürlük, G AO, B hündürlük). `tex` və `road` şeyderləri istifadə edir; yaşda su əvvəl çuxurlara yığılır, yolda yüngül relyef sürüşməsi var. Heyvan və insanlarda (`skin`) ayrıca PBR xəritəsi yoxdur.
 - `scripts/fx.gd` (`Fx`) hamısını idarə edir. Planar əks: `SubViewport` + yol səthinə görə güzgülənmiş kamera, yalnız yol yaş olanda (`mirrored()`); 2-ci qat (yol, yağış, duman) güzgüdə çəkilmir. `bent()` güzgü kamerasında (y < 0) yolun şaquli əyilməsini tərsinə çevirir ki, əks yerinə düşsün.
-- Həcmli duman: Compatibility rejimində Godot-un hazır volumetric fog-u yoxdur, ona görə `fog.gdshader` dərinlik teksturası üzrə şüa boyu addımlayır (orta 5, yüksək 9 addım). Kölgə almır.
+- Həcmli duman: `common.gdshaderinc` içində `vfog()`; hər səth öz dumanını hesablayır (orta 3, yüksək 5 addım), dərinlik teksturası istifadə olunmur. Kölgə almır.
+- Qara səhnə qoruyucusu: `scripts/guard.gd`. Bir telefonda “düymələr var, 3D qaradır” halı bildirilib, dəqiq səbəb burada təkrarlanmayıb. Qaçış başlayanda və hava dəyişəndə ekran oxunur, qaradırsa effektlər 4 pillədə söndürülür və `Save.safe`-də qalır; qrafika ayarını dəyişmək onu sıfırlayır. Ayarlarda ekran kartının adı və rejim yazılır.
 - Bloom: `Environment.glow`, gecə güclənir; pəncərə, fənər və traktor farası (`special`, kind 6) işıq saçır.
 - Rəng korreksiyası: `Fx.DAY/DUSK/NIGHT/RAINY/MIST/FROST` → `post.gdshader`.
 - Yağış: gölməçə halqaları (`road.ripple`), sıçrantı (`splash.gdshader`), ekran kənarında seyrək damcılar (`post`, `drops`).

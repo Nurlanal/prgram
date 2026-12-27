@@ -38,4 +38,5 @@ void fragment() {
 	float wetk = max(pud, wet * 0.22 * (1.0 - pb.r * 0.6)) * (1.0 - sn);
 	EMISSION = c * hemi(wn) * ao * (1.0 - 0.5 * pud) + r * wetk * clamp(fr * 1.2 + 0.46 * pud + 0.05 * length(rp) * pud, 0.0, 0.95) * 1.15;
 	ROUGHNESS = mix(mix(pb.r, 0.50, wet * 0.6), 0.40, pud); SPECULAR = (0.25 + 0.35 * wet) * (1.0 - pud) * (1.0 - 0.6 * min(rain, 1.0));
+	vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;
 }
