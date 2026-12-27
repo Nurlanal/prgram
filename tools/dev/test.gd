@@ -62,7 +62,11 @@ func _init() -> void:
 		var sx := root.get_node("Sfx"); var snd: bool = sv.sound; sv.sound = true; for x in sx.pool: x.stop(); x.stream = null
 		e.said = false; print("testdə sürət: ", m.speed); m.speed = 9.0; m.player.position.z = ez + 40.0; m._salam(); chk("uzaqdan salam yoxdur", not e.said)
 		m.player.position.z = ez + 9.0; m._salam(); var hits: int = sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["m_salam"]).size(); m._salam()
-		chk("Miriş salam verir (bir dəfə)", e.said and sx.streams["m_salam"] != null and hits == 1 and sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["m_salam"]).size() == 1); sv.sound = snd; m.set_process(true); m.to_menu()
+		chk("Miriş salam verir (bir dəfə)", e.said and sx.streams["m_salam"] != null and hits == 1 and sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["m_salam"]).size() == 1)
+		var ax := func() -> int: return sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["a_xeyir"]).size()
+		m.state = m.S.RUN; m._reply(0.5); chk("cavab salamdan əvvəl gəlmir", ax.call() == 0)
+		m._reply(0.6); m._reply(2.0); chk("ağsaqqallar cavab verir (bir dəfə)", sx.streams["a_xeyir"] != null and ax.call() == 1)
+		sv.sound = snd; m.set_process(true); m.to_menu()
 	var sf := root.get_node("Sfx"); root.get_node("Save").sound = true # real heyvan səsləri: hər variant səslənir, dalbadal təkrar yoxdur
 	for k in ["inek", "keci", "xoruz"]:
 		var heard := {}; var rep := false; var prev: AudioStream = null

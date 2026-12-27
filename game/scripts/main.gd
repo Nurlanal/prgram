@@ -25,6 +25,7 @@ var touching := false
 var shake := 0.0
 var combo := 0
 var best_said := false
+var reply_t := 0.0 # ağsaqqalların cavabına qalan vaxt
 var q_now := 1
 var fps_t := 0.0
 var fps_low := 0.0
@@ -52,7 +53,7 @@ func to_menu() -> void:
 	player.anim("Idle", 0.0); world.tod = 0.05 if Save.time_mode != 2 else 0.66; world.wet_to = 1.0 if Save.rain_mode == 1 else 0.0; hud.show_menu(); Sfx.duck = 1.0
 
 func start_game() -> void:
-	Sfx.start_beds(); spawn.reset(); player.reset(); world.reset(); dist = 0.0; score = 0.0; coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false
+	Sfx.start_beds(); spawn.reset(); player.reset(); world.reset(); dist = 0.0; score = 0.0; coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false; reply_t = 0.0
 	rain_at = randf_range(380.0, 620.0); rain_end = 0.0; state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
 
 func resume_run() -> void:
@@ -65,8 +66,14 @@ func do_continue() -> void:
 func _salam() -> void: # ağsaqqalların yanına çatanda Miriş salam verir, onlar da əl eləyir
 	for e in world.elders:
 		var d := player.position.z - e.global_position.z
-		if e.visible and not e.said and d > 1.0 and d < speed * 1.7 + 4.0:
-			e.said = true; e.salute(0.1); Sfx.play("m_salam", 3.0); player.face(2, 1.4); hud.pop("Salam! Sağ ol!", Color("ffe9b0"))
+		if e.visible and not e.said and d > 1.0 and d < speed * 2.1 + 3.0:
+			e.said = true; reply_t = 1.05; e.salute(0.1); Sfx.play("m_salam", 3.0); player.face(2, 1.4); hud.pop("Salam! Sağ ol!", Color("ffe9b0"))
+
+func _reply(dt: float) -> void: # salamdan sonra ağsaqqallar cavab verir
+	if reply_t <= 0.0: return
+	if state in [S.MENU, S.OVER]: reply_t = 0.0; return
+	reply_t -= dt
+	if reply_t <= 0.0: Sfx.play("a_xeyir", 3.0); hud.pop("Xeyir ola, ay Miriş?", Color("bfe8ff"))
 
 func _clear_near() -> void:
 	for o in spawn.live.duplicate():
@@ -125,6 +132,7 @@ func _process(dt: float) -> void:
 				if t > 3.15: resume_run()
 		S.OVER: spawn.tick(dt, player, false)
 	if state == S.RUN: _salam()
+	_reply(dt)
 	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _weather(dt); world.light(dt, cam.position, state == S.MENU); _perf(dt)
 
 func _run(dt: float) -> void:

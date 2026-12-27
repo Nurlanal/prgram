@@ -8,4 +8,4 @@ func _process(_d: float) -> bool:
 	if not ready_: return false
 	f += 1
 	for e in m.world.elders: if e.visible and e.said and e.get_meta("p", 0) == 0: e.set_meta("p", 1); at = f if at == 0 else at; print("salam kadr ", f, " məsafə ", m.player.position.z - e.global_position.z)
-	return (at > 0 and f > at + 90) or f > 900
+	return (at > 0 and f > at + 110) or f > 900

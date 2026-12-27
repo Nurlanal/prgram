@@ -10,7 +10,7 @@ var rain: AudioStreamPlayer
 var night := 0.0
 var wet := 0.0
 var duck := 1.0
-const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "m_salam", "qoyun", "quzu", "inek", "dana", "at", "essek", "keci", "toyuq", "toyuq2", "xoruz", "it", "inek_b", "keci_b", "keci_c", "xoruz_b",
+const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "m_salam", "a_xeyir", "qoyun", "quzu", "inek", "dana", "at", "essek", "keci", "toyuq", "toyuq2", "xoruz", "it", "inek_b", "keci_b", "keci_c", "xoruz_b",
 	"coin", "power", "jump", "slide", "step0", "step1", "crash", "bonk", "click", "over", "record", "stars"]
 
 const VAR := {"inek": ["inek", "inek_b"], "keci": ["keci", "keci_b", "keci_c"], "xoruz": ["xoruz", "xoruz_b"]} # real səslərin variantları
