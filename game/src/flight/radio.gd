@@ -41,7 +41,7 @@ func request() -> void:
 	if c[1] != "TWR": last = _p("%s: icazə üçün qülləyə (TWR) keç", "%s: contact tower (TWR) for clearance", "%s: за разрешением — вышка (TWR)") % ic; return
 	if fm.on_ground:
 		if dist_nm(ic) > 4: last = _p("%s qülləsi: siz bu limanda deyilsiniz", "%s tower: you are not at this airport", "%s вышка: вы не на этом аэродроме") % ic; return
-		var o: Dictionary = r
+		var o: Dictionary = Airport.ends(Game.airports[ic])[int(sim.plan.rwy)] if sim.plan.from == ic else r      # oyunçunun seçdiyi zolaq
 		var near := 40.0         # paralel zolaqlar: oxa ən yaxın olan
 		for e in Airport.ends(Game.airports[ic]):
 			var c2 := deg_to_rad(e.crs); var off := absf((fm.px-e.x)*cos(c2)+(fm.pz-e.z)*sin(c2))
