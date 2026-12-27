@@ -10,6 +10,7 @@ const Q := {
 var d := {quality="medium", gfx={}, adaptive=true, renderer="mobile", lang="az", vol=0.8, vol_eng=0.8, vol_env=0.8, vol_alert=0.9, tilt=false, sens=1.0, assist=true, turb=true, fail=true, units="ft", hud=true, log=[], last={}}
 var g := {}
 func _ready() -> void:
+	if OS.has_feature("web"): d.quality = "low"
 	if FileAccess.file_exists("user://settings.json"):
 		var j: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://settings.json"))
 		if j is Dictionary: d.merge(j, true)

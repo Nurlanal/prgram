@@ -14,7 +14,7 @@ Terrain Tiles (Mapzen/Tilezen, AWS Open Data): SRTM — NASA/USGS; GMTED2010 —
 OurAirports (ictimai mülkiyyət): zolaqlar və radio tezlikləri.
 
 [b]Şriftlər[/b]
-Exo 2, B612 Mono — SIL Open Font License 1.1.
+Exo 2, B612 Mono — SIL Open Font License 1.1. İşarələr: DejaVu Sans (Bitstream Vera lisenziyası).
 
 [b]Mühərrik[/b]
 Godot Engine 4.5 — MIT. godotengine.org/license

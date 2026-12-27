@@ -3,7 +3,7 @@ class_name UI
 const BG := Color(.016, .055, .10); const PANEL := Color(.022, .075, .13, .86); const LINE := Color(.35, .62, .72, .28); const TEAL := Color(.05, .72, .78); const GOLD := Color(.90, .70, .36); const TXT := Color(.93, .96, .98); const DIM := Color(.62, .73, .80); const RED := Color(.92, .28, .27); const GREEN := Color(.32, .86, .52)
 static var _f := {}
 static func font(w := 500) -> Font:
-	if not _f.has(w): var v := FontVariation.new(); v.base_font = load("res://assets/fonts/Exo2.ttf"); v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): w}; _f[w] = v
+	if not _f.has(w): var v := FontVariation.new(); v.base_font = load("res://assets/fonts/Exo2.ttf"); v.fallbacks = [load("res://assets/fonts/Symbols.ttf")]; v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): w}; _f[w] = v
 	return _f[w]
 static func box(c: Color, r := 10, bc := Color.TRANSPARENT, bw := 0, pad := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(r); s.border_color = bc; s.set_border_width_all(bw); s.set_content_margin_all(pad); return s

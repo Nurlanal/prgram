@@ -17,7 +17,13 @@ float dens(vec3 p, float lod){
 	return d*prof*1.25;
 }
 void fragment(){
-	float z = textureLod(depth_tex, SCREEN_UV, 0.0).r; vec4 v = INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.0-1.0, z, 1.0); v.xyz /= v.w;
+	float z = textureLod(depth_tex, SCREEN_UV, 0.0).r; 
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec4 v = INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.0-1.0, z*2.0-1.0, 1.0);
+#else
+	vec4 v = INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.0-1.0, z, 1.0);
+#endif
+	v.xyz /= v.w;
 	float sd = z <= 0.0000001 ? 1e7 : length(v.xyz); vec4 f = INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.0-1.0, 1.0, 1.0); vec3 rd = normalize((INV_VIEW_MATRIX*vec4(f.xyz/f.w,0.0)).xyz); vec3 ro = CAMERA_POSITION_WORLD;
 	vec3 col = vec3(0.0); float T = 1.0;
 	if (sd > 6.0) {

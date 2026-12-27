@@ -8,3 +8,5 @@
 - Səsli xəbərdarlıqlar AI sintezidir (Higgsfield), səs effektləri proqramla yaradılıb.
 - Hava trafiki, dispetçer dialoqu və sərnişin personajları yoxdur; perrondakı təyyarə və texnika hərəkətsizdir.
 - Region paketləri üçün oxuyucu var (`user://regions/`), yükləmə interfeysi yoxdur; bütün xəritə APK-nın içindədir.
+
+- Brauzer demosu (`tools/build_web.sh`) yalnız Bakı–Qəbələ sahəsidir, WebGL2 və "Aşağı" keyfiyyətlə işləyir; real telefon brauzerində FPS ölçülməyib.

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Səma uçuş demosu</title>
+<meta name="claude:search" content="Playable browser demo of a 3D flight simulator set in Azerbaijan. The player sits in an airliner cockpit, takes off from Baku and flies to Gabala over real terrain, with touch, mouse or keyboard controls. Dark night-blue launch screen over an in-game picture of an airliner above mountains.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;650;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#061522;color:#eef5f8;font:16px/1.5 "Exo 2",system-ui,sans-serif;touch-action:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none}
+#start{position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:#061522 url(cover.jpg) 60% 30%/cover no-repeat;display:flex;align-items:flex-end}
+#start section{width:100%;padding:72px max(20px,6vw) 28px;background:linear-gradient(transparent,#061522e8 45%)}
+h1{margin:0;font-weight:800;font-size:clamp(36px,7vw,52px);line-height:1.05}
+p{margin:8px 0 16px;max-width:62ch}
+button{font:650 18px "Exo 2",system-ui,sans-serif;min-height:52px;padding:0 28px;border:0;border-radius:10px;background:#12b9c6;color:#032028;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.6;cursor:default}
+#bar{height:8px;max-width:420px;border-radius:4px;background:#ffffff2b;margin:14px 0 6px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#12b9c6}
+#msg{min-height:24px;font-variant-numeric:tabular-nums;margin:0}
+small{display:block;font-size:14px;color:#c3d3dc;max-width:78ch;margin-top:10px}
+#turn{position:fixed;inset:auto 0 0;padding:14px 20px;background:#061522ee;text-align:center;display:none}
+@media(orientation:portrait) and (max-width:700px){body.on #turn{display:block}}
+#fs{position:fixed;left:50%;top:8px;transform:translateX(-50%);min-height:40px;padding:0 14px;font-size:14px;background:#0c2233cc;color:#eef5f8;display:none}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="start"><section>
+<h1>Səma: uçuş demosu</h1>
+<p>Bakıdan qalxın, real relyefin üzərindən uçun və Qəbələyə enin. Kokpit, fizika, avtopilot və hava şəraiti tam oyundakı kimidir.</p>
+<button id="go">Demonu yüklə və oyna</button>
+<div id="bar" hidden><i></i></div>
+<p id="msg" role="status">Bir dəfəlik yükləmə: təxminən 57 MB. Wi-Fi məsləhətdir.</p>
+<small>Telefonda ekranı üfüqi tutun. Kompüterdə: oxlar – çubuq, PageUp/PageDown – qaz, G – şassi, F/R – flap, P – park əyləci, C – kamera, Z – avtopilot. Brauzer demosu yalnız Bakı–Qəbələ sahəsini əhatə edir və sadə qrafika ilə işləyir. "Səma" və "Xəzər Səma" uydurma adlardır, AZAL ilə bağlı deyil. Xəritə: © OpenStreetMap contributors, Overture Maps; Copernicus Sentinel-2; ESA WorldCover; SRTM. Mühərrik: Godot (MIT).</small>
+</section></div>
+<button id="fs">Tam ekran</button>
+<div id="turn">Telefonu üfüqi çevirin</div>
+<script src="sema.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// Böyük fayllar hissələrlə saxlanılır; mühərrik "sema.wasm" və "sema.pck" istəyəndə hissələr birləşdirilir.
+const PARTS = {
+  'sema.wasm': {urls: ['engine.bin'], size: 0, gz: true, type: 'application/wasm'},
+  'sema.pck': {urls: ['world-1.bin', 'world-2.bin'], size: 0, type: 'application/octet-stream'}
+};
+const TOTAL = /*TOTAL*/0;
+let got = 0;
+// Godot 4.5.1 qüsuru: dərinlik+stensil teksturası WebGL-də etibarsız tiplə (UNSIGNED_INT) istənilir; düzgünü UNSIGNED_INT_24_8-dir.
+// Bu olmadan buludlar və şüşədəki yağış damcıları işləmir.
+{
+  const gl = window.WebGL2RenderingContext?.prototype, orig = gl?.texImage2D;
+  if (orig) gl.texImage2D = function (...a) { if (a.length >= 9 && a[6] === 0x84F9 && a[7] === 0x1405) a[7] = 0x84FA; return orig.apply(this, a); };
+}
+const real = window.fetch.bind(window);
+const say = t => { $('msg').textContent = t; };
+const tick = n => {
+  got += n;
+  $('bar').firstElementChild.style.width = Math.min(100, got / TOTAL * 100) + '%';
+  say(got < TOTAL ? `Yüklənir: ${(got / 1e6).toFixed(0)} / ${(TOTAL / 1e6).toFixed(0)} MB` : 'Mühərrik işə düşür…');
+};
+async function part(url) {
+  for (let i = 0; ; i++) {
+    let mine = 0;
+    try {
+      const r = await real(url);
+      if (!r.ok) throw new Error(url + ': ' + r.status);
+      const out = [], rd = r.body.getReader();
+      for (;;) { const {done, value} = await rd.read(); if (done) break; out.push(value); mine += value.length; tick(value.length); }
+      return new Blob(out);
+    } catch (e) { tick(-mine); if (i >= 2) throw e; await new Promise(f => setTimeout(f, 1200)); }
+  }
+}
+window.fetch = async (u, o) => {
+  const name = String(u.url || u).split('/').pop().split('?')[0], p = PARTS[name];
+  if (!p) return real(u, o);
+  let blob = new Blob(await Promise.all(p.urls.map(part)));
+  let body = blob.stream();
+  if (p.gz) body = body.pipeThrough(new DecompressionStream('gzip'));
+  return new Response(body, {headers: {'Content-Type': p.type}});
+};
+const fail = e => { console.error(e); $('start').style.display = 'flex'; $('go').disabled = false; $('go').textContent = 'Yenidən cəhd et'; $('go').onclick = () => location.reload(); say('Demo açılmadı: ' + (e && e.message || e)); };
+$('go').onclick = async () => {
+  $('go').disabled = true; $('bar').hidden = false; tick(0);
+  try {
+    const missing = Engine.getMissingFeatures({threads: false});
+    if (missing.length) throw new Error('brauzer dəstəkləmir: ' + missing.join(', '));
+    const engine = new Engine({executable: 'sema', args: [], canvas: $('canvas'), canvasResizePolicy: 2, focusCanvas: true, experimentalVK: false, gdextensionLibs: [], fileSizes: {}, onExit: () => {}});
+    await engine.startGame();
+    $('start').style.display = 'none'; document.body.classList.add('on'); $('canvas').focus();
+    if (document.fullscreenEnabled) $('fs').style.display = 'block';
+  } catch (e) { fail(e); }
+};
+$('fs').onclick = async () => {
+  try { await document.documentElement.requestFullscreen(); $('fs').style.display = 'none'; await screen.orientation?.lock?.('landscape'); } catch (e) {}
+  $('canvas').focus();
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('fs').style.display = 'block'; });
+}
+</script>
+</body>
+</html>
