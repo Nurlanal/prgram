@@ -30,11 +30,15 @@ godot --headless --fixed-fps 60 -s ../tools/dev/soak.gd -- --bot 1 300       # b
 Python 3 və `pip install bpy numpy pillow scipy fonttools`, səslər üçün `ffmpeg`:
 ```
 cd tools
+./fetch.sh                         # açıq mənbə bədən, foto-tekstura və yarpaq faylları (npm)
 python miris.py ../game            # Miriş + 10 animasiya
 python animals.py ../game          # 10 heyvan
-python env.py ../game items        # maneələr, bonuslar;  props | 0..7 – kənd seqmentləri
-python textures.py ../game/textures
+python textures.py ../game/textures # hesablanan teksturalar (səs-küy, dəmir hissələr, saman)
+python photo.py ../game stone road_stone road_dirt grass roof planks planks_grey bark plaster tin leaf leaf_dark needle flower tuft carpet sky_day sky_dusk && python photo.py ../game forest rock  # foto-materiallar, textures.py-dən SONRA
+python env.py ../game items        # maneələr, bonuslar;  0..7 – kənd seqmentləri;  sonda: houses
 python audio.py ../game/audio miris|animals|fx|beds|music
+./voices.sh                        # real heyvan səsləri (tools/ref/voices), audio.py-dən SONRA
 ```
+Mənbələr və lisenziyalar: `docs/MENBELER.md`.
 
 > **Qeyd:** repo açıq olduğu üçün Mirişin üzü olan fayllar (`.gitignore`-un sonundakı siyahı) buraya daxil edilməyib. Onlarsız oyun açılmır. Yaratmaq üçün personaj vərəqini `tools/ref/miris_sheet.png` kimi qoyub `tools/miris.py` işlədin; ikon üçün `tools/dev/icon.gd` və `icon.py`.

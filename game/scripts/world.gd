@@ -2,6 +2,8 @@ class_name World extends Node3D
 ## Sonsuz kənd yolu: seqment hovuzu, gecə-gündüz, yağış, dağlar və yolun əyilməsi.
 const SEG := 40.0
 const TYPES := 8
+const SUN := 1.38
+const AMB := 1.75
 var segs: Array = []           # [{z, l, r, road, type}]
 var free := {}
 var roads: Array[MeshInstance3D] = []
@@ -26,27 +28,29 @@ var night := 0.0
 var flash := 0.0
 var occl: Array = []
 ## Evlərin yeri (tərəf, x, z, en, hündürlük) – occlusion culling üçün
-const HOUSES := {0: [[-1, 9.6, -11.0], [-1, 9.8, 9.5], [1, 9.8, -10.0], [1, 10.0, 10.0]], 1: [[-1, 9.8, -10.0], [-1, 10.0, 10.0], [1, 9.6, -11.0], [1, 9.8, 9.5]], 2: [[-1, 7.6, -5.5], [1, 10.0, -4.5], [1, 10.2, 11.5]], 3: [[-1, 11.0, -4.0]], 4: [[1, 11.0, -4.0]], 5: [], 6: [[-1, 10.0, -4.5], [-1, 10.2, 11.5], [1, 7.6, -5.5]], 7: []}
+var houses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://models/houses.json"))
 ## vaxt: [t, səma yuxarı, üfüq, işıq rəngi, enerji, ətraf rəng, ətraf enerji, gecə, günəş yüksəkliyi, azimut]
 const KEYS := [
 	[0.00, "2f6fc4", "b9d8ee", "fff0d6", 1.0, "bccbe2", 0.56, 0.0, 48.0, 35.0],
 	[0.30, "3672c0", "c4dcec", "ffeccb", 1.0, "bccbe2", 0.56, 0.0, 42.0, 20.0],
-	[0.44, "5a68bc", "ffb070", "ff9c50", 0.90, "a89ab4", 0.50, 0.25, 11.0, -12.0],
-	[0.54, "10183c", "3a4470", "94acf0", 0.30, "50629c", 0.62, 1.0, 38.0, -30.0],
-	[0.80, "0c1434", "2e3c66", "94acf0", 0.30, "50629c", 0.62, 1.0, 46.0, -10.0],
-	[0.90, "5574b4", "ffc79a", "ffc08a", 0.80, "a4a6c6", 0.48, 0.2, 14.0, 60.0],
+	[0.44, "5a68bc", "f0b48c", "ffb27a", 0.95, "a8a4bc", 0.56, 0.25, 11.0, -12.0],
+	[0.54, "10183c", "3a4470", "9fb4ec", 0.42, "5a6a96", 0.62, 1.0, 38.0, -30.0],
+	[0.80, "0c1434", "2e3c66", "9fb4ec", 0.42, "5a6a96", 0.62, 1.0, 46.0, -10.0],
+	[0.90, "5574b4", "f6c8a4", "ffcaa0", 0.90, "a4a8c6", 0.54, 0.2, 14.0, 60.0],
 	[1.00, "2f6fc4", "b9d8ee", "fff0d6", 1.0, "bccbe2", 0.56, 0.0, 48.0, 35.0]]
 
 func _ready() -> void:
 	var we := WorldEnvironment.new(); env = Environment.new(); we.environment = env; add_child(we)
 	env.background_mode = Environment.BG_COLOR; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = 0.76; env.tonemap_white = 6.0
+	env.adjustment_enabled = true; env.adjustment_contrast = 1.0; env.adjustment_saturation = 1.10
+	env.glow_enabled = true; env.glow_intensity = 0.45; env.glow_strength = 0.9; env.glow_bloom = 0.04; env.glow_hdr_threshold = 1.0; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_depth_begin = 35.0; env.fog_depth_end = 190.0; env.fog_depth_curve = 1.1; env.fog_density = 0.9
 	sun = DirectionalLight3D.new(); sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.directional_shadow_max_distance = 42.0; sun.shadow_opacity = 0.82; sun.shadow_blur = 1.2; sun.directional_shadow_fade_start = 0.75; add_child(sun)
 	backdrop = Node3D.new(); add_child(backdrop)
 	var dome := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 380.0; sp.height = 760.0; sp.radial_segments = 32; sp.rings = 16; dome.mesh = sp
-	sky_m = Mats.sh("sky"); sky_m.set_shader_parameter("noise", Mats.t("noise")); sky_m.render_priority = -100; dome.material_override = sky_m; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dome.ignore_occlusion_culling = true; backdrop.add_child(dome)
-	mount = MeshInstance3D.new(); mount.mesh = _mountains(); mnt_m = Mats.sh("mount"); mnt_m.set_shader_parameter("noise", Mats.t("noise")); mount.material_override = mnt_m; mount.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mount.ignore_occlusion_culling = true; backdrop.add_child(mount)
+	sky_m = Mats.sh("sky"); sky_m.set_shader_parameter("noise", Mats.t("noise")); sky_m.set_shader_parameter("day_t", Mats.t("sky_day")); sky_m.set_shader_parameter("dusk_t", Mats.t("sky_dusk")); sky_m.render_priority = -100; dome.material_override = sky_m; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dome.ignore_occlusion_culling = true; backdrop.add_child(dome)
+	mount = MeshInstance3D.new(); mount.mesh = _mountains(); mnt_m = Mats.sh("mount"); mnt_m.set_shader_parameter("noise", Mats.t("noise")); mnt_m.set_shader_parameter("rock", Mats.t("rock")); mnt_m.set_shader_parameter("wood", Mats.t("forest")); mount.material_override = mnt_m; mount.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mount.ignore_occlusion_culling = true; backdrop.add_child(mount)
 	rain_node = Node3D.new(); add_child(rain_node); rain_m = Mats.sh("rain")
 	for i in 3:
 		var c := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 2.6 + i * 3.5; cy.bottom_radius = cy.top_radius; cy.height = 13.0; cy.cap_top = false; cy.cap_bottom = false; cy.radial_segments = 20; cy.rings = 0; c.mesh = cy
@@ -72,14 +76,15 @@ func _mountains() -> ArrayMesh:
 	st.generate_normals(); return st.commit()
 
 func quality(q: int) -> void:
-	sun.shadow_enabled = q > 0; ahead = [3, 4, 4][q]; sun.directional_shadow_max_distance = [20.0, 32.0, 44.0][q]
+	env.glow_enabled = q > 0
+	sun.shadow_enabled = q > 0; ahead = [3, 4, 4][q]; sun.directional_shadow_max_distance = [20.0, 28.0, 44.0][q]
 	RenderingServer.directional_shadow_atlas_set_size([1024, 1024, 2048][q], true)
 
 func _seg(type: int) -> Dictionary:
 	if free.has(type) and not free[type].is_empty(): return free[type].pop_back()
 	var s := {type = type, node = Node3D.new(), oc = []}; add_child(s.node)
 	for k in ["l", "r"]: s.node.add_child(Mats.make("s%d_%s" % [type, k]))
-	for h in HOUSES[type]:
+	for h in houses[str(type)]:
 		var o := OccluderInstance3D.new(); var b := BoxOccluder3D.new(); b.size = Vector3(4.2, 2.6, 6.0); o.occluder = b; s.node.add_child(o); s.oc.append([o, Vector3(h[0] * h[1], 1.4, h[2])])
 	return s
 
@@ -127,9 +132,12 @@ func light(dt: float, cam: Vector3, front := false) -> void:
 	var dim := lerpf(1.0, 0.42, night); hor = hor.lerp(g * dim, wet * 0.72); top = top.lerp(Color("5a6672") * dim, wet * 0.8); se *= 1.0 - lerpf(0.62, 0.15, night) * wet; ae *= 1.0 + lerpf(0.10, 0.75, night) * wet
 	var el := deg_to_rad(lerpf(a[8], b[8], k)); var az := deg_to_rad(lerpf(a[9], b[9], k))
 	var dir := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
-	var ld := Vector3(-0.55, maxf(0.42, dir.y), 0.42).normalized() if night < 0.6 else Vector3(0.4, 0.8, 0.3).normalized()
+	var ld := Vector3(-0.34, maxf(0.42, dir.y), 0.62).normalized() if night < 0.6 else Vector3(0.4, 0.8, 0.3).normalized()
 	if front: ld = Vector3(-0.38, 0.5, -0.9).normalized()
-	sun.look_at_from_position(ld * 10.0, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se
+	sun.look_at_from_position(ld * 10.0, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se * SUN
+	var al := ac.srgb_to_linear() * ae * AMB * (1.0 + 1.4 * night); var gl := sc.srgb_to_linear() * se * 0.20 * Color(1.0, 0.86, 0.66) + al * 0.42 # yerdən qayıdan işıq
+	RenderingServer.global_shader_parameter_set("amb_sky", al.linear_to_srgb()); RenderingServer.global_shader_parameter_set("amb_gnd", gl.linear_to_srgb())
+	var lo := smoothstep(0.30, 0.42, tod) * (1.0 - smoothstep(0.52, 0.56, tod)) + smoothstep(0.82, 0.90, tod) * (1.0 - smoothstep(0.94, 1.0, tod)); sky_m.set_shader_parameter("duskk", lo)
 	env.ambient_light_color = ac; env.ambient_light_energy = ae; env.fog_light_color = hor; env.background_color = hor; env.fog_depth_end = lerpf(190.0, 120.0, wet); env.fog_depth_begin = lerpf(35.0, 12.0, wet)
 	for m in [sky_m, mnt_m]: m.set_shader_parameter("hor", hor); m.set_shader_parameter("sun_dir", dir if m == sky_m else ld)
 	sky_m.set_shader_parameter("top", top); sky_m.set_shader_parameter("sun_col", sc * (1.0 - wet)); sky_m.set_shader_parameter("nightk", night * (1.0 - wet * 0.8)); sky_m.set_shader_parameter("cover", lerpf(0.24, 1.0, wet))

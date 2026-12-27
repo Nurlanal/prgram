@@ -1,204 +1,222 @@
-"""Miris: referans sekilden uz proyeksiyasi ile tam 3D, riqli personaj."""
-import sys, json
+"""Miris: CC0 MakeHuman bedeni + kostyum meshi, referans sekilden foto-uz, 17 sumuklu rig, 10 animasiya."""
+import os, sys, json
 from lib import *
-OUT = sys.argv[1]
-REF = np.asarray(Image.open('ref/miris_sheet.png').convert('RGB'), float) / 255
-HS, HO = 1.13, np.array([0, 1.497, .022])          # bas olcusu / cenenin yeri
-SKIN, HAIR = np.array([.74, .50, .37]), np.array([.13, .12, .115])
+import mh
+from scipy.interpolate import RBFInterpolator
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.ndimage import distance_transform_edt
+OUT = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__))
+REF = np.asarray(Image.open(HERE + '/ref/miris_sheet.png').convert('RGB'), float) / 255
+ATL = 2048
 
-# ---------- uz teksturasi: (x,y) metr -> sekil pikseli ----------
-LM = {  # goz(-x), goz(+x), agiz merkezi
- 'neutral': [(231, 194), (295, 195), (266, 263)],
- 'angry':   [(719 + 147 / 2.036, 540 + 210 / 2.036), (719 + 240 / 2.036, 540 + 214 / 2.036), (719 + 188 / 2.036, 540 + 321 / 2.036)],
- 'laugh':   [(899 + 188 / 2.036, 540 + 191 / 2.036), (899 + 277 / 2.036, 540 + 188 / 2.036), (899 + 229 / 2.036, 540 + 290 / 2.036)],
- 'shock':   [(1078 + 178 / 2.036, 540 + 188 / 2.036), (1078 + 263 / 2.036, 540 + 188 / 2.036), (1078 + 231 / 2.036, 540 + 303 / 2.036)]}
-SRC = np.array([[-.035, .124, 1], [.035, .124, 1], [0, .050, 1]])
-AFF = {k: np.linalg.solve(SRC, np.array(v, float)) for k, v in LM.items()}
+# ---------- beden: orta-yasli kisi, sekildeki nisbetler ----------
+def macro(age, mus, wei):
+    m = {}
+    for a, wa in (('young', 1 - age), ('old', age)):
+        m[f'macrodetails/caucasian-male-{a}'] = wa
+        for k, wm in (('averagemuscle', 1 - abs(mus)), ('maxmuscle' if mus > 0 else 'minmuscle', abs(mus))):
+            for w, ww in (('averageweight', 1 - abs(wei)), ('maxweight' if wei > 0 else 'minweight', abs(wei))): m[f'macrodetails/universal-male-{a}-{k}-{w}'] = wa * wm * ww
+    return m
+Hm = mh.Human({**macro(.55, .1, .32), 'head/head-square': .35, 'nose/nose-hump-incr': .5, 'nose/nose-volume-incr': .5, 'chin/chin-width-incr': .4, 'head/head-fat-incr': .35})
+MAP = {'pelvis': 'hips', 'root': 'hips', 'spine05': 'hips', 'spine04': 'spine', 'spine03': 'spine', 'spine02': 'chest', 'spine01': 'chest', 'breast': 'chest', 'clavicle': 'chest', 'shoulder01': 'chest', 'neck': 'neck',
+       'upperarm': 'arm', 'lowerarm': 'fore', 'wrist': 'hand', 'metacarpal': 'hand', 'finger': 'hand', 'upperleg': 'leg', 'lowerleg': 'shin', 'foot': 'foot', 'toe': 'foot'}
+BN = ['hips', 'spine', 'chest', 'neck', 'head'] + [b + S for S in 'LR' for b in ('arm', 'fore', 'hand', 'leg', 'shin', 'foot')]
+PAR = {'hips': None, 'spine': 'hips', 'chest': 'spine', 'neck': 'chest', 'head': 'neck'}
+for S in 'LR': PAR.update({'arm' + S: 'chest', 'fore' + S: 'arm' + S, 'hand' + S: 'fore' + S, 'leg' + S: 'hips', 'shin' + S: 'leg' + S, 'foot' + S: 'shin' + S})
+C = np.zeros((Hm.nb, len(BN)))
+for i, n in enumerate(Hm.bn):
+    k = next((v for p, v in sorted(MAP.items(), key=lambda t: -len(t[0])) if n.startswith(p)), 'head'); C[i, BN.index(k + n[-1] if k in ('arm', 'fore', 'hand', 'leg', 'shin', 'foot') else k)] = 1
+
+# yumruq: barmaqlar bukulur
+def axrot(a, d):
+    a = a / np.linalg.norm(a); K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); d = np.radians(d); return np.eye(3) + np.sin(d) * K + (1 - np.cos(d)) * K @ K
+P0 = Hm.P.copy(); D_ = np.zeros_like(P0)
+for S in 'LR':
+    kn = Hm.joint('finger5-1.' + S) - Hm.joint('finger2-1.' + S); wr = Hm.joint('wrist.' + S)
+    for f in (2, 3, 4, 5, 1):
+        js = [Hm.joint(f'finger{f}-{k}.{S}') for k in (1, 2, 3)]; tip = Hm.joint(f'finger{f}-3.{S}', 'tail'); ang = [40, 30, 45] if f == 1 else [62, 78, 52]
+        def fk(sg):
+            G = np.eye(4); out = []
+            for j, a in zip(js, ang): R = np.eye(4); R[:3, :3] = axrot(kn, a * sg); R[:3, 3] = j - R[:3, :3] @ j; G = G @ R; out.append(G)
+            return out
+        if f > 1:
+            g = min((fk(1), fk(-1)), key=lambda G: np.linalg.norm(G[2][:3, :3] @ tip + G[2][:3, 3] - wr))
+            if f == 3: tgt = (g[0][:3, :3] @ js[1] + g[0][:3, 3]) * .45 + (g[1][:3, :3] @ js[2] + g[1][:3, 3]) * .55; pn = tgt - (js[0] + js[1]) / 2; tgt = tgt + pn / np.linalg.norm(pn) * .10
+        else:  # bas barmaq yumrugun ustune yatir
+            a, b = tip - js[0], tgt - js[0]; c = np.cross(a, b); an = np.degrees(np.arctan2(np.linalg.norm(c), a @ b)); g = []; G = np.eye(4)
+            for jn, t in zip(js, (.72, .30, .25)): R = np.eye(4); R[:3, :3] = axrot(c, an * t); R[:3, 3] = jn - R[:3, :3] @ jn; G = G @ R; g.append(G)
+        for k in range(3): w = Hm.W[:, Hm.bn.index(f'finger{f}-{k + 1}.{S}')][:, None]; D_ += w * (P0 @ g[k][:3, :3].T + g[k][:3, 3] - P0)
+Hm.P = P0 + D_
+
+# ---------- uz fotosu: (x,y) -> sekil pikseli ----------
+EY = Hm.joint('eye.L'); ey, ex = EY[1] - .02, EY[0]
+MHL = np.array([(-ex, ey), (ex, ey), (0, ey - .47), (0, ey - .36), (-.245, ey - .67), (.245, ey - .67), (0, ey - .67), (0, ey - 1.05), (-.66, ey - .65), (.66, ey - .65), (-.74, ey), (.74, ey), (0, ey + .36)])
+LM = {'neutral': [(231, 194), (295, 195), (265, 247), (266, 235), (231, 258), (293, 258), (266, 264), (266, 312), (190, 262), (322, 262), (185, 195), (326, 195), (258, 162)],
+ 'angry': [(792, 642), (838, 646), (813, 681), (816, 671), (790, 695), (828, 699), (811, 697), (812, 728), (758, 690), (850, 690), (757, 645), (858, 648), (812, 614)],
+ 'laugh': [(995, 634), (1036, 634), (1013, 663), (1018, 656), (985, 677), (1030, 677), (1010, 684), (1012, 728), (950, 690), (1048, 685), (952, 640), (1052, 634), (1005, 607)],
+ 'shock': [(1165, 634), (1208, 634), (1187, 665), (1195, 655), (1176, 690), (1207, 690), (1190, 688), (1190, 730), (1130, 690), (1224, 690), (1128, 640), (1228, 634), (1183, 607)]}
+MHX = {'neutral': {4: (-.29, -.62), 5: (.29, -.62), 6: (0, -.685)}, 'angry': {}, 'laugh': {4: (-.32, -.63), 5: (.32, -.63), 6: (0, -.78)}, 'shock': {4: (-.24, -.72), 5: (.24, -.72), 6: (0, -.75)}}
+def mhl(k):
+    a = MHL.copy()
+    for i, (x, y) in MHX[k].items(): a[i] = (x, ey + y)
+    return a
+WARP = {k: RBFInterpolator(mhl(k), np.array(v, float), kernel='thin_plate_spline', smoothing=.002) for k, v in LM.items()}
 def photo(k, x, y):
-    q = np.stack([x, y, np.ones_like(x)], -1) @ AFF[k]
-    return np.stack([map_coordinates(REF[..., c], [q[..., 1], q[..., 0]], order=1, mode='nearest') for c in range(3)], -1)
-gx, gy = np.meshgrid(np.linspace(-.04, .04, 60), np.linspace(.02, .14, 80))
-STAT = {k: (photo(k, gx, gy).reshape(-1, 3).mean(0), photo(k, gx, gy).reshape(-1, 3).std(0)) for k in LM}
+    q = WARP[k](np.c_[np.ravel(x), np.ravel(y)]).reshape(np.shape(x) + (2,)); return np.stack([map_coordinates(REF[..., c], [q[..., 1], q[..., 0]], order=1, mode='nearest') for c in range(3)], -1)
+gx, gy = np.meshgrid(np.linspace(-.4, .4, 60), np.linspace(ey - .85, ey + .05, 80)); STAT = {k: (photo(k, gx, gy).reshape(-1, 3).mean(0), photo(k, gx, gy).reshape(-1, 3).std(0)) for k in LM}
 def face_col(k, x, y):
-    c = photo(k, x, y); m, s = STAT[k]; m0, s0 = STAT['neutral']
-    return np.clip((c - m) / s * (s * .35 + s0 * .65) + m0, 0, 1)
-
-# ---------- bas formasi ----------
-KP = [(-.022, .045, .045, .042), (-.014, .078, .050, .050), (-.006, .098, .054, .056), (.004, .108, .058, .0605), (.018, .112, .064, .0655), (.035, .112, .070, .0695), (.05, .112, .076, .072),
-      (.076, .111, .083, .0755), (.10, .109, .089, .078), (.124, .107, .093, .0785), (.15, .111, .095, .078), (.170, .104, .093, .073), (.188, .080, .072, .058), (.200, .046, .044, .036), (.205, .001, .001, .001)]
-def gs(x, m, s): return np.exp(-((x - m) / s) ** 2 / 2)
-ys = np.concatenate([np.linspace(-.022, .0, 6), np.linspace(.006, .15, 44), np.linspace(.156, .205, 12)])
-ph = -np.pi / 2 - 2 * np.pi * np.linspace(0, 1, 57)
-ph = ph + .28 * np.sin(2 * (ph + np.pi / 2)) * -1 * 0 - .0
-Fz, Bz, Wx = lerp_keys(ys, KP)
-Fz, Bz, Wx = [gaussian_filter(q, 1.0, mode='nearest') for q in (Fz, Bz, Wx)]; Fz[-1] = Bz[-1] = Wx[-1] = .0005
-X = np.outer(Wx, np.cos(ph)); s = np.sin(ph); Z = np.where(s > 0, np.outer(Fz, s), np.outer(Bz, s)); Y = np.repeat(ys[:, None], 57, 1)
-def feat(x, y):
-    ax = np.abs(x)
-    nh = np.interp(y, [.060, .067, .074, .082, .10, .118, .130, .142], [0, .010, .026, .031, .022, .013, .007, 0])
-    nw = np.interp(y, [.066, .082, .10, .13], [.0115, .0125, .0095, .0085])
-    d = nh * np.exp(-(ax / nw) ** 2 / 1.6) + .009 * gs(ax, .0145, .0055) * gs(y, .077, .0075)
-    d -= .0105 * gs(ax, .033, .0125) * gs(y, .126, .009); d += .005 * gs(ax, .034, .009) * gs(y, .124, .006)
-    d += .0055 * gs(ax, .030, .018) * gs(y, .143, .0065) + .0045 * gs(ax, .042, .014) * gs(y, .094, .012)
-    d += .0055 * gs(ax, 0, .020) * gs(y, .050, .0085) - .0035 * gs(ax, 0, .016) * gs(y, .034, .005) + .006 * gs(ax, 0, .017) * gs(y, .014, .010)
-    return d - .003 * gs(ax, .036, .005) * gs(y, .060, .014)
-Z = Z + feat(X, Y) * np.clip(s, 0, 1) ** .5
-hairm = lambda x, y, z: ss(.050, .035, z + .35 * (y - .10) * 0 - np.clip(.115 - y, 0, 1) * -1.1) * ss(.055, .085, y + np.clip(-z, 0, .1) * .75)
-Pm = np.stack([X, Y, Z], -1); hm = hairm(X, Y, Z); rad = Pm * [1, 0, 1]; rad /= np.linalg.norm(rad, axis=-1, keepdims=True) + 1e-6
-Pm = Pm + rad * (hm * .0045)[..., None]
+    c = photo(k, x, y); m, s = STAT[k]; m0, s0 = STAT['neutral']; return np.clip((c - m) / s * (s * .35 + s0 * .65) + m0, 0, 1)
+LGX, LGY = np.linspace(-.9, .9, 91), np.linspace(ey - 1.2, ey + .6, 91)
+def lowpass(k):  # fotodaki yan isiq/kolge ferqini yumsaldir
+    X, Y = np.meshgrid(LGX, LGY); c = photo(k, X, Y); lim = np.interp(Y - ey, [-1.1, -1.0, -.7, 0, .5], [.2, .3, .54, .62, .55]); w = ((np.abs(X) < lim) & (Y > ey - 1.02) & (Y < ey + .28 + .24 * X)).astype(float); g = lambda a: gaussian_filter(a, 8)
+    lo = np.stack([g(c[..., i] * w) / (g(w) + 1e-4) for i in range(3)], -1); return np.clip((SKIN / np.clip(lo, .05, 1)) ** .7, .6, 1.9)
+def fmask(q):
+    y = q[..., 1] - ey; x = q[..., 0]; lim = np.interp(y, [-1.1, -1.0, -.7, 0, .5], [.22, .34, .59, .67, .62]); top = .34 + .24 * x; return ss(lim, lim - .16, np.abs(x)) * ss(top + .02, top - .07, y) * ss(-1.10, -.98, y) * ss(.5, .8, q[..., 2])
+SKT = np.asarray(Image.open(mh.D + '/textures/skin_old_caucasian_male.jpg').convert('RGB'), float) / 255
+def samp(T, uv): h, w = T.shape[:2]; return np.stack([map_coordinates(T[..., c], [uv[..., 1] * h - .5, uv[..., 0] * w - .5], order=1, mode='nearest') for c in range(3)], -1)
+SKIN = photo('neutral', *np.meshgrid(np.r_[np.linspace(-.45, -.25, 20), np.linspace(.25, .45, 20)], np.linspace(ey - .55, ey - .2, 20))).reshape(-1, 3).mean(0); SK0 = SKT[1000:1060, 1640:1720].reshape(-1, 3).mean(0)
+LOW = {k: lowpass(k) for k in LM}
+ear = lambda q: ss(.70, .76, np.abs(q[..., 0])) * ss(.24, .30, q[..., 2]) * ss(.62, .56, q[..., 2]) * ss(ey - .40, ey - .34, q[..., 1]) * ss(ey + .16, ey + .08, q[..., 1])
+def hair(q):
+    y, z = q[..., 1] - ey, q[..., 2]; fr = np.interp(y, [-.7, -.4, -.25, 0, .3, .6], [.05, .2, .58, .64, .80, 1.05]); yl = np.interp(z, [-.2, .1, .3, .45, .6], [-.72, -.62, -.42, -.26, -.24])
+    return ss(fr + .05, fr - .06, z) * ss(yl - .05, yl + .09, y) * (1 - ear(q))
 def head_color(k):
-    def f(p, n, u, v):
-        q = (p - HO) / HS; x, y, z = q[..., 0], q[..., 1], q[..., 2]
-        base = SKIN * (.92 + .16 * fbm(q, 90, 3))[..., None]
-        base = mix(base, SKIN * [.80, .74, .72], .5 * gs(y, .02, .025) * ss(.03, .0, z - .06))
-        stub = (.10 * ss(.075, .03, y) * ss(-.02, .06, z))[..., None]; base = base * (1 - stub)
-        top = .150 + np.clip((x + .035) * .42, -.004, .024)
-        m = ss(.0690, .0540, np.abs(x) + .52 * np.clip(.056 - y, 0, 1)) * ss(top + .004, top - .006, y) * ss(-.012, .004, y) * ss(.02, .05, z)
-        c = mix(base, face_col(k, x, y), m)
-        st = noise(np.stack([x * 1.0, y * .25, z], -1), 900); hr = HAIR + (.015 + .07 * st ** 2)[..., None] + (.13 * gs(y, .098, .014) * st)[..., None]
-        return mix(c, hr, ss(.35, .62, hairm(x, y, z) + .25 * (st - .5)))
+    def f(q, n, uv):
+        base = np.clip(samp(SKT, uv) / SK0 * SKIN, 0, 1); base = mix(base, SKIN * [.95, .84, .80], .25); base = base * (1 - .10 * ss(ey - .55, ey - .9, q[..., 1]) * ss(.2, .8, q[..., 2]))[..., None]
+        lg = np.stack([map_coordinates(LOW[k][..., i], [(q[..., 1] - LGY[0]) / (LGY[1] - LGY[0]), (q[..., 0] - LGX[0]) / (LGX[1] - LGX[0])], order=1, mode='nearest') for i in range(3)], -1)
+        c = mix(base, np.clip(face_col(k, q[..., 0], q[..., 1]) * lg, 0, 1), fmask(q)); st = noise(np.stack([q[..., 0], q[..., 1] * .22, q[..., 2]], -1), 90); st2 = noise(np.stack([q[..., 0], q[..., 1] * .3, q[..., 2]], -1), 34)
+        hr = np.array([.085, .080, .078]) + (.02 + .13 * st ** 2)[..., None] + (.10 * st2 * np.exp(-((q[..., 1] - ey) / .35) ** 2))[..., None]; return mix(c, hr, ss(.30, .62, hair(q) + .35 * (st - .5)))
     return f
-B = [('hips', None, (0, .95, 0)), ('spine', 'hips', (0, 1.03, 0)), ('chest', 'spine', (0, 1.19, 0)), ('neck', 'chest', (0, 1.44, 0)), ('head', 'neck', (0, 1.51, .01))]
-for S, sg in (('L', 1), ('R', -1)):
-    B += [('arm' + S, 'chest', (.19 * sg, 1.365, 0)), ('fore' + S, 'arm' + S, (.268 * sg, 1.12, 0)), ('hand' + S, 'fore' + S, (.292 * sg, .875, 0)),
-          ('leg' + S, 'hips', (.092 * sg, .92, 0)), ('shin' + S, 'leg' + S, (.098 * sg, .50, .005)), ('foot' + S, 'shin' + S, (.10 * sg, .09, 0))]
-M = Model('miris', B, 1024); H = bone('head')
-M.add(Pm * HS + HO, head_color('neutral'), H, (600, 400), height=lambda p, u, v: 2.2 * fbm(p, 160, 3))
-hh = lambda P: np.asarray(P) * HS + HO
-for sg in (1, -1):  # qulaqlar
-    e = ell((0, 0, 0), (.011, .033, .021), 14, 10)
-    e[..., 0] -= .009 * np.exp(-((e[..., 1] - .003) / .017) ** 2 - ((e[..., 2] - .002) / .010) ** 2) * (e[..., 0] * sg > 0) * sg
-    M.add(hh(e @ rotm(-8, sg * -22, 0).T + [sg * .081, .103, -.004]), solid(SKIN * [.97, .88, .84], .08, 60), H, (40, 40), ao=1.3)
-M.add(tube([(0, 1.38, -.012), (0, 1.44, -.008), (0, 1.49, .004), (0, 1.535, .016)], [.066, .064, .064, .066], [.066, .064, .066, .066], 18), solid(SKIN * [.93, .88, .86], .08, 60), chain(1, [(1.42, 'chest'), (1.46, 'neck'), (1.52, 'head')]), (96, 48))
 
-# ---------- kepka ----------
-CR = rotm(-14, 0, 5) @ np.eye(3); CO = np.array([0, .143, .0]); cc = lambda P: hh(np.asarray(P) @ rotm(14.5 * -1, 0, 6).T + CO)
-def tweed(c1, c2, f=1.0, seams=None):
+# ---------- parcalar ----------
+def tweed(c1, c2, f=1.0):
     c1, c2 = hexc(c1), hexc(c2)
-    def fn(p, n, u, v):
-        wv = .5 + .5 * np.sin((p[..., 1] + np.abs(((p[..., 0] + p[..., 2] * .6) * 45 * f) % 1 - .5) * .022) * 900 * f)
-        t = np.clip(.10 * wv + .30 * fbm(p, 420 * f, 2) + .72 * np.random.default_rng(5).random(p.shape[:-1]) - .10, 0, 1); c = mix(c1, c2, t) * (.86 + .28 * fbm(p, 14, 2))[..., None]
-        return c * (1 - seams(p, u, v))[..., None] if seams else c
+    def fn(p):
+        g = np.random.default_rng(5); wv = .5 + .5 * np.sin((p[..., 1] + np.abs(((p[..., 0] + p[..., 2] * .6) * 45 * f) % 1 - .5) * .022) * 900 * f); r = gaussian_filter(g.random(p.shape[:-1]), .6); r = np.clip((r - .5) * 1.9 + .5, 0, 1)
+        t = np.clip(.12 * wv + .30 * fbm(p, 420 * f, 2) + .66 * r - .06, 0, 1); return mix(c1, c2, t) * (.86 + .28 * fbm(p, 14, 2))[..., None]
     return fn
-wh = lambda p, u, v: 1.1 * np.random.default_rng(6).random(p.shape[:-1]) + 1.6 * fbm(p, 330, 2)
-CK = [(0, .083, .114, .098), (.006, .092, .122, .106), (.018, .107, .133, .117), (.034, .1135, .138, .124), (.050, .108, .131, .119), (.064, .090, .108, .101), (.074, .062, .074, .070), (.080, .030, .034, .032), (.081, .001, .001, .001)]
-cy = np.linspace(0, .081, 18) ; cy = .081 * np.sin(np.linspace(0, np.pi / 2, 18)); rx, rf, rb = lerp_keys(cy, CK)
-a = -np.pi / 2 - 2 * np.pi * np.linspace(0, 1, 49); seam8 = lambda a: np.exp(-((((a + np.pi / 8) * 8 / (2 * np.pi)) % 1 - .5) / .045) ** 2)
-ca = np.cos(a); sa = np.sin(a); cr = (1 - .022 * seam8(a)[None] * np.sin(np.linspace(0, np.pi, 18))[:, None])
-Cx = rx[:, None] * ca * cr; Cz = np.where(sa > 0, rf[:, None] * sa, rb[:, None] * sa) * cr
-Cy = np.repeat(cy[:, None], 49, 1) + .006 * np.clip(-Cz / .12, 0, 1) * 0 - .012 * np.clip(Cz / .13, 0, 1) ** 2 * np.linspace(.2, 1, 18)[:, None]
-M.add(cc(np.stack([Cx, Cy, Cz], -1)), tweed('2b2b2f', '8a898c', 1.0, lambda p, u, v: .55 * np.exp(-((((-2 * np.pi * u - np.pi / 2 + np.pi / 8) * 8 / (2 * np.pi)) % 1 - .5) / .022) ** 2) * ss(1, .9, v) + .35 * ss(.09, .0, v)), H, (420, 170), height=wh)
-M.add(cc(ell((0, .081, 0), (.014, .006, .014), 12, 5)), tweed('2b2b2f', '77767a'), H, (32, 16))
-va = np.radians(np.linspace(168, 12, 27)); vv = np.linspace(0, 1, 6)[:, None]
-L = .034 * np.sin(np.linspace(0, np.pi, 27)) ** .55
-Vz = (.108 + 0 * va) * np.sin(va) + vv * L * 1.15; Vx = .087 * np.cos(va) * (1 + .13 * vv * np.sin(np.linspace(0, np.pi, 27))); Vy = .004 - .016 * vv ** 1.5 * np.sin(np.linspace(0, np.pi, 27)) + 0 * Vx
-top = np.stack([Vx, Vy + .004, Vz], -1); bot = np.stack([Vx, Vy - .0035, Vz], -1)[::-1]
-M.add(cc(np.vstack([top, bot])), tweed('27272b', '7c7b7f', 1.0, lambda p, u, v: .5 * np.exp(-((v - .5) / .05) ** 2) + .55 * (v > .56)), H, (200, 64), height=wh, flip=True)
+def comps(F, n): r = F[:, [0, 1, 2, 0]].ravel(); c = F[:, [1, 2, 0, 2]].ravel(); return connected_components(coo_matrix((np.ones(len(r)), (r, c)), (n, n)), directed=False)[1]
+RAW = []  # her biri: xam noqte, ucbucaq, uv (0..1 atlas), ceki, reng fn, hundurluk fn
+def add(Q, F, FU, uv, W, win, rect, color, height=None, ao=1.0):
+    """uv tikislerini ayirir ve atlas pencəresine kocurur"""
+    key, inv = np.unique(np.c_[F.ravel(), FU.ravel()], axis=0, return_inverse=True); inv = inv.ravel(); t = np.c_[uv[:, 0], 1 - uv[:, 1]][key[:, 1]]
+    x, y, w, h = rect; a = (np.c_[(t[:, 0] - win[0]) / (win[1] - win[0]) * w + x, (t[:, 1] - win[2]) / (win[3] - win[2]) * h + y]); RAW.append(dict(Q=Q[key[:, 0]], src=key[:, 0], F=inv.reshape(-1, 3), px=a, uv=t, W=W[key[:, 0]] @ C, rect=rect, color=color, height=height, ao=ao))
+def fill(F, FU, P, uv, sel, bulge):
+    """acilan boslugu (goz yarigi, agiz) yelpikle baglayir"""
+    e = {}
+    for t, u in zip(F, FU):
+        for a in range(3): e[(t[a], t[(a + 1) % 3])] = (u[a], u[(a + 1) % 3])
+    bd = {a: (b, v) for (a, b), v in e.items() if (b, a) not in e}; nf, nu, nP, nuv = [], [], [], []
+    seen = set()
+    for s in list(bd):
+        if s in seen: continue
+        lp = [s]; seen.add(s); us = [bd[s][1][0]]
+        while bd[lp[-1]][0] != s and bd[lp[-1]][0] in bd and len(lp) < 400:
+            b = bd[lp[-1]][0]
+            if b in seen: break
+            lp.append(b); seen.add(b); us.append(bd[b][1][0])
+        c = P[lp].mean(0)
+        if not sel(c, len(lp)): continue
+        i = len(P) + len(nP); j = len(uv) + len(nuv); nP.append(c + [0, 0, bulge(c)]); nuv.append(uv[us].mean(0)); n = len(lp)
+        for a in range(n): nf.append([lp[(a + 1) % n], lp[a], i]); nu.append([us[(a + 1) % n], us[a], j])
+    return np.vstack([F, nf]), np.vstack([FU, nu]), np.vstack([P, nP]), np.vstack([uv, nuv]), nf
 
-# ---------- govde ----------
-def torso_w(p):
-    y = p[:, 1]; w = chain(1, [(.98, 'hips'), (1.08, 'spine'), (1.24, 'chest'), (1.43, 'chest'), (1.49, 'neck')])(p)
-    k = .86 * ss(1.0, .84, y); w['hips'] = w['hips'] * (1 - k); sx = ss(-.07, .07, p[:, 0]); w['legL'] = k * sx; w['legR'] = k * (1 - sx)
-    for S, sg in (('L', 1), ('R', -1)):
-        a = .45 * ss(.15, .215, p[:, 0] * sg) * ss(1.18, 1.30, y); w['arm' + S] = a; w['chest'] = w['chest'] * (1 - a)
-    return w
-def rings(keys, ys, a0, a1, nu):
-    rx, rf, rb = lerp_keys(ys, keys); t = np.linspace(0, 1, nu)[None]; a = a0[:, None] * (1 - t) + a1[:, None] * t
-    e = 2 / 2.35; c = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** e; s = np.sign(np.sin(a)) * np.abs(np.sin(a)) ** e
-    return np.stack([rx[:, None] * c, np.repeat(ys[:, None], nu, 1), np.where(s > 0, rf[:, None] * s, rb[:, None] * s)], -1)
-full = lambda n: (np.full(n, -np.pi / 2), np.full(n, -np.pi / 2 - 2 * np.pi))
-SH = [(.97, .163, .122, .112), (1.06, .172, .140, .115), (1.14, .176, .142, .118), (1.25, .182, .128, .118), (1.36, .165, .102, .10), (1.42, .11, .078, .085), (1.47, .070, .062, .068)]
-def shirt_c(p, n, u, v):
-    st = .5 + .5 * np.sin(p[..., 0] * 640); c = mix(hexc('bfb29b'), hexc('e2d9c6'), np.clip(.35 + .4 * st + .5 * fbm(p, 130, 2) - .1, 0, 1))
-    fr = p[..., 2] > 0; pl = np.exp(-((np.abs(p[..., 0]) - .017) / .0016) ** 2) * fr; c = c * (1 - .22 * pl)[..., None]
-    d = np.hypot(p[..., 0], ((p[..., 1] - 1.03) % .078) - .039); c = mix(c, hexc('b7ab93'), ss(.0062, .0045, d) * fr)
-    pk = (np.abs(p[..., 0] - .085) < .036) & (np.abs(p[..., 1] - 1.255) < .042) & fr; ed = pk & ((np.abs(p[..., 0] - .085) > .0335) | (np.abs(p[..., 1] - 1.255) > .0385)); return c * (1 - .16 * ed)[..., None]
-y = np.linspace(.97, 1.47, 16); M.add(rings(SH, y, *full(16), 33), shirt_c, torso_w, (260, 200), height=lambda p, u, v: .9 * np.sin(p[..., 0] * 640) * .5 + 5 * fbm(p, 16, 3))
-JK = [(.815, .220, .178, .166), (.87, .216, .176, .162), (.95, .205, .168, .148), (1.05, .197, .168, .137), (1.15, .203, .164, .138), (1.27, .215, .147, .138), (1.345, .212, .126, .124), (1.385, .196, .108, .112), (1.412, .165, .096, .103), (1.437, .112, .084, .094), (1.462, .086, .074, .084), (1.482, .079, .070, .079)]
-y = np.linspace(.815, 1.482, 26); op = np.radians(np.interp(y, [.795, .95, 1.05, 1.15, 1.27, 1.36, 1.43, 1.482], [36, 27, 22, 20, 25, 33, 46, 62])); 
-a0 = np.pi / 2 - op; a1 = a0 - 2 * np.pi + 2 * op
-def jseam(p, u, v):
-    e = np.minimum(u, 1 - u); s = .22 * np.exp(-((e - .012) / .003) ** 2) + .28 * np.exp(-((np.abs(p[..., 0]) - .0) / .0022) ** 2) * (p[..., 2] < -.02) * (p[..., 1] < 1.44)
-    ax = np.abs(p[..., 0]); f = (p[..., 2] > .02); pk = f * (ax > .115) * (ax < .19) * (np.abs(p[..., 1] - .955) < .021)
-    s = s + .30 * f * np.exp(-((p[..., 1] - .977) / .0022) ** 2) * (ax > .112) * (ax < .192) + .5 * f * np.exp(-((p[..., 1] - .932) / .003) ** 2) * (ax > .112) * (ax < .192)
-    s = s + .4 * f * np.exp(-((p[..., 1] - 1.285) / .003) ** 2) * (p[..., 0] > .09) * (p[..., 0] < .155)
-    return np.clip(s + .3 * np.exp(-((v - .012) / .006) ** 2), 0, .7)
-JC = tweed('43301f', '8d6e4b', .8, jseam); JCn = tweed('4a3520', 'a07c52', .8)
-Jp = rings(JK, y, a0, a1, 41); Jp[:, :, 2] += .006 * np.sin(Jp[:, :, 0] * 40) * np.clip((1.0 - y) / .2, 0, 1)[:, None]
-jh = lambda p, u, v: 1.3 * fbm(p, 260, 2) + 7 * fbm(p * [1, .5, 1], 13, 2) * 2
-M.add(Jp, JC, torso_w, (420, 250), height=jh, double=True)
-# yaxaliqlar (lapel)
-for sg in (1, -1):
-    yy = np.linspace(1.10, 1.468, 15); w = np.interp(yy, [1.10, 1.20, 1.325, 1.332, 1.345, 1.40, 1.468], [.002, .033, .060, .058, .040, .046, .040])
-    o = np.radians(np.interp(yy, [.95, 1.05, 1.15, 1.27, 1.36, 1.43, 1.482], [27, 22, 20, 25, 33, 46, 62])); rx, rf, rb = lerp_keys(yy, JK)
-    G = []
-    for k in np.linspace(-.04, 1, 6):
-        ang = np.pi / 2 - o - k * w / ((rx + rf) / 2); e = 2 / 2.35; c, s_ = np.cos(ang), np.sin(ang)
-        off = .005 + .006 * np.sin(np.pi * np.clip(k, 0, 1) ** .7)
-        G.append(np.stack([sg * (np.sign(c) * np.abs(c) ** e * (rx + off)), yy + .010 * k * (yy < 1.335), np.where(s_ > 0, np.abs(s_) ** e * (rf + off), -np.abs(s_) ** e * (rb + off))], -1))
-    G = np.array(G).transpose(1, 0, 2)
-    M.add(G, tweed('4a3522', '957550', .8, lambda p, u, v: .5 * ss(.90, 1, u) + .35 * np.exp(-((p[..., 1] - 1.338) / .004) ** 2)), torso_w, (56, 170), height=jh, flip=sg < 0, double=True)
-# koynek yaxasi
-for sg in (1, -1):
-    t = np.linspace(0, 1, 9); ang = np.pi / 2 - sg * np.radians(16 + 150 * t); r0 = np.stack([.071 * np.cos(ang), 1.484 + .012 * t, .068 * np.sin(ang) + .004], -1)
-    drop = np.interp(t, [0, .25, .6, 1], [.066, .050, .036, .030]); out = np.interp(t, [0, .3, 1], [.030, .020, .012])
-    r1 = np.stack([(.071 + out) * np.cos(ang + sg * .0), 1.484 - drop, (.068 + out * 1.0) * np.sin(ang) + .006], -1)
-    rm = (r0 + r1) / 2 + np.stack([.006 * np.cos(ang), 0 * ang, .006 * np.sin(ang)], -1)
-    M.add(np.array([r0, rm, r1]), solid('ddd3bf', .05, 120), chain(1, [(1.41, 'chest'), (1.49, 'neck')]), (90, 32), flip=sg > 0, double=True)
-# canaq, kemer
-PV = [(.835, .085, .055, .060), (.87, .150, .105, .112), (.905, .173, .127, .132), (.97, .172, .128, .122), (1.0, .167, .128, .118)]
-PC = tweed('3b3c40', '85858a', 1.1)
-y = np.linspace(.835, 1.0, 9); M.add(rings(PV, y, *full(9), 29), PC, torso_w, (200, 60), height=wh, ao=.35)
-y = np.linspace(.978, 1.012, 4); BK = [(.978, .172, .133, .124), (.985, .1755, .1365, .1275), (1.005, .1755, .1375, .1275), (1.012, .171, .133, .123)]
-M.add(rings(BK, y, *full(4), 29), solid('20150f', .25, 80), torso_w, (160, 16), ao=.4)
-yb = .995; bx = lambda w_, h_, d_: ell((0, yb, .138), (w_, h_, d_), 4, 2)
-bk = tube([(0, yb, .134), (0, yb, .1425)], [.027, .024], [.021, .018], 16, ref=(0, 1, 0), p=9) @ np.eye(3)
-M.add(bk, solid('b8955a', .2, 200), torso_w, (24, 16))
+sP, sq, su, suv, sW, dead = Hm.proxy('outfit_male_elegantsuit01')
+bP, bq, bu, buv, bW = Hm.body(); bq = bq.astype(int); bu = bu.astype(int); bM = bW @ C
+hid = np.zeros(len(bP), bool); hid[dead] = True; top = np.c_[buv[:, 0], 1 - buv[:, 1]]; uc = top[bu].mean(1); ok = (bq < 13380).all(1) & ~hid[bq].all(1) & ~((uc[:, 0] < .16) & (uc[:, 1] > .35) & (uc[:, 1] < .47)) & ~((uc[:, 0] > .75) & (uc[:, 1] > .85) & (uc[:, 0] < .94))
+hw = bM[:, [BN.index('head'), BN.index('neck'), BN.index('chest')]].sum(1); hands = bM[:, [BN.index('handL'), BN.index('handR'), BN.index('foreL'), BN.index('foreR')]].sum(1)
+# bas
+cq = bP[bq].mean(1); under = (bq < 13380).all(1) & (bP[bq][..., 1].min(1) > 5.6) & (cq[:, 1] < 6.7) & (cq[:, 2] > 0) & (np.abs(cq[:, 0]) < .75) # yaxalığın altında qalan boyun dərisi (deşik görünməsin)
+m = (ok & (hw[bq].min(1) > .5) & (bP[bq][..., 1].min(1) > 6.35)) | (under & (hw[bq].min(1) > .5)); F, FU = mh.tris(bq[m]), None
+def both(q, u):
+    f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); g = np.vstack([u[:, [0, 1, 2]], u[:, [0, 2, 3]]]); k = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2]); return f[k], g[k]
+F, FU = both(bq[m], bu[m]); N = mh.normals(bP, F); hP = bP + N * (hair(bP) * .055 - .05 * (hid | (bP[:, 1] < 6.35)))[:, None]
+F, FU, hP, huv, nf = fill(F, FU, hP, buv, lambda c, n: c[1] > ey - 1.0 and c[2] > .6, lambda c: .035 if c[1] > ey - .2 else .0); hW = np.vstack([bW, np.tile(bW[np.argmax(bM[:, BN.index('head')])], (len(hP) - len(bW), 1))]); print('dolgu', len(hP) - len(bP))
+HWIN = (.63, 1.0, .17, .87); hh_ = lambda q, uv: 1.6 * samp(SKT, uv).mean(-1) * 3 + .8 * fbm(q, 40, 2); tv = np.c_[huv[:, 0], 1 - huv[:, 1]]; inn = ((tv[FU][..., 0] > HWIN[0]) & (tv[FU][..., 1] < HWIN[3])).all(1)
+add(hP, F[inn], FU[inn], huv, hW, HWIN, (1364, 0, 680, 1290), head_color('neutral'), hh_)
+def islands(P, F, FU, uv, W, scale, slots, color, height):
+    c = comps(FU, len(uv))[FU[:, 0]]; t = np.c_[uv[:, 0], 1 - uv[:, 1]]
+    for i in np.unique(c):
+        f = c == i; b = t[FU[f]].reshape(-1, 2); lo, hi = b.min(0) - .002, b.max(0) + .002; w, h = np.ceil((hi - lo) * scale).astype(int); x, y = slots(w, h); print('  ada', f.sum(), lo.round(2), hi.round(2), (x, y, w, h)); add(P, F[f], FU[f], uv, W, (lo[0], hi[0], lo[1], hi[1]), (x, y, w, h), color, height)
+CUR = [1364, 1296, 0]
+def slot(w, h):
+    if CUR[0] + w > 2046: CUR[0] = 1364; CUR[1] += CUR[2] + 4; CUR[2] = 0
+    r = (CUR[0], CUR[1]); CUR[0] += w + 4; CUR[2] = max(CUR[2], h); assert CUR[1] + h < 2047, 'atlas'; return r
+islands(hP, F[~inn], FU[~inn], huv, hW, 900, slot, head_color('neutral'), hh_)
+# eller
+m = ok & (hands[bq].min(1) > .5); F, FU = both(bq[m], bu[m]); skc = lambda q, n, uv: np.clip(samp(SKT, uv) / SK0 * SKIN * [.93, .88, .85], 0, 1)
+islands(bP, F, FU, buv, bW, 1150, slot, skc, lambda q, uv: 4 * samp(SKT, uv).mean(-1))
+# kostyum: qalstuk koynek qatina cevrilir
+F, FU = both(sq, su); isl = comps(FU, len(suv)); MHT = np.asarray(Image.open(mh.D + '/textures/outfit_male_elegantsuit01.jpg').convert('RGB'), float) / 255; tuv = np.c_[suv[:, 0], 1 - suv[:, 1]]
+lum = samp(gaussian_filter(MHT, (3, 3, 0)), tuv).mean(-1); kind = {}
+for i in np.unique(isl):
+    k = isl == i; lo, hi = tuv[k].min(0), tuv[k].max(0)
+    kind[i] = 'shirt' if lum[k].mean() > .4 or (lo[1] < .03 and .34 < lo[0] < .4) else 'pants' if lo[1] > .47 and k.sum() > 650 else 'button' if k.sum() < 45 else 'jacket'
+FK = np.array([kind[i] for i in isl[FU[:, 0]]]); shirt = isl[np.argmin(np.hypot(*(tuv - [.40, .10]).T))]; sv = np.unique(F[isl[FU[:, 0]] == shirt]); 
+vuv = np.zeros((len(sP), 2)); vuv[F.ravel()] = tuv[FU.ravel()]; col = samp(MHT, vuv[sv]); p = sP[sv]; tie = (np.abs(p[:, 0]) < .34) & (p[:, 1] < p[:, 1].max() - .55) & (p[:, 2] > .8)
+flat = (np.abs(p[:, 0]) > .20) & (np.abs(p[:, 0]) < .75) & (p[:, 2] > .5) & (p[:, 1] < p[:, 1].max() - .75)
+def quad(p): return np.c_[np.ones(len(p)), np.abs(p[:, 0]), p[:, 0] ** 2, p[:, 1], p[:, 1] ** 2]
+co = np.linalg.lstsq(quad(p[flat]), p[flat, 2], rcond=None)[0]; z = quad(p) @ co; tie &= p[:, 2] > z - .02; sP = sP.copy(); sP[sv[tie], 2] = np.minimum(p[tie, 2], z[tie] + .015); print('qalstuk noqteleri', tie.sum())
+JT, PT = tweed('4a3524', 'a5845c', .8), tweed('3c3d42', '94949a', 1.1); FOLD = MHT.mean(-1); FOLD = FOLD / (gaussian_filter(FOLD, 60) + .02)
+ISL_IMG = None
+def suit_c(q, n, uv):
+    p = q * .1; k = ISL_IMG; fo = np.clip(samp(np.repeat(FOLD[..., None], 3, 2), uv)[..., 0], .55, 1.25)[..., None]; jac = JT(p) * (.25 + .75 * fo); pan = PT(p) * (.4 + .6 * np.clip(fo, .8, 1.2))
+    st = .5 + .5 * np.sin(p[..., 0] * 900); sh = mix(hexc('c9bda6'), hexc('ece4d3'), np.clip(.35 + .4 * st + .5 * fbm(p, 130, 2) - .1, 0, 1)); y = q[..., 1]
+    pl = np.exp(-((np.abs(q[..., 0]) - .16) / .012) ** 2) * (y < 6.35) * (q[..., 2] > .7); sh = sh * (1 - .25 * pl)[..., None]; d = np.hypot(q[..., 0], ((y - 6.12) % .62) - .31); bt = ss(.062, .045, d) * (y < 6.3) * (q[..., 2] > .7) * (k == 1); sh = mix(sh, hexc('a99b80'), bt)
+    c = np.where((k == 0)[..., None], jac, np.where((k == 1)[..., None], sh, np.where((k == 2)[..., None], pan, hexc('2c1d12') * (.8 + .5 * fbm(p, 300, 2))[..., None]))); return np.clip(c, 0, 1)
+def suit_h(q, uv):
+    p = q * .1; r = np.random.default_rng(6).random(q.shape[:-1]); return .9 * r + 1.4 * fbm(p, 330, 2) + 5 * fbm(p * [1, .6, 1], 18, 2) + 14 * (ISL_IMG != 1) * samp(np.repeat(gaussian_filter(FOLD, 1.2)[..., None], 3, 2), uv)[..., 0]
+kid = {'jacket': 0, 'shirt': 1, 'pants': 2, 'button': 3}; add(sP, F, FU, suv, sW, (0, 1, 0, 1), (0, 0, 1360, 1360), suit_c, suit_h); RAW[-1]['kind'] = np.array([kid[k] for k in FK])
+# ayaqqabi
+fP, fq, fu, fuv, fW, _ = Hm.proxy('shoes_shoes04'); F, FU = both(fq, fu); k_ = np.c_[fuv[:, 0], 1 - fuv[:, 1]][FU].mean(1); k_ = ~((k_[:, 0] > .83) & (k_[:, 1] < .28)); print('corab', (~k_).sum(), fP[F[~k_]].reshape(-1, 3).min(0), fP[F[~k_]].reshape(-1, 3).max(0)); F, FU = F[k_], FU[k_]; SHT = np.asarray(Image.open(mh.D + '/textures/outfit_shoes04.jpg').convert('RGB'), float) / 255
+def shoe_c(q, n, uv): return np.clip(samp(SHT, uv) * [1.0, .86, .78] * 1.05 + [.012, .008, .005], 0, 1)
+add(fP, F, FU, fuv, fW, (0, 1, 0, 1), (0, 1366, 680, 680), shoe_c, lambda q, uv: 9 * samp(gaussian_filter(SHT, (1, 1, 0)), uv).mean(-1) * 3, .7)
 
-# ---------- qollar, eller, ayaqlar ----------
-def limb_w(a, b, c, stops):
-    """y uzre (yuxaridan asagi) kecid"""
-    return chain(lambda p: -p[:, 1], [(-k, n) for k, n in stops])
+# ---------- olcu, durus ----------
+ymin = fP[:, 1].min(); NK = Hm.joint('neck02'); SC = .0985
+def met(q): q = np.asarray(q, float); k = 1 + .10 * ss(6.75, 7.35, q[..., 1]); r = NK + (q - NK) * k[..., None]; return (r - [0, ymin, 0]) * SC
+ja = {'hips': (Hm.joint('upperleg01.L') + Hm.joint('upperleg01.R')) / 2 + [0, .25, 0], 'spine': Hm.joint('spine04'), 'chest': Hm.joint('spine02'), 'neck': Hm.joint('neck01'), 'head': Hm.joint('head')}
+for S in 'LR': ja.update({'arm' + S: Hm.joint('upperarm01.' + S), 'fore' + S: Hm.joint('lowerarm01.' + S), 'hand' + S: Hm.joint('wrist.' + S), 'leg' + S: Hm.joint('upperleg01.' + S), 'shin' + S: Hm.joint('lowerleg01.' + S), 'foot' + S: Hm.joint('foot.' + S)})
+JA = {k: met(v) for k, v in ja.items()}
+def to(a, b): a = a / np.linalg.norm(a); b = np.array(b, float); b /= np.linalg.norm(b); c = np.cross(a, b); return axrot(c, np.degrees(np.arctan2(np.linalg.norm(c), a @ b))) if np.linalg.norm(c) > 1e-6 else np.eye(3)
+RA = {b: np.eye(3) for b in BN}; TW = -35
 for S, sg in (('L', 1), ('R', -1)):
-    pts = [(.140, 1.345, -.004), (.192, 1.330, -.003), (.228, 1.265, 0), (.252, 1.19, 0), (.267, 1.12, .0), (.278, 1.04, .004), (.287, .95, .008), (.292, .878, .010)]
-    P, r = smooth_path([(x * sg, y_, z) for x, y_, z in pts], [(.045, .060), (.064, .080), (.066, .080), (.061, .071), (.058, .066), (.055, .061), (.051, .056), (.050, .054)], 18)
-    def aw(p, S=S, sg=sg):
-        w = limb_w(0, 0, 0, [(1.16, 'arm' + S), (1.08, 'fore' + S)])(p); k = ss(.235, .165, p[:, 0] * sg) * ss(1.25, 1.34, p[:, 1]) * .8
-        w = {a_: q * (1 - k) for a_, q in w.items()}; w['chest'] = k; return w
-    bt = lambda p, u, v: .30 * np.exp(-((v - .93) / .006) ** 2) + .6 * (np.abs(v - .90) < .03) * 0
-    M.add(tube(P, r[:, 0], r[:, 1], 18, cap1=True), tweed('43301f', '8d6e4b', .8, bt), aw, (150, 230), height=jh)
-    for i in range(3): M.add(ell((.334 * sg - sg * .012 * 0, .905 + i * .021, -.018), (.006, .0065, .0065), 8, 4), solid('2a1c11', .1), bone('fore' + S), (10, 10))
-    M.add(tube([(.292 * sg, .885, .010), (.2935 * sg, .862, .011)], .043, .046, 14), solid('ddd3bf', .05), bone('fore' + S), (48, 10))
-    h = bone('hand' + S); hs = 1.12; hc = np.array([.294 * sg, .868, .010]); hp = lambda P: (np.asarray(P, float) * [sg, 1, 1]) * hs + hc
-    SK = solid(SKIN * [.98, .90, .86], .10, 70)
-    P, r = smooth_path(hp([(0, .012, 0), (0, -.012, 0), (.002, -.040, .002), (.002, -.066, .004), (.000, -.080, .004)]), [(.021, .026), (.021, .029), (.020, .038), (.019, .040), (.012, .034)], 9)
-    M.add(tube(P, r[:, 0] * hs, r[:, 1] * hs, 12), SK, h, (48, 40))
-    for i in range(4):
-        z = -.028 + i * .0185; l = [.88, .98, 1.0, .93][i]
-        P, r = smooth_path(hp([(.004, -.064, z), (.009, -.086 * l - .004, z), (-.004, -.104 * l, z), (-.021, -.098 * l, z), (-.026, -.080 * l, z)]), [(.0105, .0105), (.0105, .010), (.0098, .0095), (.0088, .0088), (.0065, .0065)], 9)
-        M.add(tube(P, r[:, 0] * hs, r[:, 1] * hs, 8, ref=(0, 0, 1)), SK, h, (24, 24))
-    P, r = smooth_path(hp([(-.004, -.018, .026), (-.012, -.044, .044), (-.020, -.068, .046), (-.026, -.086, .038)]), [(.012, .012), (.0125, .012), (.0108, .0105), (.007, .007)], 8)
-    M.add(tube(P, r[:, 0] * hs, r[:, 1] * hs, 8, ref=(1, 0, 0)), SK, h, (24, 24))
-    # salvar
-    P, r = smooth_path([(x * sg, y_, z) for x, y_, z in [(.088, .955, -.002), (.092, .86, -.004), (.096, .74, 0), (.098, .60, .003), (.099, .49, .006), (.100, .36, .000), (.101, .22, -.004), (.102, .11, -.002), (.102, .062, .0)]],
-                       [(.080, .112), (.094, .126), (.088, .108), (.079, .093), (.074, .085), (.070, .080), (.070, .080), (.073, .085), (.075, .088)], 22)
-    lw = limb_w(0, 0, 0, [(.98, 'hips'), (.86, 'leg' + S), (.555, 'leg' + S), (.455, 'shin' + S), (.0, 'shin' + S)])
-    crease = lambda p, u, v: .20 * np.exp(-((u - .75) / .008) ** 2) + .12 * np.exp(-((u - .5) / .006) ** 2) + .25 * np.exp(-((v - .955) / .006) ** 2)
-    M.add(tube(P, r[:, 0], r[:, 1], 20, p=2.15), tweed('3b3c40', '85858a', 1.1, crease), lw, (200, 330), height=lambda p, u, v: wh(p, u, v) + 11 * fbm(p * [1, 1.6, 1], 15, 2), ao=.7)
-    # ayaqqabi
-    zz = [-.088, -.080, -.050, .00, .05, .10, .150, .185, .200]; rx = [.022, .037, .043, .042, .046, .053, .050, .034, .014]; ry = [.026, .042, .056, .060, .050, .038, .030, .022, .010]
-    P, r = smooth_path([(.103 * sg + sg * max(0, z) * .10, b + .003, z) for z, b in zip(zz, ry)], list(zip(rx, ry)), 18)
-    def shoe(p, n, u, v):
-        c = np.full(p.shape, .062) + .05 * fbm(p, 60, 2)[..., None] + [.012, .004, 0]; c = mix(c, [.19, .16, .14], ss(.2, .9, n[..., 1]) * ss(.06, .16, p[..., 2]) * .8)
-        lace = (np.abs(p[..., 0] * sg - .108) < .022) & (p[..., 2] > .035) & (p[..., 2] < .105) & (np.sin(p[..., 2] * 420) > .3) & (n[..., 1] > .3); c = np.where(lace[..., None], .02, c)
-        return np.where((p[..., 1] < .019)[..., None], [.045, .036, .03], c)
-    M.add(np.maximum(tube(P, r[:, 0], r[:, 1], 16, ref=(0, 1, 0), p=2.5), [-9, .001, -9]), shoe, chain(2, [(.11, 'foot' + S)]), (120, 90))
+    RA['arm' + S] = to(JA['fore' + S] - JA['arm' + S], (.13 * sg, -1, -.02)); d = RA['arm' + S] @ (JA['hand' + S] - JA['fore' + S]); RA['fore' + S] = axrot(np.array([0, 1., 0]), sg * TW) @ to(d, (.07 * sg, -1, .05)) @ RA['arm' + S]; RA['hand' + S] = RA['fore' + S]
+    RA['leg' + S] = to(JA['shin' + S] - JA['leg' + S], (.012 * sg, -1, .0)); RA['shin' + S] = to(JA['foot' + S] - JA['shin' + S], (.0 * sg, -1, -.02)); RA['foot' + S] = axrot(np.array([0, 1., 0]), -4 * sg)
+pos_r = {}
+for b in BN: p = PAR[b]; pos_r[b] = JA[b].copy() if p is None else pos_r[p] + RA[p] @ (JA[b] - JA[p])
+def skin_rest(P, W): return sum(W[:, i:i + 1] * ((P - JA[b]) @ RA[b].T + pos_r[b]) for i, b in enumerate(BN))
+sh_ = RAW[-1]; low0 = skin_rest(met(sh_['Q']), sh_['W'] / sh_['W'].sum(1, keepdims=True)); dy = low0[:, 1].min()
+for b in BN: pos_r[b] = pos_r[b] - [0, dy, 0]
+low0 = low0 - [0, dy, 0]; B = [(b, PAR[b], tuple(pos_r[b])) for b in BN]
+M = Model('miris', B, ATL); H = bone('head'); M.align = {b: (RA[b], pos_r[b] - RA[b] @ JA[b]) for b in BN}
+
+# ---------- kepka (xam bas koordinatinda qurulur) ----------
+CO = np.array([0, ey + .57, .60]); KS = 9.35
+cc = lambda P: met(np.asarray(P) @ rotm(-13, 0, 6).T * KS * [1.0, 1.05, .97] + CO)
+def cap_c(sh):
+    f = tweed('29292d', '96969a', 1.0)
+    return lambda p, n, u, v: f(p) * (1 - sh(u, v))[..., None]
+wh = lambda p, u, v: 1.6 * np.random.default_rng(6).random(p.shape[:-1]) + 2.4 * fbm(p, 330, 2)
+CK = [(0, .083, .110, .098), (.006, .094, .120, .108), (.018, .111, .134, .122), (.034, .1195, .140, .131), (.050, .115, .133, .127), (.064, .096, .110, .108), (.074, .066, .076, .075), (.080, .032, .036, .034), (.081, .001, .001, .001)]
+cy = .081 * np.sin(np.linspace(0, np.pi / 2, 20)); rx, rf, rb = lerp_keys(cy, CK); a = -np.pi / 2 - 2 * np.pi * np.linspace(0, 1, 65); seam8 = lambda a: np.exp(-((((a + np.pi / 8) * 8 / (2 * np.pi)) % 1 - .5) / .05) ** 2)
+ca, sa = np.cos(a), np.sin(a); rp = np.sin(np.linspace(0, np.pi, 20))[:, None]; cr = 1 - .028 * seam8(a)[None] * rp + .008 * np.sin(a * 5 + 1)[None] * rp
+Cx = rx[:, None] * ca * cr; Cz = np.where(sa > 0, rf[:, None] * sa, rb[:, None] * sa) * cr; Cy = np.repeat(cy[:, None], 65, 1) - .016 * np.clip(Cz / .13, 0, 1) ** 2 * np.linspace(.2, 1, 20)[:, None] + .003 * np.sin(a * 3)[None] * rp
+def part(P, col, rect, **k): M.add(P, col, H, rect[2:], **k); M.parts[-1].rect = rect
+part(cc(np.stack([Cx, Cy, Cz], -1)), cap_c(lambda u, v: .55 * np.exp(-((((-2 * np.pi * u - np.pi / 2 + np.pi / 8) * 8 / (2 * np.pi)) % 1 - .5) / .02) ** 2) * ss(1, .9, v) + .35 * ss(.09, .0, v)), (688, 1368, 668, 330), height=wh)
+part(cc(ell((0, .081, 0), (.014, .006, .014), 12, 5)), cap_c(lambda u, v: 0 * u), (688, 1704, 64, 32))
+va = np.radians(np.linspace(168, 12, 31)); vv = np.linspace(0, 1, 7)[:, None]; L = .034 * np.sin(np.linspace(0, np.pi, 31)) ** .55
+Vz = .104 * np.sin(va) + vv * L * 1.2; Vx = .087 * np.cos(va) * (1 + .13 * vv * np.sin(np.linspace(0, np.pi, 31))); Vy = .004 - .019 * vv ** 1.5 * np.sin(np.linspace(0, np.pi, 31)) + 0 * Vx
+top_ = np.stack([Vx, Vy + .004, Vz], -1); bot = np.stack([Vx, Vy - .0035, Vz], -1)[::-1]
+part(cc(np.vstack([top_, bot])), cap_c(lambda u, v: .5 * np.exp(-((v - .5) / .05) ** 2) + .5 * (v > .56)), (688, 1742, 600, 128), height=wh, flip=True)
 
 # ---------- animasiyalar ----------
 pos = {b[0]: np.array(b[2], float) for b in B}; par = {b[0]: b[1] for b in B}
 PTS = []
-for S, sg in (('L', 1), ('R', -1)): PTS += [('foot' + S, (.1 * sg, 0, -.08)), ('foot' + S, (.12 * sg, 0, .18)), ('hand' + S, (.3 * sg, .76, 0)), ('fore' + S, (.27 * sg, 1.12, -.06)), ('shin' + S, (.1 * sg, .5, .08))]
-PTS += [('hips', (0, .84, -.12)), ('chest', (0, 1.3, -.14)), ('chest', (0, 1.25, .15)), ('head', (0, 1.6, -.1)), ('head', (0, 1.6, .15)), ('head', (0, 1.76, 0))]
+for S, sg in (('L', 1), ('R', -1)):
+    fp = low0[low0[:, 0] * sg > 0]; mx = np.median(fp[:, 0]); PTS += [('foot' + S, (mx, 0, fp[:, 2].min() + .01)), ('foot' + S, (mx, 0, fp[:, 2].max() - .03)), ('hand' + S, tuple(pos_r['hand' + S] + [0, -.11, 0])), ('fore' + S, tuple(pos_r['fore' + S] + [0, 0, -.05])), ('shin' + S, tuple(pos_r['shin' + S] + [0, 0, .07]))]
+PTS += [('hips', (0, .84, -.12)), ('chest', (0, 1.3, -.14)), ('chest', (0, 1.25, .15)), ('head', (0, 1.6, -.1)), ('head', (0, 1.6, .15)), ('head', (0, 1.78, 0))]
 def low(pose):
     G = {}
     for b, pa, _ in B:
@@ -274,11 +292,25 @@ def angry(t):
     return ground({'hips': (3, -6, 0), 'spine': (9, 0, 0), 'chest': (7, -8, 2 * s), 'head': (-4, 6 + 7 * sin(2 * pi * t * 2), 0), 'armR': (-122 + 13 * s, 0, -24), 'foreR': (-78 - 16 * s, 0, 0), 'armL': (14, 0, 34), 'foreL': (-88, -52, 0),
                    'legL': (-46 * st, 0, 7), 'shinL': (54 * st, 0, 0), 'legR': (0, 0, -7), 'footL': (0, 10, -7), 'footR': (0, -10, 7)})
 M.anim('Angry', 1.6, angry, 24)
+def assemble():
+    global ISL_IMG
+    M.geometry(); V, N, UV, F, J, WT = [M.V], [M.N], [M.UV], [M.F], [M.J], [M.WT]; o = len(M.V); wf = [np.eye(len(BN))[np.full(o, BN.index('head'))]]
+    for r in RAW:
+        r['P'] = met(r['Q']); w = r['W'] / r['W'].sum(1, keepdims=True); f = r['F']; _, inv = np.unique(r['src'], return_inverse=True); fn = np.cross(r['P'][f[:, 1]] - r['P'][f[:, 0]], r['P'][f[:, 2]] - r['P'][f[:, 0]]); nn = np.zeros((inv.max() + 1, 3))
+        for k in range(3): np.add.at(nn, inv[f[:, k]], fn)
+        r['N'] = nn[inv] / (np.linalg.norm(nn[inv], axis=1, keepdims=True) + 1e-12); t = np.argsort(-w, 1)[:, :4]; tw = np.take_along_axis(w, t, 1); r['off'] = o; o += len(w)
+        V.append(r['P']); N.append(r['N']); UV.append(r['px'] / ATL); F.append(f + r['off']); J.append(t.astype(np.uint8)); WT.append((tw / tw.sum(1, keepdims=True)).astype(np.float32))
+    M.V, M.N, M.UV, M.F, M.J, M.WT = map(np.vstack, (V, N, UV, F, J, WT)); M.ao(rays=24, dist=.10); M.bake(.55)
+    for r in RAW:
+        x, y, w, h = r['rect']; f = r['F']; I, Bc, _ = mh.raster(r['px'] - [x, y], np.zeros(len(r['px'])), f, w, h); d, near = distance_transform_edt(I < 0, return_indices=True); I = I[near[0], near[1]]; Bc = Bc[near[0], near[1]]
+        up = lambda G: (G[f[I]] * Bc[..., None]).sum(2); q, n, uv = up(r['Q']), up(r['N']), up(r['uv']); a = up(M.AO[r['off']:r['off'] + len(r['P'])][:, None])[..., 0]; r['baked'] = q, n, uv, a
+        if 'kind' in r: ISL_IMG = r['kind'][I]
+        c = r['color'](q, n, uv) * (1 - .72 * r['ao'] * (1 - np.clip(a * 1.08, 0, 1)))[..., None]; hh = r['height'](q, uv) * .5; g = np.stack([-np.gradient(hh, axis=1), np.gradient(hh, axis=0), np.ones_like(hh)], -1); edge = (d > 3)[..., None]
+        g = np.where(edge, [0, 0, 1], g / np.linalg.norm(g, axis=-1, keepdims=True)); M.albedo[y:y + h, x:x + w] = np.clip(c, 0, 1); M.normal[y:y + h, x:x + w] = g * .5 + .5
 if __name__ == '__main__':
-    M.build(OUT + '/models/miris.glb', ao_dist=.16, ns=.55)
-    # 4 uz ifadesi zolagi
-    p = M.parts[0]; x, y, w, h = p.rect; nv, nu = p.P.shape[:2]; vv, uu = np.meshgrid(np.linspace(0, 1, h), np.linspace(0, 1, w), indexing='ij'); co = [vv * (nv - 1), uu * (nu - 1)]
-    pos_ = np.stack([map_coordinates(p.P[..., k], co, order=1) for k in range(3)], -1); ao = map_coordinates(M.AO[p.off:p.off + nv * nu].reshape(nv, nu), co, order=1)
-    st = [np.clip(head_color(k)(pos_, None, uu, vv) * (1 - .75 * (1 - ao))[..., None], 0, 1) for k in ('neutral', 'angry', 'laugh', 'shock')]
-    Image.fromarray((np.hstack(st) * 255).astype(np.uint8)).save(OUT + '/textures/miris_faces.png')
-    json.dump(dict(rect=[x / 1024, y / 1024, w / 1024, h / 1024]), open(OUT + '/models/miris_face.json', 'w'))
+    assemble(); M.write(OUT + '/models/miris.glb', True, embed=False)
+    for q, a_ in (('_a', M.albedo), ('_n', M.normal)): Image.fromarray((np.clip(a_, 0, 1) * 255 + .5).astype(np.uint8)).save(OUT + '/textures/miris' + q + '.png')
+    print('verts %d tris %d' % (len(M.V), len(M.F)))
+    r = RAW[0]; q, n, uv, a = r['baked']; x, y, w, h = r['rect']; m = (fmask(q) > .004) & (uv[..., 0] > .75); yy, xx = np.where(m); x0, x1, y0, y1 = max(xx.min() - 6, 0), min(xx.max() + 6, w), max(yy.min() - 6, 0), min(yy.max() + 6, h); s = np.s_[y0:y1, x0:x1]
+    st = [np.clip(head_color(k)(q[s], n[s], uv[s]) * (1 - .72 * (1 - np.clip(a[s] * 1.08, 0, 1)))[..., None], 0, 1) for k in ('neutral', 'angry', 'laugh', 'shock')]; print('uz', x1 - x0, y1 - y0)
+    Image.fromarray((np.hstack(st) * 255).astype(np.uint8)).save(OUT + '/textures/miris_faces.png'); json.dump(dict(rect=[(x + x0) / ATL, (y + y0) / ATL, (x1 - x0) / ATL, (y1 - y0) / ATL]), open(OUT + '/models/miris_face.json', 'w'))

@@ -1,12 +1,22 @@
 shader_type spatial;
-render_mode world_vertex_coords, specular_disabled;
+render_mode world_vertex_coords, ambient_light_disabled;
 #include "res://shaders/common.gdshaderinc"
-uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D nrm : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D nrm : filter_linear_mipmap, repeat_enable;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float depth = 1.0;
-void vertex() { VERTEX = bent(VERTEX); }
+uniform float rough = 0.82;
+uniform float spec = 0.30;
+uniform float macro = 0.35;
+varying vec3 wp;
+void vertex() { wp = VERTEX; VERTEX = bent(VERTEX); }
 void fragment() {
-	ALBEDO = texture(tex, UV).rgb * COLOR.rgb * (1.0 - 0.28 * wet);
-	NORMAL_MAP = texture(nrm, UV).rgb;
-	NORMAL_MAP_DEPTH = depth;
+	float m = texture(noise, wp.xz * 0.043 + wp.yy * 0.07).r;
+	vec3 t = texture(tex, UV).rgb; float ao = dot(COLOR.rgb, vec3(0.333));
+	vec3 c = t * mix(vec3(1.0), COLOR.rgb, 0.72) * (1.0 + (m - 0.5) * macro) * (1.0 - 0.32 * wet);
+	vec3 n = unpack_n(texture(nrm, UV).rgb, depth, TANGENT, BINORMAL, NORMAL);
+	if (!FRONT_FACING) n = -n;
+	NORMAL = n; ALBEDO = c;
+	EMISSION = c * hemi((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz) * ao;
+	ROUGHNESS = clamp(rough + 0.12 - t.g * 0.25 - 0.45 * wet, 0.12, 1.0); SPECULAR = (spec + 0.35 * wet) * ao;
 }

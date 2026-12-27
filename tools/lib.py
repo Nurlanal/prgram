@@ -173,7 +173,7 @@ class Model:
         t = out.replace('/models/', '/textures/').replace('.glb', '')
         for q, a in (('_a', s.albedo), ('_n', s.normal)): Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(t + q + '.png', optimize=True)
         print('  verts %d tris %d bones %d anims %s' % (len(s.V), len(s.F), len(s.bones), list(s.anims)))
-    def write(s, out, normal=True):
+    def write(s, out, normal=True, embed=True):
         buf = bytearray(); views = []; acc = []
         def view(b, target=None):
             while len(buf) % 4: buf.append(0)
@@ -187,9 +187,10 @@ class Model:
         f32 = lambda a: np.asarray(a, np.float32)
         def png(im):
             b = io.BytesIO(); Image.fromarray((np.clip(im, 0, 1) * 255 + .5).astype(np.uint8)).save(b, 'PNG', optimize=True); return b.getvalue()
-        images = [dict(bufferView=view(png(s.albedo)), mimeType='image/png', name=s.name + '_albedo')]
-        mat = dict(name=s.name, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.9))
-        if normal:
+        images = [dict(bufferView=view(png(s.albedo)), mimeType='image/png', name=s.name + '_albedo')] if embed else []
+        mat = dict(name=s.name, pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.9))
+        if embed: mat['pbrMetallicRoughness']['baseColorTexture'] = dict(index=0)
+        if normal and embed:
             images.append(dict(bufferView=view(png(s.normal)), mimeType='image/png', name=s.name + '_normal')); mat['normalTexture'] = dict(index=1)
         at = dict(POSITION=ac(f32(s.V), 5126, 'VEC3', 34962, True), NORMAL=ac(f32(s.N), 5126, 'VEC3', 34962), TEXCOORD_0=ac(f32(s.UV), 5126, 'VEC2', 34962),
                   JOINTS_0=ac(s.J, 5121, 'VEC4', 34962), WEIGHTS_0=ac(f32(s.WT), 5126, 'VEC4', 34962))
@@ -202,7 +203,9 @@ class Model:
             if par: nodes[bn.index(par)].setdefault('children', []).append(i)
             else: roots.append(i)
         ibm = np.tile(np.eye(4), (len(bn), 1, 1))
-        for i, n in enumerate(bn): ibm[i, 3, :3] = -pos[n]
+        for i, n in enumerate(bn):
+            ibm[i, 3, :3] = -pos[n]
+            if getattr(s, 'align', None): R, t = s.align[n]; ibm[i, :3, :3] = R.T; ibm[i, 3, :3] = t - pos[n]
         skin = dict(joints=list(range(len(bn))), inverseBindMatrices=ac(f32(ibm).reshape(-1, 16), 5126, 'MAT4'), skeleton=roots[0])
         nodes.append(dict(name=s.name, mesh=0, skin=0)); 
         nodes.append(dict(name='Root', children=roots + [len(nodes) - 1]))
@@ -226,6 +229,7 @@ class Model:
         g = dict(asset=dict(version='2.0', generator='Miris asset pipeline'), scene=0, scenes=[dict(nodes=[len(nodes) - 1])], nodes=nodes,
                  meshes=[dict(name=s.name, primitives=[dict(attributes=at, indices=ind, material=0)])], skins=[skin], materials=[mat],
                  textures=[dict(source=i, sampler=0) for i in range(len(images))], samplers=[dict(magFilter=9729, minFilter=9987)], images=images, accessors=acc, bufferViews=views)
+        if not images: del g['images'], g['textures'], g['samplers']
         if anims: g['animations'] = anims
         while len(buf) % 4: buf.append(0)
         g['buffers'] = [dict(byteLength=len(buf))]

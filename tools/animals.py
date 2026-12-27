@@ -9,7 +9,7 @@ def fur(f=1.0, streak=6):
 def coat(c1, c2, f=1.0):
     c1, c2 = hexc(c1), hexc(c2); g = fur(f)
     return lambda p: mix(c1, c2, np.clip(g(p) * 1.7 - .35, 0, 1)) * (.88 + .24 * fbm(p, 5 * f, 2))[..., None]
-def quadruped(name, S, L, D, W, colf, head, neck, legr, ear, tail, hoof='2a2320', wool=0., horns=None, mane=None, extra=None, fluff=0., speeds=(1.1, .5), belly=0., headr=None, eyes=None, atlas=512):
+def quadruped(name, S, L, D, W, colf, head, neck, legr, ear, tail, hoof='2a2320', wool=0., horns=None, mane=None, extra=None, fluff=0., speeds=(1.1, .5), belly=0., headr=None, eyes=None, atlas=1024):
     """S boy, L uzunluq, D govde derinliyi, W en"""
     top = S; cyb = top - D / 2; lx = W * .30
     zf, zb = L * .31, -L * .35; kn = .47 * (S - D * .55) + .02
@@ -18,14 +18,24 @@ def quadruped(name, S, L, D, W, colf, head, neck, legr, ear, tail, hoof='2a2320'
     for S_, sg in (('L', 1), ('R', -1)):
         B += [('ear' + S_, 'head', (ear[0][0] * sg, ear[0][1], ear[0][2])), ('F' + S_, 'body', (lx * sg, S - D * .55, zf)), ('f' + S_, 'F' + S_, (lx * sg, kn, zf)), ('B' + S_, 'body', (lx * sg, S - D * .5, zb)), ('b' + S_, 'B' + S_, (lx * sg, kn * 1.1, zb - .02 * S))]
     M = Model(name, B, atlas)
-    C = lambda part: (lambda p, n, u, v: colf(part, p, n, u, v))
-    ht = lambda p, u, v: (1.2 if not wool else 0) * fbm(p, 120 / S, 2) + (3.5 * fbm(p, 55, 3) if wool else 0)
+    fs = 1.0 / max(S, .5)
+    def hair(p): # nazik tellər: gövdədə uzununa, ayaqda aşağıya
+        lo = ss(S - D * .75, S - D * .95, p[..., 1])[..., None]; a = fbm(p * [150 * fs, 150 * fs, 22 * fs], 1, 2); b = fbm(p * [150 * fs, 22 * fs, 150 * fs], 1, 2); return a * (1 - lo[..., 0]) + b * lo[..., 0]
+    def curl(p): q = p * 40 * fs + 4.2 * np.stack([fbm(p + 3, 16 * fs, 2), fbm(p + 7, 16 * fs, 2), fbm(p + 11, 16 * fs, 2)], -1); return np.abs(np.sin(q[..., 0] * 1.7) * np.cos(q[..., 1] * 1.7) + np.sin(q[..., 2] * 1.7) * .6) ** .7
+    woolly = lambda part: wool and part in ('body', 'neck', 'tail')
+    def C(part):
+        def g(p, n, u, v):
+            c = colf(part, p, n, u, v); k = (.74 + .36 * np.clip(curl(p), 0, 1)) if woolly(part) else (.80 + .42 * hair(p)); m = .90 + .20 * fbm(p, 7 * fs, 3)
+            dirt = ss(.22 * S, 0, p[..., 1])[..., None] * .35; c = c * (k * m)[..., None]; c = c * .90 + .10 * c.mean(-1, keepdims=True); return c * (1 - dirt) + np.array(hexc('7a6448')) * c.mean(-1, keepdims=True) * 1.6 * dirt
+        return g
+    HT = lambda part: (lambda p, u, v: 2.6 * curl(p) + 2 * fbm(p, 60 * fs, 2)) if woolly(part) else (lambda p, u, v: 2.6 * hair(p))
+    ht = HT('body')
     def bump(P, k=1.0):
         if not wool: return P
         c = P.mean(1, keepdims=True); d = P - c; r = np.linalg.norm(d, axis=-1, keepdims=True) + 1e-6
         n = (fbm(P, 11 / S * .8, 2) - .45)[..., None]; q = P + d / r * n * wool * k * np.clip(r / .05, 0, 1); q[:, -1] = q[:, 0]; return q
     # govde
-    keys = [(-.505, .16, .20, .10), (-.485, .50, .55, .06), (-.42, .80, .80, .02), (-.30, .96, .95, 0), (-.10, 1.0, 1.0, -.02), (.10, 1.0, 1.02, -.03), (.27, .92, 1.0, -.01), (.40, .74, .86, .01), (.47, .50, .60, .03), (.50, .16, .2, .04)]
+    keys = [(-.505, .16, .20, .10), (-.485, .52, .52, .08), (-.43, .84, .78, .055), (-.33, 1.0, .92, .035), (-.20, .93, .90, .005), (-.05, .98, .95, -.035), (.10, 1.0, 1.0, -.045), (.25, .96, 1.02, -.012), (.36, .86, .92, .015), (.44, .64, .72, .03), (.485, .36, .42, .03), (.50, .14, .18, .03)]
     P, r = smooth_path([(0, cyb + k[3] * D - belly * D * .12 * math.exp(-((k[0]) / .2) ** 2), k[0] * L) for k in keys], [(k[1] * W / 2, k[2] * D / 2 * (1 + belly * .13 * math.exp(-((k[0]) / .2) ** 2))) for k in keys], 26)
     def bw(p):
         w = {'body': np.ones(len(p))}
@@ -33,21 +43,21 @@ def quadruped(name, S, L, D, W, colf, head, neck, legr, ear, tail, hoof='2a2320'
             for s, sg in (('L', 1), ('R', -1)):
                 k = .45 * np.exp(-((p[:, 2] - z) / (.13 * L)) ** 2) * ss(S - D * .45, S - D * .95, p[:, 1]) * ss(0, W * .3, p[:, 0] * sg); w[a + s] = k; w['body'] = w['body'] - k
         k = .5 * ss(.36 * L, .52 * L, p[:, 2]); w['neck'] = k * w['body']; w['body'] = w['body'] * (1 - k); return w
-    M.add(bump(tube(P, r[:, 0], r[:, 1], 24, ref=(0, 1, 0), p=2.2)), C('body'), bw, (230, 200), height=ht)
+    M.add(bump(tube(P, r[:, 0], r[:, 1], 24, ref=(0, 1, 0), p=2.2)), C('body'), bw, (230, 200), height=HT('body'))
     # boyun
     d = n1 - n0; ln = np.linalg.norm(d); d = d / ln; bend = np.array([0, .05 * ln, 0])
     a0 = n0 - d * ln * .22; P, r = smooth_path([a0, n0 + d * ln * .15, (n0 + n1) / 2 + bend, n1 + d * ln * .06], neck[2], 14)
     nw = chain(lambda p: (p - n0) @ d / ln, [(-.12, 'body'), (.22, 'neck'), (.80, 'neck'), (1.02, 'head')])
-    M.add(bump(tube(P, r[:, 0], r[:, 1], 18, ref=(0, d[2], -d[1]) if abs(d[1]) > .3 else (0, 1, 0))), C('neck'), nw, (120, 110), height=ht)
+    M.add(bump(tube(P, r[:, 0], r[:, 1], 18, ref=(0, d[2], -d[1]) if abs(d[1]) > .3 else (0, 1, 0))), C('neck'), nw, (120, 110), height=HT('neck'))
     # bas
     hk = np.array(head, float); P, r = smooth_path(hk[:, :3], hk[:, 3:5], 20); H = bone('head')
     dh = P[-1] - P[0]; dh /= np.linalg.norm(dh); refh = np.cross(dh, [1, 0, 0]); refh = refh if refh[1] > 0 else -refh
-    M.add(tube(P, r[:, 0], r[:, 1], 18, ref=refh, p=2.25), C('head'), H, (150, 150), height=ht)
-    up = refh; ey = np.array(eyes[0], float); er = eyes[1]
+    M.add(tube(P, r[:, 0], r[:, 1], 18, ref=refh, p=2.25), C('head'), H, (150, 150), height=HT('head'))
+    up = refh; ey = np.array(eyes[0], float); er = eyes[1] * 1.28
     for sg in (1, -1):
         def eyec(p, n, u, v, sg=sg):
             c = np.full(p.shape, .03) + [.03, .015, 0]; q = (p - ey * [sg, 1, 1]) / er; return np.where(((q[..., 1] - .55) ** 2 + (q[..., 2] - .35) ** 2 < .07)[..., None], 1.0, c)
-        M.add(ell(ey * [sg, 1, 1], (er * .75, er, er), 10, 7), eyec, H, (26, 26), ao=.2)
+        M.add(ell(ey * [sg, 1, 1], (er * .75, er, er), 12, 9), eyec, H, (30, 30), ao=.2); M.add(ell(ey * [sg, 1, 1] + np.array([-.22 * er * sg, .10 * er, 0]), (er * .78, er * 1.22, er * 1.42), 12, 7), solid([.10, .07, .055]), H, (16, 12), ao=.2)
         nm = P[-2] + up * r[-2, 1] * .35 + np.array([sg * r[-2, 0] * .62, 0, 0]) + dh * r[-2, 0] * .1
         M.add(ell(nm, np.array([.30, .30, .2]) * r[-3, 0], 8, 5), solid([.06, .035, .035]), H, (10, 10), ao=.2)
         # qulaq: yarpaq formasi
@@ -61,13 +71,15 @@ def quadruped(name, S, L, D, W, colf, head, neck, legr, ear, tail, hoof='2a2320'
     # ayaqlar
     for s, sg in (('L', 1), ('R', -1)):
         x = lx * sg; t0 = S - D * .55
-        P, r = smooth_path([(x * .92, t0 + D * .16, zf), (x, t0 - .08 * S, zf), (x, kn + .08 * S, zf + .004), (x, kn, zf + .010 * S), (x, kn * .55, zf), (x, .075 * S + .01, zf - .004), (x, .045 * S, zf + .016 * S)],
-                           [(legr[0] * .8, legr[0] * 1.5), (legr[0] * .85, legr[0] * 1.25), (legr[1] * 1.15, legr[1] * 1.3), (legr[1] * 1.08, legr[1] * 1.15), (legr[2], legr[2] * 1.1), (legr[2] * 1.02, legr[2] * 1.1), (legr[2] * 1.15, legr[2] * 1.35)], 17)
+        a, b_, c_ = legr
+        P, r = smooth_path([(x * .80, t0 + D * .34, zf - .02 * L), (x * .98, t0 + D * .10, zf + .005 * L), (x, t0 - .07 * S, zf - .010 * S), (x, kn + .10 * S, zf), (x, kn + .02 * S, zf + .012 * S), (x, kn - .05 * S, zf + .004 * S), (x, kn * .50, zf), (x, .105 * S + .01, zf - .004 * S), (x, .075 * S + .01, zf + .004 * S), (x, .045 * S, zf + .018 * S)],
+                           [(a * .55, a * 1.5), (a * 1.05, a * 1.95), (a * .98, a * 1.45), (b_ * 1.12, b_ * 1.35), (b_ * 1.18, b_ * 1.30), (b_ * .98, b_ * 1.05), (c_ * .98, c_ * 1.18), (c_ * 1.02, c_ * 1.20), (c_ * 1.22, c_ * 1.42), (c_ * 1.15, c_ * 1.3)], 25)
         w = lambda a, b, k, x=0: chain(1, [(k - .05 * S, b), (k + .05 * S, a)])
-        M.add(tube(P, r[:, 0], r[:, 1], 12), C('leg'), w('F' + s, 'f' + s, kn), (64, 110), height=ht)
-        P, r = smooth_path([(x * .9, t0 + D * .22, zb + .02 * L), (x, t0 - .06 * S, zb + .02 * S), (x, kn * 1.35 + .03 * S, zb - .005 * S), (x, kn * 1.1, zb - .050 * S), (x, kn * .6, zb - .035 * S), (x, .075 * S + .01, zb - .020 * S), (x, .045 * S, zb - .004 * S)],
-                           [(legr[0] * .95, legr[0] * 2.1), (legr[0] * .95, legr[0] * 1.75), (legr[1] * 1.15, legr[1] * 1.55), (legr[1] * .95, legr[1] * 1.3), (legr[2], legr[2] * 1.15), (legr[2] * 1.02, legr[2] * 1.1), (legr[2] * 1.15, legr[2] * 1.35)], 17)
-        M.add(tube(P, r[:, 0], r[:, 1], 12), C('leg'), w('B' + s, 'b' + s, kn * 1.1), (64, 110), height=ht)
+        M.add(tube(P, r[:, 0], r[:, 1], 12), C('leg'), w('F' + s, 'f' + s, kn), (64, 110), height=HT('leg'))
+        hk = kn * 1.12
+        P, r = smooth_path([(x * .72, t0 + D * .40, zb + .015 * L), (x * .98, t0 + D * .14, zb + .030 * L), (x * 1.02, t0 - .06 * S, zb + .035 * S), (x, hk + .13 * S, zb - .002 * S), (x, hk + .03 * S, zb - .052 * S), (x, hk - .03 * S, zb - .056 * S), (x, hk * .55, zb - .036 * S), (x, .105 * S + .01, zb - .022 * S), (x, .075 * S + .01, zb - .014 * S), (x, .045 * S, zb - .002 * S)],
+                           [(a * .60, a * 1.9), (a * 1.12, a * 2.55), (a * 1.08, a * 2.05), (b_ * 1.18, b_ * 1.75), (b_ * 1.02, b_ * 1.48), (b_ * .98, b_ * 1.25), (c_ * 1.0, c_ * 1.22), (c_ * 1.02, c_ * 1.2), (c_ * 1.22, c_ * 1.42), (c_ * 1.15, c_ * 1.3)], 25)
+        M.add(tube(P, r[:, 0], r[:, 1], 12), C('leg'), w('B' + s, 'b' + s, kn * 1.1), (64, 110), height=HT('leg'))
         for z, b in ((zf + .012 * S, 'f' + s), (zb - .008 * S, 'b' + s)):
             M.add(tube([(x, .058 * S + .004, z), (x, .03 * S, z + .008 * S), (x, .002, z + .014 * S)], [legr[2] * 1.12, legr[2] * 1.25, legr[2] * 1.42], [legr[2] * 1.25, legr[2] * 1.5, legr[2] * 1.75], 12), solid(hoof, .15, 60), bone(b), (32, 16))
     # quyruq
@@ -149,7 +161,7 @@ def cow(name='inek', calf=False):
     quadruped(name, 1.32 * k, 1.62 * k, (.74 if not calf else .64) * k, (.66 if not calf else .52) * k, c, [s(a, b, z) + (x * k * big, y * k * big) for a, b, z, x, y in hd],
               [s(0, 1.08, .56), s(0, 1.33, .85), [s(.20, .33), s(.17, .27), s(.125, .19), s(.11, .13)]], s(.088, .056, .041) if not calf else s(.085, .058, .044), [s(.10, 1.38, .84), s(.31, 1.36, .80), s(.058, .018), .01],
               [s(0, 1.26, -.79, .045), s(0, 1.12, -.86, .03), s(0, .80, -.87, .022), s(0, .60, -.865, .035), s(0, .47, -.86, .045), s(0, .37, -.86, .012)], extra=udder, belly=.8 if not calf else .1,
-              horns=None if calf else ([(.085, 1.46, .83), (.17, 1.50, .835), (.235, 1.56, .86), (.245, 1.65, .885)], [.030, .026, .018, .004], ('d8c9a8', '3a2f27')), eyes=(s(.105, 1.335, .925), .020 * k), speeds=(1.5 if not calf else 1.0, .62 if not calf else .46))
+              horns=None if calf else ([(.085, 1.46, .83), (.17, 1.50, .835), (.235, 1.56, .86), (.245, 1.65, .885)], [.030, .026, .018, .004], ('d8c9a8', '3a2f27')), eyes=(s(.105 if not calf else .122, 1.335 if not calf else 1.36, .925), (.020 if not calf else .026) * k), speeds=(1.5 if not calf else 1.0, .62 if not calf else .46))
 def horse(name='at', donkey=False):
     k = .80 if donkey else 1.0
     m = coat('7a3b1a', 'a85c2c') if not donkey else coat('5d5a59', '8b8784'); dk = coat('1e1512', '3b2a22') if not donkey else coat('2b2828', '46403d'); wt = coat('d9d2c6', 'f5efe4')

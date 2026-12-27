@@ -30,7 +30,11 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - Avtomatik mesh LOD, frustum və occlusion culling (vebdə mühərrik occlusion-u dəstəkləmir).
 - Bir istiqamətli işıq, 20–44 m kölgə; aşağı keyfiyyətdə kölgə yoxdur.
 - «Avto» qrafika FPS 27-dən aşağı düşəndə keyfiyyəti endirir.
-- Masaüstü ölçüsü: yüksək keyfiyyətdə təxminən 280–340 draw call və 280–320 min üçbucaq; aşağıda 180 və 170 min.
+- Masaüstü ölçüsü: yüksək keyfiyyətdə təxminən 330–420 draw call və 330–470 min üçbucaq (kölgə keçidi daxil); aşağıda 210 və 200 min. Real telefonda FPS hələ ölçülməyib.
+- Veb demo iki paketdir: kompüter üçün S3TC, telefon üçün ETC2 teksturalar; brauzer birini yükləyir.
+
+## İşıq və materiallar
+İşıq modeli: günəş + yarımkürə ambienti (`amb_sky`, `amb_gnd`), ACES tonemap, zəif parıltı (aşağı keyfiyyətdə yoxdur). Daş, yol, ağac, suvaq və ot – foto teksturalar və normal xəritələr. Səma – gündüz və qürub fotoları, gecə və yağış şeyderdə hesablanır.
 
 ## Oflayn
 Şəbəkə kodu, reklam, analitika, giriş yoxdur. Android preset-ində `INTERNET` icazəsi söndürülüb.

@@ -51,4 +51,11 @@ func _init() -> void:
 	m.tea = 0.0; p.aura.visible = false; p.invul = 0.0; m.coins = 150; m.hearts = 1; clear(); p.lane = 1; p.position.x = 0.0; m.spawn.solid("o_cart", 0, p.position.z - 9.0); await w(240); chk("oyun bitdi", m.state == S.OVER); var rec: int = sv.record; chk("rekord", rec > 0)
 	var f := ConfigFile.new(); f.load("user://miris.cfg"); chk("rekord diskdə", f.get_value("miris", "record", 0) == rec); var c1: int = sv.coins; await press("Davam et"); chk("davam et", sv.coins == c1 - 100 and m.hearts == 2); await w(120); chk("davam qaçış", m.state == S.RUN)
 	m._game_over(); m.hearts = 0; m.state = S.DOWN; m._game_over(); await w(3); await press("Baş menyu"); chk("baş menyu", m.state == S.MENU)
+	var sf := root.get_node("Sfx"); root.get_node("Save").sound = true # real heyvan səsləri: hər variant səslənir, dalbadal təkrar yoxdur
+	for k in ["inek", "keci", "xoruz"]:
+		var heard := {}; var rep := false; var prev: AudioStream = null
+		for q in 12:
+			sf.play(k); var st: AudioStream = sf.pool[(sf.idx - 1 + sf.pool.size()) % sf.pool.size()].stream; heard[st] = 1; rep = rep or st == prev; prev = st
+		chk("səs variantları " + k, heard.size() == sf.VAR[k].size() and not rep and not heard.has(null))
+	for k in ["at", "dana"]: chk("səs " + k, sf.streams[k] != null and sf.streams[k].get_length() > 0.9)
 	print("TEST keçdi:%d səhv:%d" % [ok, bad]); quit()

@@ -41,12 +41,12 @@ class S:
         if ao:
             V = []; F = []; o = 0
             for k, (P, N, U, C, f) in M.items():
-                if k in ('leaf', 'leaf_dark', 'flower', 'tuft', 'wire', 'pool'): continue
+                if k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'wire', 'pool'): continue
                 V.append(P); F.append(f + o); o += len(P)
             if not V: V = [np.zeros((3, 3))]; F = [np.array([[0, 1, 2]])]
             bvh = BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(F).tolist()); g = np.random.default_rng(1); d = g.normal(size=(rays, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); ground = -.02
             for k, (P, N, U, C, f) in M.items():
-                if k in ('leaf', 'leaf_dark', 'flower', 'tuft', 'wire', 'glow', 'pool'): continue
+                if k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'wire', 'glow', 'pool'): continue
                 a = np.ones(len(P)); key = {}
                 for i in range(len(P)):
                     kk = tuple(np.round(np.r_[P[i], N[i]], 2))
@@ -69,18 +69,23 @@ class S:
         pr = []; mats = []; tr = 0
         for k, (P, N, U, C, f) in M.items():
             c4 = (np.clip(np.c_[C, np.ones(len(C))], 0, 1) * 255).astype(np.uint8); tr += len(f)
-            pr.append(dict(attributes=dict(POSITION=ac(P.astype(np.float32), 5126, 'VEC3', 34962, True), NORMAL=ac(N.astype(np.float32), 5126, 'VEC3', 34962), TEXCOORD_0=ac(U.astype(np.float32), 5126, 'VEC2', 34962), COLOR_0=ac(c4, 5121, 'VEC4', 34962, norm=True)), indices=ac(f.astype(np.uint32).ravel(), 5125, 'SCALAR', 34963), material=len(mats))); mats.append(dict(name=k, doubleSided=k in ('leaf', 'leaf_dark', 'flower', 'tuft')))
+            pr.append(dict(attributes=dict(POSITION=ac(P.astype(np.float32), 5126, 'VEC3', 34962, True), NORMAL=ac(N.astype(np.float32), 5126, 'VEC3', 34962), TEXCOORD_0=ac(U.astype(np.float32), 5126, 'VEC2', 34962), COLOR_0=ac(c4, 5121, 'VEC4', 34962, norm=True)), indices=ac(f.astype(np.uint32).ravel(), 5125, 'SCALAR', 34963), material=len(mats))); mats.append(dict(name=k, doubleSided=k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft')))
         while len(buf) % 4: buf.append(0)
         g = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name=name, mesh=0)], meshes=[dict(name=name, primitives=pr)], materials=mats, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))]); j = json.dumps(g).encode(); j += b' ' * (-len(j) % 4)
         with open((f'{OUT}/../assets/props/{name}.glb' if name[:2] == 'p_' else f'{OUT}/models/{name}.glb'), 'wb') as fo: fo.write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(buf)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(buf), 0x004E4942) + buf)
         print(name, tr, 'tris', len(M), 'mats')
 W = hexc
 # ================= binalar (on teref +Z) =================
-def window(s, x, y, z, w=.9, h=1.1, fr='6a4a2c', rot=0):
-    c = W(fr); s.box('glow', (x, y, z + .02), (w - .1, h - .1, .03), col=(1, 1, 1), faces='Z', sub=9)
-    for dx in (-w / 2, w / 2): s.box('paint', (x + dx, y, z + .05), (.09, h + .09, .12), col=c, sub=9)
-    for dy in (-h / 2, h / 2): s.box('paint', (x, y + dy, z + .05), (w + .09, .09, .12), col=c, sub=9)
-    s.box('paint', (x, y, z + .05), (.05, h, .07), col=c, sub=9); s.box('paint', (x, y + h * .15, z + .05), (w, .05, .07), col=c, sub=9); s.box('stone', (x, y - h / 2 - .09, z + .08), (w + .3, .10, .26), 1.6, sub=9)
+def window(s, x, y, z, w=.9, h=1.1, fr='6a4a2c', rot=0, sh=None):
+    c = W(fr); s.box('glow', (x, y, z - .02), (w - .1, h - .1, .03), col=(1, 1, 1), faces='Z', sub=9); s.box('stone', (x, y + h / 2 + .13, z + .03), (w + .34, .17, .12), 1.6, col=(1.1, 1.08, 1.0), sub=9)
+    for dx in (-w / 2, w / 2): s.box('paint', (x + dx, y, z + .05), (.10, h + .1, .14), col=c, sub=9)
+    for dy in (-h / 2, h / 2): s.box('paint', (x, y + dy, z + .05), (w + .1, .10, .14), col=c, sub=9)
+    s.box('paint', (x, y, z + .04), (.05, h, .07), col=c, sub=9); s.box('paint', (x, y + h * .15, z + .04), (w, .05, .07), col=c, sub=9); s.box('stone', (x, y - h / 2 - .09, z + .10), (w + .3, .10, .30), 1.6, sub=9)
+    if sh:
+        for sg in (-1, 1):
+            t = S(); t.box('paint', (sg * w * .25, 0, 0), (w * .5, h, .045), col=W(sh), sub=9)
+            for q in np.linspace(-h / 2 + .12, h / 2 - .12, 7): t.box('paint', (sg * w * .25, q, .028), (w * .38, .05, .02), col=W(sh) * .78, sub=9, faces='ZyY')
+            s.add(t, (x + sg * (w / 2 + .05), y, z + .09), -14 * sg)
 def door(s, x, z, w=1.05, h=2.05, col='7a5230'):
     s.box('planks', (x, h / 2, z + .03), (w, h, .06), 1.0, col=W(col) * 1.6, sub=1); 
     for dx in (-w / 2 - .05, w / 2 + .05): s.box('paint', (x + dx, h / 2, z + .05), (.12, h + .1, .16), col=W('523620'), sub=2)
@@ -95,7 +100,7 @@ def gable(s, w, d, y, h, ov=.4, m='roof', sc=2.0, wall='stone', ws=1.8):
     s.quad('planks', (a, y0 - .05, b), (-a, y0 - .05, b), (-a, y + h - .06, 0), (a, y + h - .06, 0), 1.4); s.quad('planks', (-a, y0 - .05, -b), (a, y0 - .05, -b), (a, y + h - .06, 0), (-a, y + h - .06, 0), 1.4)
     for sg in (1, -1):
         x = w / 2 * sg; p = [(x, y, d / 2 * sg), (x, y, -d / 2 * sg), (x, y + h, 0)]; n = (sg, 0, 0); s.tri(wall, p, [n] * 3, [(0, 0), (d / ws, 0), (d / ws / 2, -h / ws)], (.9, .9, .9), [[0, 1, 2]])
-        for z in (b, -b): s.tube('planks', [(a * sg, y0 - .03, z), (a * sg, y + h - .03, 0)], .07, 4)
+        for z in (b, -b): s.box('planks', ((a - .02) * sg, y0 + (h + y - y0) / 2 - .02, z / 2), (.07, .20, np.hypot(b, y + h - y0)), 1.0, rot=(np.degrees(np.arctan2(y + h - y0, b)) * (1 if z > 0 else -1), 0, 0))
 def chimney(s, x, y, z): s.box('stone', (x, y, z), (.5, 1.2, .5), 1.2); s.box('roof', (x, y + .66, z), (.66, .12, .66), 1.0)
 def house_a():
     s = S(); w, d, h = 7.0, 5.2, 2.9; s.box('stone', (0, h / 2, 0), (w, h, d), 1.9, faces='xXzZ'); hip(s, w, d, h, 1.7); chimney(s, 1.9, h + 1.2, -.6); door(s, 0, d / 2)
@@ -105,18 +110,73 @@ def house_a():
     s.box('planks', (0, 2.45, d / 2 + .75), (2.6, .08, 1.6), 1.2, rot=(9, 0, 0)); 
     for x in (-1.15, 1.15): s.box('planks', (x, 1.18, d / 2 + 1.4), (.12, 2.36, .12), 1.0)
     s.box('planks', (2.3, .45, d / 2 + .35), (1.5, .07, .4), 1.); s.box('planks', (1.7, .22, d / 2 + .35), (.08, .44, .36), 1.); s.box('planks', (2.9, .22, d / 2 + .35), (.08, .44, .36), 1.); return s
-def house_b():
-    s = S(); w, d = 7.6, 5.4; s.box('stone', (0, 1.4, 0), (w, 2.8, d), 1.9, faces='xXzZ'); s.box('plaster', (0, 4.1, 0), (w, 2.6, d), 3.0, faces='xXzZ', col=(1, .97, .9)); s.box('planks', (0, 2.82, .55), (w + .2, .16, d + 1.3), 1.4); hip(s, w, d + 1.1, 5.4, 1.7)
-    door(s, -1.0, d / 2); window(s, 1.6, 1.5, d / 2); window(s, -2.9, 1.5, d / 2, .8, 1.0); door2 = S(); door(door2, 0, 0, .9, 1.95, '3f6d78'); s.add(door2, (0, 2.9, d / 2))
-    for x in (-2.4, 2.4): window(s, x, 4.15, d / 2, .95, 1.2, '3f6d78')
-    for x in np.linspace(-w / 2 + .1, w / 2 - .1, 5): s.box('planks', (x, 4.1, d / 2 + 1.05), (.13, 2.6, .13), 1.); 
-    for x in np.linspace(-w / 2 + .1, w / 2 - .1, 5)[[0, 2, 4]]: s.box('planks', (x, 1.4, d / 2 + 1.05), (.17, 2.8, .17), 1.)
-    s.box('planks', (0, 3.85, d / 2 + 1.05), (w, .09, .10), 1.); s.box('planks', (0, 3.05, d / 2 + 1.05), (w, .07, .08), 1.)
-    for x in np.linspace(-w / 2 + .25, w / 2 - .25, 26): s.box('paint', (x, 3.45, d / 2 + 1.05), (.05, .76, .05), col=W('77512f'), sub=9, faces='xXzZ')
-    for sg in (-1, 1): t = S(); window(t, 0, 4.15, 0, .9, 1.1, '3f6d78'); s.add(t, (sg * w / 2, 0, 0), 90 * sg)
-    chimney(s, -2.0, 6.7, -.6); return s
+def arch(s, m, x, y, z, w, h, dp, col=(1, 1, 1)):
+    a = np.linspace(0, np.pi, 11); s.tube(m, [(x + w / 2 * math.cos(q), y + h + w * .42 * math.sin(q), z) for q in a], .10, 5, col=col, ref=(0, 0, 1), rb=dp)
+def pot(s, x, y, z, k=1.0, m='flower', seed=0):
+    s.tube('paint', [(x, y, z), (x, y + .05 * k, z), (x, y + .26 * k, z), (x, y + .32 * k, z)], [.11 * k, .125 * k, .17 * k, .19 * k], 9, col=W('a9552f')); foliage(s, m, (x, y + .47 * k, z), .13 * k, 4, .62 * k, np.random.default_rng(seed), flat=.8)
+def rug(s, a, b, h, z0, col=(1, 1, 1)):
+    """divardan / meheccerden asilan xalca: a-b yuxari kenar"""
+    a, b = np.array(a, float), np.array(b, float); n = np.cross(b - a, [0, 1., 0]); n = -n / np.linalg.norm(n); u, v = np.meshgrid(np.linspace(0, 1, 7), np.linspace(0, 1, 6)); P = a + (b - a) * u[..., None]; P = P + np.array([0, -1., 0]) * ((1 - v) * h)[..., None] + n * (z0 + .025 * np.sin(u * 9 + v * 3) * (1 - v))[..., None]; s.grid('carpet', P, uvfn=lambda p: np.stack([u.ravel(), 1 - v.ravel()], -1), col=col)
+def house2(col='efe0bd', trim='3f6d78', sh=None, stone=True, w=8.0, d=5.2, ov=1.35, rugs=1, seed=0):
+    s = S(); s.box('stone', (0, 1.45, 0), (w, 2.9, d), 1.7, faces='xXzZ') if stone else s.box('plaster', (0, 1.45, 0), (w, 2.9, d), 2.8, faces='xXzZ', col=W(col))
+    if not stone: s.box('stone', (0, .32, 0), (w + .14, .64, d + .14), 1.7, faces='xXzZY')
+    z = d / 2; f = z + ov; s.box('plaster', (0, 4.25, 0), (w, 2.7, d), 2.8, faces='xXzZ', col=W(col)); s.box('planks', (0, 2.92, ov / 2), (w + .25, .20, d + ov + .15), 1.4); hip(s, w + .1, d + ov, 5.75, 1.75, .55); s_ = S()
+    # damı eyvana doğru sürüşdür
+    for k in ('roof', 'planks'): pass
+    door(s, -1.15, z, 1.1, 2.1, '6d4526'); window(s, 1.35, 1.62, z, .95, 1.15, trim, sh=sh); window(s, -3.05, 1.62, z, .85, 1.1, trim, sh=sh); window(s, 3.1, 1.62, z, .7, 1.1, trim)
+    t = S(); door(t, 0, 0, .95, 2.0, trim); s.add(t, (0, 3.02, z)); [window(s, x, 4.32, z, 1.05, 1.35, trim, sh=sh) for x in (-2.35, 2.35)]
+    px = np.linspace(-w / 2 + .1, w / 2 - .1, 5)
+    for x in px: s.box('planks', (x, 4.35, f), (.15, 2.75, .15), 1.); s.box('planks', (x, 5.45, f), (.62, .12, .13), 1.); s.box('planks', (x, 5.30, f), (.38, .12, .12), 1.)
+    for x in px[[0, 2, 4]]: s.box('planks', (x, 1.45, f), (.20, 2.9, .20), 1.); s.box('stone', (x, .15, f), (.36, .30, .36), 1.2)
+    s.box('planks', (0, 3.94, f), (w, .10, .13), 1.); s.box('planks', (0, 3.12, f), (w, .08, .10), 1.)
+    for x in np.linspace(-w / 2 + .25, w / 2 - .25, 30): s.box('paint', (x, 3.52, f), (.055, .78, .055), col=W('8a5e38'), sub=9, faces='xXZ')
+    g = np.random.default_rng(seed)
+    for i in range(rugs): x = px[1 + i * 2] - .9 + g.uniform(-.1, .2); rug(s, (x, 4.01, f), (x + 1.35, 4.01, f), 1.25, .10)
+    for x in (px[0] + .55, px[3] - .5, px[4] - .4): pot(s, x, 4.0, f - .02, .8, 'flower', int(x * 9 + 50) % 97)
+    for sg in (-1, 1): t = S(); window(t, 0, 4.3, 0, .95, 1.2, trim, sh=sh); window(t, 0, 1.6, 0, .8, 1.0, trim); s.add(t, (sg * w / 2, 0, 0), 90 * sg)
+    pot(s, -2.0, 0, f - .15, 1.35, 'flower', 3); pot(s, .2, 0, z + .35, 1.2, 'leaf', 4); chimney(s, -2.2, 6.95, -.6); return s
+def house1(col='cfe0dc', trim='2f6c8a', sh='3f86a0', w=7.2, d=5.0):
+    s = S(); h = 3.0; z = d / 2; s.box('plaster', (0, h / 2, 0), (w, h, d), 2.8, faces='xXzZ', col=W(col)); s.box('stone', (0, .35, 0), (w + .14, .70, d + .14), 1.7, faces='xXzZY')
+    for x in (-w / 2, w / 2): 
+        for i in range(7): s.box('stone', (x * 1.004, .9 + i * .33, z * 1.004), (.44 if i % 2 else .30, .31, .30 if i % 2 else .44), 1.3, sub=9)
+    hip(s, w, d, h, 1.65, .5); door(s, 0, z + .04, 1.1, 2.1, trim); [window(s, x, 1.75, z, 1.0, 1.2, trim, sh=sh) for x in (-2.15, 2.15)]; chimney(s, 1.7, h + 1.25, -.5)
+    for sg in (-1, 1): t = S(); window(t, 0, 1.7, 0, .95, 1.1, trim, sh=sh); s.add(t, (sg * w / 2, 0, 0), 90 * sg)
+    # tənək talvarı
+    for x in (-1.5, 1.5): s.box('planks', (x, 1.25, z + 1.35), (.13, 2.5, .13), 1.)
+    for zz in (.2, .75, 1.35): s.box('planks', (0, 2.52, z + zz), (3.4, .09, .09), 1.)
+    g = np.random.default_rng(int(w * 10)); [s.card('leaf', (g.uniform(-1.6, 1.6), 2.62 + g.uniform(-.08, .2), z + g.uniform(.1, 1.5)), 1.1, 1.1, g.uniform(0, 360), g.uniform(-90, -50), n=(0, .9, .4)) for q in range(9)]; [s.card('leaf', (x + g.uniform(-.15, .15), 1.1 + .55 * q, z + 1.4), .7, .7, g.uniform(-40, 40), g.uniform(-20, 20), n=(0, .5, .85)) for x in (-1.5, 1.5) for q in range(3)]
+    for q in range(5): x = g.uniform(-1.3, 1.3); zz = z + g.uniform(.4, 1.3); [s.grid('paint', ell((x + g.normal(0, .035), 2.38 - .035 * k, zz + g.normal(0, .03)), (.032,) * 3, 5, 3), col=W('4a2350') * g.uniform(.8, 1.3)) for k in range(8)]
+    pot(s, -1.0, 0, z + .45, 1.3, 'flower', 5); pot(s, 1.0, 0, z + .45, 1.15, 'flower', 6); bench(s, 2.35, z + .5); return s
+def bench(s, x, z): s.box('planks', (x, .46, z), (1.5, .07, .4), 1.); [s.box('planks', (x + q, .22, z), (.08, .44, .36), 1.) for q in (-.6, .6)]
+def woodpile():
+    s = S(); g = np.random.default_rng(4)
+    for r in range(6):
+        for i in range(12 - r % 2): x = -1.3 + i * .235 + (r % 2) * .118; q = g.uniform(.095, .118); s.tube('bark', [(x, .12 + r * .195, -.28), (x, .12 + r * .195, .26 + g.uniform(0, .06))], q, 6, uvs=(1, .6), cap0=False, cap1=False); s.grid('paint', np.array([[(x + q * math.cos(-a), .12 + r * .195 + q * math.sin(-a), .30) for a in np.linspace(0, 6.283, 7)], [(x, .12 + r * .195, .30)] * 7])[:, ::-1], col=W('c9a06a') * g.uniform(.75, 1.1))
+    for x in (-1.5, 1.5): s.tube('bark', [(x, 0, 0), (x, 1.5, 0)], .06, 6)
+    return s
+def crates():
+    s = S(); g = np.random.default_rng(6)
+    for cx, cy, cz, c in ((-.45, .16, 0, 'b3202a'), (.42, .16, .04, 'e08a28'), (0, .47, -.02, '6b9a30')):
+        s.box('planks', (cx, cy, cz), (.8, .30, .55), .8)
+        for q in range(15): s.grid('paint', ell((cx + (q % 5 - 2) * .145, cy + .17 + g.random() * .05, cz + (q // 5 - 1) * .165), (.08,) * 3, 7, 5), col=W(c) * g.uniform(.75, 1.2))
+    return s
+def pumpkins():
+    s = S(); g = np.random.default_rng(9)
+    for x, z, r in ((-.5, 0, .30), (.1, .1, .36), (.62, -.05, .26), (-.1, -.42, .24)):
+        q = ell((x, r * .78, z), (r, r * .8, r), 17, 8); a = np.arctan2(q[..., 2] - z, q[..., 0] - x); c = np.array([x, r * .78, z]); q = c + (q - c) * (1 - .09 * np.abs(np.sin(a * 5)))[..., None]; q[:, -1] = q[:, 0]; s.grid('paint', q, col=W('cf7420') * g.uniform(.8, 1.1)); s.tube('paint', [(x, r * 1.45, z), (x + .03, r * 1.45 + .12, z)], [.035, .025], 5, col=W('6b6a36'))
+    return s
+def ruglin():
+    s = S(); [s.tube('bark', [(x, 0, 0), (x, 1.95, 0)], .055, 6) for x in (-1.75, 1.75)]; s.tube('bark', [(-1.9, 1.85, 0), (1.9, 1.85, 0)], .045, 6, ref=(0, 1, 0)); [rug(s, (x, 1.90, 0), (x + 1.45, 1.90, 0), 1.6, .055) for x in (-1.6, .12)]; return s
+def jugs():
+    s = S(); 
+    for x, z, k in ((-.3, 0, 1.), (.15, .12, .8), (.42, -.1, .62)): P, r = smooth_path([(x, y * k, z) for y in (0, .12, .38, .60, .70, .82, .86)], [(q * k, q * k) for q in (.13, .21, .25, .15, .085, .10, .13)], 12); s.tube('paint', P, r[:, 0], 12, col=W('a65a34') * (.85 + .25 * k))
+    return s
+def garland(L=9.4, y=5.6):
+    s = S(); q = np.linspace(-1, 1, 15); f = lambda t: y - .9 * (1 - t * t); s.tube('paint', [(t * L / 2, f(t), 0) for t in q], .012, 3, col=W('5a4a38'), ref=(0, 1, 0)); C = ['d8322e', 'f2c033', '2f8fb8', '4fa04a', 'f3ede0', 'c94f9a']
+    for i, t in enumerate(np.linspace(-.94, .94, 22)): x = t * L / 2; w = .17; a, b, c = (x - w, f(t - .036), 0), (x + w, f(t + .036), 0), (x, f(t) - .42, .03); s.tri('cloth', [a, c, b], [(0, 0, 1)] * 3, [(0, 0)] * 3, W(C[i % 6]), [[0, 1, 2]])
+    return s
 def shop():
-    s = S(); w, d, h = 6.6, 5.0, 3.1; s.box('plaster', (0, h / 2, 0), (w, h, d), 3.0, faces='xXzZ', col=(.80, .93, .95)); s.box('stone', (0, .3, 0), (w + .12, .6, d + .12), 1.8, faces='xXzZY'); gable(s, w, d, h, 1.3, wall='plaster', ws=3.0); door(s, -1.6, d / 2 + .06, 1.05, 2.05, '2f6c8a')
+    s = S(); w, d, h = 6.6, 5.0, 3.1; s.box('plaster', (0, h / 2, 0), (w, h, d), 3.0, faces='xXzZ', col=W('8fc3c9')); s.box('stone', (0, .3, 0), (w + .12, .6, d + .12), 1.8, faces='xXzZY'); gable(s, w, d, h, 1.3, wall='plaster', ws=3.0); door(s, -1.6, d / 2 + .06, 1.05, 2.05, '2f6c8a')
     window(s, 1.2, 1.6, d / 2 + .02, 2.3, 1.3, '2f6c8a'); s.box('paint', (0, 2.86, d / 2 + .12), (4.3, .92, .1), col=W('3d2a1a'), sub=9); s.quad('sign', (-2.05, 2.46, d / 2 + .19), (2.05, 2.46, d / 2 + .19), (2.05, 3.26, d / 2 + .19), (-2.05, 3.26, d / 2 + .19), uv=(0, 0, 1, 1), sub=9)
     n = 10
     for i in range(n): x0 = .0 - .1 + i * .265; c = W('c8372d') if i % 2 else W('f3ead8'); s.quad('paint', (x0, 2.0, d / 2 + 1.15), (x0 + .265, 2.0, d / 2 + 1.15), (x0 + .265, 2.36, d / 2 + .1), (x0, 2.36, d / 2 + .1), col=c, sub=9); s.quad('paint', (x0, 1.86, d / 2 + 1.15), (x0 + .265, 1.86, d / 2 + 1.15), (x0 + .265, 2.0, d / 2 + 1.15), (x0, 2.0, d / 2 + 1.15), col=c * .9, sub=9)
@@ -184,15 +244,15 @@ def tree(kind=0, seed=0):
         s.tube('bark', [(0, -.1, 0), (.03, .4, 0), (-.05, H_ * .6, .04), (.05, H_ + .5, 0)], [.27, .18, .15, .10], 9, uvs=(2, 2.5))
         for i in range(5): a = i * 1.257 + g.random(); e = np.array([math.cos(a) * 1.25, H_ + 1.0 + g.random() * .5, math.sin(a) * 1.25]); s.tube('bark', [(0, H_ * .75, 0), e * [.45, 0, .45] + [0, H_ + .35, 0], e], [.10, .065, .03], 6)
         m = ['leaf', 'leaf_dark'][kind]
-        for i in range(6): a = i * 1.047; q = 1.15 if i else 0; foliage(s, m, (math.cos(a) * q, H_ + 1.25 + (.75 if i == 0 else g.uniform(-.15, .35)), math.sin(a) * q), 1.05, 13, 1.35, g)
+        for i in range(6): a = i * 1.047; q = 1.15 if i else 0; foliage(s, m, (math.cos(a) * q, H_ + 1.25 + (.75 if i == 0 else g.uniform(-.15, .35)), math.sin(a) * q), 1.05, 8, 1.75, g)
         if kind == 1:
             for i in range(9): d = g.normal(size=3); d /= np.linalg.norm(d); s.grid('paint', ell(np.array([0, H_ + 1.25, 0]) + d * [2.0, 1.35, 2.0], (.10, .10, .10), 6, 4), col=W('c22a2c'))
     else:
         s.tube('bark', [(0, -.1, 0), (0, 1.5, 0), (.05, 7.5, 0)], [.22, .16, .04], 8, uvs=(2, 6))
-        for i in range(9): y = 1.8 + i * .82; foliage(s, 'leaf_dark', (0, y, 0), [.55, .8, .95, 1., .95, .85, .7, .5, .3][i], 7, 1.25, g, flat=.9)
+        for i in range(9): y = 1.8 + i * .82; foliage(s, 'needle', (0, y, 0), [.6, .85, 1., 1., .95, .85, .7, .5, .3][i], 7, 1.45, g, flat=.9)
     return s
-def bush(m='leaf', seed=0, n=16, r=.55): s = S(); foliage(s, m, (0, .5, 0), r, n, .95, np.random.default_rng(seed), flat=.8); return s
-def tuft(): s = S(); [s.card('tuft', (0, .26, 0), .75, .56, a, col=(1, 1, 1), n=(0, 1, 0)) for a in (0, 60, 120)]; return s
+def bush(m='leaf', seed=0, n=10, r=.5): s = S(); foliage(s, m, (0, .5, 0), r, n, 1.15, np.random.default_rng(seed), flat=.8); return s
+def tuft(): s = S(); [s.card('tuft', (0, .30, 0), .95, .64, a, col=(1, 1, 1), n=(0, 1, 0)) for a in (0, 60, 120)]; return s
 def pole():
     s = S(); s.tube('bark', [(0, -.2, 0), (0, 3, 0), (0, 6.4, 0)], [.14, .115, .09], 8, col=(.9, .85, .8), uvs=(1, 5)); s.box('planks', (0, 5.9, 0), (1.5, .11, .11), 1.)
     for x in (-.62, 0, .62): s.tube('paint', [(x, 5.95, 0), (x, 6.12, 0)], [.035, .045], 7, col=W('e9ece8'))
@@ -283,40 +343,46 @@ def P_(n):
     return LIB[n]
 def scatter(s, side, g, n, x0=9, x1=34, kinds=('tree_a', 'tree_b', 'tree_c')):
     for i in range(n): x = side * g.uniform(x0, x1); z = -SEG / 2 + (i + g.uniform(.15, .85)) * SEG / n; s.add(P_(g.choice(kinds)), (x, float(hill(np.array(x), np.array(z))), z), g.uniform(0, 360), g.uniform(.85, 1.3))
-def tufts(s, side, g, n=16):
-    for i in range(n): s.add(P_('tuft'), (side * g.choice([g.uniform(3.7, 4.25), g.uniform(5.2, 8)]), 0, g.uniform(-19.5, 19.5)), g.uniform(0, 180), g.uniform(.6, 1.15))
-def line(s, side, items, x=4.75):
-    """yol boyu sira: [(ad, uzunluq)]"""
-    z = -SEG / 2; i = 0
+def tufts(s, side, g, n=22):
+    for i in range(n): s.add(P_('tuft'), (side * g.choice([g.uniform(3.55, 4.35), g.uniform(3.6, 4.2), g.uniform(5.3, 8)]), -.02, g.uniform(-19.5, 19.5)), g.uniform(0, 180), g.uniform(.55, 1.05))
+FX = dict(wall=4.75, gate=4.75, fence=4.6, h2a=8.45, h2b=8.45, h2c=8.45, h1a=8.1, h1b=8.1, h1c=8.1, house_a=8.5, shop=7.7, barn=9.0, woodpile=4.75, ruglin=4.9)
+HS = []
+def line(s, side, items):
+    z = -SEG / 2
     for n, L in items:
-        if n: s.add(P_(n), (side * x, 0, z + L / 2), 90 if side < 0 else -90)
+        if n:
+            c = z + L / 2; s.add(P_(n), (side * FX[n], 0, c), 90 if side < 0 else -90)
+            if FX[n] > 7: HS.append([side, FX[n], c])
         z += L
+    print('   uzunluq', z + SEG / 2)
 def half(kind, side, seed):
-    s = S(); g = np.random.default_rng(seed); ground(s, side); yw = 90 if side < 0 else -90; at = lambda n, x, z, dy=0, sc=1.0: s.add(P_(n), (side * x, float(hill(np.array(side * x), np.array(z))) + .02, z), yw + dy, sc); w = ('wall', 4.0); G_ = ('gate', 4.0); f = ('fence', 4.0)
-    if kind == 'house': line(s, side, [w, w, G_, w, w, w, G_, w, w, w]); at('house_a', 9.6, -11); at('house_a', 9.8, 9.5, 4); at('tree_a', 7.6, -1.0); at('tree_b', 7.2, 17.5); at('flowerbush', 5.5, -15.5, 0, 1.25); at('flowerbush', 5.6, 3.6, 0, 1.3); at('flowerbush', 5.5, 13.8, 0, 1.1); at('haystack', 13.5, 17)
-    elif kind == 'balcony': line(s, side, [w, G_, w, w, w, w, w, G_, w, w]); at('house_b', 9.8, -10); at('house_a', 10.0, 10, -3); at('tree_c', 6.6, 1.5); at('tree_a', 7.4, 18); at('tree_b', 14, 1); at('flowerbush', 5.6, -3, 0, 1.35); at('flowerbush', 5.5, 5.5, 0, 1.2); at('bush', 6, -18, 0, 1.2)
-    elif kind == 'shop': line(s, side, [w, w, (None, 12.0), w, w, G_, w, w]); at('shop', 7.6, -5.5); at('well', 6.6, 2.9); at('house_a', 10, 13); at('tree_a', 8.4, -16); at('tree_b', 7.4, 6.2); at('barrel', 5.2, -10.2, 90, .9); at('flowerbush', 5.6, 8.5, 0, 1.2); at('flag', 5.0, 1.0)
-    elif kind == 'farm': line(s, side, [f, f, f, (None, 4.0), f, f, f, f, f, f]); at('barn', 11, -4); at('coop', 6.8, 6.5); at('haystack', 8.2, 13); at('haystack', 11.6, 16.2, 40, .85); at('haybale', 6.4, -13, 25); at('haybale', 7.2, -14.6, 80); at('tree_a', 8, -17.5); at('cart', 7.0, 2.0, 60)
-    elif kind == 'spring': line(s, side, [w, w, w, (None, 8.0), w, w, w, w, w]); at('spring', 5.6, -4); at('tree_a', 6.6, -8.6, 0, 1.15); at('tree_a', 7.6, .8, 0, 1.2); at('tree_c', 8.0, 7); at('tree_c', 8.2, 10.5); at('tree_c', 8.0, 14); at('house_a', 12.5, -14); at('flowerbush', 5.6, 4.6, 0, 1.2); at('bush', 5.6, 16, 0, 1.2)
-    elif kind == 'meadow': line(s, side, [f] * 10); at('haystack', 10, -9); at('haystack', 14, 5, 70, 1.1); at('tree_a', 7.4, 14); at('tree_c', 9, -17); scatter(s, side, g, 4, 14, 26, ('tree_a', 'tree_b')); tufts(s, side, g, 14)
+    s = S(); g = np.random.default_rng(seed); ground(s, side); yw = 90 if side < 0 else -90; at = lambda n, x, z, dy=0, sc=1.0: s.add(P_(n), (side * x, float(hill(np.array(side * x), np.array(z))) + .0, z), yw + dy, sc); w = ('wall', 4.0); G_ = ('gate', 4.0); f = ('fence', 4.0); o = lambda L: (None, L)
+    fl = lambda *zs: [at('flowerbush' if i % 3 != 2 else 'bush', 4.15 + .1 * (i % 2), z, i * 70, .72 + .1 * (i % 3)) for i, z in enumerate(zs)]
+    if kind == 'house': line(s, side, [('h2a', 8.4), w, ('h1a', 7.6), G_, w, ('h2b', 8.4), ('ruglin', 3.6)]); fl(-10.6, -9.0, 5.0, 6.8); at('woodpile', 4.1, 5.8, 0, .8); at('tree_a', 7.2, -9.4, 0, 1.1); at('tree_b', 7.4, 6.6, 0, 1.15); at('tree_a', 7.4, 18.4); at('jugs', 4.3, -11.3)
+    elif kind == 'balcony': line(s, side, [w, ('h2c', 8.4), G_, ('h1b', 7.6), w, ('h2a', 8.4), ('fence', 3.6)]); fl(-19, -17.3, -5.4, 5.2, 6.8, 17.2); at('tree_c', 7.2, -18.0); at('tree_a', 7.4, 6.4, 0, 1.2); at('tree_b', 7.0, 18.2); at('crates', 4.2, -7.0); at('pumpkins', 4.25, 4.1)
+    elif kind == 'shop': line(s, side, [('h1c', 7.6), w, ('shop', 7.2), o(5.4), ('h2b', 8.4), G_, ('wall', 3.4)]); at('well', 6.2, 2.0); at('flag', 4.9, -.4); at('barrel', 4.6, -7.7, 90, .9); at('crates', 4.3, -8.8); fl(-11.4, -9.9, 17.4, 19); at('tree_b', 8.4, 2.6, 0, 1.15); at('tree_a', 7.4, -10.4, 0, 1.15); at('tree_a', 7.4, 18.4); at('jugs', 4.5, 4.0)
+    elif kind == 'farm': line(s, side, [f, f, o(3.6), ('barn', 9.2), f, f, o(4.0), ('fence', 4), ('fence', 3.6)]); at('coop', 6.1, -10.2); at('haystack', 7.4, 9.0, 0, 1.15); at('haystack', 7.9, 17.6, 40); at('haybale', 5.7, 12.6, 25); at('haybale', 6.0, 13.6, 80); at('haybale', 5.8, 13.1, 50); at('tree_a', 7.4, -17.0, 0, 1.2); at('cart', 5.6, 11.0, 40); at('tree_b', 8.6, 13.4, 0, 1.2); at('pumpkins', 4.3, -11.2); at('woodpile', 5.4, 2.6); fl(-14, 4.6, 6.4, 19)
+    elif kind == 'spring': line(s, side, [('h2c', 8.4), w, w, o(7.2), w, ('h1a', 7.6), G_]); at('spring', 5.4, 0); at('tree_a', 6.4, -4.4, 0, 1.25); at('tree_a', 7.2, 3.8, 0, 1.3); at('tree_c', 8.4, -.2, 0, 1.1); at('tree_b', 7.4, -8.8, 0, 1.1); fl(-10.6, -7, -2.6, 2.7, 5.6); at('jugs', 4.2, 1.7); at('tree_c', 9.5, 18)
+    elif kind == 'meadow': line(s, side, [f, f, ('h1b', 7.6), f, f, f, ('fence', 4.4), f, f]); at('haystack', 7.2, -17.6); at('haystack', 7.8, 6.2, 70, 1.15); at('haybale', 6.0, 9.2, 30); at('tree_a', 6.8, 13, 0, 1.25); at('tree_b', 7.2, 2.4, 0, 1.15); at('tree_c', 7.4, 18.2, 0, 1.1); at('tree_a', 7.2, -13.6, 0, 1.05); at('melons_', 4.3, 7.6); fl(-18.5, -14, -1.5, 1, 11, 16)
     elif kind == 'orchard':
-        line(s, side, [w, w, w, w, G_, w, w, w, w, w])
-        for z in range(-17, 19, 7): at('tree_b', 7.6, z, z * 40); at('tree_b', 12.4, z + 3, z * 77)
-        at('well', 7.4, 1.4); at('house_a', 18, -4)
-    elif kind == 'big': line(s, side, [w, w, w, G_, w, w, w, G_, w, w]); at('house_b', 10, -4.5); at('house_b', 10.2, 11.5, 3); at('tree_a', 7.4, -13.5, 0, 1.1); at('tree_b', 7.0, 3.6); at('flowerbush', 5.6, -9, 0, 1.4); at('flowerbush', 5.5, 6, 0, 1.2); at('coop', 8, 18.4)
-    scatter(s, side, g, 5, 19, 40); tufts(s, side, g, 12)
+        line(s, side, [w, w, G_, w, ('ruglin', 4.0), w, w, ('h2a', 8.4), ('wall', 3.6)]); [(at('tree_b', 7.0, z, z * 40, 1.1), at('tree_b', 11.4, z + 3, z * 77, 1.1)) for z in (-18, -13, -7.6, -2.4, 3.2, 18.4)]; at('barrel', 4.35, -9.6, 90, .9); fl(-18.6, -15.2, -6.4, 1.2, 4.6); at('crates', 4.25, -12.4)
+    elif kind == 'big': line(s, side, [G_, ('h2b', 8.4), ('h1c', 7.6), w, ('h2c', 8.4), w, ('wall', 3.6)]); at('tree_a', 7.2, 1.8, 0, 1.15); at('tree_b', 7.2, 14.6, 0, 1.15); at('tree_c', 8, 18.8); fl(1.0, 2.8, 13.4, 15.2, 18.4); at('woodpile', 4.15, 17.0, 0, .85); at('jugs', 4.2, -16.6); at('pumpkins', 4.2, 12.6)
+    if side < 0 and kind in ('house', 'shop', 'big'): s.add(P_('garland'), (0, 0, -3.6 if kind == 'house' else 7.0), 0)
+    scatter(s, side, g, 5, 14, 34); tufts(s, side, g, 20)
     if side > 0:  # elektrik xetti
         for z in (-10, 10): s.add(P_('lamp' if z > 0 else 'pole'), (4.15, 0, z), 180 if z > 0 else 0)
         for x in (-.62, 0, .62):
             for z0 in (-10, 10): q = np.linspace(0, 1, 7); s.tube('wire', [(4.15 + x, 6.1 - .45 * 4 * t * (1 - t), z0 + 20 * t - (20 if z0 > 0 else 0) * 0 - (0)) for t in q], .010, 3, col=(.08, .08, .08), cap0=False, cap1=False)
     return s
-PROPS = dict(house_a=house_a, house_b=house_b, shop=shop, barn=barn, coop=coop, haybale=haybale, haystack=haystack, wall=wall, gate=gate, fence=fence, well=well, spring=spring, tree_a=lambda: tree(0, 1), tree_b=lambda: tree(1, 2), tree_c=lambda: tree(2, 3), bush=bush, flowerbush=lambda: bush('flower', 4, 18, .6), tuft=tuft, pole=pole, lamp=lamp, flag=flagpole, cart=cart, barrel=barrel)
+PROPS = dict(house_a=house_a, shop=shop, barn=barn, coop=coop, haybale=haybale, haystack=haystack, wall=wall, gate=gate, fence=fence, well=well, spring=spring, tree_a=lambda: tree(0, 1), tree_b=lambda: tree(1, 2), tree_c=lambda: tree(2, 3), bush=bush, flowerbush=lambda: bush('flower', 4, 11, .55), tuft=tuft, pole=pole, lamp=lamp, flag=flagpole, cart=cart, barrel=barrel, h2a=lambda: house2('e9c98a', '2f6c78', '3f8a96', rugs=1, seed=1), h2b=lambda: house2('d9836a', 'e8dcc0', '6d8f5a', stone=False, rugs=2, seed=2), h2c=lambda: house2('9cc4cf', '7a4a28', 'a8542f', rugs=1, seed=3), h1a=lambda: house1('f0e2c0', '3d7f94', '3f93a8'), h1b=lambda: house1('b9d3b4', '7a3f28', 'b0522f'), h1c=lambda: house1('eab98c', '4a6b3a', '5d8a48'), woodpile=woodpile, crates=crates, pumpkins=pumpkins, melons_=melons, ruglin=ruglin, jugs=jugs, garland=garland)
 if __name__ == '__main__':
     what = sys.argv[2]
     if what == 'props':
         for n in PROPS: P_(n).write('p_' + n, .9)
+    elif what == 'houses': # seqmentlərdəki evlərin yeri -> occluder-lər
+        json.dump({i: [[a, round(b, 2), round(c, 1)] for a, b, c in json.load(open(f'{OUT}/../build/houses_{i}.json'))] for i in range(8)}, open(f'{OUT}/models/houses.json', 'w'))
     elif what == 'items':
         for n, f, a in (('o_haybale', haybale, .6), ('o_logs', logs, .5), ('o_hurdle', hurdle, .5), ('o_melons', melons, .4), ('o_barrel', barrel, .5), ('o_rocks', rocks, .5), ('o_cart', cart, .8), ('o_beam', beam, .5), ('o_washline', washline, 0), ('i_coin', coin, 0), ('i_heart', heart, 0), ('i_magnet', magnet, 0), ('i_tea', tea, 0), ('i_nar', nar, 0), ('i_double', double, 0), ('i_star', star, 0)): f().write(n, a)
     else:
         KINDS = [('house', 'balcony'), ('balcony', 'house'), ('shop', 'big'), ('farm', 'meadow'), ('meadow', 'farm'), ('spring', 'orchard'), ('big', 'shop'), ('orchard', 'spring')]
-        i = int(what); a, b = KINDS[i]; half(a, -1, 100 + i).write(f's{i}_l', 1.3, 14); half(b, 1, 200 + i).write(f's{i}_r', 1.3, 14)
+        i = int(what); a, b = KINDS[i]; half(a, -1, 100 + i).write(f's{i}_l', 1.3, 14); half(b, 1, 200 + i).write(f's{i}_r', 1.3, 14); json.dump(HS, open(f'{OUT}/../build/houses_{i}.json', 'w'))
