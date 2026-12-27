@@ -51,6 +51,8 @@ func _ready() -> void:
 	await fr(20); ck("çubuq mərkəzə qayıtdı", absf(fm.in_roll) < .02); fm.throttle = 0
 	var rr: Rect2 = h.w("rudder").r; touch(rr.get_center()+Vector2(80, 0), true); await fr(15); ck("sükan", fm.in_yaw > .2); touch(Vector2.ZERO, false)
 	await tap("map"); ck("xəritə", h.map.visible); var pm := h.map.ppm; await tap("map+"); ck("xəritə zoom", h.map.ppm > pm); await tap("mapx"); ck("xəritə bağlandı", not h.map.visible)
+	await tap("radio"); await fr(3); ck("radio pəncərəsi", is_instance_valid(main.over) and s.paused); await click("TWR 119.200", main.over); await fr(3); ck("Bakı qülləsi tutuldu", s.radio.current() == ["UBBB", "TWR"]); await click(Tr.t("req"), main.over); await fr(3); ck("qüllə cavabı", s.radio.last.contains("UBBB") and s.radio.last.contains(Airport.ends(s.airports["UBBB"])[int(s.plan.rwy)].n)); print("  ", s.radio.last)
+	await click("ATIS 126.800", main.over); await fr(3); ck("ATIS", s.radio.last.contains("ATIS")); print("  ", s.radio.last); await click(Tr.t("resume"), main.over); await fr(3); ck("radio bağlandı", not s.paused)
 	await tap("wx"); await fr(3); ck("hava pəncərəsi", is_instance_valid(main.over)); ck("yağış seçildi", await click(Tr.t("rain"), main.over) and s.wx.id == "rain"); await fr(3); await click(Tr.t("resume"), main.over); await fr(3); ck("davam", not s.paused)
 	# havada: AP paneli
 	fm.place_air(fm.px-30000, fm.pz, 2500, 270, 230); fm.throttle = .6; await fr(5); await tap("ap"); await tap("ap_on"); await fr(3); ck("AP qoşuldu", s.ap.on and s.ap.athr)

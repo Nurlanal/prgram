@@ -11,7 +11,7 @@ Terrain Tiles (Mapzen/Tilezen, AWS Open Data): SRTM — NASA/USGS; GMTED2010 —
 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0.
 
 [b]Hava limanı kataloqu[/b]
-OurAirports (ictimai mülkiyyət).
+OurAirports (ictimai mülkiyyət): zolaqlar və radio tezlikləri.
 
 [b]Şriftlər[/b]
 Exo 2, B612 Mono — SIL Open Font License 1.1.
@@ -20,4 +20,4 @@ Exo 2, B612 Mono — SIL Open Font License 1.1.
 Godot Engine 4.5 — MIT. godotengine.org/license
 
 [b]Səslər, 3D modellər, teksturalar[/b]
-Bu layihə üçün proqramla yaradılıb. Səsli xəbərdarlıqlar: eSpeak NG ilə sintez.
+Bu layihə üçün proqramla yaradılıb. Səsli xəbərdarlıqlar: Higgsfield AI ilə sintez.

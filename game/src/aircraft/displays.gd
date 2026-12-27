@@ -106,16 +106,30 @@ class Scr extends Control:
 	func _fcu() -> void:
 		var a: Autopilot = sim.ap; var s := [["%03d" % int(a.sel_spd), .10], ["%03d" % (int(round(sim.to_mag(a.sel_hdg))) % 360), .37], ["%05d" % int(a.sel_alt), .645], ["%+05d" % int(a.sel_vs) if a.vert == "VS" else "-----", .90]]
 		for q in s: tx(Vector2(size.x*q[1], size.y*.5), q[0], int(size.y*.78), Color(1, .72, .30))
+	## Pedestal: FMS marşrutu, radio və köklənmə pəncərələri (hamısı canlı qiymətlər)
+	func _fms() -> void:
+		var a: Autopilot = sim.ap; tx(Vector2(8, 16), "FMS  %s-%s" % [sim.plan.from, sim.plan.to if sim.plan.to != "" else "----"], 18, WH, 2)
+		if a.route.size() < 2: tx(Vector2(8, 50), "NO ROUTE", 18, AM, 2); return
+		var y := 46.0; var fm: FlightModel = sim.fm; var px := fm.px; var pz := fm.pz; var tot := 0.0
+		for i in range(clampi(a.leg, 1, a.route.size()-1), a.route.size()):
+			var w: Array = a.route[i]; var d := Vector2(w[0]-px, w[1]-pz); tot += d.length()/1852; px = w[0]; pz = w[1]
+			if y < 170: tx(Vector2(8, y), "%s %03d° %5.1fNM" % ["RWY " if i == a.route.size()-1 else "WP%d " % i, int(round(sim.to_mag(rad_to_deg(atan2(d.x, -d.y))))) % 360, d.length()/1852], 18, MG if i == a.leg else GR, 2); y += 26
+		tx(Vector2(8, 184), "TOTAL %.0f NM" % tot, 18, CY, 2)
+	func _radio() -> void:
+		var r: RadioCom = sim.radio; var c := r.current(); tx(Vector2(8, 16), "RADIO", 18, WH, 2); tx(Vector2(8, 52), "COM1 %07.3f" % r.com, 24, AM, 2)
+		tx(Vector2(8, 88), "%s %s" % c if not c.is_empty() else "NO SIGNAL", 22, GR if not c.is_empty() else RD, 2); tx(Vector2(8, 122), "WIND "+r.wind_txt().replace("°", ""), 18, CY, 2); tx(Vector2(8, 154), {"to": "CLEARED TAKEOFF", "ld": "CLEARED LAND"}.get(r.cleared, "-"), 20, GR, 2)
+	func _rmp() -> void:
+		tx(Vector2(6, 16), "%07.3f" % sim.radio.com, 24, AM, 2); var a: Autopilot = sim.ap; tx(Vector2(6, 48), "ILS "+(sim.plan.to if not a.ils.is_empty() else "--"), 20, GR if a.lat == "LOC" else AM, 2); tx(Vector2(6, 80), "2000", 24, AM, 2)
 	func _comp() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(.02, .02, .02)); var h: float = sim.hdg_mag(); for v in range(int((h-40)/10)*10, int(h)+41, 10): var x := size.x/2+(v-h)*3.0; draw_line(Vector2(x, 60), Vector2(x, 80), WH, 3); if v % 30 == 0: var q := int(fposmod(v, 360)); tx(Vector2(x, 38), {0: "N", 90: "E", 180: "S", 270: "W"}.get(q, str(q/10)), 34)
 		draw_line(Vector2(size.x/2, 0), Vector2(size.x/2, 80), AM, 3)
-const SZ := {"pfd": Vector2i(512, 512), "nd": Vector2i(512, 512), "ewd": Vector2i(512, 512), "sd": Vector2i(512, 366), "stby": Vector2i(256, 256), "fcu": Vector2i(512, 40), "comp": Vector2i(256, 128)}
+const SZ := {"pfd": Vector2i(512, 512), "nd": Vector2i(512, 512), "ewd": Vector2i(512, 512), "sd": Vector2i(512, 366), "stby": Vector2i(256, 256), "fcu": Vector2i(512, 40), "comp": Vector2i(256, 128), "fms": Vector2i(256, 200), "radio": Vector2i(256, 200), "rmp": Vector2i(122, 96)}
 var vp := {}; var mats := {}; var order: Array = []; var _i := 0; var _acc := 0.0; var rate := 30.0
 func setup(sim: Node) -> void:
 	for k in SZ:
 		var v := SubViewport.new(); v.size = SZ[k]; v.disable_3d = true; v.render_target_update_mode = SubViewport.UPDATE_ONCE; v.transparent_bg = false; var s := Scr.new(); s.kind = k; s.sim = sim; s.size = SZ[k]; v.add_child(s); add_child(v); vp[k] = [v, s]
 		var m := StandardMaterial3D.new(); m.albedo_color = Color(.01, .01, .012); m.roughness = .12; m.emission_enabled = true; m.emission_texture = v.get_texture(); m.emission = Color.BLACK; m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD; m.emission_energy_multiplier = 1.0; mats["scr_"+k] = m; order.append(k)
-	order = ["pfd", "nd", "pfd", "ewd", "pfd", "sd", "pfd", "stby", "pfd", "fcu", "pfd", "comp"]
+	order = ["pfd", "nd", "pfd", "ewd", "pfd", "sd", "pfd", "stby", "pfd", "fcu", "pfd", "comp", "nd", "fms", "pfd", "radio", "pfd", "rmp"]
 ## Hər kadr yalnız bir ekran yenilənir → GPU yükü sabit qalır
 func tick(dt: float, active: bool, bright: float) -> void:
 	for k in mats: mats[k].emission_energy_multiplier = bright

@@ -3,7 +3,7 @@ extends Node3D
 ## Uçuş səhnəsi: bütün sistemləri birləşdirir, üzən başlanğıc, kameralar, idarə girişləri.
 signal ready_to_fly
 signal event(kind: String, data: Dictionary)
-var fm: FlightModel; var ap := Autopilot.new(); var wx: Weather; var store: TileStore; var terr: Terrain; var cells: Cells; var view: AircraftView; var disp: Displays; var au: SimAudio; var cam := Camera3D.new(); var cock: Node3D; var cabin: Node3D; var info: Dictionary; var cinfo: Dictionary
+var radio: RadioCom; var fm: FlightModel; var ap := Autopilot.new(); var wx: Weather; var store: TileStore; var terr: Terrain; var cells: Cells; var view: AircraftView; var disp: Displays; var au: SimAudio; var cam := Camera3D.new(); var cock: Node3D; var cabin: Node3D; var info: Dictionary; var cinfo: Dictionary
 var airports: Dictionary; var places: Array; var plan: Dictionary; var apt_nodes := {}; var ox := 0.0; var oz := 0.0
 var cam_mode := 0; var look := Vector2.ZERO; var orbit := Vector2(2.6, .16); var zoom := 1.0; var chase_q := Quaternion.IDENTITY; var shake := Vector3.ZERO
 var L := {nav=true, strobe=false, beacon=false, land=false, dome=false}; var wiper := 0      # 0 bağlı 1 yavaş 2 sürətli 3 avto
@@ -17,7 +17,7 @@ func _ready() -> void:
 	cells = Cells.new(); add_child(cells); cells.airport_zone = in_airport; cells.setup(store); light_base = Cells._mat("light", {glow="glow"})
 	view = AircraftView.new(); add_child(view); view.setup(plan.ac); info = view.info; fm = FlightModel.new(); fm.setup(plan.ac, info); fm.ground_fn = ground; fm.assist = Cfg.d.assist; ap.fm = fm; au = SimAudio.new(); add_child(au)
 	fm.touchdown.connect(_on_td); fm.crashed.connect(_on_crash); fm.gear_moved.connect(func(_d): au.one("gear", -3)); fm.flaps_moved.connect(func(_i): au.one("flaps", -8)); ap.disengaged.connect(func(_r): au.one("apoff"); ap.athr = false); wx.thunder.connect(func(d): get_tree().create_timer(d).timeout.connect(func(): au.one("thunder", -2-d*2, randf_range(.8, 1.1))))
-	add_child(cam); cam.near = .06; cam.far = 200000; cam.make_current(); disp = Displays.new(); add_child(disp); disp.setup(self); _cockpit(); apply_quality(); Cfg.changed.connect(apply_quality); place_from_plan()
+	add_child(cam); cam.near = .06; cam.far = 200000; cam.make_current(); radio = RadioCom.new(self); disp = Displays.new(); add_child(disp); disp.setup(self); _cockpit(); apply_quality(); Cfg.changed.connect(apply_quality); place_from_plan()
 # ---------- köməkçi
 func hdg_mag() -> float: return to_mag(fm.hdg_grid())
 func to_mag(g: float) -> float: return fposmod(g+Geo.convergence(fm.px, -fm.pz)-Geo.MAGVAR, 360.0)

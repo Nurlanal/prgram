@@ -67,6 +67,12 @@ def cockpit(kind):
     P['side'].rbox((0,(-1.18+ya)/2,(za+zb)/2),(2*w+.03,1.18+ya-.01,zb-za),.02); a=np.arctan2(yb-ya,zb-za); Rp=rotx(-a)
     P['panel_ped'].poly([(-w,ya+.002,zb),(w,ya+.002,zb),(w,ya+.062,za),(-w,ya+.062,za)],n=(0,1,.05)); P['shell_dark'].rbox((0,ya+.0275,(za+zb)/2),(2*w+.02,.03,zb-za+.02),.008,rotx(np.arctan2(.06,zb-za)))
     py=lambda z:ya+.062-(z-za)/(zb-za)*.06
+    # canlı pedestal ekranları (teksturadakı çərçivələrin üstündə; piksel → pult müstəvisi)
+    def pq(x0,y0,x1,y1,uv=None): X=lambda x:-w+2*w*x/512; Z=lambda y:za+(zb-za)*y/1024; Q=lambda x,y:(X(x),ya+.0645-.06*y/1024,Z(y)); return dict(P=[Q(x0,y1),Q(x1,y1),Q(x1,y0),Q(x0,y0)],n=(0,1,.05),uv=uv)
+    g.node('scr_fms',{'scr_fms':Mesh().poly(**pq(42,36,214,170))}); g.node('scr_radio',{'scr_radio':Mesh().poly(**pq(298,36,470,170))}); rm=Mesh()
+    for s_ in(0,1):
+        for j in range(3): rm.poly(**pq(36+256*s_,702+j*105,158+256*s_,734+j*105,[[0,(j+1)/3],[1,(j+1)/3],[1,j/3],[0,j/3]]))
+    g.node('scr_rmp',{'scr_rmp':rm})
     tz=-.205
     for sd,nm in((-1,'thr_L'),(1,'thr_R')):
         m=Mesh().beam((0,0,0),(0,.135,0),.014,.03,up=(1,0,0)); k=Mesh().rbox((0,.145,0),(.052,.030,.042),.012); g.node(nm,{'metal':m,'black' if kind=='airbus' else 'white':k},(sd*.031,py(tz)-.03,tz))

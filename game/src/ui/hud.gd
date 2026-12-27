@@ -2,11 +2,12 @@ class_name Hud
 extends Control
 ## Uçuş HUD-u + çoxtoxunuşlu idarə. Bütün vidjetlər bir _draw-da çəkilir, toxunuşlar indekslə tutulur.
 signal pause_pressed
+signal menu_radio
 signal menu_wx
 var sim: Sim; var W: Array = []; var cap := {}; var cam_t := {}; var show_ap := false; var show_map := false; var show_lt := false; var thr := 0.0; var joy := Vector2.ZERO; var map: MapView; var rep := {}; var F: Font; var FB: Font; var t := 0.0; var toast := ""; var toast_t := 0.0; var fps := 0; var brake_on := false; var minimal := false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; F = UI.font(500); FB = UI.font(700); map = MapView.new(); map.sim = sim; map.follow = true; map.ppm = .0035; map.visible = false; add_child(map); resized.connect(layout); layout()
-	sim.fm.gear_moved.connect(func(d): note(Tr.t("gear")+(" ▼" if d else " ▲"))); sim.ap.missed.connect(func(): note(Tr.t("t_miss"))); sim.ap.disengaged.connect(func(_r): note("AP "+Tr.t("off")))
+	sim.fm.gear_moved.connect(func(d): note(Tr.t("gear")+(" ▼" if d else " ▲"))); sim.ap.missed.connect(func(): note(Tr.t("t_miss"))); sim.ap.disengaged.connect(func(_r): sim.au.say("apd", 1)); sim.ap.disengaged.connect(func(_r): note("AP "+Tr.t("off")))
 func note(s: String) -> void: toast = s; toast_t = 2.2
 func _add(id: String, r: Rect2, kind := "b", rpt := false) -> void: W.append({id=id, r=r, k=kind, rpt=rpt})
 func safe() -> Rect2:
@@ -21,7 +22,7 @@ func layout() -> void:
 	_add("gear", Rect2(x1-96, y1-318, 96, 72)); _add("fl_up", Rect2(x1-232, y1-318, 62, 72)); _add("fl_dn", Rect2(x1-164, y1-318, 62, 72))
 	# yuxarı sağ
 	var i := 0
-	for n in ["pause", "map", "cam", "lights", "wiper", "wx", "ap"]: _add(n, Rect2(x1-68-i*76, y0, 68, 56)); i += 1
+	for n in ["pause", "map", "cam", "lights", "wiper", "wx", "ap", "radio"]: _add(n, Rect2(x1-68-i*76, y0, 68, 56)); i += 1
 	if show_ap:
 		var ax := x1-7*76+2; var ay := y0+68; _add("panel", Rect2(ax-8, ay-6, 7*76, 188), "panel"); var cw := 128.0; var j := 0
 		for n in ["spd", "alt", "hdg", "vs"]: _add(n+"-", Rect2(ax+j*cw, ay+30, 58, 54), "b", true); _add(n+"+", Rect2(ax+j*cw+62, ay+30, 58, 54), "b", true); j += 1
@@ -84,6 +85,7 @@ func _act(id: String) -> void:
 		"cam": sim.set_cam(sim.cam_mode+1); note(Tr.t("cam%d" % sim.cam_mode)); layout()
 		"lights": show_lt = not show_lt; show_ap = false; layout()
 		"wx": menu_wx.emit()
+		"radio": menu_radio.emit()
 		"ap": show_ap = not show_ap; show_lt = false; layout()
 		"wiper": sim.wiper = (sim.wiper+1) % 4; note(Tr.t("wiper")+": "+["0", "1", "2", Tr.t("auto")][sim.wiper])
 		"nav_l": L.nav = not L.nav
@@ -107,7 +109,7 @@ func _act(id: String) -> void:
 			else: fm.set_flaps(fm.flap_idx+1); note(Tr.t("flaps")+" "+fm.s.fname[fm.flap_idx])
 		"nd_r": sim.nd_range = {10.0: 20.0, 20.0: 40.0, 40.0: 80.0, 80.0: 160.0, 160.0: 10.0}[sim.nd_range]; note("ND %d NM" % int(sim.nd_range))
 		"ap_on":
-			if ap.on: ap.engage(false); sim.au.one("apoff")
+			if ap.on: ap.engage(false); sim.au.one("apoff"); sim.au.say("apd", 1)
 			else: ap.engage(true); ap.athr = ap.on; ap._thr_i = fm.throttle; if not ap.on: note("AP: "+Tr.t("t_rotate"))
 		"athr": ap.athr = not ap.athr; ap._thr_i = fm.throttle
 		"nav":
@@ -170,6 +172,7 @@ func _draw() -> void:
 			"lights": _b(q, Tr.t("lights"), show_lt)
 			"wiper": _b(q, Tr.t("wiper"), sim.wiper in [1, 2], ["0", "1", "2", Tr.t("auto")][sim.wiper])
 			"wx": _b(q, Tr.t("wx"))
+			"radio": _b(q, Tr.t("radio"), sim.radio.cleared != "", "%.3f" % sim.radio.com)
 			"ap": _b(q, Tr.t("ap"), ap.on, (ap.lat+"/"+ap.vert) if ap.on else Tr.t("off"))
 			"nav_l": _b(q, "NAV", sim.L.nav)
 			"beacon", "strobe", "land", "dome": _b(q, {"beacon": "BEACON", "strobe": "STROBE", "land": "LAND", "dome": Tr.t("dome")}[q.id], sim.L[q.id])

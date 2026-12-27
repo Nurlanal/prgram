@@ -13,7 +13,7 @@ func fly() -> void:
 	sim = Sim.new(); add_child(sim); move_child(sim, 0); sim.event.connect(_event); sim.ready_to_fly.connect(_ready_fly)
 func _ready_fly() -> void:
 	if is_instance_valid(load_l): load_l.queue_free(); load_l = null
-	hud = Hud.new(); hud.sim = sim; ui.add_child(hud); hud.pause_pressed.connect(pause); hud.menu_wx.connect(weather)
+	hud = Hud.new(); hud.sim = sim; ui.add_child(hud); hud.pause_pressed.connect(pause); hud.menu_wx.connect(weather); hud.menu_radio.connect(radio)
 func _loading() -> Control:
 	var c := ColorRect.new(); c.color = UI.BG; c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.add_child(cc); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); cc.add_child(v); var p: Dictionary = Game.plan
 	var t := UI.label("%s  →  %s" % [Game.airports[p.from].city, Game.airports[p.to].city if Game.airports.has(p.to) else "…"], 40, UI.TXT, 800); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t); var s := UI.label(Tr.t("loading"), 20, UI.DIM); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
@@ -32,6 +32,15 @@ func pause() -> void:
 func weather() -> void:
 	var v := _overlay(860); sim.paused = true; v.add_child(UI.label(Tr.t("weather_time"), 30, UI.TXT, 800)); v.add_child(UI.seg(Weather.ORDER.map(func(k): return [k, Tr.t(k)]), sim.wx.id, func(k): sim.change_weather(k); weather(), 19)); v.add_child(UI.label(Tr.t("time")+"  %02d:%02d" % [int(sim.wx.hour), int(fposmod(sim.wx.hour, 1)*60)], 17, UI.DIM)); v.add_child(UI.seg(Weather.TIMES.keys().map(func(k): return [k, Tr.t(k)]), "", func(k): sim.wx.hour = Weather.TIMES[k]; weather(), 18))
 	v.add_child(UI.label(Tr.t("intensity"), 17, UI.DIM)); v.add_child(UI.slider(sim.wx.intensity, .2, 1.4, .1, func(x): sim.wx.intensity = x)); v.add_child(UI.btn(Tr.t("resume"), close, 24, true))
+func radio() -> void:
+	var v := _overlay(900); sim.paused = true; var r := sim.radio; v.add_child(UI.label("%s   COM1  %.3f MHz" % [Tr.t("radio"), r.com], 30, UI.TXT, 800)); var none := []
+	for ic in Game.ORDER:
+		if not r.stations.has(ic): none.append(Game.airports[ic].city); continue
+		v.add_child(UI.label("%s  ·  %d NM  ·  %s" % [Game.airports[ic].city, int(r.dist_nm(ic)), Tr.t("in_range" if r.heard(ic) else "out_range")], 17, UI.GREEN if r.heard(ic) else UI.DIM))
+		v.add_child(UI.seg(r.stations[ic].map(func(s): return ["%s/%s" % [s[1], s[0]], "%s %.3f" % [s[0], s[1]]]), "", func(k): r.tune(float(k.get_slice("/", 0))); radio(), 17))
+	var n := UI.label(Tr.t("no_freq")+": "+", ".join(none), 15, UI.DIM); n.autowrap_mode = TextServer.AUTOWRAP_WORD; v.add_child(n)
+	var m := UI.label(r.last if r.last != "" else Tr.t("radio_hint"), 21, UI.GOLD, 650); m.autowrap_mode = TextServer.AUTOWRAP_WORD; m.custom_minimum_size.y = 58; v.add_child(m)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h); for b in [UI.btn(Tr.t("req"), func(): r.request(); radio(), 21), UI.btn(Tr.t("resume"), close, 21, true)]: b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(b)
 func _event(kind: String, d: Dictionary) -> void:
 	await get_tree().create_timer(1.2 if kind == "crash" else .6).timeout
 	if not is_instance_valid(sim): return

@@ -125,12 +125,11 @@ def panels():
     def ped(d,e,w,h):
         for s in(0,1):
             x=w*(.25+.5*s); d.rounded_rectangle([x-108,18,x+108,330],8,fill=(40,44,49)); d.rectangle([x-86,36,x+86,170],fill=(6,10,10))
-            for i,t in enumerate(['CDU','RTE  BAKU','LEGS','CRZ  FL','GPS PRIMARY']): lab(d,e,x-80,52+i*26,t,17,(90,235,140) if i else WH,'lm')
             for r in range(5):
                 for c in range(7): d.rounded_rectangle([x-95+c*28,184+r*28,x-95+c*28+21,184+r*28+20],3,fill=(82,88,94)); lab(d,e,x-84+c*28,194+r*28,'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[r*7+c],11)
             y0=690
-            for j,t in enumerate(['VHF 1  118.300','NAV    110.30','XPDR   2000']):
-                y=y0+j*105; d.rounded_rectangle([x-112,y,x+112,y+92],6,outline=(140,146,152),width=2); d.rectangle([x-92,y+12,x+30,y+44],fill=(5,8,8)); lab(d,e,x-86,y+28,t[-7:],18,(255,170,60),'lm'); lab(d,e,x+72,y+26,t[:5],15); [d.ellipse([x-92+k*46,y+54,x-62+k*46,y+84],fill=(28,30,33)) for k in range(4)]
+            for j,t in enumerate(['VHF 1','ILS','XPDR']):
+                y=y0+j*105; d.rounded_rectangle([x-112,y,x+112,y+92],6,outline=(140,146,152),width=2); d.rectangle([x-92,y+12,x+30,y+44],fill=(5,8,8)); lab(d,e,x+72,y+26,t[:5],15); [d.ellipse([x-92+k*46,y+54,x-62+k*46,y+84],fill=(28,30,33)) for k in range(4)]
         d.rectangle([14,350,w-14,670],fill=(58,64,72)); 
         for i,t in enumerate(['TOGA','FLX','CLB','','IDLE','REV']): lab(d,e,w*.5,375+i*52,t,16)
         for i,t in enumerate(['0','1','2','3','FULL']): lab(d,e,w*.93,390+i*58,t,18)
