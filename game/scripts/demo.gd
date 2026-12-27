@@ -1,8 +1,9 @@
 class_name Demo
 ## Yalnız veb demoda (və --demo ilə): açılan kimi ən yeni hissəyə keçid. APK-da görünmür.
 ## QAYDA: yeni nəsə yazılanda siyahının BAŞINA əlavə olunur; demo həmişə birinci sətri təklif edir.
-## ad, səviyyə (0 = Geyim səhifəsi, Miriş gülür), metr
+## ad, səviyyə (0 = Geyim səhifəsi, Miriş gülür), metr, (istəyə görə) ilk çıxan düzülüş
 const SPOTS := [
+	["İpdə asılmış köynəklər", 1, 60.0, "wash"],
 	["Mirişin üzü (təmizləndi)", 0, 0.0],
 	["Ağsaqqalla görüş, 28 Mall", 2, 2970.0],
 	["Gəlin gül buketi atır", 1, 430.0],

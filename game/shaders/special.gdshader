@@ -26,7 +26,15 @@ void fragment() {
 		EMISSION = refl * fr * (1.0 - 0.55 * night) + ALBEDO * amb_sky.rgb * 0.6 + vec3(1.0, 0.56, 0.20) * night * on * (2.4 + 0.8 * fold) * mix(1.0, 0.75, cur);
 		ROUGHNESS = 0.12; SPECULAR = 0.6;
 	} else if (kind == 1) { ALBEDO = texture(tex, UV).rgb; EMISSION = ALBEDO * amb_sky.rgb; }
-	else if (kind == 2) { ALBEDO = pow(COLOR.rgb, vec3(2.2)); BACKLIGHT = ALBEDO * 0.4; EMISSION = ALBEDO * amb_sky.rgb * 0.8; }
+	else if (kind == 2) { // parça; köynəkdə UV.x = naxış * 2 + metr: 1 enli zolaq, 2 dama, 3 nazik zolaq
+		vec3 c0 = COLOR.rgb; float pt = floor(UV.x * 0.5); vec2 q = UV * vec2(1.0, 1.0); vec2 fw2 = fwidth(q); vec3 wt = vec3(0.90, 0.88, 0.82) * max(c0.r, max(c0.g, c0.b));
+		if (pt > 0.5) {
+			float per = pt > 2.5 ? 0.020 : (pt > 1.5 ? 0.075 : 0.052); vec2 a = abs(fract(q / per) - 0.5); vec2 aa = fw2 / per + 0.02; vec2 ln = clamp((0.25 - a) / aa + 0.5, 0.0, 1.0); ln = mix(ln, vec2(0.5), clamp(aa * 1.2 - 0.6, 0.0, 1.0));
+			if (pt > 1.5 && pt < 2.5) { c0 = mix(c0, c0 * 0.42, 0.55 * ln.x + 0.45 * ln.y); vec2 th = clamp((0.035 - abs(a - 0.46)) / aa + 0.5, 0.0, 1.0); c0 = mix(c0, wt, 0.45 * max(th.x, th.y) * clamp(1.4 - aa.x * 2.0, 0.0, 1.0)); }
+			else if (pt < 1.5) { c0 = mix(c0, c0 * vec3(0.30, 0.42, 0.62), ln.x); }
+			else { c0 = mix(c0, wt.r > 0.86 && c0.b > 0.8 ? c0 * vec3(0.55, 0.66, 0.82) : wt, 0.65 * ln.x); }
+		}
+		ALBEDO = pow(c0, vec3(2.2)); BACKLIGHT = ALBEDO * 0.4; EMISSION = ALBEDO * amb_sky.rgb * 0.8; }
 	else if (kind == 3) { ALBEDO = vec3(0.08, 0.20, 0.25); ROUGHNESS = 0.08; SPECULAR = 0.8; EMISSION = sky_refl.rgb * (0.22 + 0.10 * sin(TIME * 6.0 + wp.x * 9.0 + wp.y * 14.0)); }
 	else if (kind == 7) { // şəhər şüşəsi. COLOR: r işıq təsadüfi, g pərdə, b növ (1 köhnə pəncərə, .5 vitrin, .25 maşın, 0 göydələn)
 		float ty = COLOR.b; vec2 e = min(UV, 1.0 - UV); float fw = fwidth(UV.x) + 0.001; vec3 fc = ty > 0.9 ? vec3(0.62, 0.58, 0.50) : vec3(0.10, 0.11, 0.12);

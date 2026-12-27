@@ -296,12 +296,40 @@ def beam(L=6.9):
     for sg in (-1, 1): s.box('planks', (sg * (L / 2 + .1), .85, 0), (.26, 1.7, .26), 1.); s.tube('metal', [(sg * (L / 2 - .35), 1.40, .0), (sg * (L / 2 - .25), 1.40, .0)], .195, 11, ref=(0, 1, 0))
     for i, x in enumerate((-2.1, 0, 2.1)): s.tube('paint', [(x - .42, 1.39 + .004 * abs(x), .02), (x + .42, 1.39 + .004 * abs(x), .02)], .205, 12, ref=(0, 1, 0), col=W('c8372d') if i % 2 == 0 else W('f1e9d8'))
     return s
+def shirt(s, x0, y0, col, pat=0, k=1.0, long=True, roll=0.0, seed=0):
+    """ipə çiyinlərindən sancılmış köynək. uv = naxış nömrəsi * 2 + .5 + metr (special.gdshader, kind 2)"""
+    g = np.random.default_rng(seed); ph = g.uniform(0, 6, 4); R_ = rotm(0, 0, roll); base = W(col) ** .52; base = mix(base, base.mean(), .12); T = lambda P: (np.asarray(P, float) * k) @ R_.T + [x0, y0, 0]; hd, S.HD = S.HD, (1, 1)
+    def put(P, shade, uo=0.): # P: (satır, sütun, 3) yerli ölçü
+        nv, nu = P.shape[:2]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P[nv // 2], axis=0), axis=1))]; U = np.stack([np.tile(L + uo, (nv, 1)) + pat * 2 + .5, P[..., 1] + 1.], -1).reshape(-1, 2); s.grid('cloth', T(P), col=base * np.asarray(shade).reshape(-1, 1), uvfn=lambda p: U)
+    # gövdə: ətəkdən yaxaya qədər halqalar (y, yarım en, yarım dərinlik)
+    Y = np.array([-.80, -.77, -.66, -.52, -.38, -.24, -.13, -.06, -.015, .02, .045]); H = np.array([.255, .254, .246, .238, .240, .248, .250, .238, .198, .125, .080]); D = np.array([.050, .050, .048, .046, .050, .056, .054, .046, .036, .040, .046])
+    yy = np.interp(np.linspace(0, 10, 19), np.arange(11), Y); hh = np.interp(yy, Y, H); dd = np.interp(yy, Y, D); th = np.linspace(-np.pi / 2, 1.5 * np.pi, 33); c, z = np.cos(th), np.sin(th); low = np.clip(-yy / .8, 0, 1)
+    fold = np.sin(th[None] * 5 + ph[0] + yy[:, None] * 2.5) * .55 + np.sin(th[None] * 9 + ph[1] - yy[:, None] * 4) * .30 + np.sin(yy[:, None] * 17 + c[None] * 4 + ph[2]) * .25; amp = (.004 + .015 * low)[:, None]
+    P = np.stack([hh[:, None] * np.sign(c) * np.abs(c) ** .8, yy[:, None] + .0 * th[None], dd[:, None] * np.sign(z) * np.abs(z) ** .7 + fold * amp], -1); P[:2, :, 1] += -.045 * (1 - np.abs(c) ** 2) + .012 # yumru ətək
+    P[:, -1] = P[:, 0]; put(P, (.90 + .13 * fold) * (.86 + .14 * np.clip((yy + .85) * 4, 0, 1))[:, None])
+    # qollar: çiyindən aşağı sallanır, manjetlə bitir
+    for sg in (-1, 1):
+        n = 12 if long else 7; t = np.linspace(0, 1, n); e = -.60 if long else -.30; q = np.linspace(0, 2 * np.pi, 15); cx = sg * (.205 + (.155 if long else .115) * t ** .8 + .012 * np.sin(t * 5 + ph[3])); cy = -.048 + (e + .048) * t; w = (.085 if long else .088) - (.034 if long else .010) * t; d = (.036 - .010 * t) * np.clip(.25 + t * 7, 0, 1)
+        f = np.sin(t[:, None] * 26 + q[None] + ph[1]) * .5 + np.sin(q[None] * 3 + ph[2]) * .5; tilt = sg * (-.95 + 1.25 * np.clip(t * 2.2, 0, 1))[:, None]; P = np.stack([cx[:, None] + w[:, None] * np.cos(q), cy[:, None] + w[:, None] * np.cos(q) * tilt, d[:, None] * np.sin(q) + .005 * f], -1); P[:, -1] = P[:, 0]; put(P, .88 + .12 * f)
+        if long: a = np.array([.0, .055]); P = np.stack([np.full((2, 1), cx[-1]) + .057 * np.cos(q) + sg * .010 * a[:, None] / .055, (e - a)[:, None] + .010 + .057 * np.cos(q) * .30 * sg, .031 * np.sin(q) + 0 * a[:, None]], -1); P[:, -1] = P[:, 0]; put(P, np.full((2, 15), .80))
+    # ön: düymə zolağı, düymələr, cib, yaxalıq (z+ üz)
+    front = lambda x, y: np.interp(y, Y, D) * np.sqrt(np.clip(1 - (x / np.interp(y, Y, H)) ** 2, 0, 1)) ** .7 + .0165 * np.clip(-y / .8, 0, 1) + .006
+    y = np.linspace(-.79, .025, 14); X = np.array([-.017, .017]); put(np.stack([np.tile(X, (14, 1)), np.tile(y[:, None], (1, 2)), np.tile(front(0, y)[:, None], (1, 2))], -1), np.full((14, 2), 1.06))
+    for y in np.linspace(-.70, -.04, 6): s.grid('paint', T(ell((0, y, front(0, y) + .002), (.0085, .0085, .004), 7, 3)), col=W('f4efe2') * (.55 if pat == 0 and base.mean() > .8 else 1))
+    X, Yp = np.meshgrid(np.linspace(.07, .165, 5), np.linspace(-.29, -.175, 5)); put(np.stack([X, Yp, front(X, Yp) + .003], -1), np.r_[np.full((4, 5), 1.0), np.full((1, 5), .78)])
+    for sg in (-1, 1): # yaxalıq qanadı: boyundan önə qatlanır
+        P = np.array([[(sg * .012, -.012, .062), (sg * .050, -.062, .068), (sg * .098, -.030, .058)], [(sg * .012, .030, .060), (sg * .050, .022, .062), (sg * .096, .018, .044)], [(sg * .010, .062, .050), (sg * .048, .070, .040), (sg * .082, .066, .006)]]); put(P[:, ::sg], np.array([[1.08] * 3, [1.04] * 3, [.92] * 3]))
+    q = np.linspace(0, np.pi, 11); P = np.stack([np.stack([.083 * np.cos(q), np.full(11, h), -.046 * np.sin(q) + .004], -1) for h in (.012, .070)]); put(P, np.full((2, 11), .84)) # arxa yaxalıq
+    for sg in (-1, 1): s.box('planks', T((sg * .165, .012, 0)), (.020, .095, .030), .4, col=(1.25, 1.15, 1.), rot=(0, 0, roll + sg * .08)) # sancaq
+    S.HD = hd
 def washline(L=6.9):
+    """paltar ipi: yuyulmuş kişi köynəkləri (altından sürüşülür, ətək 1.2 m-dən aşağı düşmür)"""
     s = S(); 
     for sg in (-1, 1): s.tube('bark', [(sg * (L / 2 + .1), 0, 0), (sg * (L / 2 + .1), 2.35, 0)], .07, 7)
-    q = np.linspace(-1, 1, 11); s.tube('paint', [(x * (L / 2 + .1), 2.05 + .18 * x * x, 0) for x in q], .012, 4, col=W('d8d2c2'), ref=(0, 1, 0)); g = np.random.default_rng(3); cols = ['d94f3d', 'f3ede0', '3f7fae', 'e7b93c', 'f3ede0', '5d9a58', 'b9568d']
-    for i, x in enumerate(np.linspace(-3, 3, 7)):
-        w = .72; h = .72 + .12 * g.random(); u, v = np.meshgrid(np.linspace(-.5, .5, 6), np.linspace(0, 1, 5)); y = 2.05 + .18 * (x / 3.5) ** 2; P = np.stack([x + u * w, y - (1 - v) * h, .05 * np.sin(u * 14 + i) * (1 - v)], -1); s.grid('cloth', P, col=W(cols[i])); s.grid('cloth', P[:, ::-1], col=W(cols[i]) * .85)
+    q = np.linspace(-1, 1, 15); s.tube('paint', [(x * (L / 2 + .1), 2.06 + .18 * x * x, 0) for x in q], .010, 5, col=W('d8d2c2'), ref=(0, 1, 0)); g = np.random.default_rng(3)
+    # rəng, naxış (0 düz, 1 zolaq, 2 dama, 3 nazik zolaq), ölçü, uzun qol
+    K = [('f1ede2', 0, 1., 1), ('b5403a', 2, .98, 1), ('8fb2cf', 3, 1., 1), ('e9e2d0', 1, .92, 0), ('4c6f94', 0, 1., 1), ('6f8f5a', 2, .96, 1), ('f1ede2', 3, .98, 1)]
+    for i, (x, (c, p, k, l)) in enumerate(zip(np.linspace(-2.94, 2.94, 7), K)): shirt(s, x, 2.035 + .18 * (x / 3.55) ** 2, c, p, k, bool(l), .10 * x / 3.55 + g.uniform(-.03, .03), i)
     return s
 def logs():
     s = S(); 

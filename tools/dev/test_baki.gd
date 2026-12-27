@@ -26,7 +26,16 @@ func _init() -> void:
 		m.hud.show_spots(); await w(1); await press(D.SPOTS[i][0])
 		if D.SPOTS[i][1] == 0: await w(20); chk("keçid: " + D.SPOTS[i][0], m.dressing and m.player.mat.get_shader_parameter("expr") == 2.0); m.hud._dress_done(); await w(2); continue
 		await w(70); chk("keçid: " + D.SPOTS[i][0], m.stage == D.SPOTS[i][1] and m.dist >= D.SPOTS[i][2] and m.dist < D.SPOTS[i][2] + 30.0 and m.state in [m.S.RUN, m.S.MEET] and m.hud.panel == null)
-	m.jump(1); await w(5); m.restart(); chk("yenidən başla həmin yerdən", m.dist == D.SPOTS[1][2] and m.spot == 1); m.start_game(1); chk("adi oyun əvvəldən", m.dist == 0.0 and m.spot == -1); m.start_game(2)
+	m.jump(0)
+	for i in 300:
+		if m.state == m.S.RUN: break
+		await w(1)
+	await w(5); chk("demo: ilk düzülüş köynək ipidir", m.spawn.live.any(func(o: Variant) -> bool: return o.kind == "o_washline"))
+	var low := 9.0; var ip: Node = (load("res://models/o_washline.glb") as PackedScene).instantiate(); for q in ip.find_children("*", "MeshInstance3D", true, false):
+		for si in q.mesh.get_surface_count():
+			for v in q.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]: if absf(v.x) < 3.4: low = minf(low, v.y)
+	ip.free(); chk("köynəklərin altından sürüşmək olur", low > 1.12 and low < 1.35)
+	m.jump(2); await w(5); m.restart(); chk("yenidən başla həmin yerdən", m.dist == D.SPOTS[2][2] and m.spot == 2); m.start_game(1); chk("adi oyun əvvəldən", m.dist == 0.0 and m.spot == -1); m.start_game(2)
 	# marşrut cədvəli
 	var good := true; for i in R.LAST_SEG + 1:
 		for h in R.HALF[R.type_at(i)]: good = good and ResourceLoader.exists("res://models/b%s.glb" % h)
