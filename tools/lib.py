@@ -60,6 +60,25 @@ def ell(c, r, nu=12, nv=8, axis=1, rot=None):
     P = P * np.asarray(r)
     if rot is not None: P = P @ rotm(*rot).T
     return P + np.asarray(c)
+def _herm(P, k, corner):
+    """P (n,m,d): 0-cı ox üzrə k dəfə sıx hamar əyri; `corner` dərəcədən iti künclər iti qalır"""
+    n = len(P)
+    if k < 2: return P
+    if n < 3: return lin(P, k)
+    D = np.diff(P, axis=0); per = np.allclose(P[0], P[-1], atol=1e-6); L = np.linalg.norm(D[..., :3], axis=-1, keepdims=True)
+    prev = np.concatenate([D[-1:] if per else D[:1], D]); nxt = np.concatenate([D, D[:1] if per else D[-1:]]); lp = np.concatenate([L[-1:] if per else L[:1], L]); ln = np.concatenate([L, L[:1] if per else L[-1:]])
+    cs = (prev[..., :3] * nxt[..., :3]).sum(-1, keepdims=True) / (lp * ln + 1e-12); ok = (cs > math.cos(math.radians(corner))) & (lp > 1e-6) & (ln > 1e-6) & (np.maximum(lp, ln) < 6 * np.minimum(lp, ln) + 1e-9)
+    # tangens: qeyri-bərabər addım üçün (uzunluğa görə), künclərdə birtərəfli
+    T = (prev / (lp + 1e-9) * ln + nxt / (ln + 1e-9) * lp) / (lp + ln + 1e-9); m0 = np.where(ok[:-1], T[:-1] * L, D); m1 = np.where(ok[1:], T[1:] * L, D); o = []
+    for j in range(k): t = j / k; o.append((2 * t ** 3 - 3 * t * t + 1) * P[:-1] + (t ** 3 - 2 * t * t + t) * m0 + (-2 * t ** 3 + 3 * t * t) * P[1:] + (t ** 3 - t * t) * m1)
+    return np.vstack([np.stack(o, 1).reshape(-1, *P.shape[1:]), P[-1:]])
+def lin(P, k):
+    """0-cı ox üzrə k dəfə sıx, xətti (rənglər üçün)"""
+    if k < 2: return P
+    t = (np.arange(k) / k).reshape(1, k, 1, 1); return np.vstack([(P[:-1, None] * (1 - t) + P[1:, None] * t).reshape(-1, *P.shape[1:]), P[-1:]])
+def dense(P, ku=2, kv=1):
+    """şəbəkəni hamar sıxlaşdırır: ku çevrə, kv uzunluq üzrə"""
+    P = np.asarray(P, float); Q = _herm(P, kv, 48); return _herm(Q.transpose(1, 0, 2), ku, 78).transpose(1, 0, 2)
 def rotm(x, y, z):
     x, y, z = np.radians([x, y, z]); cx, sx, cy, sy, cz, sz = np.cos(x), np.sin(x), np.cos(y), np.sin(y), np.cos(z), np.sin(z)
     return np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])

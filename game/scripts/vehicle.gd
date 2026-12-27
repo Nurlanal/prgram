@@ -27,7 +27,10 @@ func setup(k: String) -> void:
 		var n: Node3D = (load("res://models/%s.glb" % k) as PackedScene).instantiate(); body.add_child(n); n.scale = Vector3.ONE * (1.28 if k == "velo3" else 1.0)
 		for mi in Mats.meshes(n): mi.material_override = Mats.skin(k); mi.extra_cull_margin = 14.0
 		ap = n.find_child("AnimationPlayer", true, false); ap.get_animation("Ride").loop_mode = Animation.LOOP_LINEAR; return
-	body.position.z = d.shift; body.add_child(Mats.make("traktor"))
+	body.position.z = d.shift; var tr := Mats.make("traktor"); body.add_child(tr)
+	for mi in Mats.meshes(tr):
+		for i in mi.mesh.get_surface_count():
+			if mi.mesh.surface_get_material(i).resource_name == "paint": mi.set_surface_override_material(i, Mats.named("lak"))
 	for q in [["teker_a", 0.70, 0.66, -0.72], ["teker_q", 0.68, 0.42, 1.32]]:
 		for s in [-1.0, 1.0]: var w := Mats.make(q[0]); body.add_child(w); w.position = Vector3(q[1] * s, q[2], q[3]); w.set_meta("r", q[2]); wheels.append(w)
 	var dr: Node3D = (load("res://models/agsaqqal3.glb") as PackedScene).instantiate(); body.add_child(dr); dr.position = Vector3(0, 0.74, -0.58); dr.scale = Vector3.ONE * 0.95 # sürücü

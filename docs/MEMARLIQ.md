@@ -54,3 +54,10 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - `scripts/bride.gd` (`Bride`): oyunun əvvəlində, vaxtaşırı və hər 500 metrdən əvvəl yaxınlaşır (`NEAR`), qalan vaxt kameranın arxasındadır (`FAR`). Hər `EVERY` (500) metrdə buketi Mirişin həmin andakı zolağına atır; qırmızı halqa düşəcəyi yerdir.
 - Qayda: zolağı dəyişsən +50 xal; dəysə can getmir, Miriş büdrəyib yavaşıyır (`main.bouquet_hit`). Çay gücü qoruyur.
 - Sınaq: `tools/dev/test_gelin.gd`; şəkillər: `tools/dev/gelin.gd`, `tools/dev/film_gelin.gd`.
+
+## Sıx modellər, lak qatı, sürət bulanıqlığı, ACES
+- `tools/lib.py: dense()` hissələri hamar əyri ilə sıxlaşdırır, iti künclər iti qalır; `env.S.HD` / `S.BV` maneə və bonusların sıxlığı və taxta kənarlarının yumruluğudur. Uzaqda Godot-un avtomatik LOD-u üçbucaqları azaldır (`mesh_lod_threshold`).
+- Lak qatı: `common.gdshaderinc: coat_refl()` + CLEARCOAT; `paint` (`coat`), sikkə (`special`, kind 5), laklı geyimlər (`skin`). Traktorun boyası `Mats.named("lak")`.
+- Sürət bulanıqlığı: `post.gdshader` (`blur`, `ctr`, `hero`, `bride`), hər kadr `main._blur()` verir; Miriş və gəlin aydın qalır. Ayarlar → “Sürət bulanıqlığı” (`Save.blur`). Aşağı keyfiyyətdə son keçid yoxdur, bulanıqlıq da olmur.
+- Tonlama: `world.gd`, ACES filmic (`TONE_MAPPER_ACES`).
+- Veb paketi 24 MB-lıq hissələrdədir (`game_0.bin`…), `tools/web/index.html` onları ardıcıl birləşdirir. Şəkillər: `tools/dev/keyfiyyet.gd`.

@@ -81,7 +81,7 @@ def props(M, cane, G):
     else:  # armudu stəkanda çay, sağ əldə
         R, t = G['handR']; fist = t + R @ np.array([0, -.075, .01]); c = fist + [.0, .035, .035]; y = np.linspace(0, 1, 9); r = np.interp(y, [0, .12, .35, .6, .85, 1], [.016, .021, .022, .0155, .020, .024]); W_ = tube(np.array([c + [0, (k - .5) * .085, 0] for k in y]), r, r, 12, ref=(0, 0, 1)); RA, sh = M.align['handR']
         p = (W_ - t) @ R + M.posr['handR']; p = (p - sh) @ RA; M.add(p, lambda p, n, u, v: mix(hexc('a8370c'), hexc('f0e2cc'), ss(.80, .84, v)), bone('handR'), (100, 60)); M.parts[-1].rect = (870, 1884, 100, 60)
-def decimate(M, target=9000):
+def decimate(M, target=17000):
     """tikişləri (UV) və çəkiləri saxlayaraq üçbucaq sayını azaldır"""
     import bpy
     key, first, inv = np.unique(np.round(M.V, 5), axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); F = inv[M.F]; ok = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2]); F, L = F[ok], M.F[ok]

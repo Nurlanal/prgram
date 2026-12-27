@@ -59,7 +59,7 @@ def make(name):
     for S in 'LR': J.update({b + S: H.joint(j + '.' + S) for b, j in (('arm', 'upperarm01'), ('fore', 'lowerarm01'), ('hand', 'wrist'), ('leg', 'upperleg01'), ('shin', 'lowerleg01'), ('foot', 'foot'))})
     J = {k: mt(v) for k, v in J.items()}; soleL = {S: J['foot' + S][1] for S in 'LR'}
     ALLB = [('kok', None, (0, 0, 0)), ('tekerA', 'kok', tuple(RH)), ('tekerQ', 'kok', tuple(FH)), ('pedal', 'kok', tuple(BB))] + [(b, PAR[b], tuple(J[b])) for b in BN]; M = Model(name, ALLB, ATL); nb = [b[0] for b in ALLB]
-    M.V = mt(np.vstack(V)); M.UV = np.vstack(UV); M.F = np.vstack(F); w = np.vstack(W); w = np.c_[np.zeros((len(w), 4)), w]; tt = np.argsort(-w, 1)[:, :4]; tw = np.take_along_axis(w, tt, 1); M.J = tt.astype(np.uint8); M.WT = (tw / tw.sum(1, keepdims=True)).astype(np.float32); M.N = mh.normals(M.V, M.F); AG.decimate(M, 5200)
+    M.V = mt(np.vstack(V)); M.UV = np.vstack(UV); M.F = np.vstack(F); w = np.vstack(W); w = np.c_[np.zeros((len(w), 4)), w]; tt = np.argsort(-w, 1)[:, :4]; tw = np.take_along_axis(w, tt, 1); M.J = tt.astype(np.uint8); M.WT = (tw / tw.sum(1, keepdims=True)).astype(np.float32); M.N = mh.normals(M.V, M.F); AG.decimate(M, 11000)
     # ---- velosiped: rəng nümunələri atlasın altında ----
     SW = {}; Vb, Nb, Ub, Fb, Jb = [M.V], [M.N], [M.UV], [M.F], [M.J]; Wb = [M.WT]; n0 = [len(M.V)]
     for i, (k, c) in enumerate(dict(ram=K['bike'], ram2=K['bike2'], rez='1b1b1d', met='b9bcc0', oturacaq='3a2418', qab='8a6a42', isiq='fff2c0', qirmizi='d8261c', papaq=K['hatc'], papaq2=K['bike']).items()): A[800:832, i * 32:i * 32 + 32] = hexc(c); SW[k] = ((i * 32 + 16) / ATL, 816 / ATL)
@@ -68,9 +68,9 @@ def make(name):
         _, inv = np.unique(np.round(p, 5), axis=0, return_inverse=True); inv = inv.ravel(); n = np.zeros((inv.max() + 1, 3)); [np.add.at(n, inv[f[:, k]], fn) for k in range(3)]; n = n[inv]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
         jj = np.zeros((len(p), 4), np.uint8); jj[:, 0] = nb.index(b); ww = np.zeros((len(p), 4), np.float32); ww[:, 0] = 1; Vb.append(p); Nb.append(n); Ub.append(np.tile(SW[c], (len(p), 1))); Fb.append(f + n0[0]); Jb.append(jj); Wb.append(ww); n0[0] += len(p)
     T = lambda path, r, c, b='kok', nu=7, ref=(1, 0, 0): put(tube(np.array(path, float), np.full(len(path), r) if np.isscalar(r) else np.array(r), np.full(len(path), r) if np.isscalar(r) else np.array(r), nu, ref=ref), c, b)
-    ring = lambda c, r, n=24: [c + [0, r * math.sin(q), r * math.cos(q)] for q in np.linspace(0, 2 * np.pi, n + 1)]
+    ring = lambda c, r, n=44: [c + [0, r * math.sin(q), r * math.cos(q)] for q in np.linspace(0, 2 * np.pi, n + 1)]
     for hub, b in ((RH, 'tekerA'), (FH, 'tekerQ')):
-        T(ring(hub, WR - .022), .022, 'rez', b, 6); T(ring(hub, WR - .048), .009, 'met', b, 4); T([hub - [.045, 0, 0], hub + [.045, 0, 0]], .020, 'met', b, 6, (0, 1, 0))
+        T(ring(hub, WR - .022), .022, 'rez', b, 9); T(ring(hub, WR - .048), .009, 'met', b, 6); T([hub - [.045, 0, 0], hub + [.045, 0, 0]], .020, 'met', b, 6, (0, 1, 0))
         for i in range(10): q = i * np.pi / 5; T([hub + [.02 * (-1) ** i, 0, 0], hub + [0, (WR - .05) * math.sin(q), (WR - .05) * math.cos(q)]], .0028, 'met', b, 3)
     hd = np.array([0, .74, .315]); hd2 = np.array([0, .62, .355]); st = np.array([0, .60, -.205])
     for a, b in ((BB, st), (BB, hd2), (st, hd)): T([a, b], .017, 'ram')

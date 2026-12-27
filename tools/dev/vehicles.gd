@@ -2,7 +2,8 @@ extends SceneTree
 # Traktor və velosiped modellərinə yaxından baxış: -- <prefiks>
 func _init() -> void:
 	await process_frame; var m: Node = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await process_frame
-	root.get_node("Save").quality = 2; m.apply_quality(); m.start_game(); for i in 90: await process_frame
+	root.get_node("Save").quality = 2; m.apply_quality(); m.start_game(); RenderingServer.render_loop_enabled = false; for i in 90: await process_frame
+	RenderingServer.render_loop_enabled = true
 	m.process_mode = Node.PROCESS_MODE_DISABLED; m.spawn.reset(); m.hud.visible = false; m.player.visible = false; var z: float = m.player.position.z
 	for q in [["traktor", -1], ["qosqu", 1], ["velo1", 0], ["velo2", -1], ["velo3", 1]]: m.spawn.vehicle(q[0], q[1], z - (8.0 if q[0] in ["traktor", "qosqu"] else 3.5))
 	for o in m.spawn.live: o.node.process_mode = Node.PROCESS_MODE_ALWAYS; if o.node.ap: o.node.ap.advance(0.3)

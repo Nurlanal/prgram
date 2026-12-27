@@ -38,6 +38,7 @@ var cam_front := false
 var dressing := false
 var turn := 0.0        # geyim ekranında barmaqla döndərmə
 var bride: Bride
+var blur_k := 0.0
 var post: CanvasLayer  # görüntünü itiləşdirən son keçid
 
 func _ready() -> void:
@@ -146,7 +147,7 @@ func _process(dt: float) -> void:
 	if state != S.MENU: bride.tick(dt, state in [S.RUN, S.INTRO])
 	if state == S.RUN: _salam()
 	_reply(dt); Sfx.motor = spawn.engine(player.position.z) if state in [S.RUN, S.DOWN] else 0.0
-	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _weather(dt); world.light(dt, cam.position, state == S.MENU); _perf(dt)
+	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _blur(); _weather(dt); world.light(dt, cam.position, state == S.MENU); _perf(dt)
 	if dressing: world.sun.light_energy *= 0.80
 
 static func cruise(m: float) -> float: return 9.0 + 14.0 * (1.0 - exp(-m / 1100.0)) # getdikcə sürətlənir: 9 -> 23 m/s
@@ -233,6 +234,16 @@ func _game_over() -> void:
 	if nr: Save.record = int(score)
 	Save.record_m = maxi(Save.record_m, int(dist)); Save.store(); Sfx.duck = 0.5; Sfx.play("record" if nr else "over", -4.0); hud.show_over(int(score), int(dist), got, nr)
 	if bot: get_tree().create_timer(3.0).timeout.connect(start_game)
+
+func _blur() -> void: # hərəkət bulanıqlığı: yalnız qaçanda, sürətə görə
+	if not post.visible: return
+	var m: ShaderMaterial = (post.get_child(0) as ColorRect).material; var k := clampf((speed - 7.0) / 13.0, 0.0, 1.0) * 0.75 + (0.25 if tea > 0.0 else 0.0) if Save.blur and state == S.RUN and not cam_front else 0.0
+	blur_k = move_toward(blur_k, k, get_process_delta_time() * 2.0) if k > 0.0 else 0.0; m.set_shader_parameter("blur", blur_k)
+	if blur_k <= 0.0: return
+	m.set_shader_parameter("ctr", _uv(cam.position + Vector3(0, -1.0, -60.0))); m.set_shader_parameter("hero", _oval(player.position)); m.set_shader_parameter("bride", _oval(bride.position) if bride.visible and bride.position.z < cam.position.z - 0.8 else Vector4(-9, 0, 0.1, 0.1))
+func _uv(p: Vector3) -> Vector2: return cam.unproject_position(p) / get_viewport().get_visible_rect().size
+func _oval(p: Vector3) -> Vector4:
+	var a := _uv(p + Vector3(0, 0.9, 0)); return Vector4(a.x, a.y, absf(_uv(p + Vector3(0.75, 0.9, 0)).x - a.x), absf(_uv(p + Vector3(0, 2.0, 0)).y - a.y))
 
 func _camera(dt: float) -> void:
 	var p := player.position

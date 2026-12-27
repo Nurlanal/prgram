@@ -165,7 +165,7 @@ func _cycle(v: VBoxContainer, txt: String, key: String, names: Array, from: int,
 	upd.call(); v.add_child(b)
 
 func show_settings() -> void:
-	var v := _panel("Ayarlar"); _toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Səs səviyyəsi", show_sound, Color("2f6f9f"), 34, 80)); _cycle(v, "Qrafika", "quality", ["Avto", "Aşağı", "Orta", "Yüksək"], -1, main.apply_quality)
+	var v := _panel("Ayarlar"); _toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Səs səviyyəsi", show_sound, Color("2f6f9f"), 34, 80)); _cycle(v, "Qrafika", "quality", ["Avto", "Aşağı", "Orta", "Yüksək"], -1, main.apply_quality); _toggle(v, "Sürət bulanıqlığı", "blur")
 	v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(button("Foto müəllifləri", show_credits, Color("96602c"), 30, 76)); v.add_child(button("Bağla", func() -> void: close_panel()))
 const WNAME := ["Avto", "Günəşli", "Buludlu", "Dumanlı", "Yağışlı", "Tufan", "Qarlı"]
 func show_weather() -> void: # aşağıda panel, yuxarıda kənd: seçilən hava dərhal görünür

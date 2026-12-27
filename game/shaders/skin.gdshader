@@ -51,4 +51,5 @@ void fragment() {
 	ROUGHNESS = 0.72 - 0.3 * wet - 0.45 * gloss; SPECULAR = 0.22 + 0.25 * wet + 0.5 * gloss;
 	float fr = pow(1.0 - clamp(dot(nn, VIEW), 0.0, 1.0), 3.0);
 	EMISSION = ALBEDO * hemi((INV_VIEW_MATRIX * vec4(nn, 0.0)).xyz) + (c * rim + sky_refl.rgb * gloss * 0.22 + sky_refl.rgb * 0.10 * rim * 4.0 * c.g) * fr * (1.0 - 0.6 * night);
+	CLEARCOAT = gloss; CLEARCOAT_ROUGHNESS = 0.15; EMISSION += gloss * 0.8 * coat_refl((INV_VIEW_MATRIX * vec4(nn, 0.0)).xyz, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz); // laklı ayaqqabı, məxmər parıltısı
 }

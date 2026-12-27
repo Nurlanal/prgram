@@ -7,6 +7,7 @@ var coins := 0
 var runs := 0
 var music := true
 var sound := true
+var blur := true       # hərəkət bulanıqlığı
 var quality := -1      # -1 avto, 0 aşağı, 1 orta, 2 yüksək
 var time_mode := 0     # 0 avto, 1 gündüz, 2 gecə, 3 axşam
 var weather := 0       # 0 avto, 1 günəşli, 2 buludlu, 3 dumanlı, 4 yağışlı, 5 tufan, 6 qarlı (World.WX)
@@ -20,7 +21,7 @@ var v_fx := 7      # pul, addım, tullanma, zərbə, düymə
 var worn: Array = [0, 0, 0, 0]          # geyilən: papaq, pencək, şalvar, ayaqqabı (Dress.ITEMS)
 var owned: Array = [[0], [0], [0], [0]]  # alınanlar
 const LEVELS := ["v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
-const KEYS := ["record", "record_m", "coins", "runs", "music", "sound", "quality", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
+const KEYS := ["record", "record_m", "coins", "runs", "music", "sound", "quality", "blur", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
 
 func _ready() -> void:
 	var c := ConfigFile.new()

@@ -27,13 +27,14 @@ static func named(n: String) -> Material:
 	elif n in ["leaf", "leaf_dark", "needle", "flower", "tuft"]:
 		m = sh("foliage"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("noise", t("noise"))
 	elif n in ["glow", "flag", "cloth", "water", "sign", "coin"]:
-		m = sh("special"); m.set_shader_parameter("kind", {"glow": 0, "flag": 1, "cloth": 2, "water": 3, "sign": 4, "coin": 4}[n]); m.set_shader_parameter("noise", t("noise"))
+		m = sh("special"); m.set_shader_parameter("kind", {"glow": 0, "flag": 1, "cloth": 2, "water": 3, "sign": 4, "coin": 5}[n]); m.set_shader_parameter("noise", t("noise"))
 		if n in ["flag", "sign", "coin"]: m.set_shader_parameter("tex", t(n))
 	elif n == "pool": m = sh("pool")
 	elif n == "glass": m = sh("glass")
 	elif n == "metal": m = paint(0.45, 0.5, 0.0, Color(0.32, 0.31, 0.30))
-	elif n == "gold": m = paint(0.3, 0.8, 0.55, Color(1.0, 0.66, 0.16))
-	elif n == "gloss": m = paint(0.22, 0.7, 0.45)
+	elif n == "gold": m = paint(0.3, 0.6, 0.16, Color(0.86, 0.50, 0.08)); m.set_shader_parameter("coat", 1.0)
+	elif n == "gloss": m = paint(0.25, 0.5, 0.14, Color(0.80, 0.80, 0.80)); m.set_shader_parameter("coat", 1.0)
+	elif n == "lak": m = paint(0.42, 0.4); m.set_shader_parameter("coat", 1.0) # maşın boyası
 	else: m = paint(0.85, 0.12)
 	cache[n] = m; return m
 

@@ -78,7 +78,7 @@ def bride():
     J = {k: mt(v) for k, v in J.items()}; hv = mt(bP[:13380][bM[:13380, BN.index('head')] > .9]); top = hv[:, 1].max(); wy = mt([0, yw, 0])[1]
     J['duvaq'] = np.array([0, top - .035, J['head'][2] - .055]); J['etekA'] = np.array([0, wy - .10, -.10]); J['etekO'] = np.array([0, wy - .10, .08]); AL = BN + ['duvaq', 'etekA', 'etekO']
     M = Model('gelin', [('kok', None, (0, 0, 0))] + [(b, PAR[b], tuple(J[b])) for b in AL], ATL); nb = [b[0] for b in M.bones]; M.V = mt(np.vstack(V)); M.UV = np.vstack(UV); M.F = np.vstack(F)
-    w = np.vstack(W); w = np.c_[np.zeros(len(w)), w, np.zeros((len(w), 3))]; tt = np.argsort(-w, 1)[:, :4]; tw = np.take_along_axis(w, tt, 1); M.J = tt.astype(np.uint8); M.WT = (tw / tw.sum(1, keepdims=True)).astype(np.float32); M.N = mh.normals(M.V, M.F); AG.decimate(M, 5600)
+    w = np.vstack(W); w = np.c_[np.zeros(len(w)), w, np.zeros((len(w), 3))]; tt = np.argsort(-w, 1)[:, :4]; tw = np.take_along_axis(w, tt, 1); M.J = tt.astype(np.uint8); M.WT = (tw / tw.sum(1, keepdims=True)).astype(np.float32); M.N = mh.normals(M.V, M.F); AG.decimate(M, 17000)
     Vb, Nb, Ub, Fb, Jb, Wb = [M.V], [M.N], [M.UV], [M.F], [M.J], [M.WT]; n0 = [len(M.V)]
     def put(P, uv, wf, flip=False):
         P = np.asarray(P, float); nv, nu = P.shape[:2]; i = np.arange(nv * nu).reshape(nv, nu); a, b_, c_, d = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel(); f = np.vstack([np.c_[a, b_, c_], np.c_[a, c_, d]]); f = f[:, ::-1] if flip else f; p = P.reshape(-1, 3); fn = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]]); g = np.linalg.norm(fn, axis=1) > 1e-10; f, fn = f[g], fn[g]
@@ -89,17 +89,17 @@ def bride():
     for i, (k, c) in enumerate(dict(lent='b3121c', lent2='8f0d16', inci='e8e2d6', cicek='d8d0c4', sac='2a1a12').items()): A[800:832, i * 32:i * 32 + 32] = hexc(c); SW[k] = np.array([(i * 32 + 16) / ATL, 816 / ATL])
     bv = mt(bP[:13380][(np.abs(bP[:13380, 1] - yw) < .22) & (arms[:13380] < .2)]); wx = np.abs(bv[:, 0]).max(); wz0, wz1 = bv[:, 2].min(), bv[:, 2].max(); wc = np.array([0, wy, (wz0 + wz1) / 2]); wz = (wz1 - wz0) / 2
     # ətək: büzməli, arxada quyruqlu
-    nv, nu = 14, 79; v = np.linspace(0, 1, nv)[:, None]; a = np.linspace(0, 2 * np.pi, nu)[None]; sa, ca = np.sin(a), np.cos(a); k = np.interp(v, [0, .06, .16, .35, .65, 1], [0, .16, .36, .60, .82, 1.]); bk = np.clip(-ca, 0, 1); ple = np.sin(a * 13 + 1.2 * np.sin(a * 2)) * (.012 + .030 * v) * ss(0, .12, v)
+    nv, nu = 27, 235; v = np.linspace(0, 1, nv)[:, None]; a = np.linspace(0, 2 * np.pi, nu)[None]; sa, ca = np.sin(a), np.cos(a); k = np.interp(v, [0, .06, .16, .35, .65, 1], [0, .16, .36, .60, .82, 1.]); bk = np.clip(-ca, 0, 1); ple = np.sin(a * 13 + 1.2 * np.sin(a * 2)) * (.012 + .030 * v) * ss(0, .12, v)
     rx = (wx + .010) + (.47 - wx) * k + ple; rz = (wz + .010) + (.42 - wz) * k + ple + .50 * v ** 2.1 * bk ** 1.6; X = rx * sa; Z = wc[2] + rz * ca; Y = wy + .012 - (wy - .035) * v ** 1.02 - .035 * np.clip(ca, 0, 1) ** 6 * (1 - v) + 0 * a; P = np.stack([X, Y, Z], -1)
     s4 = (a / (2 * np.pi) * 6); uu = np.abs((s4 % 2) - 1); uv = np.stack([(512 + 3 + uu * 506 + 0 * v) / ATL, (3 + v * 506 + 0 * a) / ATL], -1); wl = .16 * ss(.15, .8, v); fw = ss(-.2, .8, ca); bw = ss(-.2, .8, -ca); v_ = ss(.05, .75, v)
     put(P, uv, {'legL': wl * ss(-.3, .5, sa) * fw, 'legR': wl * ss(-.3, .5, -sa) * fw, 'etekO': .75 * v_ * fw, 'etekA': .9 * v_ * bw, 'hips': 1 - (.75 * v_ * fw + .9 * v_ * bw) * .98 - wl * fw * .9 + .02}, flip=True)
-    P2 = P.copy(); P2[..., 0] *= .985; put(P2[4:], uv[4:], {'etekO': .75 * v_[4:] * fw, 'etekA': .9 * v_[4:] * bw, 'hips': 1 - (.75 * v_ * fw + .9 * v_ * bw)[4:] * .98 + .02}) # iç üzü
+    P2 = P.copy(); P2[..., 0] *= .985; g_ = (slice(8, None, 2), slice(None, None, 3)); O_, A_ = .75 * v_ * fw, .9 * v_ * bw; put(P2[g_], uv[g_], {'etekO': O_[g_], 'etekA': A_[g_], 'hips': (1 - (O_ + A_) * .98 + .02)[g_]}) # iç üzü
     # qırmızı lent (bel), arxada bant
-    bl = np.stack([np.stack([(wx + d) * np.sin(-a[0]), np.full(nu, wy + h) - .03 * np.clip(np.cos(a[0]), 0, 1) ** 6, wc[2] + (wz + d) * np.cos(-a[0])], -1) for h, d in ((-.006, .012), (0, .021), (.030, .021), (.036, .010))]); put(bl[:, ::2], SW['lent'], {'spine': .5, 'hips': .5}, flip=True)
+    bl = np.stack([np.stack([(wx + d) * np.sin(-a[0]), np.full(nu, wy + h) - .03 * np.clip(np.cos(a[0]), 0, 1) ** 6, wc[2] + (wz + d) * np.cos(-a[0])], -1) for h, d in ((-.006, .012), (0, .021), (.030, .021), (.036, .010))]); put(bl, SW['lent'], {'spine': .5, 'hips': .5}, flip=True)
     zb = wc[2] - wz - .035
     for sg in (-1, 1):
-        put(tube(np.array([(0, wy + .015, zb), (sg * .05, wy + .055, zb - .02), (sg * .10, wy + .030, zb - .015), (sg * .07, wy - .012, zb - .02), (0, wy + .012, zb - .01)]), np.array([.008, .020, .024, .018, .008]), np.full(5, .006), 7), SW['lent'], 'hips'); n = 9; t_ = np.linspace(0, 1, n)
-        T_ = tube(np.stack([sg * (.02 + .10 * t_), wy + .01 - .44 * t_, zb - .03 - .37 * t_ ** 1.15], -1), .020 + .008 * t_, np.full(n, .004), 6); k_ = np.clip((wy - T_[..., 1]) / .44, 0, 1) * .8; put(T_, SW['lent2'], {'hips': 1 - k_, 'etekA': k_})
+        put(dense(tube(np.array([(0, wy + .015, zb), (sg * .05, wy + .055, zb - .02), (sg * .10, wy + .030, zb - .015), (sg * .07, wy - .012, zb - .02), (0, wy + .012, zb - .01)]), np.array([.008, .020, .024, .018, .008]), np.full(5, .006), 7), 2, 4), SW['lent'], 'hips'); n = 9; t_ = np.linspace(0, 1, n)
+        T_ = tube(np.stack([sg * (.02 + .10 * t_), wy + .01 - .44 * t_, zb - .03 - .37 * t_ ** 1.15], -1), .020 + .008 * t_, np.full(n, .004), 6); T_ = dense(T_, 1, 3); k_ = np.clip((wy - T_[..., 1]) / .44, 0, 1) * .8; put(T_, SW['lent2'], {'hips': 1 - k_, 'etekA': k_})
     # beldəki və başdakı ağ çiçəklər, mirvari
     def flower(c, n, r, b):
         n = np.asarray(n, float) / np.linalg.norm(n); R = to(np.array([0, 0, 1.]), n + 1e-6); th = np.linspace(0, 2 * np.pi, 21); rr = r * (.66 + .34 * np.abs(np.cos(th * 2.5))); put(np.stack([np.stack([rr * s * np.cos(th), rr * s * np.sin(th), np.full(21, z)], -1) @ R.T + c for s, z in ((1., .25 * r), (.55, .30 * r), (.25, .1 * r))]), SW['cicek'], b); put(ell((0, 0, r * .22), (r * .17,) * 3, 7, 4) @ R.T + c, SW['inci'], b)
@@ -108,7 +108,7 @@ def bride():
     for q in np.linspace(-1.45, 1.45, 13): flower([(hx + .012) * math.sin(q), top - .045 + .025 * math.cos(q), hz + (hr + .002) * math.cos(q) * .62 - .01], [math.sin(q), .8, math.cos(q)], .017 + .006 * (abs(int(q * 7)) % 2), 'head')
     for sg in (-1, 1): # gicgahdan düşən qıvrım tellər
         for k, (dz, ln, w0) in enumerate(((.030, .30, .013), (.005, .36, .015), (-.022, .33, .014))):
-            t_ = np.linspace(0, 1, 13); ph = t_ * 11 + k * 2; T_ = tube(np.stack([sg * (hx * .93 + .018 * t_ + .012 * np.sin(ph) * ss(.1, .4, t_)), mt(ey)[1] + .045 - ln * t_, hz + dz + .035 * np.sin(t_ * 3) + .012 * np.cos(ph) * ss(.1, .4, t_)], -1), w0 * (1 - .75 * t_ ** 3), w0 * .8 * (1 - .75 * t_ ** 3), 6); k_ = np.clip((mt(ey)[1] - .05 - T_[..., 1]) / .2, 0, 1); put(T_, SW['sac'], {'head': 1 - k_, 'chest': k_})
+            t_ = np.linspace(0, 1, 13); ph = t_ * 11 + k * 2; T_ = tube(np.stack([sg * (hx * .93 + .018 * t_ + .012 * np.sin(ph) * ss(.1, .4, t_)), mt(ey)[1] + .045 - ln * t_, hz + dz + .035 * np.sin(t_ * 3) + .012 * np.cos(ph) * ss(.1, .4, t_)], -1), w0 * (1 - .75 * t_ ** 3), w0 * .8 * (1 - .75 * t_ ** 3), 6); T_ = dense(T_, 2, 3); k_ = np.clip((mt(ey)[1] - .05 - T_[..., 1]) / .2, 0, 1); put(T_, SW['sac'], {'head': 1 - k_, 'chest': k_})
     M.V, M.N, M.UV, M.F, M.J, M.WT = map(np.vstack, (Vb, Nb, Ub, Fb, Jb, Wb)); M.J = M.J.astype(np.uint8); M.WT = M.WT.astype(np.float32)
     # ---- duruşlar: əl və ayaqlar hədəfə IK ilə çatır ----
     grip = lambda s: J['hand' + s] + (mt(H.joint('finger3-1.' + s)) - J['hand' + s]) * .95; HR = {}
@@ -144,11 +144,11 @@ def bride():
     for q_, a_ in (('_a', A), ('_n', NM)): im = Image.fromarray((np.clip(a_, 0, 1) * 255 + .5).astype(np.uint8)); (im if q_ == '_a' else im.resize((512, 512), 1)).save(f'{OUT}/textures/gelin{q_}.png', optimize=True)
     json.dump(dict(fist=[round(float(x), 4) for x in fist], rot=[round(float(x), 5) for x in RB.T.ravel()]), open(f'{OUT}/models/gelin.json', 'w')); print('gelin tris', len(M.F), 'verts', len(M.V), 'boy', round(top, 2))
     # duvaq: başdan arxaya tökülən nazik tül (duvaq sümüyünün yerli koordinatı)
-    sv = S(); n, h = 25, 15; u = np.linspace(-1, 1, n)[None]; v = np.linspace(0, 1, h)[:, None]; wd = np.interp(v, [0, .08, .25, 1], [.05, .085, .12, .30]); an = u * np.interp(v, [0, .3, 1], [1.25, .95, .70]); rp = .018 * np.sin(u * 15 + 1) * ss(.05, .5, v)
+    sv = S(); n, h = 49, 29; u = np.linspace(-1, 1, n)[None]; v = np.linspace(0, 1, h)[:, None]; wd = np.interp(v, [0, .08, .25, 1], [.05, .085, .12, .30]); an = u * np.interp(v, [0, .3, 1], [1.25, .95, .70]); rp = .018 * np.sin(u * 15 + 1) * ss(.05, .5, v)
     P = np.stack([wd * np.sin(an) * 1.08, .040 - .96 * v ** 1.12 - .035 * (1 - np.cos(an)) * ss(.0, .1, v) + .02 * ss(.12, 0, v), -(wd * np.cos(an) * np.interp(v, [0, .1, .3, 1], [.4, 1.25, 1.25, .95]) + .16 * v ** 1.5 + rp) + .055 * ss(.14, 0, v)], -1); sv.grid('duvaq', P); g = sv.g['duvaq']; sv.write('gelin_duvaq', 0)
 
 def bouquet():
-    s = S(); r2 = np.random.default_rng(4); cols = ['f7e6df', 'e8a0a8', 'c8283a', 'fbf3e8', 'd9596a']; R0 = .085; pts = []
+    S.HD = (2, 1); s = S(); r2 = np.random.default_rng(4); cols = ['f7e6df', 'e8a0a8', 'c8283a', 'fbf3e8', 'd9596a']; R0 = .085; pts = []
     for i in range(19): # günbəz üzrə güllər
         y = 1 - i / 18 * .92; rr = math.sqrt(1 - y * y); a = i * 2.39996; pts.append(np.array([rr * math.cos(a), y, rr * math.sin(a)]))
     for i, d in enumerate(pts):
@@ -159,5 +159,5 @@ def bouquet():
         a = i * np.pi / 6 + .2; d = np.array([math.cos(a), 0, math.sin(a)]); e = np.array([-d[2], 0, d[0]]); q = [d * .05 + [0, .15, 0], d * .105 + [0, .165 + .02 * (i % 2), 0], d * .155 + [0, .15 + .03 * (i % 3), 0]]; w = (.004, .024, .002); P = np.stack([np.stack([p - e * k, p + [0, .006, 0], p + e * k]) for p, k in zip(q, w)]); s.grid('paint', P, col=W('3f7a34')); s.grid('paint', P[:, ::-1], col=W('2f5f28'))
     th = np.linspace(0, 2 * np.pi, 17); con = [(.012, -.13), (.020, -.02), (.034, .05), (.085, .14), (.10, .155)]; w = 1 + .08 * np.sin(th * 8); s.grid('paint', np.stack([np.stack([r * w * np.cos(-th), np.full(17, y), r * w * np.sin(-th)], -1) for r, y in con]), col=W('fbf6ea')); s.tube('paint', [(0, -.03, 0), (0, .02, 0)], .029, 10, col=W('b3121c'))
     for sg in (-1, 1): s.tube('paint', [(0, 0, .028), (sg * .03, -.05, .040), (sg * .025, -.13, .036)], [.008, .011, .005], 5, col=W('b3121c'))
-    s.write('buket', .10)
+    s.write('buket', .10); S.HD = (1, 1)
 if __name__ == '__main__': bride(); bouquet()

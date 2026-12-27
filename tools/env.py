@@ -4,6 +4,7 @@ from lib import *
 OUT = sys.argv[1]; SEG = 40.0
 class S:
     """statik mesh: material -> (pos, nrm, uv, col)"""
+    HD = (1, 1); BV = 0. # sıxlıq (çevrə, uzunluq) və taxtaların yumru kənarı
     def __init__(s): s.g = {}
     def tri(s, m, P, N, UV, C, F):
         if m == 'metal': m = 'paint'; C = np.full(3, .58)
@@ -17,11 +18,27 @@ class S:
         UV = np.concatenate([u * lu / scale, -v * lv / scale], -1) if uv is None else np.concatenate([uv[0] + u * (uv[2] - uv[0]), uv[3] + v * (uv[1] - uv[3])], -1)
         i = np.arange((nu + 1) * (nv + 1)).reshape(nv + 1, nu + 1); A, B, C, D = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel(); s.tri(m, P, np.tile(n, (P.shape[0] * P.shape[1], 1)), UV, col, np.vstack([np.c_[A, B, C], np.c_[A, C, D]]))
     def box(s, m, c, z, scale=1.0, col=(1, 1, 1), rot=(0, 0, 0), sub=1.4, faces='xXyYzZ'):
-        c = np.asarray(c, float); h = np.asarray(z, float) / 2; R_ = rotm(*rot); p = lambda x, y, z_: c + R_ @ (np.array([x, y, z_]) * h)
+        c = np.asarray(c, float); h = np.asarray(z, float) / 2; R_ = rotm(*rot); bv = min(S.BV, h.min() * .45)
+        if bv > 0: return s.bevel(m, c, h, R_, bv, scale, col, sub, faces)
+        p = lambda x, y, z_: c + R_ @ (np.array([x, y, z_]) * h)
         q = dict(Z=((-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)), z=((1, -1, -1), (-1, -1, -1), (-1, 1, -1), (1, 1, -1)), X=((1, -1, 1), (1, -1, -1), (1, 1, -1), (1, 1, 1)), x=((-1, -1, -1), (-1, -1, 1), (-1, 1, 1), (-1, 1, -1)), Y=((-1, 1, 1), (1, 1, 1), (1, 1, -1), (-1, 1, -1)), y=((-1, -1, -1), (1, -1, -1), (1, -1, 1), (-1, -1, 1)))
         for f in faces: s.quad(m, *[p(*k) for k in q[f]], scale=scale, col=col, sub=sub)
+    def bevel(s, m, c, h, R_, b, scale, col, sub, faces):
+        """kənarları yumrulanmış qutu: hər üz + 45 dərəcəlik haşiyə, normallar hamar"""
+        for ax in range(3):
+            u_, v_ = (ax + 1) % 3, (ax + 2) % 3
+            if h[u_] < h[v_]: u_, v_ = v_, u_
+            for sg in (-1, 1):
+                if 'xyz'[ax] not in faces.lower(): continue
+                g = lambda H: np.unique(np.r_[-H, -H + b * .5, -H + b, np.linspace(-H + b, H - b, max(2, round(2 * H / sub) + 1)), H - b, H - b * .5, H]); U, V = np.meshgrid(g(h[u_]), g(h[v_])); q = np.zeros(U.shape + (3,)); q[..., u_] = U; q[..., v_] = V; q[..., ax] = sg * h[ax]
+                k = np.clip(q, -(h - b), h - b); d = q - k; n = d / (np.linalg.norm(d, axis=-1, keepdims=True) + 1e-12); P = k + n * b; i = np.arange(U.size).reshape(U.shape); A, B, C, D = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel(); F = np.vstack([np.c_[A, B, C], np.c_[A, C, D]]); p = P.reshape(-1, 3); fn = np.cross(p[F[0, 1]] - p[F[0, 0]], p[F[0, 2]] - p[F[0, 0]])
+                e = np.zeros(3); e[ax] = sg; mid = F[len(F) // 4]; fn = np.cross(p[mid[1]] - p[mid[0]], p[mid[2]] - p[mid[0]]); F = F if fn @ e > 0 else F[:, ::-1]; s.tri(m, p @ R_.T + c, n.reshape(-1, 3) @ R_.T, np.stack([(U + h[u_]) / scale, -(V + h[v_]) / scale], -1), col, F)
     def grid(s, m, P, uvs=(1, 1), col=(1, 1, 1), uvfn=None):
-        P = np.asarray(P, float); nv, nu = P.shape[:2]; i = np.arange(nv * nu).reshape(nv, nu); a, b, c, d = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel(); F = np.vstack([np.c_[a, b, c], np.c_[a, c, d]]); p = P.reshape(-1, 3)
+        P = np.asarray(P, float); ku, kv = S.HD
+        if ku > 1 or kv > 1:
+            if not callable(col) and np.ndim(col) == 2: col = lin(lin(np.asarray(col).reshape(P.shape), kv).transpose(1, 0, 2), ku).transpose(1, 0, 2).reshape(-1, 3)
+            P = dense(P, ku, kv)
+        nv, nu = P.shape[:2]; i = np.arange(nv * nu).reshape(nv, nu); a, b, c, d = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel(); F = np.vstack([np.c_[a, b, c], np.c_[a, c, d]]); p = P.reshape(-1, 3)
         fn = np.cross(p[F[:, 1]] - p[F[:, 0]], p[F[:, 2]] - p[F[:, 0]]); ok = np.linalg.norm(fn, axis=1) > 1e-10; F = F[ok]; fn = fn[ok]; _, inv = np.unique(np.round(p, 5), axis=0, return_inverse=True); inv = inv.ravel(); n = np.zeros((inv.max() + 1, 3))
         for k in range(3): np.add.at(n, inv[F[:, k]], fn)
         n = n[inv]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; u, v = np.meshgrid(np.linspace(0, uvs[0], nu), np.linspace(0, uvs[1], nv)); C = col(p) if callable(col) else col
@@ -298,7 +315,7 @@ def hurdle():
     return s
 def melons():
     s = S(); g = np.random.default_rng(2)
-    def mel(c, r): q = ell(c, (r, r * .92, r), 14, 9, rot=(g.uniform(0, 180), g.uniform(0, 180), 0)); a = np.tile(np.linspace(0, 1, 15), 10); C = np.where((np.sin(a * 2 * np.pi * 7) > 0)[:, None], W('2c5a24'), W('7fae4a')); s.grid('paint', q, col=lambda p: C)
+    def mel(c, r): q = ell(c, (r, r * .92, r), 42, 24, rot=(g.uniform(0, 180), g.uniform(0, 180), 0)); a = np.tile(np.linspace(0, 1, 43), 25) + .012 * np.sin(np.repeat(np.linspace(0, 1, 25), 43) * 40); C = np.where((np.sin(a * 2 * np.pi * 7) > 0)[:, None], W('2c5a24'), W('7fae4a')); s.grid('paint', q, col=lambda p: C)
     for x, z in ((-.66, -.2), (-.22, -.25), (.22, -.2), (.66, -.22), (-.45, .2), (0, .22), (.45, .2)): mel((x, .23, z), .24)
     for x, z in ((-.35, 0), (.1, -.02), (.5, .0)): mel((x, .58, z), .22)
     return s
@@ -308,7 +325,7 @@ def barrel():
     return s
 def rocks():
     s = S(); g = np.random.default_rng(5)
-    for x, y, z, r in ((-.6, .24, 0, .38), (.05, .30, .05, .46), (.66, .22, -.05, .36), (-.25, .16, .42, .24), (.42, .15, .42, .22)): q = ell((x, y, z), (r, r * .8, r * .85), 11, 8); q = q + (q - [x, y, z]) * ((fbm(q, 4, 2) - .5) * .9)[..., None]; q[:, -1] = q[:, 0]; s.grid('stone', q, (1.4, .8))
+    for x, y, z, r in ((-.6, .24, 0, .38), (.05, .30, .05, .46), (.66, .22, -.05, .36), (-.25, .16, .42, .24), (.42, .15, .42, .22)): q = ell((x, y, z), (r, r * .8, r * .85), 40, 26); q = q + (q - [x, y, z]) * ((fbm(q, 4, 2) - .5) * .9 + (fbm(q, 13, 3) - .5) * .16)[..., None]; q[:, -1] = q[:, 0]; s.grid('stone', q, (1.4, .8))
     return s
 # ================= bonuslar =================
 def coin(): 
@@ -331,12 +348,10 @@ def nar():
     return s
 def double():
     s = S(); s.add(coin(), (-.14, -.08, 0)); s.add(coin(), (.14, .10, .06)); return s
-def star():
-    s = S(); P = []; 
-    for i in range(10): a = i * np.pi / 5 + np.pi / 2; r = .12 if i % 2 == 0 else .05; P.append((r * math.cos(a), r * math.sin(a), 0))
-    for z in (.035, -.035):
-        for i in range(10): a, b = P[i], P[(i + 1) % 10]; t = [(0, 0, z), a, b] if z > 0 else [(0, 0, z), b, a]; n = np.cross(np.subtract(t[1], t[0]), np.subtract(t[2], t[0])); n /= np.linalg.norm(n); s.tri('gold', t, [n] * 3, [(0, 0)] * 3, (1, 1, 1), [[0, 1, 2]])
-    return s
+def star(): # yumru kənarlı, qabarıq ulduz
+    s = S(); t = np.linspace(0, 2 * np.pi, 61) + np.pi / 2; r = np.interp(np.abs(((t - np.pi / 2) / (2 * np.pi / 5) + .5) % 1 - .5) * 2, [0, .12, 1], [.114, .104, .052]); R_ = []
+    for k, z in ((.001, .040), (.35, .032), (.72, .020), (.94, .011), (1., 0), (.94, -.011), (.72, -.020), (.35, -.032), (.001, -.040)): R_.append(np.stack([r * k * np.cos(t), r * k * np.sin(t), 0 * t + z], -1))
+    h = S.HD; S.HD = (1, 1); s.grid('gold', np.array(R_)[:, ::-1]); S.HD = h; return s
 # ================= kuce seqmentleri =================
 def hill(x, z):
     a = np.abs(x); p = np.stack([np.cos(z / SEG * 2 * np.pi) * 6, np.sin(z / SEG * 2 * np.pi) * 6, x * .10], -1); return ss(13, 46, a) * (3.2 + 7.5 * fbm(p, .45, 2)) + ss(8, 30, a) * 1.0 - .03
@@ -436,10 +451,11 @@ if __name__ == '__main__':
         for n in PROPS: P_(n).write('p_' + n, .9)
     elif what == 'houses': # seqmentlərdəki evlərin yeri -> occluder-lər
         json.dump({i: [[a, round(b, 2), round(c, 1)] for a, b, c in json.load(open(f'{OUT}/../build/houses_{i}.json'))] for i in range(8)}, open(f'{OUT}/models/houses.json', 'w'))
-    elif what == 'traktor': traktor().write('traktor', .7); teker(.66, .40, 14).write('teker_a', 0); teker(.42, .24, 12).write('teker_q', 0)
+    elif what == 'traktor': S.HD = (2, 2); S.BV = .012; traktor().write('traktor', .7); setattr(S, 'HD', (2, 1)); setattr(S, 'BV', 0.); teker(.66, .40, 14).write('teker_a', 0); teker(.42, .24, 12).write('teker_q', 0)
     elif what == 'elders': elders().write('skamya', .6)
     elif what == 'items':
-        for n, f, a in (('o_haybale', haybale, .6), ('o_logs', logs, .5), ('o_hurdle', hurdle, .5), ('o_melons', melons, .4), ('o_barrel', barrel, .5), ('o_rocks', rocks, .5), ('o_cart', cart, .8), ('o_beam', beam, .5), ('o_washline', washline, 0), ('i_coin', coin, 0), ('i_heart', heart, 0), ('i_magnet', magnet, 0), ('i_tea', tea, 0), ('i_nar', nar, 0), ('i_double', double, 0), ('i_star', star, 0)): f().write(n, a)
+        HD_ = dict(o_melons=(1, 1), o_rocks=(1, 1), o_haybale=(3, 2), o_cart=(2, 2), i_coin=(3, 2), i_double=(3, 2), i_nar=(3, 2), i_heart=(3, 2)); BV_ = dict(o_hurdle=.02, o_cart=.014, o_beam=.025)
+        for n, f, a in (('o_haybale', haybale, .6), ('o_logs', logs, .5), ('o_hurdle', hurdle, .5), ('o_melons', melons, .4), ('o_barrel', barrel, .5), ('o_rocks', rocks, .5), ('o_cart', cart, .8), ('o_beam', beam, .5), ('o_washline', washline, 0), ('i_coin', coin, 0), ('i_heart', heart, 0), ('i_magnet', magnet, 0), ('i_tea', tea, 0), ('i_nar', nar, 0), ('i_double', double, 0), ('i_star', star, 0)): S.HD = HD_.get(n, (3, 2)); S.BV = BV_.get(n, 0.); f().write(n, a)
     else:
         KINDS = [('house', 'balcony'), ('balcony', 'house'), ('shop', 'big'), ('farm', 'meadow'), ('meadow', 'farm'), ('spring', 'orchard'), ('big', 'shop'), ('orchard', 'spring')]
         i = int(what); a, b = KINDS[i]; half(a, -1, 100 + i).write(f's{i}_l', 1.3, 14); half(b, 1, 200 + i).write(f's{i}_r', 1.3, 14); json.dump(HS, open(f'{OUT}/../build/houses_{i}.json', 'w'))

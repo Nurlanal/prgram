@@ -17,3 +17,9 @@ global uniform vec4 amb_sky;
 global uniform vec4 amb_gnd;
 vec3 hemi(vec3 wn) { return mix(amb_gnd.rgb, amb_sky.rgb, smoothstep(-1.0, 1.0, wn.y)); }
 vec3 unpack_n(vec3 t, float k, vec3 T, vec3 B, vec3 N) { vec2 q = (t.xy * 2.0 - 1.0) * k; return normalize(T * q.x + B * q.y + N * sqrt(max(0.05, 1.0 - dot(q, q)))); }
+
+// Lak qatı (clearcoat): üstdəki şəffaf parlaq qatda səma, üfüq və yerin əksi. wn, wv – dünya koordinatlarında normal və baxış
+vec3 coat_refl(vec3 wn, vec3 wv) {
+	vec3 r = reflect(-wv, wn); vec3 e = mix(amb_gnd.rgb * 0.5, sky_refl.rgb * 1.5, smoothstep(-0.05, 0.10, r.y)); e *= 1.0 - 0.55 * smoothstep(0.02, 0.10, r.y) * smoothstep(0.34, 0.20, r.y); // üfüqdə ağac və evlərin kölgəsi
+	return e * (0.05 + 0.95 * pow(1.0 - clamp(dot(wn, wv), 0.0, 1.0), 4.0));
+}

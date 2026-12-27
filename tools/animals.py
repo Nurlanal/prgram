@@ -3,6 +3,8 @@ import sys
 from lib import *
 OUT = sys.argv[1]; ONLY = sys.argv[2:]
 sin, cos, pi = math.sin, math.cos, math.pi
+class Model(Model): # yüksək sıxlıq: hər hissənin en kəsiyi iki dəfə hamar
+    def add(s, P, *a, **k): nv, nu = np.shape(P)[:2]; super().add(P if nu < 9 or nu * nv < 90 else dense(P, 2, 2 if nv < 15 else 1), *a, **k)
 def fur(f=1.0, streak=6):
     def g(p): return fbm(p * [1, 1 / streak ** .5, 1 / streak ** .5], 90 * f, 3)
     return g
