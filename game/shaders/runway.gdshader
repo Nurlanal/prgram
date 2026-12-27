@@ -6,7 +6,9 @@ global uniform float g_wet; global uniform float g_snow; global uniform float g_
 void vertex(){ vec3 v = (MODELVIEW_MATRIX*vec4(VERTEX,1.0)).xyz; float d = length(v); v *= 1.0-min(pull+0.5*pull*100.0/max(d,1.0), 0.03); POSITION = PROJECTION_MATRIX*vec4(v,1.0); }
 float bx(float x, float a, float b, float w){ return smoothstep(a-w,a+w,x)*(1.0-smoothstep(b-w,b+w,x)); }
 void fragment(){
-	vec2 p = UV; vec3 a = texture(asphalt, p/(kind==2?9.0:7.0)).rgb*(kind==2?0.82:1.0); float n = texture(detail,p/83.0).g; float n2 = texture(detail,p/vec2(9.0,190.0)).r; a *= (kind==2?0.62:1.0)*(0.8+0.4*n); vec2 fw = fwidth(p); float wx = max(fw.x,0.02), wy = max(fw.y,0.02); float mk = 0.0; vec3 mc = vec3(0.86);
+	vec2 p = UV; vec3 a = texture(asphalt, p/(kind==2?9.0:7.0)).rgb*(kind==2?0.82:1.0); float n = texture(detail,p/83.0).g; float n2 = texture(detail,p/vec2(9.0,190.0)).r; a *= (kind==2?0.62:1.0)*(0.90+0.2*n);
+	if (kind != 2) { float jx = abs(fract(p.x/7.5+0.5)-0.5)*7.5; float jw = max(fwidth(p.x),0.03); a *= 1.0-0.38*(1.0-smoothstep(0.03,0.03+jw,jx))*clamp(0.06/jw,0.0,1.0); float lane = fract(sin(floor(p.x/7.5+0.5)*12.99+floor(p.y/140.0)*4.7)*437.6); a *= 0.90+0.20*lane; a *= 1.0-0.22*smoothstep(0.62,0.80,n2)*smoothstep(0.5,0.7,n); }      /* döşəmə zolaqları, tikiş və yamaqlar */
+	 vec2 fw = fwidth(p); float wx = max(fw.x,0.02), wy = max(fw.y,0.02); float mk = 0.0; vec3 mc = vec3(0.86);
 	if (kind == 0) {
 		float ax = abs(p.x); float y = min(p.y,len-p.y); float h = wid*0.5;
 		a *= 1.0-0.35*exp(-ax*ax/60.0)*smoothstep(60.0,350.0,y)*(1.0-smoothstep(500.0,1100.0,y))*(0.6+0.8*n2);   // təkər izi

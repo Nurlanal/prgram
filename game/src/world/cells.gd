@@ -5,10 +5,10 @@ const S := 2560.0
 const W := [24.0, 15.0, 11.0, 9.0, 7.0, 6.0, 5.0, 3.0]
 var store: TileStore; var ox := 0.0; var oz := 0.0; var live := {}; var jobs := 0; var _done := []; var _mx := Mutex.new()
 var radius := 7000.0; var tree_r := 3000.0; var bld_max := 6000; var tree_n := 1500; var night := false
-var box: ArrayMesh; var house: ArrayMesh; var quad: ArrayMesh; var tree: ArrayMesh; var m_b: ShaderMaterial; var m_r: ShaderMaterial; var m_t: ShaderMaterial; var m_l: ShaderMaterial
+var box: ArrayMesh; var house: ArrayMesh; var quad: ArrayMesh; var tree: ArrayMesh; var m_b: ShaderMaterial; var m_r: ShaderMaterial; var m_t: ShaderMaterial; var m_l: ShaderMaterial; var m_s: ShaderMaterial; var bshadow := true
 func setup(st: TileStore) -> void:
 	store = st; box = _box(false); house = _box(true); tree = _tree(); quad = Quad.make()
-	m_b = _mat("building", {facade="facade", facade_e="facade_e"}); m_r = _mat("road", {asphalt="asphalt"}); m_t = _mat("tree", {tex="trees"}); m_l = _mat("light", {glow="glow"}); m_l.set_shader_parameter("gain", 1.6); m_l.set_shader_parameter("street", true)
+	m_b = _mat("building", {facade="facade", facade_e="facade_e"}); m_r = _mat("road", {asphalt="asphalt"}); m_s = _mat("bshadow", {}); m_s.render_priority = -20; m_t = _mat("tree", {tex="trees"}); m_l = _mat("light", {glow="glow"}); m_l.set_shader_parameter("gain", 1.6); m_l.set_shader_parameter("street", true)
 	box.surface_set_material(0, m_b); house.surface_set_material(0, m_b); tree.surface_set_material(0, m_t); quad.surface_set_material(0, m_l)
 static func _mat(s: String, t: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % s)
@@ -123,18 +123,21 @@ func _trees(k: Vector2i, R: Dictionary, rng: RandomNumberGenerator, hx: float, h
 	var s := S*(1 << sh); var fx := (k.x-((k.x >> sh) << sh))*S; var fz := (k.y-((k.y >> sh) << sh))*S; var f := PackedFloat32Array(); var tries := 0
 	while tries < tree_n*2 and f.size() < tree_n*16:
 		tries += 1; var x := rng.randf()*S; var z := rng.randf()*S; var c := im.get_pixel(clampi(int((x+fx)/s*128), 0, 127), clampi(int((z+fz)/s*128), 0, 127))
-		var pr := c.b+(0.04 if c.r < 0.3 else 0.0)+(c.g*0.10)
+		var pr := c.b+(0.04 if c.r < 0.3 else 0.0)+(c.g*0.24)
 		if rng.randf() > pr or c.r > 0.4: continue
 		if airport_zone.is_valid() and airport_zone.call(hx+x, hy-z): continue
 		var h := rng.randf_range(6.0, 15.0); var w := h*rng.randf_range(.65, .95); var a := rng.randf()*PI; f.append_array([cos(a)*w, 0, sin(a)*w, x, 0, h, 0, store.height(hx+x, hy-z)-0.4, -sin(a)*w, 0, cos(a)*w, z, rng.randf(), rng.randf(), 0, 0])
 	R.t = _mm(tree, f)
+func _shade(n: Node3D, mm: MultiMesh, bb: AABB) -> void:
+	if not bshadow: return
+	var m := MultiMeshInstance3D.new(); m.multimesh = mm; m.material_override = m_s; m.custom_aabb = bb; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(m)
 var airport_zone: Callable
 func _finish(R: Dictionary) -> void:
 	jobs -= 1; WorkerThreadPool.wait_for_task_completion(_tasks[R.k]); _tasks.erase(R.k)
 	if not live.has(R.k): return
 	var L: Dictionary = live[R.k]; var n := Node3D.new(); n.position = _pos(R.k); add_child(n); L.node = n; var bb := AABB(Vector3(-200, -60, -200), Vector3(S+400, 5000, S+400))
 	for q in ["b", "h"]:
-		if R.get(q): var m := MultiMeshInstance3D.new(); m.multimesh = R[q]; m.custom_aabb = bb; n.add_child(m); L.mm.append(R[q]); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if q == "b" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if R.get(q): var m := MultiMeshInstance3D.new(); m.multimesh = R[q]; m.custom_aabb = bb; n.add_child(m); L.mm.append(R[q]); _shade(n, R[q], bb); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if q == "b" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if R.get("road"): var m := MeshInstance3D.new(); m.mesh = R.road; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(m)
 	for q in ["t", "lamps"]:
 		if R.get(q): var m := MultiMeshInstance3D.new(); m.multimesh = R[q]; m.custom_aabb = bb; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visible = q == "t"; n.add_child(m); L["trees" if q == "t" else "lamps"] = m

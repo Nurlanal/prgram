@@ -146,10 +146,10 @@ var wsign := 1.0
 func apply_quality() -> void:
 	var g: Dictionary = Cfg.g; var vp := get_viewport(); var fp := RenderingServer.get_current_rendering_method() == "forward_plus"
 	# Mobile renderdə MSAA dərinlik teksturasını boşaldır (buludlar kabinin üstünə çıxır) → orada FXAA/SMAA istifadə olunur
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][g.aa] if fp else Viewport.MSAA_DISABLED; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if fp or g.aa == 0 else (Viewport.SCREEN_SPACE_AA_FXAA if g.aa == 1 else Viewport.SCREEN_SPACE_AA_SMAA)
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][g.aa] if fp else Viewport.MSAA_DISABLED; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if fp or g.aa == 0 or RenderingServer.get_current_rendering_method() == "gl_compatibility" else (Viewport.SCREEN_SPACE_AA_FXAA if g.aa == 1 else Viewport.SCREEN_SPACE_AA_SMAA)
 	vp.scaling_3d_scale = g.scale*auto_scale; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.texture_mipmap_bias = [1.0, .4, 0.0, -.3][g.tex]; vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_16X][g.tex]
-	terr.detail = g.view; terr.maxl = g.maxl; cells.radius = g.cells; cells.bld_max = g.bld; cells.tree_n = g.trees; wx.q = g; wx.shadow_on = g.shadow > 0; wx.sun.directional_shadow_max_distance = [0, 140, 240, 420][g.shadow]; RenderingServer.directional_shadow_atlas_set_size([256, 1024, 2048, 4096][g.shadow], true); RenderingServer.directional_soft_shadow_filter_set_quality([0, 1, 2, 3][g.shadow])
+	terr.detail = g.view; terr.maxl = g.maxl; cells.radius = g.cells; cells.bld_max = g.bld; cells.bshadow = Cfg.d.quality != "low"; cells.tree_n = g.trees; wx.q = g; wx.shadow_on = g.shadow > 0; wx.sun.directional_shadow_max_distance = [0, 140, 240, 420][g.shadow]; RenderingServer.directional_shadow_atlas_set_size([256, 1024, 2048, 4096][g.shadow], true); RenderingServer.directional_soft_shadow_filter_set_quality([0, 1, 2, 3][g.shadow])
 	wx.env.glow_enabled = g.bloom; wx.cloud_m.set_shader_parameter("steps", int(g.cloud*(1.0 if g.fog > 0 else .7))); wx.cloud_m.set_shader_parameter("maxd", 26000.0+g.cloud*900.0); wx.env.sky.radiance_size = [Sky.RADIANCE_SIZE_32, Sky.RADIANCE_SIZE_64, Sky.RADIANCE_SIZE_128, Sky.RADIANCE_SIZE_256][g.refl]
 	var plus := RenderingServer.get_current_rendering_method() == "forward_plus"; wx.env.ssr_enabled = plus and g.refl >= 2; wx.env.ssao_enabled = plus and g.shadow >= 2; wx.env.ssao_radius = 1.2; wx.env.ssao_intensity = 1.6; wx.env.volumetric_fog_enabled = plus and g.fog >= 3; wx.env.volumetric_fog_density = .0004; wx.env.volumetric_fog_length = 400
 	var ca := CameraAttributesPractical.new(); ca.dof_blur_far_enabled = false; ca.dof_blur_near_enabled = g.dof and cam_mode >= 5; ca.dof_blur_near_distance = 6.0; ca.dof_blur_near_transition = 4.0; ca.dof_blur_amount = .06; cam.attributes = ca
@@ -161,7 +161,7 @@ func _process(dt: float) -> void:
 	if running and not paused and not fm.broken: _input_axes(dt); _fly(dt)
 	_shift(false); view.position = Vector3(fm.px-ox, fm.py, fm.pz-oz); view.basis = fm.basis
 	if not paused: view.sync(fm, dt, L, wx.night, wx.wet); _cock_anim(dt)
-	_camera(dt); wx.ox = ox; wx.oz = oz; var inside := cam_mode < 5; wx.update(dt if not paused else 0.0, cam, fm.vel, inside)
+	_camera(dt); wx.ox = ox; wx.oz = oz; var inside := cam_mode < 5; wx.sun.directional_shadow_max_distance = 45.0 if inside else float([0, 140, 240, 420][Cfg.g.shadow]); wx.update(dt if not paused else 0.0, cam, fm.vel, inside)
 	_slow -= dt; if _slow <= 0.0: _slow = .12; terr.update(cam.position); cells.night = wx.night > .3 or wx.cur.haze > .7; cells.update(cam.position); _airports(); _incloud()
 	for k in apt_nodes: apt_nodes[k].tick(dt if not paused else 0.0, wx.night)
 	var na := 0.0; for k in apt_nodes: na = maxf(na, 1.0-Vector2(fm.px-apt_nodes[k].cx, fm.pz-apt_nodes[k].cz).length()/3500.0)
@@ -264,6 +264,7 @@ func _adapt(dt: float) -> void:
 	fps_acc += dt; fps_n += 1
 	if fps_acc >= 2.0:
 		var f := fps_n/fps_acc; fps_acc = 0; fps_n = 0; if not Cfg.d.adaptive or loading or OS.has_feature("editor") and false: return
+		if f < 20 and auto_scale <= .61 and OS.has_feature("web") and Cfg.d.quality == "medium": auto_scale = 1.0; Cfg.set_quality("low"); return      # zəif cihaz
 		var o := auto_scale; if f < 27: auto_scale = maxf(auto_scale-.08, .6)
 		elif f > 45: auto_scale = minf(auto_scale+.04, 1.0)
 		if o != auto_scale: get_viewport().scaling_3d_scale = Cfg.g.scale*auto_scale; wx.cloud_m.set_shader_parameter("steps", maxi(7, int(Cfg.g.cloud*lerpf(.45, 1.0, (auto_scale-.6)/.4)))); cells.radius = Cfg.g.cells*lerpf(.6, 1.0, (auto_scale-.6)/.4)

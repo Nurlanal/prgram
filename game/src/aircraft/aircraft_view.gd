@@ -12,7 +12,7 @@ static func paint(tex: String, col := Color.WHITE, rg := "", em := "") -> Standa
 	return m
 static func materials(k: String) -> Dictionary:
 	if _cache.has(k): return _cache[k]
-	var P := Airport.pbr; var M := {fuselage=paint(k+"_body", Color.WHITE, k+"_rough", k+"_emis"), belly=paint("", Color(.80, .83, .86)), wing=paint("", Color(.70, .73, .76)), spoiler=paint("", Color(.64, .67, .70)), tail=paint("", Color(.04, .15, .29)), tail_fin=paint("fin"), nacelle=paint("", Color(.90, .92, .93)), fuselage_plain=paint("", Color(.88, .9, .91)),
+	var P := Airport.pbr; var M := {fuselage=paint(k+"_body", Color(.77, .78, .79), k+"_rough", k+"_emis"), belly=paint("", Color(.66, .69, .72)), wing=paint("", Color(.55, .58, .61)), spoiler=paint("", Color(.50, .53, .56)), tail=paint("", Color(.04, .15, .29)), tail_fin=paint("fin"), nacelle=paint("", Color(.76, .78, .80)), fuselage_plain=paint("", Color(.74, .76, .78)),
 		chrome=P.call(Color(.86, .87, .89), .12, 1.0), hot=P.call(Color(.32, .29, .27), .38, .9), dark=P.call(Color(.035, .037, .04), .6, .3), fan=P.call(Color(.20, .21, .23), .28, .85), spinner=P.call(Color(.10, .11, .12), .3, .4), tire=P.call(Color(.028, .028, .03), .92), metal=P.call(Color(.66, .68, .70), .28, .9), gearpaint=P.call(Color(.78, .80, .81), .45, .2)}
 	M.fan.cull_mode = BaseMaterial3D.CULL_DISABLED; _cache[k] = M; return M
 static func apply(n: Node, M: Dictionary) -> void:

@@ -8,7 +8,7 @@ def font(n,s,w=None):
     f=ImageFont.truetype(F+n,s)
     if w: f.set_variation_by_axes([w])
     return f
-PEARL=(238,241,243);NAVY=(10,38,74);TEAL=(0,140,158);GOLD=(214,164,74);POM=(158,28,52)
+PEARL=(232,235,238);NAVY=(10,38,74);TEAL=(0,140,158);GOLD=(214,164,74);POM=(158,28,52)
 def livery(k,p):
     W,H=4096,1024; L=p['L']; px=W/L; im=Image.new('RGB',(W,H),PEARL); d=ImageDraw.Draw(im)
     em=Image.new('L',(W,H),0); e=ImageDraw.Draw(em); mr=Image.new('RGB',(W,H),(0,70,0)) # G=roughness
@@ -34,8 +34,8 @@ def livery(k,p):
                 b=[X-ww/2,wy-wh/2,X+ww/2,wy+wh/2]; d.rounded_rectangle([b[0]-2,b[1]-2,b[2]+2,b[3]+2],8,fill=(196,202,208)); d.rounded_rectangle(b,7,fill=(22,28,36)); eg.rounded_rectangle(b,7,fill=int(150+100*((X*7.3)%1.0))); rd.rounded_rectangle(b,7,fill=20)
             X+=st
         # panel birləşmələri
-        for X in np.arange(.06*W,.95*W,W*.047): d.line([(X,0),(X,h)],fill=(214,218,221),width=1); 
-        for y in(.2,.62,.76): d.line([(0,h*y),(W,h*y)],fill=(216,220,223),width=1)
+        for X in np.arange(.06*W,.95*W,W*.047): d.line([(X,0),(X,h)],fill=(184,190,196),width=2); 
+        for y in(.2,.62,.76): d.line([(0,h*y),(W,h*y)],fill=(190,196,201),width=2)
         # kokpit şüşəsi (xaricdən): qövs üzrə 3 panel
         fh=p['fh']; x0=fh*.30*px; 
         gl=(16,20,27)
@@ -55,6 +55,8 @@ def livery(k,p):
     R=side(True); Lf=side(False)
     im.paste(R[0],(0,0)); im.paste(Lf[0].transpose(Image.FLIP_TOP_BOTTOM),(0,H//2)); em.paste(R[1],(0,0)); em.paste(Lf[1].transpose(Image.FLIP_TOP_BOTTOM),(0,H//2)); rg=Image.new('L',(W,H)); rg.paste(R[2],(0,0)); rg.paste(Lf[2].transpose(Image.FLIP_TOP_BOTTOM),(0,H//2))
     a=np.asarray(im).astype(float); rng=np.random.default_rng(3); n=gaussian_filter(rng.random((H//4,W//4)),(1,14),mode='wrap'); n=(n-n.mean())/n.std(); a*=1+.010*np.kron(n,np.ones((4,4)))[...,None]
+    s=gaussian_filter(rng.random((H//4,W//4)),(1.2,40),mode='wrap'); s=np.clip((s-s.mean())/s.std(),0,2.5); v=np.abs(np.linspace(-1,1,H//4)); lo=np.clip(1-v/.55,0,1)[:,None]      # qarın tərəfdə kir izləri
+    a*=1-(np.kron(s*lo,np.ones((4,4)))*.055)[...,None]*np.array([.8,1,1.2]); a*=1-.05*np.kron(lo,np.ones((4,W)))[...,None]
     Image.fromarray(a.clip(0,255).astype('uint8')).save(f'{T}{k}_body.webp',quality=90); em.resize((2048,512)).save(f'{T}{k}_emis.webp',quality=80); rg.resize((2048,512)).save(f'{T}{k}_rough.webp',quality=80)
 def fin():
     n=1024; im=Image.new('RGB',(n,n),NAVY); d=ImageDraw.Draw(im); y=np.arange(0,n+1,8)
@@ -74,7 +76,7 @@ def normal(h,s):
     gx=(np.roll(h,-1,1)-np.roll(h,1,1))*s; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*s; n=np.stack([-gx,gy,np.ones_like(h)],2); n/=np.linalg.norm(n,axis=2,keepdims=True); return ((n*.5+.5)*255).astype('uint8')
 def surf():
     n=512
-    a=noise_tex(n,[(.6,1),(3,.5),(24,.8)],1); c=52+a*34; Image.fromarray(np.stack([c,c*1.0,c*1.03],2).astype('uint8')).save(T+'asphalt.webp',quality=88); Image.fromarray(normal(noise_tex(n,[(.8,1),(2,.6)],2),9)).save(T+'asphalt_n.webp',quality=92)
+    a=noise_tex(n,[(.6,1),(3,.5),(24,.8)],1); g=np.random.default_rng(21).random((n,n)); c=62+a*20+(g>.93)*26*g-(g<.10)*20; Image.fromarray(np.stack([c*1.02,c,c*.965],2).astype('uint8')).save(T+'asphalt.webp',quality=88); Image.fromarray(normal(noise_tex(n,[(.8,1),(2,.6)],2),9)).save(T+'asphalt_n.webp',quality=92)
     c=150+noise_tex(n,[(.6,.7),(8,.6),(40,1)],3)*40; q=Image.fromarray(np.stack([c,c*.985,c*.95],2).astype('uint8')); d=ImageDraw.Draw(q)
     for i in(0,256): d.line([(i,0),(i,n)],fill=(92,90,86),width=3);d.line([(0,i),(n,i)],fill=(92,90,86),width=3)
     q.save(T+'concrete.webp',quality=88)
@@ -88,6 +90,8 @@ def surf():
         d.line([(0,y*s),(n,y*s)],fill=(176,168,156),width=4)
         for x in range(8):
             b=[x*s+15,y*s+14,x*s+s-15,y*s+s-12]; d.rectangle([b[0]-3,b[1]-3,b[2]+3,b[3]+3],fill=(228,224,216)); v=int(rng.integers(30,70)); d.rectangle(b,fill=(v,v+10,v+20)); d.line([((b[0]+b[2])//2,b[1]),((b[0]+b[2])//2,b[3])],fill=(215,212,205),width=3)
+            if y%2 and x in(2,5): d.rectangle([b[0]-7,b[3]-16,b[2]+7,b[3]+5],fill=(186,176,162)); d.line([(b[0]-7,b[3]-16),(b[2]+7,b[3]-16)],fill=(120,112,104),width=2)      # eyvan
+            elif rng.random()<.35: d.rectangle([b[2]-14,b[3]+1,b[2]+2,b[3]+10],fill=(168,170,172)); d.line([(b[2]-13,b[3]+10),(b[2]-13,min(b[3]+40,n-1))],fill=(182,172,158),width=2)      # kondisioner
             if rng.random()<.45: q=rng.random(); c=(255,int(190+40*q),int(110+110*q)); w=.35+.65*rng.random(); ed.rectangle(b,fill=tuple(int(v*w) for v in c))
     f.save(T+'facade.webp',quality=88); e.save(T+'facade_e.webp',quality=85)
     g=Image.new('RGB',(256,256),(70,98,116)); d=ImageDraw.Draw(g)
