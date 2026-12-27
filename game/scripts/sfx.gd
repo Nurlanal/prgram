@@ -35,6 +35,11 @@ static func group(n: String) -> String: # hər səsin hansı səviyyə ilə idar
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if Boot.on(): set_process(false) # telefonda ilk ekrandan sonra Boot çağırır
+	else: setup()
+
+func setup() -> void:
+	set_process(true); if "ses" in Save.bad: AudioServer.set_bus_mute(0, true)
 	var lim := AudioEffectHardLimiter.new(); lim.ceiling_db = -0.5; AudioServer.add_bus_effect(0, lim) # səslər artırılanda xırıltı olmasın
 	for n in NAMES:
 		var f := "res://audio/%s.ogg" % n; streams[n] = load(f) if ResourceLoader.exists(f) and not n in OFF else null

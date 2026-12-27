@@ -96,4 +96,4 @@ Veb demo açılanda `demo.gd` siyahısı görünür. Yeni hissə yazılanda siya
 
 ## Telefonda açılış
 
-`boot.gd` yükləmə şəklini göstərir, şeyderləri kadr-kadr hazırlayır və mərhələni `user://acilis.txt`-ə yazır. Qəza olsa, növbəti açılış sadə rejimdədir və dayandığı yer ekranda yazılır. Telefonda örtmə sistemi (Embree) və Avto keyfiyyətdə MSAA işlədilmir. Sınaq: `test_acilis.gd -- --boot`.
+`boot.gd` yükləmə şəklini göstərir, şeyderləri kadr-kadr hazırlayır və mərhələni `user://acilis.txt`-ə yazır. Qəza olsa, növbəti açılışda telefonun qəza qeydi (`report.gd`) göstərilir, çökən şeyder `sade.gdshader` ilə əvəz olunur, qalan hallarda sadə rejim açılır. Telefonda örtmə sistemi (Embree) və Avto keyfiyyətdə MSAA işlədilmir. Sınaq: `test_acilis.gd -- --boot`.

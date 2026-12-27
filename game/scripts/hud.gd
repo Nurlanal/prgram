@@ -169,10 +169,6 @@ func _menu_art() -> void: # sahibin verdiyi giriş şəkli: loqo və üz həmiş
 
 func show_game() -> void: _wipe(); game.visible = true; show_route(main.stage == 2)
 
-func show_recovered(s: String) -> void: # keçən açılış yarımçıq qalıb
-	var v := _panel("Sadə görüntü"); var l := label("Oyun keçən dəfə yarımçıq bağlandı, indi sadə görüntü ilə açıldı.\n\nDüzəltmək üçün bu ekranın şəklini göndər:\n" + s, 30); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 520; v.add_child(l)
-	v.add_child(button("Oldu", func() -> void: close_panel(), Color("3f9a34"), 38, 100))
-
 func show_spots() -> void: # demo: birbaşa istənilən hissədən başla; birincisi ən yenisidir
 	var v := _panel("Demo"); v.add_child(label("Yenilik:", 32)); var q: Array = Demo.SPOTS
 	v.add_child(button(q[0][0], func() -> void: main.jump(0), Color("3f9a34"), 38, 124)); v.add_child(label("Başqa yerdən başla:", 28))

@@ -9,7 +9,7 @@ static var last := "" # keçən dəfə yarımçıq qalan mərhələ (Save açıl
 static func on() -> bool: return OS.has_feature("android") or "--boot" in OS.get_cmdline_user_args()
 static func begin() -> void:
 	if not on(): return
-	last = FileAccess.get_file_as_string(MARK).left(120) if FileAccess.file_exists(MARK) else ""; mark("səslər")
+	last = FileAccess.get_file_as_string(MARK).left(120) if FileAccess.file_exists(MARK) else ""; mark("başlanğıc")
 static func mark(s: String) -> void:
 	if not on(): return
 	var f := FileAccess.open(MARK, FileAccess.WRITE)
@@ -29,9 +29,9 @@ func _step(k: float) -> void: bar.anchor_right = 0.13 + 0.74 * k; await get_tree
 func run() -> void:
 	_art()
 	mark("ilk ekran"); await _step(0.05)
-	if last != "": # sadə rejim də kömək etməsə, səbəb elə burada görünsün
-		Save.safe = 4; Save.quality = 0; Save.store(); var l := Label.new(); l.text = "Keçən dəfə burada dayandı:\n" + last; l.add_theme_font_size_override("font_size", 28); l.add_theme_constant_override("outline_size", 14); l.add_theme_color_override("font_outline_color", Color("2a160c")); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; _place(l, 0.05, 0.95, -350, -230)
-		await get_tree().create_timer(3.0).timeout
+	if last != "": _heal(); await _show()
+	mark("səs"); if Sfx.pool.is_empty(): Sfx.setup()
+	await _step(0.08); mark("quruluş")
 	var v := get_viewport(); v.disable_3d = true; main.build(); await _step(0.3)
 	# hər kadrda bir növ material görünür: şeyderlər bir-bir hazırlanır
 	var g := {}; var old := {}
@@ -53,8 +53,22 @@ func run() -> void:
 			j += 1; i += 1
 			if j % 5 == 0 or j == g[k].size(): bar.anchor_right = 0.13 + 0.74 * (0.70 + 0.30 * i / old.size()); await get_tree().process_frame
 	mark("menyu"); main.set_process(true); await get_tree().process_frame; visible = false
-	if last != "": main.hud.show_recovered(last)
 	last = ""; settle(3.0); queue_free()
+
+## Qəzanın yerinə görə: şeyderdirsə sadəsi, səsdirsə səssiz, qalan hallarda ən sadə görüntü
+func _heal() -> void:
+	Save.safe = 4; Save.quality = 0; var r := RegEx.create_from_string("([a-z]+)\\.gdshader").search(last)
+	var x := r.get_string(1) if r else ("ses" if last.begins_with("səs ") else "")
+	if x != "" and x != "sade" and not x in Save.bad: Save.bad.append(x)
+	Save.store()
+
+func _show() -> void: # telefonun qəza qeydi: istifadəçi şəklini çəkib göndərir
+	mark("qəza qeydi (%s)" % last.get_slice(" · ", 0).left(60)); await _step(0.05); var c := ColorRect.new(); c.color = Color("1c120a"); c.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(c); var v := VBoxContainer.new(); v.set_anchors_preset(Control.PRESET_FULL_RECT); v.offset_left = 30; v.offset_right = -30; v.offset_top = 90; v.offset_bottom = -70; v.add_theme_constant_override("separation", 14); c.add_child(v)
+	var h := Label.new(); h.text = "Oyun keçən dəfə qəfil bağlandı.\n“Qeydi kopyala” bas və mənə göndər (və ya ekranın şəklini çək), sonra “Davam et” bas."; h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.add_theme_font_size_override("font_size", 32); h.add_theme_color_override("font_color", Color("ffc23c")); v.add_child(h)
+	var l := Label.new(); l.name = "qeyd"; l.text = "yer: " + last + "\nəvəz: " + ", ".join(Save.bad); l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY; l.add_theme_font_size_override("font_size", 20); l.size_flags_vertical = Control.SIZE_EXPAND_FILL; l.clip_text = true; v.add_child(l)
+	var b := Button.new(); b.name = "davam"; b.text = "Davam et"; b.custom_minimum_size.y = 110; b.add_theme_font_size_override("font_size", 38); v.add_child(b)
+	var k := Button.new(); k.text = "Qeydi kopyala"; k.custom_minimum_size.y = 90; k.add_theme_font_size_override("font_size", 32); v.add_child(k); v.move_child(k, b.get_index()); k.pressed.connect(func() -> void: DisplayServer.clipboard_set(l.text); k.text = "Kopyalandı")
+	await _step(0.05); l.text += "\n" + Report.text(); print("QEZA ", l.text); await b.pressed; c.queue_free()
 
 static func settle(sec: float) -> void: (Engine.get_main_loop() as SceneTree).create_timer(sec).timeout.connect(clear)
 func _kind(n: GeometryInstance3D) -> String:

@@ -6,7 +6,7 @@ var n := 0
 
 func _ready() -> void:
 	var q := QuadMesh.new(); q.orientation = PlaneMesh.FACE_Y; q.size = Vector2(2, 2); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_custom_data = true; mm.mesh = q; mm.instance_count = N; mm.visible_instance_count = 0; multimesh = mm
-	var m := ShaderMaterial.new(); m.shader = load("res://shaders/contact.gdshader"); material_override = m; cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; custom_aabb = AABB(Vector3(-20, -20, -1e6), Vector3(40, 40, 2e6)); ignore_occlusion_culling = true
+	var m := ShaderMaterial.new(); m.shader = Mats.src("contact"); material_override = m; cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; custom_aabb = AABB(Vector3(-20, -20, -1e6), Vector3(40, 40, 2e6)); ignore_occlusion_culling = true
 
 func put(p: Vector3, hx: float, hz: float, yaw: float, k: float) -> void:
 	if n >= N: return

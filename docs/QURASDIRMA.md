@@ -1,6 +1,6 @@
 # Quraşdırma
 
-1. `Miris-1.0.1.apk` faylını telefona endir.
+1. `Miris-1.0.2.apk` faylını telefona endir.
 2. Fayla toxun. Telefon "naməlum mənbə" soruşsa: **Parametrlər → Bu mənbəyə icazə ver**, geri qayıt, **Quraşdır**.
 3. Play Protect xəbərdarlıq etsə: **Ətraflı → Yenə də quraşdır** (oyun Play Store-dan gəlmədiyi üçün soruşur).
 4. Uçuş rejimini aç və oyunu işə sal: internet lazım deyil, icazə də istənilmir.

@@ -5,8 +5,9 @@ const TEX := ["stone", "grass", "roof", "planks", "planks_grey", "bark", "hay", 
 
 static func t(n: String) -> Texture2D: return load("res://textures/%s.png" % n)
 
+static func src(n: String) -> Shader: return load("res://shaders/%s.gdshader" % ("sade" if n in Save.bad else n)) # bu telefonda çökən şeyder sadəsi ilə əvəz olunur
 static func sh(n: String) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n); return m
+	var m := ShaderMaterial.new(); m.shader = src(n); return m
 
 static func paint(rough: float, spec: float, glow := 0.0, tint := Color.WHITE) -> ShaderMaterial:
 	var m := sh("paint"); m.set_shader_parameter("rough", rough); m.set_shader_parameter("spec", spec); m.set_shader_parameter("glow", glow); m.set_shader_parameter("tint", tint); return m

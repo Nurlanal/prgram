@@ -13,7 +13,7 @@ var acc := 0.0
 func _ready() -> void:
 	top_level = true; pos.resize(N); vel.resize(N); age.resize(N); age.fill(9.0)
 	var q := QuadMesh.new(); q.size = Vector2.ONE; multimesh = MultiMesh.new(); multimesh.transform_format = MultiMesh.TRANSFORM_3D; multimesh.use_colors = true; multimesh.mesh = q; multimesh.instance_count = N
-	var m := ShaderMaterial.new(); m.shader = load("res://shaders/dust.gdshader"); material_override = m; cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; custom_aabb = AABB(Vector3(-9, -9, -1e6), Vector3(18, 18, 2e6))
+	var m := ShaderMaterial.new(); m.shader = Mats.src("dust"); material_override = m; cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; custom_aabb = AABB(Vector3(-9, -9, -1e6), Vector3(18, 18, 2e6))
 
 func burst(at: Vector3, n: int, spread := 0.3) -> void:
 	for k in n:
