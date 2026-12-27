@@ -64,6 +64,16 @@ def fx():
     t = T(.35); save('bonk', np.sin(2 * np.pi * np.cumsum(520 * np.exp(-t * 6) + 180) / SR) * np.exp(-t * 14)); t = T(.09); save('click', np.sin(2 * np.pi * 900 * t) * np.exp(-t * 60) + .4 * np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 80), .5)
     t = T(1.8); save('over', sum(np.sin(2 * np.pi * f * np.clip(t - i * .26, 0, 9)) * np.exp(-np.clip(t - i * .26, 0, 9) * 4) * (t > i * .26) for i, f in enumerate((587, 523, 466, 392, 294))), .6); t = T(1.6); save('record', sum((np.sin(2 * np.pi * f * np.clip(t - d, 0, 9)) + .4 * np.sin(4 * np.pi * f * np.clip(t - d, 0, 9))) * np.exp(-np.clip(t - d, 0, 9) * 4.5) * (t > d) for f, d in ((587, 0), (587, .14), (587, .28), (880, .42), (784, .66), (880, .80), (1175, .94))), .6)
     t = T(1.0); save('stars', sum(np.sin(2 * np.pi * f * t) * np.exp(-((t - d) / .06) ** 2) for f, d in ((2100, .1), (2500, .3), (2200, .5), (2650, .7), (2300, .9))), .35)
+def traktor():
+    """dizel mühərriki: iki silindrli 'tuq-tuq' + səsboğucu rezonansı; siqnal; velosiped zəngi"""
+    n = int(3.0 * SR); y = np.zeros(n + SR); f = 11.0
+    for i in range(int(3.0 * f)):
+        p = int((i / f + (.012 if i % 2 else 0)) * SR); q = T(.16); g = (1.0 if i % 2 == 0 else .72) * (1 + .12 * R.normal()); b = np.sin(2 * np.pi * np.cumsum(62 + 95 * np.exp(-q * 45)) / SR) * np.exp(-q * 24) + band(R.normal(size=len(q)), 180, 1500) * np.exp(-q * 42) * 1.3 + .35 * np.sin(2 * np.pi * 210 * q) * np.exp(-q * 30); y[p:p + len(q)] += b * g
+    y[:SR] += y[n:]; y = y[:n]; t = np.arange(n) / SR; y += .10 * band(np.tile(R.normal(size=n // 3), 3)[:n], 700, 3200) * (1 + np.sin(2 * np.pi * f * t)); save('traktor', np.tanh(y * 1.3), .8)
+    t = T(.75); h = sum(np.tanh(2.5 * np.sin(2 * np.pi * fr * t)) for fr in (311, 392)) * env(len(t), .015, .08) * np.where((t < .28) | (t > .36), 1, 0); save('siqnal', low(h, 2600), .6)
+    t = T(1.0); z = np.zeros(len(t))
+    for d in (0, .075, .15, .42, .495, .57): u = np.clip(t - d, 0, 9); z += (t >= d) * sum(a * np.sin(2 * np.pi * fr * u) * np.exp(-u * k) for fr, a, k in ((2350, 1, 9), (3890, .6, 13), (5600, .35, 18)))
+    save('zeng', z, .5)
 def loopify(x, f=.6): k = int(f * SR); w = np.linspace(0, 1, k)[(slice(None),) + (None,) * (x.ndim - 1)]; y = x[:-k].copy(); y[:k] = x[:k] * w ** .5 + x[-k:] * (1 - w) ** .5; return y
 def beds():
     n = int(8.6 * SR); a = band(R.normal(size=(n)), 500, 9000) * .5 + low(R.normal(size=n), 500) * .8; b = band(R.normal(size=(n)), 500, 9000) * .5 + low(R.normal(size=n), 500) * .8; d = np.zeros((n, 2))

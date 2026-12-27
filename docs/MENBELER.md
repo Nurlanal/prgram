@@ -37,3 +37,7 @@ SOFTWARE.
 ```
 
 Qoyun, quzu, eşşək, it və toyuq səsləri (`game/audio/*_r*.ogg`), giriş şəkli (`game/ui/giris.jpg`) və iki danışıq səsi (`m_salam`, `a_xeyir`) sahibin verdiyi fayllardandır və repoda saxlanılmır; olmayanda oyun ehtiyat variantlarla işləyir.
+
+## Traktor və velosipedlilər
+- Velosipedlilərin bədəni və geyimi: MakeHuman (CC0), `tools/usaq.py`; heç bir real insanın üzü istifadə olunmayıb. Velosiped, kepka, yaylıq və traktor kodla qurulub (`tools/usaq.py`, `tools/env.py traktor`).
+- `traktor.ogg`, `siqnal.ogg`, `zeng.ogg`: `tools/audio.py traktor` ilə sintez olunub.

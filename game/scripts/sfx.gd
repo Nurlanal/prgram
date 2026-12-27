@@ -7,11 +7,13 @@ var music: AudioStreamPlayer
 var day: AudioStreamPlayer
 var nightp: AudioStreamPlayer
 var rain: AudioStreamPlayer
+var engine: AudioStreamPlayer
+var motor := 0.0 # traktorun yaxınlığı: >0 qarşıda, <0 arxada
 var night := 0.0
 var wet := 0.0
 var duck := 1.0
 const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "m_salam", "a_xeyir", "qoyun", "quzu", "inek", "dana", "at", "essek", "keci", "toyuq", "toyuq2", "xoruz", "it", "inek_b", "keci_b", "keci_c", "xoruz_b", "qoyun_r", "quzu_r", "quzu_r2", "quzu_r3", "essek_r", "it_r", "it_r2", "it_r3", "toyuq_r", "toyuq_r2", "toyuq2_r",
-	"coin", "power", "jump", "slide", "step0", "step1", "crash", "bonk", "click", "over", "record", "stars"]
+	"coin", "power", "jump", "slide", "step0", "step1", "crash", "bonk", "click", "over", "record", "stars", "siqnal", "zeng"]
 
 const VAR := {"inek": ["inek", "inek_b"], "keci": ["keci", "keci_b", "keci_c"], "xoruz": ["xoruz", "xoruz_b"],
 	"qoyun": ["qoyun_r"], "quzu": ["quzu_r", "quzu_r2", "quzu_r3"], "essek": ["essek_r"], "it": ["it_r", "it_r2", "it_r3"], "toyuq": ["toyuq_r", "toyuq_r2"], "toyuq2": ["toyuq2_r"]} # real səslərin variantları
@@ -23,14 +25,14 @@ func _ready() -> void:
 		var f := "res://audio/%s.ogg" % n; streams[n] = load(f) if ResourceLoader.exists(f) else null
 	for i in 14:
 		var p := AudioStreamPlayer.new(); add_child(p); pool.append(p)
-	music = _loop("music"); day = _loop("amb_day"); nightp = _loop("amb_night"); rain = _loop("rain")
+	music = _loop("music"); day = _loop("amb_day"); nightp = _loop("amb_night"); rain = _loop("rain"); engine = _loop("traktor")
 
 func _loop(n: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % n)
 	s.loop = true; p.stream = s; p.volume_db = -80.0; add_child(p); return p
 
 func start_beds() -> void:
-	for p in [music, day, nightp, rain]:
+	for p in [music, day, nightp, rain, engine]:
 		if not p.playing: p.play()
 
 func play(n: String, vol := 0.0, pitch := 1.0) -> void:
@@ -46,7 +48,10 @@ func play(n: String, vol := 0.0, pitch := 1.0) -> void:
 func _process(dt: float) -> void:
 	var on := 1.0 if Save.sound else 0.0
 	_fade(music, (0.30 if Save.music else 0.0) * duck, dt); _fade(day, 0.50 * (1.0 - night) * (1.0 - wet * 0.8) * on, dt)
-	_fade(nightp, 0.45 * night * (1.0 - wet * 0.7) * on, dt); _fade(rain, 0.55 * wet * on, dt)
+	_fade(nightp, 0.45 * night * (1.0 - wet * 0.7) * on, dt); _fade(rain, 0.55 * wet * on, dt); _motor(dt, on)
+
+func _motor(dt: float, on: float) -> void:
+	_fade(engine, absf(motor) * absf(motor) * 0.9 * on * (0.0 if get_tree().paused else 1.0), dt * 2.0); engine.pitch_scale = lerpf(engine.pitch_scale, 1.06 if motor >= 0.0 else 0.92, minf(1.0, dt * 5.0))
 
 func _fade(p: AudioStreamPlayer, target: float, dt: float) -> void:
 	p.volume_db = linear_to_db(maxf(0.0001, lerpf(db_to_linear(p.volume_db), target, minf(1.0, dt * 3.0))))

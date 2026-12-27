@@ -60,8 +60,8 @@ func tick(dt: float, pz: float, px: float, pspeed: float) -> void:
 	match kind:
 		"qoyun": _sheep(dt, dist)
 		"quzu": _crosser(dt, dist, pspeed * 1.35 + 4.0, d.run, "Run", 1.0)
-		"inek": _crosser(dt, dist, 52.0, d.walk, "Walk", 1.1)
-		"dana": _crosser(dt, dist, 34.0, d.walk, "Walk", 1.5)
+		"inek": _crosser(dt, dist, maxf(52.0, pspeed * 3.4), d.walk, "Walk", 1.1)
+		"dana": _crosser(dt, dist, maxf(34.0, pspeed * 2.0), d.walk, "Walk", 1.5)
 		"at": _horse(dt, dist, pspeed)
 		"essek": _donkey(dist)
 		"keci": _goat(dt, dist)

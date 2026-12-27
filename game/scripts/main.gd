@@ -25,6 +25,7 @@ var touching := false
 var shake := 0.0
 var combo := 0
 var best_said := false
+var level := 0 # hər 250 m-dən bir çətinlik pilləsi
 var reply_t := 0.0 # ağsaqqalların cavabına qalan vaxt
 var q_now := 1
 var fps_t := 0.0
@@ -53,7 +54,7 @@ func to_menu() -> void:
 	player.anim("Idle", 0.0); world.tod = 0.05 if Save.time_mode != 2 else 0.66; world.wet_to = 1.0 if Save.rain_mode == 1 else 0.0; hud.show_menu(); Sfx.duck = 1.0
 
 func start_game() -> void:
-	Sfx.start_beds(); spawn.reset(); player.reset(); world.reset(); dist = 0.0; score = 0.0; coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false; reply_t = 0.0
+	Sfx.start_beds(); spawn.reset(); player.reset(); world.reset(); dist = 0.0; score = 0.0; coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false; level = 0; reply_t = 0.0
 	rain_at = randf_range(380.0, 620.0); rain_end = 0.0; state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
 
 func resume_run() -> void:
@@ -132,11 +133,13 @@ func _process(dt: float) -> void:
 				if t > 3.15: resume_run()
 		S.OVER: spawn.tick(dt, player, false)
 	if state == S.RUN: _salam()
-	_reply(dt)
+	_reply(dt); Sfx.motor = spawn.engine(player.position.z) if state in [S.RUN, S.DOWN] else 0.0
 	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _weather(dt); world.light(dt, cam.position, state == S.MENU); _perf(dt)
 
+static func cruise(m: float) -> float: return 9.0 + 14.0 * (1.0 - exp(-m / 1100.0)) # getdikcə sürətlənir: 9 -> 23 m/s
+
 func _run(dt: float) -> void:
-	var target := 9.0 + 9.0 * (1.0 - exp(-dist / 1300.0)) + (4.0 if tea > 0.0 else 0.0); speed = move_toward(speed, target, dt * 4.0); player.speed = speed
+	var target := cruise(dist) + (4.0 if tea > 0.0 else 0.0); speed = move_toward(speed, target, dt * 4.0); player.speed = speed
 	var dz := speed * dt; player.position.z -= dz; dist += dz; score += dz * (2.0 if dbl > 0.0 else 1.0)
 	magnet = maxf(0.0, magnet - dt); dbl = maxf(0.0, dbl - dt)
 	if tea > 0.0:
@@ -144,6 +147,8 @@ func _run(dt: float) -> void:
 	player.aura.visible = tea > 0.0
 	if bot: _bot()
 	player.tick(dt); spawn.generate(player.position.z, speed, dist); spawn.tick(dt, player, magnet > 0.0); _collide(); hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, tea, dbl)
+	if int(dist / 250.0) > level:
+		level = int(dist / 250.0); hud.pop(["Sürət artır!", "Daha sürətli!", "Qaç, Miriş, qaç!"][level % 3], Color("ffb14a"), true); Sfx.play("power", -9.0, 1.15)
 	if not best_said and Save.record > 0 and int(score) > Save.record: best_said = true; hud.pop("YENİ REKORD!", Color("ffd94a"), true); Sfx.play("record", -3.0); Sfx.play("m_wow"); player.face(2, 2.0)
 
 func _collide() -> void:
@@ -156,7 +161,7 @@ func _collide() -> void:
 			continue
 		var ex := absf(p.x - o.pos.x); var ez: float = o.hz + 0.22 + speed * 0.012
 		if absf(dz) < ez and ex < o.hx + 0.24 and y1 > ay + o.y0 and p.y + 0.12 < ay + o.y1: _hit(o, dz)
-		elif dz < -0.2 and dz > -1.4 and not o.near and o.group == "animal" and ex < 1.5 and not (o.kind in ["toyuq", "xoruz", "it"]):
+		elif dz < -0.2 and dz > -1.4 and not o.near and o.group in ["animal", "vehicle"] and ex < 1.5 and not (o.kind in ["toyuq", "xoruz", "it"]):
 			o.near = true; combo += 1; score += 15.0; hud.pop(["Az qaldı! +15", "Ucuz qurtardı! +15", "Afərin, Miriş! +15"].pick_random(), Color("9be86a"))
 			if combo % 3 == 0: Sfx.play("m_hehe", -3.0); player.face(2, 1.2)
 
@@ -165,6 +170,7 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 		o.done = true; (o.node as Animal).struck(player.position.x); (o.node as Animal).vel.y = 3.0; Sfx.play("toyuq2"); hud.pop("Qa-qa-qa!", Color("ffe9b0")); shake = 0.15
 		if not player.air and player.slide_t <= 0.0: player.anim("Hit", 0.05); player.ap.queue("Run")
 		return
+	if tea > 0.0 and o.group == "vehicle": o.done = true; (o.node as Vehicle).shove(player.position.x); shake = 0.2; score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); return
 	if tea > 0.0: o.done = true; Sfx.play("bonk"); shake = 0.25; score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); _knock(o); return
 	if player.invul > 0.0: return
 	o.done = true; combo = 0
@@ -173,6 +179,7 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 		o.done = false; player.bounce_back(); player.invul = 0.9; Sfx.play("bonk"); Sfx.play("m_uf"); player.face(3, 1.0); shake = 0.3; score = maxf(0.0, score - 10.0); hud.pop("Ehtiyatlı ol!", Color("ffd0a0")); return
 	hearts -= 1; shake = 0.6; Sfx.play("crash", -2.0); Sfx.play(["m_vay", "m_ay", "m_oy"].pick_random(), 2.0); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
 	if o.group == "animal": (o.node as Animal).struck(player.position.x); cam_side = 1.0
+	elif o.group == "vehicle": (o.node as Vehicle).struck(player.position.x); cam_side = 1.0
 	else: _knock(o); cam_side = 1.0
 	hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop(["Vay-vay-vay!", "Ay belim!", "Ay Allah!", "Bu nə idi?!"].pick_random(), Color("ff8a6a"), true)
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
@@ -242,9 +249,9 @@ func _bot() -> void:
 	var cost := [0.0, 0.0, 0.0]; var act := 0; var p := player.position
 	for l in 3: cost[l] = absf(l - player.lane) * 1.5 + absf(l - 1) * 0.3
 	for o in spawn.live:
-		var d: float = p.z - o.pos.z
-		if d < -0.5 or d > speed * 1.5: continue
-		var v: Vector3 = (o.node as Animal).vel if o.group == "animal" else Vector3.ZERO; var tt := d / maxf(1.0, speed + v.z); var x: float = o.pos.x + v.x * tt
+		var d: float = p.z - o.pos.z - (o.hz if o.group == "vehicle" else 0.0)
+		if d < -0.5 - (2.0 * o.hz if o.group == "vehicle" else 0.0) or d > speed * 1.5: continue
+		var v: Vector3 = (o.node as Animal).vel if o.group == "animal" else (o.node as Vehicle).vel if o.group == "vehicle" else Vector3.ZERO; var tt := maxf(d, 0.0) / maxf(1.0, speed + v.z); var x: float = o.pos.x + v.x * tt
 		for l in 3:
 			if absf((l - 1) * Player.LANE - x) < o.hx + 0.45:
 				if o.group == "coin": cost[l] -= 0.35

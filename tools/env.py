@@ -400,6 +400,35 @@ def elders(): # ağsaqqalların yeri: söykənəcəkli skamya, xalça, samovarl�
         for q in (0, 1): z = .08 + (.12 if q else -.12); x = 1.56 + i * .055; s.tri('paint', [(x - .02, .6875, z + (.06 if q else -.06)), (x + .02, .6875, z + (.06 if q else -.06)), (x, .6875, z - (.05 if q else -.05))], [(0, 1, 0)] * 3, [(0, 0)] * 3, tuple(W('5a2a18' if (i + q) % 2 else '22201e')), [[0, 1, 2] if q else [0, 2, 1]])
     for i, (x, z) in enumerate(((1.57, -.04), (1.62, .20), (1.73, .19), (1.78, -.05), (1.84, .02), (1.67, .05))): s.tube('gloss', [(x, .687, z), (x, .698, z)], .019, 10, col=W('f1e6cf' if i % 2 else '2a1a14'))
     return s
+def disk(s, m, c, prof, nu, col): # x oxu ətrafında fırlanan profil: [(x, r)...]
+    c = np.asarray(c, float); q = np.linspace(0, 2 * np.pi, nu + 1); s.grid(m, np.stack([np.stack([np.full(nu + 1, x), -r * np.cos(q), r * np.sin(q)], -1) + c for x, r in prof]), col=W(col))
+def teker(R, w, lug, rim='c9b27a'): # traktor təkəri: protektorlu rezin + disk
+    s = S(); h = w / 2; disk(s, 'paint', (0, 0, 0), [(-h * .8, R * .62), (-h, R * .72), (-h * .95, R * .92), (-h * .7, R), (h * .7, R), (h * .95, R * .92), (h, R * .72), (h * .8, R * .62)], 26, '6e6a63')
+    for i in range(lug):
+        for sg in (-1, 1): a = 360 * (i + .25 * sg) / lug; r = np.radians(a); s.box('paint', (sg * h * .48, (R - .008) * np.cos(r), (R - .008) * np.sin(r)), (h * .92, .035, R * .10), col=W('79756d'), rot=(a, 0, 0), faces='xXYzZ')
+    disk(s, 'paint', (0, 0, 0), [(-h * .72, .001), (-h * .70, R * .16), (-h * .45, R * .22), (-h * .45, R * .52), (-h * .82, R * .63)], 22, rim); disk(s, 'paint', (0, 0, 0), [(h * .82, R * .63), (h * .45, R * .52), (h * .45, R * .22), (h * .70, R * .16), (h * .72, .001)], 22, rim)
+    for i in range(6): r = i * np.pi / 3; [s.box('paint', (sg * h * .46, R * .3 * np.cos(r), R * .3 * np.sin(r)), (.03, .035, .035), col=W('8a7f68')) for sg in (-1, 1)]
+    return s
+def traktor(): # köhnə kənd traktoru, üzü +Z
+    s = S(); BL, BD = W('6f97ab'), W('5a7c8e'); GR = W('8d8a85'); s.box('paint', (0, .82, .05), (.42, .42, 2.2), col=GR, sub=.6) # ötürücü qutusu
+    pr = [(-.34, .98), (-.36, 1.30), (-.30, 1.46), (-.16, 1.53), (0, 1.55), (.16, 1.53), (.30, 1.46), (.36, 1.30), (.34, .98)]; zs = [.28, .75, 1.25, 1.62, 1.70]; k = [1, 1, .97, .92, .84]; G = np.array([[(x * q, .98 + (y - .98) * (1 - (1 - q) * .8), z) for x, y in pr[::-1]] for z, q in zip(zs, k)]); s.grid('paint', G, col=BL) # kapot
+    s.grid('paint', np.array([[(x * .84, .98 + (y - .98) * .87, 1.70) for x, y in pr[::-1]], [(0, 1.2, 1.71)] * 9]), col=GR)
+    for i in range(6): s.box('paint', (0, 1.03 + i * .07, 1.715), (.46, .022, .02), col=W('8b8f93'))
+    for sg in (-1, 1):
+        s.tube('metal', [(sg * .31, 1.22, 1.62), (sg * .31, 1.22, 1.76)], [.07, .10], 12, col=W('c9ccd0'), ref=(0, 1, 0)); s.grid('glow', ell((sg * .31, 1.22, 1.765), (.082, .082, .02), 12, 6)); [s.box('paint', (sg * .352, 1.12 + .055 * i, .95), (.012, .025, .62), col=GR) for i in range(4)]
+        a = np.radians(np.linspace(-8, 172, 15)); R = .80; s.grid('paint', np.stack([np.stack([np.full(15, sg * x), .66 + (R - dr) * np.sin(a), -.72 + (R - dr) * np.cos(a)], -1) for x, dr in ((.46, .0), (.90, .0), (.92, .05))][::sg]), col=BL); s.grid('paint', np.stack([np.stack([np.full(15, sg * x), .66 + (R - dr) * np.sin(a), -.72 + (R - dr) * np.cos(a)], -1) for x, dr in ((.46, .02), (.90, .02))][::-sg]), col=BD)
+        s.grid('paint', np.stack([np.stack([np.full(15, sg * .46), .66 + r * np.sin(a), -.72 + r * np.cos(a)], -1) for r in (R, .35)][::-sg]), col=BD) # iç divar
+        for z in (-1.02, .20): s.box('paint', (sg * .56, 1.78, z), (.055, 1.02, .055), col=BL) # kabinə dirəkləri
+        s.box('paint', (sg * .56, 1.30, -.41), (.05, .05, 1.2), col=BD); s.tube('metal', [(sg * .56, 1.9, .22), (sg * .78, 1.95, .28)], .012, 5); s.box('paint', (sg * .82, 1.93, .29), (.13, .20, .03), col=GR); s.box('paint', (sg * .55, .50, .35), (.34, .05, .42), col=GR)
+        s.box('metal', (sg * .34, .44, 1.32), (.50, .10, .12)) # ön ox
+    s.box('paint', (0, 2.32, -.41), (1.36, .10, 1.50), col=W('e9e4d6')); s.box('paint', (0, 2.25, -.41), (1.22, .05, 1.36), col=BD); s.box('paint', (0, 1.42, .22), (1.10, .34, .05), col=BL); s.box('paint', (0, .98, -.40), (.90, .08, 1.15), col=GR); s.box('paint', (0, 1.40, -1.03), (1.1, .5, .04), col=BD)
+    s.box('paint', (0, 1.17, -.55), (.46, .12, .42), col=W('3a2a20')); s.box('paint', (0, 1.40, -.78), (.46, .42, .08), col=W('3a2a20')) # oturacaq
+    s.tube('metal', [(0, 1.38, .16), (0, 1.55, -.06)], .018, 6); ang = np.linspace(0, 2 * np.pi, 19); s.tube('paint', [(.19 * np.cos(q), 1.555 + .19 * np.sin(q) * .55, -.06 + .19 * np.sin(q) * .83) for q in ang], .015, 6, col=GR, ref=(0, 1, 0), cap0=False, cap1=False)
+    s.tube('metal', [(.2, 1.5, 1.05), (.2, 1.85, 1.05), (.2, 2.30, 1.05)], [.045, .055, .035], 9, col=(.35, .33, .32)); s.tube('metal', [(0, .55, -1.05), (0, .52, -1.40)], .04, 6); s.box('sign', (0, .72, 1.74), (.44, .12, .015)) if False else (s.box('paint', (0, .80, 1.36), (.40, .24, .66), col=GR), s.box('paint', (0, .60, 1.32), (.18, .30, .16), col=GR), s.box('paint', (0, .82, 1.72), (.52, .13, .06), col=W('b9b4a6')))
+    for m in s.g: # pas və toz: köhnə, solğun boya
+        g = s.g[m]
+        for i, (P, C) in enumerate(zip(g[0], g[3])): n = fbm(P, 3.2, 4); r = ss(.56, .70, n) * .55 * (m == 'paint'); d = .30 * ss(.95, .35, P[:, 1]); C = mix(C, W('8a5636') * (.7 + .5 * fbm(P, 30, 2))[:, None], r); g[3][i] = np.clip(mix(C, W('b09a78'), d) * (.88 + .24 * fbm(P, 9, 2))[:, None], 0, 1)
+    return s
 PROPS = dict(house_a=house_a, shop=shop, barn=barn, coop=coop, haybale=haybale, haystack=haystack, wall=wall, gate=gate, fence=fence, well=well, spring=spring, tree_a=lambda: tree(0, 1), tree_b=lambda: tree(1, 2), tree_c=lambda: tree(2, 3), bush=bush, flowerbush=lambda: bush('flower', 4, 11, .55), tuft=tuft, pole=pole, lamp=lamp, flag=flagpole, cart=cart, barrel=barrel, h2a=styled(dict(win='w_bars', door='d_dark'), lambda: house2('e9c98a', '2f6c78', '3f8a96', rugs=1, seed=1)), h2b=styled(dict(win='w_blue', door='d_red'), lambda: house2('d9836a', 'e8dcc0', '6d8f5a', stone=False, rugs=2, seed=2)), h2c=styled(dict(win='w_brown', door='d_brown'), lambda: house2('9cc4cf', '7a4a28', 'a8542f', rugs=1, seed=3)), h1a=styled(dict(win='w_white', door='d_grey'), lambda: house1('f0e2c0', '3d7f94', '3f93a8')), h1b=styled(dict(win='w_brown', door='d_dark'), lambda: house1('b9d3b4', '7a3f28', 'b0522f')), h1c=styled(dict(win='w_shut', door='d_brown'), lambda: house1('eab98c', '4a6b3a', '5d8a48')), woodpile=woodpile, crates=crates, pumpkins=pumpkins, melons_=melons, ruglin=ruglin, jugs=jugs, garland=garland)
 if __name__ == '__main__':
     what = sys.argv[2]
@@ -407,6 +436,7 @@ if __name__ == '__main__':
         for n in PROPS: P_(n).write('p_' + n, .9)
     elif what == 'houses': # seqmentlərdəki evlərin yeri -> occluder-lər
         json.dump({i: [[a, round(b, 2), round(c, 1)] for a, b, c in json.load(open(f'{OUT}/../build/houses_{i}.json'))] for i in range(8)}, open(f'{OUT}/models/houses.json', 'w'))
+    elif what == 'traktor': traktor().write('traktor', .7); teker(.66, .40, 14).write('teker_a', 0); teker(.42, .24, 12).write('teker_q', 0)
     elif what == 'elders': elders().write('skamya', .6)
     elif what == 'items':
         for n, f, a in (('o_haybale', haybale, .6), ('o_logs', logs, .5), ('o_hurdle', hurdle, .5), ('o_melons', melons, .4), ('o_barrel', barrel, .5), ('o_rocks', rocks, .5), ('o_cart', cart, .8), ('o_beam', beam, .5), ('o_washline', washline, 0), ('i_coin', coin, 0), ('i_heart', heart, 0), ('i_magnet', magnet, 0), ('i_tea', tea, 0), ('i_nar', nar, 0), ('i_double', double, 0), ('i_star', star, 0)): f().write(n, a)
