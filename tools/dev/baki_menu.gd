@@ -6,7 +6,7 @@ func snap() -> void:
 	await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("%s_%d.png" % [a[0], i]); i += 1; RenderingServer.render_loop_enabled = false
 func w(n: int) -> void: for q in n: await process_frame
 func _init() -> void:
-	await process_frame; a = OS.get_cmdline_user_args(); RenderingServer.render_loop_enabled = false; seed(7); m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await process_frame; var sv := root.get_node("Save"); sv.quality = 2; m.apply_quality(); sv.weather = 1; sv.time_mode = 0; await w(5)
+	await process_frame; a = OS.get_cmdline_user_args(); RenderingServer.render_loop_enabled = false; seed(7); m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await process_frame; var sv := root.get_node("Save"); m.guard.set_process(false); sv.safe = 0; sv.quality = 2; m.apply_quality(); sv.weather = 1; sv.time_mode = 0; await w(5)
 	if a[1] == "menu":
 		sv.stars2 = 2; sv.record2 = 4210; sv.record2_m = 1730; m.hud.show_levels(); await w(3); await snap()
 		m.start_game(2, 1500.0); await w(200); m.hearts = 0; m.state = m.S.DOWN; m._game_over(); await w(30); await snap()
@@ -22,6 +22,10 @@ func _init() -> void:
 		await snap()
 		while m.state != m.S.FIN: await process_frame
 		await w(20); await snap()
+		while m.world.route(m.player.position.z) < 3021.0: await process_frame
+		await snap()
+		while m.world.route(m.player.position.z) < 3025.5: await process_frame
+		await snap()
 		while m.player.visible: await process_frame
-		await w(100); await snap(); m.bot = false; await w(110); await snap()
+		await w(135); await snap(); m.bot = false; await w(110); await snap()
 	quit()

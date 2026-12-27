@@ -78,7 +78,7 @@ func tick(dt: float, running: bool) -> void:
 func farewell() -> void: # finiş: axırıncı buketini Mirişin dalınca atır
 	near_t = 9.0; fly_t = -1.0; mark.visible = false; fly.visible = false; throw_t = 0.0; next = 1e9; visible = true; gap = minf(gap, 3.4); bouquet.visible = true; ap.speed_scale = 1.0; ap.play("Throw", 0.08)
 
-func left(dt: float) -> void: # Miriş metroya girdi: gəlin köşkün qabağında qalır
+func left(dt: float) -> void: # Miriş 28 Mall-a girdi: gəlin qapının qabağında qalır
 	_petals(dt); throw_t = -1.0; fly.visible = false; mark.visible = false; fly_t = -1.0; position.y = 0.0; rotation.y = lerp_angle(rotation.y, 0.0, minf(1.0, dt * 6.0)); ap.speed_scale = 1.0
 	if ap.current_animation != "Stand": ap.play("Stand", 0.25)
 

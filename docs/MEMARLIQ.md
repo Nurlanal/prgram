@@ -73,7 +73,7 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - “Aşağı” keyfiyyətdə bunların ağırları sönür. Sınaq: `tools/dev/test_fx.gd`; şəkillər: `tools/dev/hava_fx.gd`.
 
 ## 2-ci səviyyə: Bakıya qaçış
-- Marşrut `game/scripts/route.gd` faylındadır: 3000 m, 6 hissə (Lökbatan dairəsi → 28 May küçəsi), seqment növləri, tanınan yerlər, günün vaxtı və sürət. Əsl yoldan qısadır, tikililər sadələşdirilib.
+- Marşrut `game/scripts/route.gd` faylındadır: 3000 m, 6 hissə (Lökbatan dairəsi → 28 May küçəsi), seqment növləri, tanınan yerlər (finişdə 28 Mall, sahibin fotosu əsasında), günün vaxtı və sürət. Əsl yoldan qısadır, tikililər sadələşdirilib.
 - Kənd 1500 m-dən sonra bitir: `World.turn()` şəhər yolunun başlanğıcını (`gate`) qoyur, `Main._enter_city()` səviyyəni dəyişir. Menyuda hər iki səviyyə açıqdır.
 - Yaddaş: yalnız indiki və növbəti hissənin seqmentləri saxlanılır (`_ready_next`, `_drop`); şəhər maneələri `prewarm_town` ilə kadr-kadr hazırlanır.
 - Uzaq tikililər (bayraq, məscid, Alov qüllələri) kiçildilib yaxında göstərilir: perspektiv eynidir, duman onları tam örtmür.

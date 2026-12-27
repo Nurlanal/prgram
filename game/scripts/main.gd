@@ -103,16 +103,22 @@ func _city_run() -> void: # hissələr, yoxlama nöqtəsi, finiş
 	if dist >= Route.LEN - 10.0: _finish()
 
 func _finish() -> void:
-	state = S.FIN; t = 0.0; tea = 0.0; player.aura.visible = false; player.invul = 0.0; player.lane = 1; bride.farewell(); Sfx.play("record", -2.0); hud.pop("FİNİŞ! 28 May!", Color("ffd94a"), true)
+	state = S.FIN; t = 0.0; tea = 0.0; player.aura.visible = false; player.invul = 0.0; player.lane = 1; bride.farewell(); Sfx.play("record", -2.0); hud.pop("FİNİŞ! 28 Mall!", Color("ffd94a"), true)
 	bride.burst(player.position + Vector3(0, 1.3, -1.0), 36)
 
-func _fin(dt: float) -> void: # lentdən metronun qapısınadək, sonra içəri
-	var m := world.route(player.position.z)
+const MALL := 3022.0 # 28 Mall fasadının yeri (Route.MARKS)
+func _doors(dt: float, open: bool) -> bool: # sürüşən qapı; tam bağlıdırsa true
+	if not world.marks.has("y_mall"): return true
+	var a: Node3D = world.marks["y_mall"].get_node("qapi0"); var b: Node3D = world.marks["y_mall"].get_node("qapi1"); var x := move_toward(b.position.x, 3.05 if open else 1.0, dt * 3.2); b.position.x = x; a.position.x = -x; return x <= 1.001
+
+func _fin(dt: float) -> void: # lentdən 28 Mall-ın qapısınadək, sonra içəri
+	var m := world.route(player.position.z); var shut := _doors(dt, player.visible and m < MALL + 4.4)
 	if player.visible:
-		speed = move_toward(speed, 7.0 if m > 3010.0 else 13.0, dt * 9.0); player.speed = speed; player.position.z -= speed * dt; player.lane = 1; player.tick(dt); spawn.tick(dt, player, false); var stop := world.base - Route.LEN - 15.5 # gəlin köşkün qabağında dayanır
+		speed = move_toward(speed, 7.0 if m > 3010.0 else 13.0, dt * 9.0); player.speed = speed; player.position.z -= speed * dt; player.lane = 1; player.tick(dt); spawn.tick(dt, player, false); var stop := world.base - Route.LEN - 15.5 # gəlin qapının qabağında dayanır
 		if bride.position.z > stop: bride.tick(dt, true)
 		else: bride.left(dt)
-		if m > Route.LEN + 24.5: player.visible = false; speed = 0.0; player.speed = 0.0; t = 0.0; hud.pop("Miriş metroya mindi!", Color("9be86a"))
+		if m > MALL + 10.0: speed = 0.0; player.speed = 0.0; player.anim("Idle", 0.2)
+		if shut and m > MALL + 4.4: player.visible = false; speed = 0.0; player.speed = 0.0; t = 0.0; hud.pop("Miriş 28 Mall-a girdi!", Color("9be86a"))
 	else:
 		bride.left(dt)
 		if t > 2.4 and t - dt <= 2.4: _reward()
@@ -330,8 +336,10 @@ func _camera(dt: float) -> void:
 		var H: float = hud.root.size.y; var top := 150.0 / H; var low := 1.0 - 505.0 / H; var hh := 2.02 / (low - top); cam.fov = 26.0; cam.position = Vector3(0, hh * (low - 0.5) - 0.03, -hh * 0.5 / tan(deg_to_rad(13.0))); cam.rotation = Vector3(0, PI, 0); player.rotation.y = turn; return
 	if state == S.MENU:
 		var a := sin(Time.get_ticks_msec() * 0.00035) * 0.22; cam.position = p + Vector3(sin(a) * 3.3 + 0.1, 1.55, -cos(a) * 3.3); cam.look_at(p + Vector3(0, 1.22, 0)); cam.fov = 50.0; player.rotation.y = -a + 0.12; return
-	if state == S.FIN and not player.visible: # metronun qabağı
-		var gz := world.base - Route.LEN - 9.0; cam.position = cam.position.lerp(Vector3(1.6, 2.5, gz), minf(1.0, dt * 1.6)); var ft := cam.global_transform.looking_at(Vector3(0, 3.2, gz - 14.0)); cam.global_transform.basis = Basis(cam.global_transform.basis.get_rotation_quaternion().slerp(ft.basis.get_rotation_quaternion(), minf(1.0, dt * 2.0))); return
+	if state == S.FIN and world.route(p.z) > MALL - 9.0: # kamera qapının qabağında qalır, sonra binanı göstərir
+		var zf := world.base - MALL; var to := Vector3(0.6, 3.0, zf + 13.5) if player.visible else Vector3(6.6, 2.7, zf + 22.5); var aim := Vector3(0, 2.6, zf - 4.0) if player.visible else Vector3(-9.0, 9.0, zf)
+		if not player.visible: cam.fov = lerpf(cam.fov, 84.0, minf(1.0, dt * 1.5))
+		cam.position = cam.position.lerp(to, minf(1.0, dt * 1.8)); var ft := cam.global_transform.looking_at(aim); cam.global_transform.basis = Basis(cam.global_transform.basis.get_rotation_quaternion().slerp(ft.basis.get_rotation_quaternion(), minf(1.0, dt * 2.5))); return
 	player.rotation.y = lerpf(player.rotation.y, 0.0, minf(1.0, dt * 6.0)); var back := 4.5 if state != S.OVER and state != S.DOWN else 4.4; var goal := Vector3(p.x * 0.74, 2.75 + p.y * 0.25, p.z + back + 1.5 * bride.near_k); goal.y += 0.30 * bride.near_k
 	if state == S.DOWN or state == S.OVER: goal = Vector3(p.x + 2.5 * cam_side, 1.7, p.z - 2.3) if t > 0.45 or state == S.OVER else goal
 	var front := (state == S.DOWN and t > 0.45) or state == S.OVER

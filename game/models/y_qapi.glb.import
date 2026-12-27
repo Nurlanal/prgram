@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://mc1jjcvlfcmj"
-path="res://.godot/imported/y_vagzal.glb-d7c569c4903c4bf617cc72b0b40bd420.scn"
+uid="uid://b4apfu3samqil"
+path="res://.godot/imported/y_qapi.glb-d90d44a6351b6965ed42ea159adde48a.scn"
 
 [deps]
 
-source_file="res://models/y_vagzal.glb"
-dest_files=["res://.godot/imported/y_vagzal.glb-d7c569c4903c4bf617cc72b0b40bd420.scn"]
+source_file="res://models/y_qapi.glb"
+dest_files=["res://.godot/imported/y_qapi.glb-d90d44a6351b6965ed42ea159adde48a.scn"]
 
 [params]
 

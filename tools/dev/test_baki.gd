@@ -57,6 +57,7 @@ func _init() -> void:
 	while m.state == m.S.RUN and n < 900: n += 1; m.player.invul = 9.0; await process_frame
 	chk("finiş", m.state == m.S.FIN); m.toggle_pause(); chk("finişdə fasilə yoxdur", not paused); n = 0
 	while btn("Yenidən qaç") == null and n < 900: n += 1; await process_frame
+	chk("28 Mall, qapı bağlanıb", marks.has("y_mall") and W.marks["y_mall"].get_node("qapi1").position.x <= 1.01 and W.route(m.player.position.z) > 3026.0)
 	chk("nəticə ekranı", n < 900 and not m.player.visible); chk("mükafat", sv.coins >= c0 + 540); chk("rekord 2", sv.record2 >= 5000 and sv.record2_m == 3000); chk("3 ulduz", sv.stars2 == 3 and sv.time2 > 60.0); chk("geyim hədiyyəsi", 5 in sv.owned[1] and 5 in sv.owned[0]); print("vaxt ", sv.time2)
 	var DR: GDScript = load("res://scripts/dress.gd"); sv.worn = [5, 5, 0, 0]; m.player.dress.wear(sv.worn); await w(2); chk("şlyapa geyilir", m.player.dress.hats["h_slyapa"].visible and DR.ITEMS[1][5].p < 0)
 	await press("Yenidən qaç"); chk("yenidən qaç", m.stage == 2 and m.dist == 0.0 and m.player.visible and m.state == m.S.INTRO); await w(80)

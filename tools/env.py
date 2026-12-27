@@ -63,7 +63,7 @@ class S:
             if not V: V = [np.zeros((3, 3))]; F = [np.array([[0, 1, 2]])]
             bvh = BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(F).tolist()); g = np.random.default_rng(1); d = g.normal(size=(rays, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); ground = -.02
             for k, (P, N, U, C, f) in M.items():
-                if k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'wire', 'glow', 'pool', 'palma', 'cam', 'deniz', 'alov', 'isiq', 'isiq2', 'fara', 'tabela', 'bayraq'): continue
+                if k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'wire', 'glow', 'pool', 'palma', 'cam', 'deniz', 'alov', 'isiq', 'isiq2', 'fara', 'tabela', 'ekran', 'bayraq'): continue
                 a = np.ones(len(P)); key = {}
                 for i in range(len(P)):
                     kk = tuple(np.round(np.r_[P[i], N[i]], 2))

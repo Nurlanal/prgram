@@ -19,7 +19,7 @@ const MARKS := [
 	{n = "y_hokumet", m = 2420.0, x = -19.0, y = 0.1, yaw = 90.0, see = 200.0, cl = 150.0},
 	{n = "y_lent", m = 2990.0, x = 0.0, y = 0.0, yaw = 0.0, see = 160.0, cl = 160.0},
 	{n = "y_lent2", m = 2990.0, x = 0.0, y = 0.0, yaw = 0.0, see = 160.0, cl = 160.0, back = 0.2},
-	{n = "y_vagzal", m = 3020.0, x = 0.0, y = 0.0, yaw = 0.0, see = 180.0, cl = 180.0}]
+	{n = "y_mall", m = 3022.0, x = 0.0, y = 0.0, yaw = 0.0, see = 180.0, cl = 180.0}]
 
 ## Alov qüllələri təpədədir, yolun lap uzaq oxunda görünür: yavaş yaxınlaşır, 28 Mayda binaların arxasına keçir
 static func alov(m: float) -> Vector4: # x, y, məsafə, miqyas

@@ -3,6 +3,7 @@
 import sys, json, os
 from env import *
 T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tabela.json')))
+TE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ekran.json')))
 R0 = 3.95; HP = .15 # səkinin başlanğıcı və hündürlüyü
 def pl(side, a, b): return sorted((side * a, side * b))
 def flat(s, m, x0, x1, z0, z1, y, scale=3., col=(1, 1, 1), sub=8.): s.quad(m, (x0, y, z1), (x1, y, z1), (x1, y, z0), (x0, y, z0), scale=scale, col=col, sub=sub)
@@ -198,24 +199,45 @@ def qala_divari(L=40.): # İçərişəhər divarı və yarımdairəvi bürcləri
     for x in (-12, 8):
         lathe(s, 'aglay', (x, 0, 0), [(3.3, 0), (3.0, 3), (2.9, H_ + 1.2)], 14, c, a0=-95, a1=95); lathe(s, 'aglay', (x, 0, 0), [(2.9, H_ + 1.2), (.05, H_ + 1.2)], 14, c, a0=-95, a1=95); [mer(x + 2.6 * math.sin(math.radians(a)), 2.6 * math.cos(math.radians(a)), a, H_ + 1.2) for a in (-80, -48, -16, 16, 48, 80)]
     s.box('aglay', (-2, H_ / 2, .15), (5.2, H_ - .6, .5), 3.2, col=c); q = np.linspace(0, np.pi, 13); s.grid('paint', np.array([[(-2 + 1.5 * np.cos(t), 0, .42) for t in q], [(-2 + 1.5 * np.cos(t), 2.6 + 1.9 * np.sin(t), .42) for t in q]])[:, ::-1], col=W('1e1a17')); s.tube('plaster', [(-.5, 0, .42)] + [(-2 + 1.5 * np.cos(t), 2.6 + 1.9 * np.sin(t), .42) for t in q] + [(-3.5, 0, .42)], .15, 6, ref=(0, 0, 1)); return s
-def vagzal(): # 28 May: vağzal fasadı, qarşısında metro köşkü (üzü +Z, oyunçuya)
-    global G_; G_ = np.random.default_rng(12); s = S(); Zb = -34; H_ = 15; B(s, 'aglay', (0, H_ / 2, Zb - 7), (62, H_, 14), faces='xXYZ', sub=4.); B(s, 'plaster', (0, H_ + .1, Zb - 6.5), (63, .8, 14), sub=8.); B(s, 'aglay', (0, 9.5, Zb + .8), (22, 19, 3), faces='xXYZ', sub=3.); B(s, 'plaster', (0, 19.2, Zb + .9), (23, .8, 4), sub=6.)
-    q = np.linspace(0, np.pi, 13)
-    def big(x, w, h, z, y=.3): cam(s, (x - w / 2, y, z), (x + w / 2, y, z), (x + w / 2, y + h, z), (x - w / 2, y + h, z), .5, 3, 4, .95); s.grid('cam', np.array([[(x + w / 2 * np.cos(t), y + h, z) for t in q], [(x + w / 2 * np.cos(t), y + h + w / 2 * np.sin(t), z) for t in q]])[:, ::-1], col=(.95, .5, .5)); s.tube('plaster', [(x + w / 2, y, z), (x + w / 2, y + h * .5, z)] + [(x + w / 2 * np.cos(t), y + h + w / 2 * np.sin(t), z) for t in q] + [(x - w / 2, y + h * .5, z), (x - w / 2, y, z)], .32, 6, ref=(0, 0, 1))
-    [big(x, 5, 9, Zb + 2.36) for x in (-6.8, 0, 6.8)]
+def ekr(s, k, x, y, z, w, h, d=.22): # fasad ekranı: tünd çərçivə və şəkil
+    s.box('paint', (x, y, z + d / 2), (w + .5, h + .5, d), col=W('3a3d42'), sub=99); s.quad('ekran', (x - w / 2, y - h / 2, z + d + .02), (x + w / 2, y - h / 2, z + d + .02), (x + w / 2, y + h / 2, z + d + .02), (x - w / 2, y + h / 2, z + d + .02), uv=TE[k], sub=99)
+def mall(): # 28 Mall: sahibin fotosu əsasında sadələşdirilib. Giriş qülləsi x = 0-da, uzun qanad solda, ikinci qüllə uzaqda; üzü +Z
+    global G_; G_ = np.random.default_rng(28); s = S(); D = 18; c = W('8f9498'); dk = W('33373c'); st = (1.32, 1.08, .80)
+    def cap(x, y, w, d, z): B(s, 'beton', (x, y + .3, z), (w + 1.2, .6, d + 1.2), sub=6., col=(1.02, 1., .95)); B(s, 'beton', (x, y + 2.4, z - .6), (w * .70, 3.8, d * .70), sub=5.); B(s, 'beton', (x, y + 4.5, z - .6), (w * .70 + 1.4, .45, d * .70 + 1.4), sub=6.); s.tube('metal', [(x - w * .2, y + 4.6, z), (x - w * .2, y + 9, z)], .05, 5)
+    # giriş qülləsi: 20 m enində, ortada 9 x 5.6 m keçid
+    for sg in (-1, 1): B(s, 'seki', (sg * 7.25, 2.8, -D / 2), (5.5, 5.6, D), faces='xXzZ', sub=3., col=st)
+    B(s, 'seki', (0, 14.4, -D / 2), (20, 17.6, D), faces='xXyZ', sub=3., col=st); cap(0, 23.2, 20, D, -D / 2)
+    [B(s, 'plaster', (0, y, .06), (20.2, .10, .14), sub=99, col=(.82, .78, .70)) for y in (7.2, 21.6)]
+    B(s, 'plaster', (0, 14.4, .1), (13.4, 14.2, .3), sub=99, col=(.80, .80, .78)); s.quad('ekran', (-6.3, 7.7, .27), (6.3, 7.7, .27), (6.3, 21.1, .27), (-6.3, 21.1, .27), uv=TE['panel'], sub=99)
+    B(s, 'paint', (0, 6.15, 1.9), (14.5, .16, 4.0), col=W('6f8580'), sub=4.); B(s, 'paint', (0, 6.15, 3.9), (14.6, .34, .12), col=dk, sub=99); [s.box('paint', (x, 6.0, 1.9), (.10, .22, 3.9), col=dk, sub=99) for x in np.linspace(-7, 7, 8)]; [s.tube('metal', [(x, 6.2, 3.7), (x, 9.0, .2)], .04, 5) for x in (-6.6, -2.2, 2.2, 6.6)]
+    s.box('paint', (0, 5.62, 4.02), (5.4, 1.0, .10), col=dk, sub=99); s.quad('ekran', (-2.5, 5.17, 4.09), (2.5, 5.17, 4.09), (2.5, 6.07, 4.09), (-2.5, 6.07, 4.09), uv=TE['ad'], sub=99)
+    # içəri: işıqlı zal, mağazalar, eskalator
+    s.box('seki', (0, .0, -8.5), (9, .08, 18), 3., faces='Y', sub=3., col=(1.25, 1.22, 1.15)); s.box('plaster', (0, 5.55, -9), (9, .1, 18), 4., faces='y', sub=4.); [s.box('isiq2', (x, 5.46, z), (.35, .06, 3.2), sub=99) for x in (-2.6, 2.6) for z in (-1.2, -6, -10.5, -15)]
+    cam(s, (-4.5, .1, -D + .3), (4.5, .1, -D + .3), (4.5, 5.5, -D + .3), (-4.5, 5.5, -D + .3), .5, 3, 2, .95); tab(s, 'm6', (-1.6, 3.0, -D + .36), 3.6, .6, 0, False)
     for sg in (-1, 1):
-        for i in range(5): x = sg * (14 + i * 3.4); big(x, 2.2, 3.6, Zb + .06); pen(s, x, 9.2, 1.4, 2.4, Zb + .02, 1)
-        B(s, 'aglay', (sg * 34, 12, Zb - 4), (9, 24, 9), sub=3.); B(s, 'plaster', (sg * 34, 24.3, Zb - 4), (10, .8, 10)); B(s, 'aglay', (sg * 34, 27, Zb - 4), (6, 5, 6)); gunbez(s, (sg * 34, 29.8, Zb - 4), 3.0, W('6a8f86'), 12, 1.2); [pen(s, sg * 34, y, 1.8, 3., Zb + .52, 2) for y in (5, 11, 17)]
-        s.tube('paint', [(sg * 34, 27.2, Zb - .98), (sg * 34, 27.2, Zb - .92)], 1.5, 20, col=W('f4f0e4')); s.box('paint', (sg * 34, 27.7, Zb - .9), (.12, 1.1, .03), col=W('1a1a1a'), sub=99); s.box('paint', (sg * 34 + .35, 27.2, Zb - .9), (.8, .12, .03), col=W('1a1a1a'), sub=99)
-    tab(s, 'may', (0, 17.4, Zb + 2.45), 8.4, 1.65)
-    # metro köşkü: şüşə divarlı pavilyon, içəridə işıqlı eniş
-    c = W('8c2530'); B(s, 'paint', (0, 4.1, -4.2), (9.6, .5, 7.4), col=W('dfe3e6'), sub=4.); B(s, 'paint', (0, 4.1, -.46), (9.7, .72, .12), col=c); tab(s, 'may', (.7, 4.1, -.36), 3.1, .62, 0, False); tab(s, 'metro', (-2.0, 5.3, -.6), 1.5, 1.5); tab(s, 'metro', (-2.0, 5.3, -.72), 1.5, 1.5, 180)
-    [B(s, 'paint', (x, 2, z), (.28, 4, .28), col=W('c9ced2'), faces='xXzZ') for x in (-4.5, 4.5, -2.1, 2.1) for z in ((-.7, -7.6) if abs(x) > 3 else (-.7,))]
-    for sg in (-1, 1): p, r = (sg * 4.5, -.7), (sg * 4.5, -7.6); a, b = (p, r) if sg > 0 else (r, p); cam(s, (a[0], .1, a[1]), (b[0], .1, b[1]), (b[0], 3.8, b[1]), (a[0], 3.8, a[1]), .5, 4, 1, .9); cam(s, (b[0], .1, b[1]), (a[0], .1, a[1]), (a[0], 3.8, a[1]), (b[0], 3.8, b[1]), .5, 4, 1, .9); cam(s, (sg * 3.3 - 1.1, .1, -.7), (sg * 3.3 + 1.1, .1, -.7), (sg * 3.3 + 1.1, 3.8, -.7), (sg * 3.3 - 1.1, 3.8, -.7), .5, 1, 1, .9)
-    s.box('beton', (0, 1.95, -7.7), (9, 3.9, .3), 3., col=(1.1, 1.05, 1.)); s.box('isiq2', (0, 3.75, -4), (6, .06, .5), sub=99)
-    for i in range(9): B(s, 'beton', (0, .02 - i * .02, -2.0 - i * .5), (4.0, .05, .42), sub=99, col=np.array((1, 1, 1)) * (1 - i * .07))
-    for sg in (-1, 1): rail(s, (sg * 2.0, 0, -1.8), (sg * 2.0, 0, -6.6), 1.0, 6, '9aa0a6')
-    return s
+        p, r = (4.42 * sg, -4.0), (4.42 * sg, -16.5); a, b = (r, p) if sg < 0 else (p, r); a, b = (a, b) if sg < 0 else (b, a)
+        for i, k in enumerate(('m6', 'm4', 'm8') if sg < 0 else ('m5', 'm3', 'm9')):
+            z0 = -4.2 - i * 4.2; z1 = z0 - 3.7; u, v = ((z1, z0) if sg > 0 else (z0, z1)); xw = sg * 4.40; q = [(xw, .2, v), (xw, .2, u), (xw, 3.6, u), (xw, 3.6, v)] if sg > 0 else [(xw, .2, v), (xw, .2, u), (xw, 3.6, u), (xw, 3.6, v)]; cam(s, *q, .5, 2, 1, .95); tab(s, k, (sg * 4.34, 4.2, (z0 + z1) / 2), 3.4, .62, -90 * sg, False)
+    for i in range(14): s.box('gloss', (1.7, .15 + i * .30, -10.5 - i * .45), (1.5, .30, .47), sub=99, faces='YZ', col=(.62, .64, .67)); s.box('isiq2', (1.7, .28 + i * .30, -10.26 - i * .45), (1.4, .025, .02), sub=99, faces='Z')
+    [s.box('gloss', (x, 2.45, -13.4), (.08, .8, 7.6), col=(.80, .86, .90), rot=(33.7, 0, 0), sub=99) for x in (.9, 2.5)]
+    # qapı çərçivəsi: sürüşən iki tay ayrıca modeldir (y_qapi)
+    [s.box('paint', (x, 2.0, -2.4), (.16, 4.0, .22), col=dk, sub=99) for x in (-4.42, -2.05, 2.05, 4.42)]; s.box('paint', (0, 4.05, -2.4), (9, .22, .3), col=dk, sub=99); [cam(s, (x - 1.1, .08, -2.4), (x + 1.1, .08, -2.4), (x + 1.1, 3.95, -2.4), (x - 1.1, 3.95, -2.4), .5, 1, 1, .95) for x in (-3.24, 3.24)]; cam(s, (-4.45, 4.16, -2.4), (4.45, 4.16, -2.4), (4.45, 5.5, -2.4), (-4.45, 5.5, -2.4), .5, 4, 1, .9)
+    # uzun qanad: səkkiz ekran, pilyastrlar, pəncərələr, dirəkli eyvan
+    x0, x1 = -58., -10.; H_ = 14.; B(s, 'seki', ((x0 + x1) / 2, H_ / 2, -D / 2 - .8), (x1 - x0, H_, D - 1.6), faces='YZ', sub=4., col=st)
+    n = 8; w = (x1 - x0) / n
+    for i in range(n):
+        x = x1 - w * (i + .5); ekr(s, 'e%d' % (i % 4), x, 5.6, -.8, 3.3, 8.8)
+        if i < 2 or i == n - 1: pen(s, x, 11.0, 2.8, 2.0, -.79, 2)
+    for i in range(n + 1): B(s, 'seki', (x1 - w * i, 5.6, -.45), (1.15, 11.2, 1.0), sub=4., faces='xXYZ', col=(1.42, 1.18, .90))
+    B(s, 'plaster', ((x0 + x1) / 2, .35, -.55), (x1 - x0, .7, .6), sub=8., col=(.6, .58, .55)); B(s, 'plaster', ((x0 + x1) / 2, H_ + .2, -8.6), (x1 - x0, .5, D - .4), sub=8.)
+    a, b = x1 - w * 7, x1 - w * 2; cx = (a + b) / 2; cam(s, (a, 10.4, -.75), (b, 10.4, -.75), (b, 17.6, -.75), (a, 17.6, -.75), 0., 14, 3, None); B(s, 'seki', (cx, 15.9, -4), (b - a, 3.6, 6), faces='xXYZ', sub=4., col=(.55, .55, .56))
+    B(s, 'paint', (cx, 18.3, -2.2), (b - a + 2.4, .8, 8.4), col=W('4a5056'), sub=8.); B(s, 'paint', (cx, 17.85, -2.2), (b - a + 1.6, .12, 7.8), col=W('767d82'), sub=8.)
+    for i in range(6): x = a + (b - a) * (i + .5) / 6; [s.tube('paint', [(x, 11.2, -.1), (x + k * 1.2, 17.9, 1.0)], .13, 7, col=W('d5d8da')) for k in (-1, 1)]
+    rail(s, (a, 11.2, .0), (b, 11.2, .0), 1.0, 16, '9aa0a6')
+    # ikinci qüllə
+    B(s, 'seki', (-67, 11.6, -D / 2), (18, 23.2, D), faces='xXYZ', sub=4., col=st); cap(-67, 23.2, 18, D, -D / 2); B(s, 'plaster', (-67, 13.4, .1), (10.5, 14, .3), sub=99, col=(.80, .80, .78)); s.quad('ekran', (-71.8, 7, .27), (-62.2, 7, .27), (-62.2, 19.8, .27), (-71.8, 19.8, .27), uv=TE['panel'], sub=99)
+    [s.tube('metal', [(x, 0, 7.5), (x, .9, 7.5)], .07, 8) for x in np.arange(-56, -12, 3.)]; return s
+def qapi(): s = S(); cam(s, (-1.0, .08, 0), (1.0, .08, 0), (1.0, 3.92, 0), (-1.0, 3.92, 0), .5, 1, 1, .95); [s.box('paint', (x, 2.0, 0), (.09, 3.95, .10), col=W('33373c'), sub=99) for x in (-1.0, 1.0)]; [s.box('paint', (0, y, 0), (2.0, .09, .10), col=W('33373c'), sub=99) for y in (.09, 1.05, 3.93)]; return s
 def lent(): # finiş lenti və qapısı
     s = S(); [(s.tube('paint', [(x, 0, 0), (x, 4.4, 0)], .12, 10, col=W('c8202c')), s.grid('gold', ell((x, 4.55, 0), (.2,) * 3, 10, 7))) for x in (-3.75, 3.75)]; tab(s, 'finis', (0, 3.95, .05), 7.3, .85); tab(s, 'finis', (0, 3.95, -.12), 7.3, .85, 180, False)
     for i in range(26): x = -3.5 + i * .28; s.box('paint', (x, 3.38, 0), (.28, .14, .05), col=W('1a1a1a' if i % 2 else 'f6f6f6'), sub=99)
@@ -395,7 +417,8 @@ def seg(i):
             [at(cinar(), 5.0, z, HP, z * 50, .72) for z in (-15.5, 4.6)]; car(-6, ['2b2d31', 'c9ccd0', '6a2a6e', '2f5a44'][k]); at(dibcek(k), 5.1, 12, HP); at(skamya(), 7.6, 0, HP); lamp((-10, 10), 4.5)
             if i == 10 and side > 0: at(nisan('kuce', 2.8, .73, 2.6), 4.7, 15.5, HP, 75)
         elif i == 12: # meydan: finişdən sonra
-            seki(s, side, 60); at(klassik(20, 3, 71 + side, ('m0', 'q', 'm3', 'm7'), (0, 2)), 26, 9, HP); [at(cinar(), 7 + k * 5, z, HP, z * 50, .8) for k, z in enumerate((14, 0, -13))]; [at(dibcek(k), 6, z, HP) for k, z in enumerate((9, -3, -10))]; lamp((-10, 10), 5.0, two=True); at(skamya(), 9, 6, HP)
+            seki(s, side, 60); [at(cinar(), 9.5, z, HP, z * 50, .8) for z in (15,)]; at(dibcek(1), 7, 9, HP); lamp((10,), 5.0, two=True); at(skamya(), 9, 6, HP)
+            if side > 0: at(klassik(20, 3, 72, ('m0', 'q', 'm3', 'm7'), (0, 2)), 26, 9, HP)
         elif i == 13: # Lökbatan dairəsinin yeri: düz sahə
             flat(s, 'quru', -58, -3.3, -20, 20, -.03, 5., (.95, .95, .95)); [at(kol(k), 42 + 4 * k, z, 0) for k, z in enumerate((-12, 3, 14))]
         elif i == 14: # meydan: Qız qalası və Hökumət evinin yeri
@@ -420,7 +443,7 @@ if __name__ == '__main__':
     what, rest = sys.argv[2], sys.argv[3:]
     if what == 'seg': [seg(int(k)) for k in rest]
     elif what == 'yer':
-        for n, f, a in (('y_daire', dere_dairesi, 1.2), ('y_vulkan', vulkan, 0), ('y_alov', alovlar, 0), ('y_mescid', mescid, 2.), ('y_bayraq', boyuk_bayraq, 1.5), ('y_qala', qiz_qalasi, 1.5), ('y_hokumet', hokumet_evi, 2.), ('y_vagzal', vagzal, 1.5), ('y_lent', lent, .5), ('y_lent2', lent2, 0), ('y_nisan', baki_nisani, .5)):
+        for n, f, a in (('y_daire', dere_dairesi, 1.2), ('y_vulkan', vulkan, 0), ('y_alov', alovlar, 0), ('y_mescid', mescid, 2.), ('y_bayraq', boyuk_bayraq, 1.5), ('y_qala', qiz_qalasi, 1.5), ('y_hokumet', hokumet_evi, 2.), ('y_mall', mall, .9), ('y_qapi', qapi, 0), ('y_lent', lent, .5), ('y_lent2', lent2, 0), ('y_nisan', baki_nisani, .5)):
             if not rest or n in rest: f().write(n, a, 10)
     elif what == 'masin':
         for n, f in (('c_sari', lambda: minik('f0b81c')), ('c_taksi', lambda: minik('5b2d6e', 'kab', True)), ('c_avtobus', avtobus), ('c_marsrut', marsrut), ('c_yuk', yuk), ('c_moped', moped)): f().write(n, .7)

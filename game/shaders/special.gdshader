@@ -46,6 +46,7 @@ void fragment() {
 	} else if (kind == 9) { ALBEDO = texture(tex, UV).rgb; BACKLIGHT = ALBEDO * 0.5; EMISSION = ALBEDO * (amb_sky.rgb * 1.1 + 0.30 * night); }
 	else if (kind == 10) { ALBEDO = vec3(0.75); EMISSION = vec3(1.0, 0.80, 0.52) * (0.10 + 3.6 * night); } // küçə fənəri
 	else if (kind == 11) { ALBEDO = vec3(0.8); EMISSION = vec3(1.0, 0.95, 0.85) * 1.8; }
+	else if (kind == 13) { float pn = step(UV.x, 0.5) * step(UV.y, 0.55); ALBEDO = texture(tex, UV).rgb * mix(0.55, 0.62 - 0.22 * night, pn); ROUGHNESS = 0.35; EMISSION = texture(tex, UV).rgb * (amb_sky.rgb * mix(0.7, 0.45, pn) + mix(0.30, 0.0, pn) + mix(0.42, 0.10, pn) * night); } // 28 Mall: lövhə və işıqlı ekranlar
 	else if (kind == 12) { ALBEDO = texture(tex, UV).rgb * 0.92; ROUGHNESS = 0.5; EMISSION = ALBEDO * (amb_sky.rgb * 0.9 + 0.55 * night); } // lövhə, mağaza adı
 	else if (kind == 6) { // traktorun farası: gecə-gündüz işıqlı, bloom ilə parlayır
 		float f = pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5); ALBEDO = vec3(0.9); ROUGHNESS = 0.1; EMISSION = vec3(1.0, 0.86, 0.58) * (0.35 + f) * mix(1.1, 3.2, night); }

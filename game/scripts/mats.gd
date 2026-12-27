@@ -29,9 +29,9 @@ static func named(n: String) -> Material:
 		m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("pbr", t(n + "_p")); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
 	elif n in ["leaf", "leaf_dark", "needle", "flower", "tuft", "palma"]:
 		m = sh("foliage"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("noise", t("noise"))
-	elif n in ["glow", "flag", "cloth", "water", "sign", "coin", "cam", "alov", "bayraq", "isiq", "isiq2", "tabela"]:
-		m = sh("special"); m.set_shader_parameter("kind", {"glow": 0, "flag": 1, "cloth": 2, "water": 3, "sign": 4, "coin": 5, "cam": 7, "alov": 8, "bayraq": 9, "isiq": 10, "isiq2": 11, "tabela": 12}[n]); m.set_shader_parameter("noise", t("noise"))
-		if n in ["flag", "sign", "coin", "tabela", "bayraq"]: m.set_shader_parameter("tex", t("flag" if n == "bayraq" else n))
+	elif n in ["glow", "flag", "cloth", "water", "sign", "coin", "cam", "alov", "bayraq", "isiq", "isiq2", "tabela", "ekran"]:
+		m = sh("special"); m.set_shader_parameter("kind", {"glow": 0, "flag": 1, "cloth": 2, "water": 3, "sign": 4, "coin": 5, "cam": 7, "alov": 8, "bayraq": 9, "isiq": 10, "isiq2": 11, "tabela": 12, "ekran": 13}[n]); m.set_shader_parameter("noise", t("noise"))
+		if n in ["flag", "sign", "coin", "tabela", "ekran", "bayraq"]: m.set_shader_parameter("tex", t("flag" if n == "bayraq" else n))
 	elif n == "fara": m = sh("special"); m.set_shader_parameter("kind", 6)
 	elif n == "deniz": m = sh("deniz"); m.set_shader_parameter("noise", t("noise"))
 	elif n == "pool": m = sh("pool")

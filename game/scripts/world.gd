@@ -155,6 +155,8 @@ func _landmarks(pz: float) -> void:
 		var rel: float = l.m - route(pz); var on: bool = gate != NO_GATE and rel < l.see and rel > -float(l.get("back", 60.0))
 		if on and not marks.has(l.n):
 			var n := Mats.make(l.n); add_child(n); marks[l.n] = n
+			if l.n == "y_mall": # sürüşən qapı: iki tay, main.gd açıb-bağlayır
+				for i in 2: var q := Mats.make("y_qapi"); q.name = "qapi%d" % i; q.position = Vector3([-1.0, 1.0][i], 0, -2.55); n.add_child(q)
 			for mi in Mats.meshes(n): mi.extra_cull_margin = 60.0
 		elif not on and marks.has(l.n): marks[l.n].queue_free(); marks.erase(l.n)
 		if not on: continue

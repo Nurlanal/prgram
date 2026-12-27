@@ -14,7 +14,7 @@ func put(p: Vector3, hx: float, hz: float, yaw: float, k: float) -> void:
 
 func tick(main: Node) -> void:
 	n = 0; var p: Player = main.player
-	if p.visible: put(p.position, 0.16, 0.20, 0.0, 0.62 / (1.0 + p.position.y * 1.6))
+	if p.visible and p.model.visible: put(p.position, 0.16, 0.20, 0.0, 0.62 / (1.0 + p.position.y * 1.6))
 	if main.bride.visible: put(main.bride.position, 0.42, 0.42, 0.0, 0.6)
 	for o in main.spawn.live:
 		if o.group in ["coin", "item"] or o.y0 > 0.4 or o.kind == "b_cuxur" or not o.node.visible: continue
