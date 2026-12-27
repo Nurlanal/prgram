@@ -1,6 +1,6 @@
 // Veb demonu telefon ölçüsündə açır, düymələri və sürüşdürmələri real toxunuşla sınayır.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const root = path.resolve(__dirname, '../../build/demo'), out = process.argv[2];
+const root = (process.env.D || path.resolve(__dirname, '../../build/demo')), out = process.argv[2];
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg' };
 const csp = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' data: blob:; worker-src 'self' blob:";
 const srv = http.createServer((q, r) => { const f = path.join(root, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream', 'Content-Security-Policy': csp }); fs.createReadStream(f).pipe(r); });

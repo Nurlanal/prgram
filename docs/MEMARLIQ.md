@@ -19,6 +19,7 @@ Bu oyun üçün üstünlük Godot-dadır: tam oflayn, açıq mənbə, bütün la
 | `animal.gd` | 10 növün AI-si |
 | `spawner.gd` | Maneə, heyvan və bonus düzülüşü, object pooling |
 | `elders.gd` | Yol kənarında skamyada oturan üç ağsaqqal: söhbət, çay, Mirişə əl eləmək |
+| Səs səviyyəsi | Altı qrup (`Save.LEVELS`, 0–10, 7 = adi): `Sfx.group()` səsi qrupa bağlayır, `Sfx.gain()` gücü hesablayır. Pəncərə: `hud.show_sound` (Ayarlar, pauza) |
 | Hava | `world.WX`: günəşli, buludlu, dumanlı, yağışlı, tufan (ildırım, göy gurultusu), qarlı. Seçim: baş menyu → Hava, Ayarlar və pauza (`hud.show_weather`); `Save.weather`, `Save.time_mode`. Qar `snow` qlobal şeyder parametri ilə səthləri örtür |
 | `vehicle.gd` | Qarşıdan gələnlər: traktor (tək/arabalı), velosipedli oğlan, qız və yaşlı kişi; toqquşanda velosipedli yıxılmır, yana keçir. Sürət `main.cruise()` (9→23 m/s), düzülüş sıxlığı `spawner.tempo()`, çətin düzülüşlər 350/800/1500 m-dən əlavə olunur |
 | `world.gd` | Seqment hovuzu, səma, dağlar, gecə-gündüz, yağış, occluder-lər |

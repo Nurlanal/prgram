@@ -141,6 +141,7 @@ func _panel(title: String) -> VBoxContainer:
 func close_panel() -> bool:
 	if is_instance_valid(panel) and not panel.is_queued_for_deletion():
 		if panel.has_meta("wx"): _weather_done(); return true
+		if panel.has_meta("snd"): _sound_done(); return true
 		if main and main.get_tree().paused and panel.has_meta("pause"): main.toggle_pause(); return true
 		panel.queue_free(); panel = null; return true
 	return false
@@ -149,7 +150,7 @@ func show_pause(on: bool) -> void:
 	if is_instance_valid(panel): panel.queue_free(); panel = null
 	if not on: return
 	var v := _panel("Fasilə"); panel.set_meta("pause", true); v.add_child(button("Davam et", func() -> void: main.toggle_pause())); v.add_child(button("Yenidən başla", func() -> void: main.toggle_pause(); main.start_game(), Color("c8791e")))
-	_toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(button("Baş menyu", func() -> void: main.toggle_pause(); main.to_menu(), Color("7a3b2c")))
+	_toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Səs səviyyəsi", show_sound, Color("2f6f9f"), 34, 80)); v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(button("Baş menyu", func() -> void: main.toggle_pause(); main.to_menu(), Color("7a3b2c")))
 
 func _toggle(v: VBoxContainer, txt: String, key: String) -> void:
 	var b: Button = button("", func() -> void: pass, Color("6b4a2a"), 34, 80); var upd := func() -> void: b.text = "%s: %s" % [txt, "açıq" if Save.get(key) else "bağlı"]
@@ -162,7 +163,7 @@ func _cycle(v: VBoxContainer, txt: String, key: String, names: Array, from: int,
 	upd.call(); v.add_child(b)
 
 func show_settings() -> void:
-	var v := _panel("Ayarlar"); _toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); _cycle(v, "Qrafika", "quality", ["Avto", "Aşağı", "Orta", "Yüksək"], -1, main.apply_quality)
+	var v := _panel("Ayarlar"); _toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Səs səviyyəsi", show_sound, Color("2f6f9f"), 34, 80)); _cycle(v, "Qrafika", "quality", ["Avto", "Aşağı", "Orta", "Yüksək"], -1, main.apply_quality)
 	v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(button("Foto müəllifləri", show_credits, Color("96602c"), 30, 76)); v.add_child(button("Bağla", func() -> void: close_panel()))
 const WNAME := ["Avto", "Günəşli", "Buludlu", "Dumanlı", "Yağışlı", "Tufan", "Qarlı"]
 func show_weather() -> void: # aşağıda panel, yuxarıda kənd: seçilən hava dərhal görünür
@@ -184,6 +185,43 @@ func _weather_done() -> void:
 	panel.queue_free(); panel = null
 	if main.get_tree().paused: show_pause(true)
 	elif main.state == main.S.MENU: show_menu()
+
+const SOUNDS := [["Musiqi", "v_music", ""], ["Danışıq", "v_voice", "m_ey"], ["Heyvanlar", "v_animal", "qoyun"], ["Traktor, velosiped", "v_road", "siqnal"], ["Təbiət", "v_nature", ""], ["Oyun effektləri", "v_fx", "coin"]]
+func show_sound() -> void: # hər səs qrupu: azalt, çoxalt və ya zolağa toxun
+	var from := "pause" if is_instance_valid(panel) and panel.has_meta("pause") else "settings"
+	if from == "pause": panel.remove_meta("pause") # pauza davam edir
+	var v := _panel("Səs səviyyəsi"); panel.set_meta("snd", from); v.add_theme_constant_override("separation", 8); var all: Array[Callable] = []
+	for q in SOUNDS: all.append(_level(v, q[0], q[1], q[2]))
+	v.add_child(button("Adi səviyyə", func() -> void:
+		for k in Save.LEVELS: Save.set(k, 7)
+		Save.store()
+		for c in all: c.call(), Color("96602c"), 30, 72))
+	v.add_child(button("Hazırdır", func() -> void: close_panel(), Color("3f9a34"), 38, 84))
+
+func _level(v: VBoxContainer, txt: String, key: String, sample: String) -> Callable:
+	var l := label("", 28); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; v.add_child(l); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h)
+	var bar_ := HBoxContainer.new(); bar_.add_theme_constant_override("separation", 5); bar_.size_flags_horizontal = Control.SIZE_EXPAND_FILL; bar_.mouse_filter = Control.MOUSE_FILTER_STOP
+	var upd := func() -> void:
+		var n: int = Save.get(key); l.text = "%s: %s" % [txt, "səssiz" if n == 0 else "%d%%" % (n * 10)]
+		for i in 10: (bar_.get_child(i) as Panel).self_modulate = Color("ffb52e") if i < n else Color(0.40, 0.32, 0.26)
+	var put := func(n: int) -> void:
+		n = clampi(n, 0, 10)
+		if n == Save.get(key): return
+		Save.set(key, n); Save.set("music" if key == "v_music" else "sound", true); Save.store(); upd.call(); Sfx.start_beds()
+		if sample != "": Sfx.play(sample, -4.0)
+	for i in 10:
+		var p := Panel.new(); p.add_theme_stylebox_override("panel", box(Color.WHITE, 8)); p.size_flags_horizontal = Control.SIZE_EXPAND_FILL; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.custom_minimum_size.y = 40; p.size_flags_vertical = Control.SIZE_SHRINK_CENTER; bar_.add_child(p)
+	bar_.gui_input.connect(func(e: InputEvent) -> void:
+		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT): put.call(ceili(e.position.x / maxf(1.0, bar_.size.x) * 10.0)))
+	for d in [-1, 1]:
+		var b := button("–" if d < 0 else "+", func() -> void: put.call(int(Save.get(key)) + d), Color("c8791e"), 44, 66); b.custom_minimum_size.x = 84; b.set_meta("lv", key + ("-" if d < 0 else "+")); h.add_child(b)
+		if d < 0: h.add_child(bar_)
+	upd.call(); return upd
+
+func _sound_done() -> void:
+	var from: String = panel.get_meta("snd"); panel.queue_free(); panel = null
+	if from == "pause": show_pause(true)
+	else: show_settings()
 
 func show_credits() -> void:
 	var v := _panel("Foto müəllifləri"); var l := label("Dağ, ev, daş, kirəmit, qapı və pəncərə fotoları:\n\n" + CREDITS + "\n\nGoogle Open Images / Flickr. Lisenziya: CC BY 2.0\ncreativecommons.org/licenses/by/2.0\nFotolar oyun üçün kəsilib və dəyişdirilib.\n\nBitki toxumaları: ez-tree, Daniel Greenheck (MIT)", 24); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; v.add_child(l); v.add_child(button("Geri", show_settings))
