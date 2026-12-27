@@ -32,6 +32,17 @@ global uniform vec4 fog_p;    // sıxlıq, hündürlüklə seyrəlmə, topalıq,
 global uniform vec4 fog_c;    // xətti rəng
 global uniform vec4 fog_sun;  // günəşin istiqaməti, w – gücü
 global uniform vec4 fog_sc;   // günəşin xətti rəngi
+#ifdef YUNGUL
+// Telefon: eyni duman, döngüsüz – şüa boyu sıxlığın inteqralı düsturla
+vec4 vfog(vec3 o, vec3 w, vec2 px, float tm) {
+	vec3 v = w - o; float len = max(length(v), 0.01); vec3 d = v / len; float dz = max(0.0, player_z - w.z);
+	float y0 = abs(o.y) * fog_p.y, y1 = max(0.0, abs(w.y) - bend.y * dz * dz * sign(o.y)) * fog_p.y, k = y1 - y0; k = abs(k) < 0.02 ? 0.02 : k;
+	float q = 0.5 + 0.25 * sin(w.x * 0.21 + tm * 0.13) + 0.25 * sin(w.z * 0.17 + tm * 0.15);
+	float T = fog_p.x * min(len, 170.0) * (exp(-y0) - exp(-y0 - k)) / k * mix(1.0, 0.4 + 1.2 * q, fog_p.z);
+	float ph = clamp(dot(d, fog_sun.xyz) * 0.5 + 0.5, 0.0, 1.0); ph *= ph; ph *= ph * ph;
+	return vec4(fog_c.rgb + fog_sc.rgb * fog_sun.w * ph, clamp(1.0 - exp(-T), 0.0, 0.96));
+}
+#else
 vec4 vfog(vec3 o, vec3 w, vec2 px, float tm) {
 	if (fog_p.x < 0.0005) return vec4(0.0);
 	vec3 v = w - o; float len = max(length(v), 0.01); vec3 d = v / len; float far = min(len, 170.0), n = max(fog_p.w, 1.0), T = 0.0, prev = 0.0;
@@ -46,4 +57,14 @@ vec4 vfog(vec3 o, vec3 w, vec2 px, float tm) {
 	float ph = clamp(dot(d, fog_sun.xyz) * 0.5 + 0.5, 0.0, 1.0); ph *= ph; ph *= ph * ph;
 	return vec4(fog_c.rgb + fog_sc.rgb * fog_sun.w * ph, clamp(1.0 - exp(-T), 0.0, 0.96));
 }
+#endif
 #define VFOG vfog(CAMERA_POSITION_WORLD, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, FRAGCOORD.xy, TIME)
+
+// 2-ci səviyyə (Mats.fit): günəş işığını şeyder özü hesablayır, mühərrikin işıq kodu proqrama düşmür
+global uniform vec3 sun_l; // günəşə tərəf
+global uniform vec3 sun_e; // xətti rəng * güc
+vec3 isiq(vec3 alb, vec3 n, vec3 v, float r, float s) {
+	float a = max(r * r, 0.02), e = 2.0 / (a * a); float h = max(dot(n, normalize(sun_l + v)), 0.0), l = max((dot(n, sun_l) + 0.12) / 1.12, 0.0);
+	return sun_e * l * (alb + vec3(0.08 * s * min((e + 2.0) * 0.125, 24.0) * pow(h, min(e, 400.0))));
+}
+#define SON vec4 vf = VFOG; ALBEDO = (isiq(ALBEDO, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, ROUGHNESS, SPECULAR) + EMISSION) * (1.0 - vf.a) + vf.rgb * vf.a;

@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Miriş"
 config/description="Miriş – Azərbaycan Kənd Macərası: oflayn 3D qaçış oyunu"
-config/version="1.0.2"
+config/version="1.0.3"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/quit_on_go_back=false
@@ -72,6 +72,14 @@ anti_aliasing/quality/msaa_3d.android=0
 
 [shader_globals]
 
+sun_l={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+sun_e={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
 fog_p={
 "type": "vec4",
 "value": Vector4(0, 1, 0, 0)

@@ -24,6 +24,14 @@ func _init() -> void:
 	chk("nişan qalır, sonra silinir", FileAccess.file_exists(Bo.MARK)); await create_timer(3.4).timeout; chk("nişan silindi", not FileAccess.file_exists(Bo.MARK))
 	m.start_game(1); await w(30); chk("qaçış nişanı", FileAccess.get_file_as_string(Bo.MARK).begins_with("qaçış")); m.notification(Node.NOTIFICATION_APPLICATION_PAUSED); chk("arxa plan nişanı silir", not FileAccess.file_exists(Bo.MARK)); paused = false
 	Bo.mark("şeyder skin.gdshader<null>"); Bo.begin(); m.queue_free(); await w(3); load("res://scripts/mats.gd").cache.clear(); m = start(); await w(12); var bt := m.find_child("davam", true, false) as Button; chk("qəza ekranı", bt != null and (m.find_child("qeyd", true, false) as Label).text.contains("skin.gdshader")); if bt: bt.pressed.emit()
-	await booted(m); chk("çökən şeyder əvəz olunur", sv.bad == ["skin"] and m.player.mat.shader.resource_path.ends_with("sade.gdshader")); sv.bad = []; load("res://scripts/mats.gd").cache.clear(); chk("qəzadan sonra sadə rejim", sv.safe == 4 and sv.quality == 0)
+	await booted(m); chk("çökəndən sonra yüngül səviyyə", sv.lvl == 2 and sv.bad.is_empty() and m.player.mat.shader.code.contains("#define TEK") and m.player.mat.shader.code.contains("render_mode unshaded") and not m.world.sun.shadow_enabled)
+	var M: GDScript = load("res://scripts/mats.gd"); var lit_ok := true
+	for q in M.LIT:
+		var c: String = M.src(q, 5 if q == "special" else -1).code
+		if not c.contains("unshaded") or (q not in ["glass", "dust"] and not c.contains("SON")): lit_ok = false; print("işıq qalıb: ", q)
+	chk("2-ci səviyyədə mühərrikin işıq kodu yoxdur", lit_ok); sv.lvl = 3; chk("3-cü səviyyə sadə örtükdür", M.src("road").resource_path.ends_with("sade.gdshader")); sv.bad = ["dust"]; chk("çökən toz çəkilmir", M.src("dust").code.contains("discard")); sv.bad = []
+	chk("Adreno 8xx yüngül başlayır", Bo.start_lvl("Adreno (TM) 830") == 2 and Bo.start_lvl("Adreno (TM) 660") == 1 and Bo.start_lvl("Mali-G78") == 1)
+	sv.app = "1.0.2"; sv.bad = ["road"]; sv.safe = 4; sv.quality = 0; Bo.last = "şeyder road.gdshader"; Bo.fresh(); chk("yeni versiya köhnə qəzanı silir", sv.bad.is_empty() and sv.lvl == 1 and sv.quality == -1 and Bo.last == ""); sv.safe = 4; sv.quality = 0
+	M.cache.clear(); chk("qəzadan sonra sadə rejim", sv.safe == 4 and sv.quality == 0)
 	sv.quality = 1; m.pick_quality(); chk("əl ilə tam görüntü qayıdır", sv.safe == 0 and root.msaa_3d == Viewport.MSAA_2X); m.start_game(1); await w(200); chk("qaçış işləyir", m.dist > 0.0); Bo.clear(); m.queue_free(); await w(2)
 	print("TEST keçdi:%d səhv:%d" % [ok, bad]); quit(1 if bad else 0)

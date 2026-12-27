@@ -14,6 +14,8 @@ var blur := true       # hərəkət bulanıqlığı
 var quality := -1      # -1 avto, 0 aşağı, 1 orta, 2 yüksək, 3 ultra
 var safe := 0          # qrafika uyğunluğu: 0 tam, 1..4 bu cihazda səhnəni qaraldan effektlər söndürülüb (Guard)
 var bad: Array = []    # bu telefonda qəza verən hissələr: şeyder adları və "ses" (Boot)
+var lvl := 0       # şeyder səviyyəsi (Mats.src)
+var app := ""      # yaddaşı yazan versiya
 var time_mode := 0     # 0 avto, 1 gündüz, 2 gecə, 3 axşam
 var weather := 0       # 0 avto, 1 günəşli, 2 buludlu, 3 dumanlı, 4 yağışlı, 5 tufan, 6 qarlı (World.WX)
 # səs səviyyələri 0..10; 7 = adi, 10 = iki dəfə güclü (Sfx.gain)
@@ -26,7 +28,7 @@ var v_fx := 7      # pul, addım, tullanma, zərbə, düymə
 var worn: Array = [0, 0, 0, 0]          # geyilən: papaq, pencək, şalvar, ayaqqabı (Dress.ITEMS)
 var owned: Array = [[0], [0], [0], [0]]  # alınanlar
 const LEVELS := ["v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
-const KEYS := ["record", "record_m", "record2", "record2_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "bad", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
+const KEYS := ["record", "record_m", "record2", "record2_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "bad", "lvl", "app", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
 
 func _ready() -> void:
 	Boot.begin(); var c := ConfigFile.new()
@@ -36,7 +38,8 @@ func _ready() -> void:
 		weather = clampi(weather, 0, 6); time_mode = clampi(time_mode, 0, 3); safe = clampi(safe, 0, 4)
 		if not bad is Array: bad = []
 		for k in LEVELS: set(k, clampi(int(get(k)), 0, 10))
-		_fix_dress()
+		lvl = clampi(int(lvl), 0, 3); _fix_dress()
+	Boot.fresh()
 
 func _fix_dress() -> void: # köhnə və ya zədəli yaddaş oyunu poza bilməz
 	if worn.size() != 4: worn = [0, 0, 0, 0]

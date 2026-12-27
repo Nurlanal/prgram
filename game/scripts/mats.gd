@@ -5,9 +5,36 @@ const TEX := ["stone", "grass", "roof", "planks", "planks_grey", "bark", "hay", 
 
 static func t(n: String) -> Texture2D: return load("res://textures/%s.png" % n)
 
-static func src(n: String) -> Shader: return load("res://shaders/%s.gdshader" % ("sade" if n in Save.bad else n)) # bu telefonda çökən şeyder sadəsi ilə əvəz olunur
-static func sh(n: String) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = src(n); return m
+## İşıqlanan şeyderlər. Telefonda Save.lvl-ə görə: 1 yüngül mətn, 2 işığı şeyder özü hesablayır (mühərrikin işıq kodu yoxdur), 3 sadə örtük.
+const LIT := ["road", "tex", "front", "paint", "foliage", "special", "skin", "deniz", "duvaq", "glass", "dust"]
+const SEFFAF := ["dust", "duvaq", "glass", "contact", "rain", "splash", "pool"]
+const TAIL := "vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;"
+static var made := {}
+static func lvl() -> int: return Save.lvl
+static func src(n: String, kind := -1) -> Shader: # Save.bad: bu telefonda çökən şeyder sadəsi ilə əvəz olunur
+	var lit := n in LIT
+	if n in Save.bad and n in SEFFAF: # şəffaf bəzək: sadə örtüklə kvadrat görünərdi, ona görə çəkilmir
+		if not made.has("yox"): made["yox"] = Shader.new(); made["yox"].code = "shader_type spatial; render_mode unshaded, shadows_disabled; void fragment() { discard; }"
+		return made["yox"]
+	if n in Save.bad or (lit and lvl() >= 3 and not n in SEFFAF): return load("res://shaders/sade.gdshader")
+	var s: Shader = load("res://shaders/%s.gdshader" % n)
+	if lvl() == 0 or n == "post" or not s.code.contains("shader_type spatial"): return s
+	var key := "%s%d_%d" % [n, kind, lvl()]
+	if not made.has(key):
+		var x := Shader.new(); x.resource_name = n + ".gdshader" + ("#%d" % kind if kind >= 0 else ""); var c := s.code
+		if kind >= 0: c = c.replace("uniform int kind = 0;", "const int kind = %d;" % kind) # hər növ ayrıca, qısa proqram
+		x.code = fit(c, lit); made[key] = x
+	return made[key]
+static func fit(c: String, lit := true) -> String: # şeyder mətnini telefonun səviyyəsinə uyğunlaşdırır
+	if lvl() == 0: return c
+	c = c.replace("shader_type spatial;", "shader_type spatial;\n#define YUNGUL\n")
+	if lit and lvl() >= 2: c = c.replace("render_mode ", "render_mode unshaded, ").replace(TAIL, "SON").replace("#define YUNGUL\n", "#define YUNGUL\n#define TEK\n")
+	return c
+static func fname(s: Shader) -> String: return s.resource_path.get_file() if s.resource_path.ends_with("shader") else s.resource_name
+static func sh(n: String, kind := -1) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = src(n, kind)
+	if kind >= 0: m.set_shader_parameter("kind", kind)
+	return m
 
 static func paint(rough: float, spec: float, glow := 0.0, tint := Color.WHITE) -> ShaderMaterial:
 	var m := sh("paint"); m.set_shader_parameter("rough", rough); m.set_shader_parameter("spec", spec); m.set_shader_parameter("glow", glow); m.set_shader_parameter("tint", tint); return m
@@ -31,9 +58,9 @@ static func named(n: String) -> Material:
 	elif n in ["leaf", "leaf_dark", "needle", "flower", "tuft", "palma"]:
 		m = sh("foliage"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("noise", t("noise"))
 	elif n in ["glow", "flag", "cloth", "water", "sign", "coin", "cam", "alov", "bayraq", "isiq", "isiq2", "tabela", "ekran"]:
-		m = sh("special"); m.set_shader_parameter("kind", {"glow": 0, "flag": 1, "cloth": 2, "water": 3, "sign": 4, "coin": 5, "cam": 7, "alov": 8, "bayraq": 9, "isiq": 10, "isiq2": 11, "tabela": 12, "ekran": 13}[n]); m.set_shader_parameter("noise", t("noise"))
+		m = sh("special", {"glow": 0, "flag": 1, "cloth": 2, "water": 3, "sign": 4, "coin": 5, "cam": 7, "alov": 8, "bayraq": 9, "isiq": 10, "isiq2": 11, "tabela": 12, "ekran": 13}[n]); m.set_shader_parameter("noise", t("noise"))
 		if n in ["flag", "sign", "coin", "tabela", "ekran", "bayraq"]: m.set_shader_parameter("tex", t("flag" if n == "bayraq" else n))
-	elif n == "fara": m = sh("special"); m.set_shader_parameter("kind", 6)
+	elif n == "fara": m = sh("special", 6)
 	elif n == "deniz": m = sh("deniz"); m.set_shader_parameter("noise", t("noise"))
 	elif n == "pool": m = sh("pool")
 	elif n == "glass": m = sh("glass")

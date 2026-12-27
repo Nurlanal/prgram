@@ -97,3 +97,6 @@ Veb demo açılanda `demo.gd` siyahısı görünür. Yeni hissə yazılanda siya
 ## Telefonda açılış
 
 `boot.gd` yükləmə şəklini göstərir, şeyderləri kadr-kadr hazırlayır və mərhələni `user://acilis.txt`-ə yazır. Qəza olsa, növbəti açılışda telefonun qəza qeydi (`report.gd`) göstərilir, çökən şeyder `sade.gdshader` ilə əvəz olunur, qalan hallarda sadə rejim açılır. Telefonda örtmə sistemi (Embree) və Avto keyfiyyətdə MSAA işlədilmir. Sınaq: `test_acilis.gd -- --boot`.
+
+### Telefon üçün şeyder səviyyələri
+`Mats.src` işıqlanan şeyderləri `Save.lvl`-ə görə verir: 0 tam (kompüter, veb), 1 yüngül mətn (`YUNGUL`: dumanda döngü yoxdur, yol qısadır), 2 `unshaded` – günəş işığını `common.gdshaderinc`-dəki `SON` özü hesablayır, gerçək kölgə yoxdur, 3 `sade.gdshader`. Android 1-dən, Adreno 8xx 2-dən başlayır: Adreno 830-da mühərrikin işıq kodu olan ilk şeyderdə (yol) proses yaddaş çatışmazlığı ilə bağlanırdı (dəqiq səbəb drayverdə təsdiqlənməyib). Şeyderdə çöküş səviyyəni bir pillə qaldırır; yeni versiya köhnə çöküş izini sıfırlayır (`Boot.fresh`).

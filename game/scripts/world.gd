@@ -76,7 +76,7 @@ func _mountains() -> CylinderMesh: # foto-panorama üçün silindr
 
 func quality(q: int) -> void:
 	env.glow_enabled = q > 0
-	sun.shadow_enabled = q > 0; ahead = [3, 4, 4, 5][q]; sun.directional_shadow_max_distance = [20.0, 28.0, 44.0, 60.0][q]
+	sun.shadow_enabled = q > 0 and Save.lvl < 2; ahead = [3, 4, 4, 5][q]; sun.directional_shadow_max_distance = [20.0, 28.0, 44.0, 60.0][q]
 	RenderingServer.directional_shadow_atlas_set_size([1024, 1024, 2048, 4096][q], true)
 
 func _seg(type: int) -> Dictionary:
@@ -226,7 +226,8 @@ func light(dt: float, cam: Vector3, front := false) -> void:
 	var ld := Vector3(-0.34, maxf(0.42, dir.y), 0.62).normalized() if night < 0.6 else Vector3(0.4, 0.8, 0.3).normalized()
 	if front: ld = Vector3(-0.38, 0.5, -0.9).normalized()
 	var tn: float = ufuq_k * night; sc = sc.lerp(Color("c9bda8"), 0.62 * tn); ac = ac.lerp(Color("8f8d96"), 0.55 * tn) # şəhər gecəsi: göy ay işığı yox, isti küçə işığı
-	sun.look_at_from_position(ld * 10.0, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se * SUN
+	sun.look_at_from_position(ld * 10.0, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se * SUN; var sl := sc.srgb_to_linear() * se * SUN
+	RenderingServer.global_shader_parameter_set("sun_l", ld); RenderingServer.global_shader_parameter_set("sun_e", Vector3(sl.r, sl.g, sl.b))
 	var al := ac.srgb_to_linear() * ae * AMB * (1.0 + 1.4 * night); var gl := sc.srgb_to_linear() * se * 0.36 * Color(1.0, 0.86, 0.66) + al * 0.60 # yerdən qayıdan işıq
 	env.glow_intensity = lerpf(0.45, 0.85, night); env.glow_hdr_threshold = lerpf(1.0, 0.82, night) # gecə fənər və pəncərələr parıldayır
 	gl += Color(0.105, 0.066, 0.030) * tn; al += Color(0.058, 0.052, 0.046) * tn # gecə şəhər işığı

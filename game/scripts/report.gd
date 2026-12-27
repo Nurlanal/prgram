@@ -8,16 +8,14 @@ static func text() -> String:
 	var act = Engine.get_singleton("AndroidRuntime").getActivity(); var am = act.getSystemService("activity") if act else null
 	var l = am.getHistoricalProcessExitReasons(act.getPackageName(), 0, 5) if am else null
 	if l == null: return "\n".join(r)
-	for i in mini(int(l.size()), 5):
-		var e = l.get(i); var why := int(e.getReason())
-		if not why in [2, 3, 4, 5, 6, 7]: continue
-		r.append("%s, status %s: %s" % [WHY.get(why, str(why)), e.getStatus(), str(e.getDescription()).left(160)])
-		if int(OS.get_version().get_slice(".", 0)) >= 12 or why == 6:
+	for i in mini(int(l.size()), 6): # hamısı vaxtı ilə: köhnə qeyd yenisi kimi görünməsin
+		var e = l.get(i); var why := int(e.getReason()); var ago := int((Time.get_unix_time_from_system() * 1000.0 - float(e.getTimestamp())) / 60000.0)
+		r.append("%d dəq əvvəl: %s, status %s, yaddaş %d MB: %s" % [ago, WHY.get(why, str(why)), e.getStatus(), int(e.getPss()) / 1024, str(e.getDescription()).left(120)])
+		if i < 3 and why in [5, 6]:
 			var s = e.getTraceInputStream()
 			if s:
 				var b = s.readAllBytes(); s.close()
-				if b is PackedByteArray and b.size() > 0: r.append(trace(b) if why == 5 else b.get_string_from_utf8().left(500))
-		break
+				if b is PackedByteArray and b.size() > 0: r.append(trace(b) if why == 5 else b.get_string_from_utf8().left(400))
 	return "\n".join(r)
 
 ## protobuf: sahələrin siyahısı [nömrə, dəyər]; iç-içə mesajlar PackedByteArray qalır

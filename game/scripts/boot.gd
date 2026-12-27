@@ -42,9 +42,9 @@ func run() -> void:
 	for n in old:
 		var ms: Array = [n.material_override]
 		if n is MeshInstance3D and n.mesh: for q in n.mesh.get_surface_count(): ms.append(n.get_active_material(q))
-		for x in ms: if x is ShaderMaterial and x.shader: mats[x.shader.resource_path + str(x.get_shader_parameter("kind"))] = x
+		for x in ms: if x is ShaderMaterial and x.shader: mats[Mats.fname(x.shader) + ("" if Mats.fname(x.shader) != "" else str(x.shader.get_rid().get_id()))] = x
 	var pl := MeshInstance3D.new(); pl.mesh = QuadMesh.new(); pl.extra_cull_margin = 50.0; pl.position = Vector3(0, 0, -2); main.cam.add_child(pl)
-	for k in mats: mark("şeyder " + k.get_file()); pl.material_override = mats[k]; i += 1; await _step(0.33 + 0.37 * i / mats.size())
+	for k in mats: mark("şeyder %s səviyyə %d" % [k, Save.lvl]); pl.material_override = mats[k]; i += 1; await _step(0.33 + 0.37 * i / mats.size())
 	pl.queue_free(); i = 0
 	for k in g:
 		mark("material " + k); var j := 0
@@ -55,17 +55,28 @@ func run() -> void:
 	mark("menyu"); main.set_process(true); await get_tree().process_frame; visible = false
 	last = ""; settle(3.0); queue_free()
 
+## Telefon üçün başlanğıc səviyyə; yeni versiya köhnə çökmələrin izini silir ki, düzəliş təzədən sınansın
+static func fresh() -> void:
+	if not on(): Save.lvl = 0; return
+	var v := str(ProjectSettings.get_setting("application/config/version"))
+	if Save.app != v:
+		if Save.safe >= 4 and Save.quality == 0: Save.safe = 0; Save.quality = -1
+		Save.app = v; Save.bad = []; Save.lvl = start_lvl(Guard.gpu()); last = ""; Save.store()
+static func start_lvl(gpu: String) -> int: # Adreno 8xx: mühərrikin işıq kodu olan ilk şeyderdə (yol) yaddaş bitirdi
+	return 2 if gpu.contains("Adreno") and RegEx.create_from_string("\\b8\\d\\d\\b").search(gpu) else 1
+
 ## Qəzanın yerinə görə: şeyderdirsə sadəsi, səsdirsə səssiz, qalan hallarda ən sadə görüntü
 func _heal() -> void:
 	Save.safe = 4; Save.quality = 0; var r := RegEx.create_from_string("([a-z]+)\\.gdshader").search(last)
 	var x := r.get_string(1) if r else ("ses" if last.begins_with("səs ") else "")
-	if x != "" and x != "sade" and not x in Save.bad: Save.bad.append(x)
+	if x in Mats.LIT and Save.lvl < 3: Save.lvl += 1 # işıqlanan şeyderlər oxşardır: biri çöküb, hamısı bir pillə yüngülləşir
+	elif x != "" and x != "sade" and not x in Save.bad: Save.bad.append(x)
 	Save.store()
 
 func _show() -> void: # telefonun qəza qeydi: istifadəçi şəklini çəkib göndərir
 	mark("qəza qeydi (%s)" % last.get_slice(" · ", 0).left(60)); await _step(0.05); var c := ColorRect.new(); c.color = Color("1c120a"); c.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(c); var v := VBoxContainer.new(); v.set_anchors_preset(Control.PRESET_FULL_RECT); v.offset_left = 30; v.offset_right = -30; v.offset_top = 90; v.offset_bottom = -70; v.add_theme_constant_override("separation", 14); c.add_child(v)
 	var h := Label.new(); h.text = "Oyun keçən dəfə qəfil bağlandı.\n“Qeydi kopyala” bas və mənə göndər (və ya ekranın şəklini çək), sonra “Davam et” bas."; h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; h.add_theme_font_size_override("font_size", 32); h.add_theme_color_override("font_color", Color("ffc23c")); v.add_child(h)
-	var l := Label.new(); l.name = "qeyd"; l.text = "yer: " + last + "\nəvəz: " + ", ".join(Save.bad); l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY; l.add_theme_font_size_override("font_size", 20); l.size_flags_vertical = Control.SIZE_EXPAND_FILL; l.clip_text = true; v.add_child(l)
+	var l := Label.new(); l.name = "qeyd"; l.text = "yer: " + last + "\nsəviyyə: %d əvəz: %s" % [Save.lvl, ", ".join(Save.bad)]; l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY; l.add_theme_font_size_override("font_size", 20); l.size_flags_vertical = Control.SIZE_EXPAND_FILL; l.clip_text = true; v.add_child(l)
 	var b := Button.new(); b.name = "davam"; b.text = "Davam et"; b.custom_minimum_size.y = 110; b.add_theme_font_size_override("font_size", 38); v.add_child(b)
 	var k := Button.new(); k.text = "Qeydi kopyala"; k.custom_minimum_size.y = 90; k.add_theme_font_size_override("font_size", 32); v.add_child(k); v.move_child(k, b.get_index()); k.pressed.connect(func() -> void: DisplayServer.clipboard_set(l.text); k.text = "Kopyalandı")
 	await _step(0.05); l.text += "\n" + Report.text(); print("QEZA ", l.text); await b.pressed; c.queue_free()
@@ -75,4 +86,4 @@ func _kind(n: GeometryInstance3D) -> String:
 	var m: Material = n.material_override; var me: Mesh = n.mesh if n is MeshInstance3D else (n.multimesh.mesh if n is MultiMeshInstance3D and n.multimesh else null)
 	if m == null and n is MeshInstance3D and me and me.get_surface_count() > 0: m = n.get_active_material(0)
 	if m == null and me and me.get_surface_count() > 0: m = me.surface_get_material(0)
-	return n.get_class().left(5) + " " + (m.shader.resource_path.get_file() if m is ShaderMaterial and m.shader else "adi")
+	return n.get_class().left(5) + " " + (Mats.fname(m.shader) if m is ShaderMaterial and m.shader else "adi")
