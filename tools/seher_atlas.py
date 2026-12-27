@@ -22,7 +22,7 @@ put('taksi', 640, 460, 192, 50, '#f5d020', '#1a1a1a', 'TAKSİ', 42); put('yem', 
 SH = [('Çörək evi', '#6b3d1c', '#ffe9c0'), ('Dönər 28', '#b5281e', '#fff3da'), ('Aptek', '#0f7a4c', '#ffffff'), ('Xalça dünyası', '#5a1524', '#f0cf8a'), ('Çayxana', '#1f4a3a', '#ffe2a0'), ('Kitab evi', '#22406e', '#ffffff'), ('Qənnadı', '#c25a86', '#fff6ee'), ('Zərgər', '#1c1a22', '#e6bd5c'), ('Ayaqqabı', '#3c3a3a', '#ffffff'), ('Gül dükanı', '#3d7a3a', '#ffe8f0'), ('Meyvə-tərəvəz', '#d06a1a', '#ffffff'), ('Dərzi Əli', '#4a2f5c', '#f3e6ff')]
 for i, (t, b, f) in enumerate(SH): put('m%d' % i, 512 * (i % 2), 512 + 64 * (i // 2), 512, 62, b, f, t, 46, None, 'Baloo2' if i % 3 else 'Nunito')
 put('banner', 0, 896, 1024, 64, '#c8202c', '#ffffff', 'BAKIYA XOŞ GƏLMİŞSİNİZ!', 52, None, 'Baloo2'); put('finis', 0, 960, 700, 64, '#ffffff', '#c8202c', 'FİNİŞ  ·  28 MALL', 52, None, 'Baloo2'); put('yanacaq', 700, 960, 324, 64, '#0f6a8a', '#ffffff', 'YANACAQ', 48)
-# 28 Mall: qüllədəki "28" lövhəsi və fasad ekranları (uydurma elanlar) -> ekran.png, ekran.json
+# 28 Mall: qüllədəki "28" lövhəsi və fasadın işıqlı naxışlı lövhələri (reklam yoxdur) -> ekran.png, ekran.json
 SF = '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf'
 def ekran():
     M = Image.new('RGB', (1024, 1024), (18, 19, 22)); q = ImageDraw.Draw(M); E = {}
@@ -35,15 +35,16 @@ def ekran():
         for sg in (1, -1): q.line([(i * 18, 0), (i * 18 + sg * 560, 560)], fill='#c3c8c0', width=5)
     q.rectangle([0, 0, 511, 559], outline='#a9aca6', width=10); q.rectangle([118, 90, 393, 470], fill='#8d9490'); q.rectangle([128, 100, 383, 460], fill='#d9dcda'); q.rectangle([150, 124, 361, 436], fill='#f4f5f3'); q.text((256, 272), '28', font=ImageFont.truetype(SF, 150) if os.path.exists(SF) else F(150), fill='#23262b', anchor='mm'); reg('panel', 0, 0, 512, 560)
     q.rectangle([512, 0, 1023, 127], fill='#23262b'); mid(768, 62, '28 MALL', 104, '#ffffff'); reg('ad', 512, 0, 512, 128)
-    def grad(x, y, w, h, a, b):
-        a, b = [np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float) for c in (a, b)]; t = np.linspace(0, 1, h)[:, None, None]; M.paste(Image.fromarray(np.broadcast_to(a * (1 - t) + b * t, (h, w, 3)).astype('uint8')), (x, y))
-    X, W_, Y, H_ = 0, 170, 566, 456
-    grad(0, Y, W_, H_, '#ff8a3c', '#c2185b'); mid(85, Y + 90, 'YAY', 60, '#ffffff', 'Baloo2'); mid(85, Y + 140, 'ENDİRİMİ', 34, '#ffffff', 'Baloo2', 150); q.ellipse([25, Y + 190, 145, Y + 310], fill='#ffe27a'); mid(85, Y + 250, '-50%', 46, '#b0174e', 'Baloo2'); mid(85, Y + 390, '3-cü mərtəbə', 22, '#ffe9d0'); reg('e0', 0, Y, W_, H_)
-    grad(171, Y, W_, H_, '#0d1b4c', '#3a1270'); mid(256, Y + 80, 'KİNO', 62, '#ffd94a', 'Baloo2')
-    for k in range(6): q.rectangle([181 + k * 26, Y + 130, 197 + k * 26, Y + 146], fill='#e8e8f0'); q.rectangle([181 + k * 26, Y + 330, 197 + k * 26, Y + 346], fill='#e8e8f0')
-    q.polygon([(226, Y + 180), (226, Y + 296), (312, Y + 238)], fill='#ffffff'); mid(256, Y + 400, 'bu axşam', 28, '#cfd4ff'); reg('e1', 171, Y, W_, H_)
-    grad(342, Y, W_, H_, '#0f8f6a', '#0a3f52'); mid(427, Y + 80, 'MİRİŞ', 52, '#ffffff', 'Baloo2'); mid(427, Y + 128, 'BAKIDA!', 38, '#ffd94a', 'Baloo2'); q.arc([388, Y + 196, 466, Y + 290], 180, 360, fill='#ffd94a', width=8); q.polygon([(368, Y + 242), (486, Y + 242), (474, Y + 350), (380, Y + 350)], fill='#f4f1e6'); mid(427, Y + 296, '28', 58, '#0a3f52'); mid(427, Y + 390, 'xoş gəldin', 26, '#d8fff0'); reg('e2', 342, Y, W_, H_)
-    grad(513, Y, W_, H_, '#f6d9e4', '#e0708e'); mid(598, Y + 80, 'GƏLİNLİK', 36, '#7a1f3c', 'Baloo2', 150); mid(598, Y + 122, 'SALONU', 32, '#7a1f3c', 'Baloo2'); q.polygon([(598, Y + 190), (540, Y + 350), (656, Y + 350)], fill='#ffffff'); q.ellipse([580, Y + 165, 616, Y + 201], fill='#e8b48c'); mid(598, Y + 400, '2-ci mərtəbə', 24, '#7a1f3c'); reg('e3', 513, Y, W_, H_)
+    Y, W_, H_ = 566, 170, 456 # yazısız lövhələr: buta naxışı
+    for n, (c0, c1, c2) in enumerate((('#1d3f5e', '#0f2236', '#d9b56a'), ('#6a1f2e', '#35101a', '#e3c17c'), ('#1f5a4e', '#0e2c28', '#d9c084'), ('#4a3566', '#211733', '#d8b8c8'))):
+        X = 171 * n; p0, p1 = [np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float) for c in (c0, c1)]; t = np.linspace(0, 1, H_)[:, None, None]; M.paste(Image.fromarray(np.broadcast_to(p0 * (1 - t) + p1 * t, (H_, W_, 3)).astype('uint8')), (X, Y)); q.rectangle([X + 8, Y + 8, X + W_ - 9, Y + H_ - 9], outline=c2, width=2)
+        for k in range(3):
+            cx, cy, sg = X + W_ / 2, Y + 88 + k * 142, 1 if (k + n) % 2 else -1; v = np.linspace(0, 1, 60)
+            for r_, wd in ((1., 4), (.68, 3), (.36, 3)):
+                an = np.pi * 2 * v; rad = 38 * r_; px = cx + sg * (rad * np.sin(an) * np.sin(an / 2) ** .9 + 20 * r_ * np.clip(np.cos(an), 0, 1) ** 3); py = cy + 14 - rad * 1.45 * np.cos(an) * (.62 + .38 * np.cos(an / 2) ** 2); q.line([(float(x), float(y)) for x, y in zip(px, py)], fill=c2, width=wd, joint='curve')
+            q.ellipse([cx - 4, cy + 26, cx + 4, cy + 34], fill=c2)
+            if k < 2: q.regular_polygon((cx, cy + 71, 9), 4, rotation=45, fill=c2)
+        reg('e%d' % n, X, Y, W_, H_)
     M.save(G + '/textures/ekran.png', optimize=True); json.dump(E, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ekran.json'), 'w'), ensure_ascii=False)
     if not os.path.exists(G + '/textures/ekran.png.import'):
         t = open(G + '/textures/tabela.png.import').read(); t = re.sub(r'(?m)^(uid|path[.\w]*|dest_files)=.*\n', '', re.sub(r'(?s)metadata=\{.*?\n\}\n', '', t)); open(G + '/textures/ekran.png.import', 'w').write(t.replace('tabela.png', 'ekran.png'))

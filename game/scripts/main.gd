@@ -1,17 +1,15 @@
 extends Node3D
 ## Oyunun idarəsi: menyu → qaçış → yıxılma → davam / oyun sonu.
-enum S { MENU, INTRO, RUN, DOWN, OVER, FIN }
+enum S { MENU, INTRO, RUN, DOWN, OVER, MEET }
 const CONT_COST := 100
 const VILLAGE := 1500.0     # kənd səviyyəsinin uzunluğu: sonra yol Bakıya çıxır
-const PRIZE := 500          # Bakıya çatmağın mükafatı, ₼
+const PRIZE := 500          # hər dəfə 28 Malla çatmağın mükafatı, ₼
 var state := S.MENU
 var stage := 1              # 1 kənd, 2 Bakıya qaçış
 var village_end := true     # sınaqlar üçün: false olsa kənd bitmir
 var part := 0               # şəhərdə hansı hissədəyik
 var cp_m := 0.0             # yoxlama nöqtəsi: axırıncı çatılan hissənin başı
 var cp_score := 0.0
-var run_time := 0.0
-var falls := 0
 var player: Player
 var world: World
 var spawn: Spawner
@@ -78,8 +76,9 @@ func dress_room(on: bool) -> void: # geyim otağı: hava və vaxt müvəqqəti a
 	world.tod = 0.1; world.set_weather(World.CLEAR, true); world.light(0.0, cam.position, true); player.anim("Idle", 0.2); player.face(0, 0.0)
 
 func start_game(st := -1, from := 0.0, sc := 0.0) -> void: # st: səviyyə (-1 – indiki), from: şəhərdə başlanğıc metr
-	if st > 0: stage = st
-	Sfx.start_beds(); spawn.reset(); player.reset(); player.visible = true; world.reset(from if stage == 2 else -1.0); dist = from; score = sc; part = Route.part(from); cp_m = from; cp_score = sc; cp_from = 0.0; run_time = 0.0; falls = 0
+	if st > 0: home = st
+	stage = home; lap = 0; odo = 0.0; said = 0; Sfx.duck = 1.0
+	Sfx.start_beds(); spawn.reset(); player.reset(); player.visible = true; world.reset(from if stage == 2 else -1.0); dist = from; score = sc; part = Route.part(from); cp_m = from; cp_score = sc
 	if stage == 2: spawn.prewarm_town(true)
 	coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false; level = int(dist / 250.0); reply_t = 0.0
 	bride.begin(); bride.next = (floorf(dist / Bride.EVERY) + 1.0) * Bride.EVERY; guard.watch(); apply_weather(); state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
@@ -93,48 +92,76 @@ func do_continue() -> void:
 	Save.coins -= CONT_COST; Save.store(); hearts = 2; hud.show_game(); state = S.DOWN; t = 2.3; rising = false; Sfx.duck = 1.0; _clear_near()
 
 func _enter_city() -> void: # kənd bitdi: 2-ci səviyyə eyni qaçışın davamıdır
-	Save.coins += coins + 100; coins = 0; Save.record = maxi(Save.record, int(score)); Save.record_m = maxi(Save.record_m, int(dist)); Save.store()
-	stage = 2; dist = world.route(player.position.z); score = 0.0; hearts = 3; part = 0; cp_m = 0.0; cp_score = 0.0; run_time = 0.0; falls = 0; level = 0; best_said = false; bride.next = Bride.EVERY
+	Save.coins += coins + 100; coins = 0; _keep(); Save.store()
+	odo += dist; stage = 2; dist = world.route(player.position.z); odo -= dist; hearts = 3; part = 0; cp_m = 0.0; cp_score = score; level = 0; bride.next = Bride.EVERY
 	rain_at = dist + randf_range(380.0, 620.0); rain_end = 160.0 if rain_end > 0.0 else 0.0; hud.show_route(true); hud.pop("Kənd arxada qaldı! +100 ₼", Color("ffd94a")); hud.pop("2-ci səviyyə: Bakı!", Color("8ad0ff"), true); Sfx.play("record", -5.0)
 
-func _city_run() -> void: # hissələr, yoxlama nöqtəsi, finiş
+func _city_run() -> void: # hissələr, yoxlama nöqtəsi, sonda 28 Mall
 	dist = maxf(dist, world.route(player.position.z)); var p := Route.part(dist)
 	if p > part: part = p; cp_m = p * Route.PART; cp_score = score; hud.pop(Route.NAMES[p], Color("ffe9b0"), true); hud.pop("Sürət artır!", Color("ffb14a"))
-	if dist >= Route.LEN - 10.0: _finish()
+	if dist >= Route.LEN - 10.0: _meet_begin()
 
-func _finish() -> void:
-	state = S.FIN; t = 0.0; tea = 0.0; player.aura.visible = false; player.invul = 0.0; player.lane = 1; bride.farewell(); Sfx.play("record", -2.0); hud.pop("FİNİŞ! 28 Mall!", Color("ffd94a"), true)
-	bride.burst(player.position + Vector3(0, 1.3, -1.0), 36)
-
+## Finiş yoxdur: 28 Mall-ın qabağında Miriş ağsaqqalla üz-üzə görüşüb danışır, sonra yol kənddən yenidən başlayır.
 const MALL := 3022.0 # 28 Mall fasadının yeri (Route.MARKS)
-func _doors(dt: float, open: bool) -> bool: # sürüşən qapı; tam bağlıdırsa true
-	if not world.marks.has("y_mall"): return true
-	var a: Node3D = world.marks["y_mall"].get_node("qapi0"); var b: Node3D = world.marks["y_mall"].get_node("qapi1"); var x := move_toward(b.position.x, 3.05 if open else 1.0, dt * 3.2); b.position.x = x; a.position.x = -x; return x <= 1.001
+const STOP := 3011.4 # Mirişin dayandığı metr; ağsaqqal bundan 1,25 m qabaqda durur (World.HOST)
+const LAP_M := 2200.0 # hər dövrə kəndin çətinliyini bu qədər metr irəli çəkir
+var lap := 0             # neçə dövrə tamamlanıb
+var odo := 0.0           # əvvəlki hissələrdə qaçılan yol, m
+var home := 1            # qaçış hansı səviyyədən başlayıb: rekord ora yazılır
+var said := 0            # söhbətin neçə sözü deyilib
+const LAPSE := 8.3       # söhbətin uzunluğu, san
+## vaxt, səs, danışan, yazı, hərəkət, səsin uzunluğu (sahibin göndərdiyi yazı: a_* ağsaqqal, m_* Miriş)
+const TALK := [[0.35, "a_kim", "", "", "Ask", 1.3], [1.8, "m_dede", "Miriş", "Mənəm e, ay dədə, Miriş!", "Mine", 2.3], [4.35, "a_boyuk", "Ağsaqqal", "Nə böyük oğlan olmusan!", "Grown", 3.1], [7.45, "m_he", "", "", "Laugh", 0.5]]
+func total() -> int: return int(odo + dist)
 
-func _fin(dt: float) -> void: # lentdən 28 Mall-ın qapısınadək, sonra içəri
-	var m := world.route(player.position.z); var shut := _doors(dt, player.visible and m < MALL + 4.4)
-	if player.visible:
-		speed = move_toward(speed, 7.0 if m > 3010.0 else 13.0, dt * 9.0); player.speed = speed; player.position.z -= speed * dt; player.lane = 1; player.tick(dt); spawn.tick(dt, player, false); var stop := world.base - Route.LEN - 15.5 # gəlin qapının qabağında dayanır
-		if bride.position.z > stop: bride.tick(dt, true)
-		else: bride.left(dt)
-		if m > MALL + 10.0: speed = 0.0; player.speed = 0.0; player.anim("Idle", 0.2)
-		if shut and m > MALL + 4.4: player.visible = false; speed = 0.0; player.speed = 0.0; t = 0.0; hud.pop("Miriş 28 Mall-a girdi!", Color("9be86a"))
-	else:
-		bride.left(dt)
-		if t > 2.4 and t - dt <= 2.4: _reward()
+func _meet_begin() -> void:
+	state = S.MEET; t = 0.0; tea = 0.0; player.aura.visible = false; player.invul = 0.0; player.model.visible = true; player.lane = 1; said = 0; reply_t = 0.0
 
-func stars() -> int: return 3 if falls == 0 and cp_from <= 0.0 else 2 if falls <= 2 and cp_from <= 0.0 else 1
-var cp_from := 0.0 # bu qaçış yoxlama nöqtəsindən başlayıbsa
+func _doors(dt: float, open: bool) -> void: # mağazanın sürüşən qapısı
+	if not world.marks.has("y_mall"): return
+	var a: Node3D = world.marks["y_mall"].get_node("qapi0"); var b: Node3D = world.marks["y_mall"].get_node("qapi1"); var x := move_toward(b.position.x, 3.05 if open else 1.0, dt * 3.2); b.position.x = x; a.position.x = -x
 
-func _reward() -> void:
-	var st := stars(); var got := coins; var nr := int(score) > Save.record2; coins = 0; Save.coins += got + PRIZE
-	if nr: Save.record2 = int(score)
-	Save.record2_m = int(Route.LEN); Save.stars2 = maxi(Save.stars2, st)
-	if cp_from <= 0.0 and (Save.time2 <= 0.0 or run_time < Save.time2): Save.time2 = run_time
-	var fresh := Save.give(Dress.JACKET, 5); fresh = Save.give(Dress.HAT, 5) or fresh; Save.store(); Sfx.duck = 0.5; Sfx.play("record", -3.0); hud.show_finish(int(score), got, run_time, st, nr, fresh)
-	if bot: get_tree().create_timer(3.0).timeout.connect(func() -> void: start_game(2))
+func _meet(dt: float) -> void:
+	var rest := STOP - world.route(player.position.z); _doors(dt, true)
+	if rest > 0.05: # ağsaqqala yaxınlaşır
+		speed = minf(speed, sqrt(24.0 * rest) + 0.4); player.speed = speed; player.position.z -= minf(speed * dt, rest); player.tick(dt); spawn.tick(dt, player, false); t = 0.0
+	elif speed > 0.0: speed = 0.0; player.invul = 0.0; player.model.visible = true; player.speed = 0.0; t = 0.0; player.anim("Idle", 0.25); player.position.y = 0.0; _reward()
+	else: _talk()
+	if world.route(bride.position.z) < STOP - 6.4 and rest > 0.05: bride.tick(dt, true)
+	else: bride.left(dt)
 
-func from_checkpoint() -> void: var m := cp_m; start_game(2, cp_m, cp_score); cp_from = m
+func _talk() -> void:
+	if said > TALK.size(): return
+	if said < TALK.size() and t >= TALK[said][0]:
+		var q: Array = TALK[said]; said += 1; Sfx.duck = 0.45; Sfx.play(q[1], 3.0); hud.talk(q[2], q[3])
+		if q[1].begins_with("m_"): player.anim(q[4], 0.2, 1.0 if q[4] == "Mine" else 0.8)
+		elif world.host: world.host.act(q[4])
+	var now: Array = TALK[maxi(said - 1, 0)] # Miriş danışanda ağzı tərpənir
+	if said > 0 and now[1].begins_with("m_") and t < now[0] + now[5]: player.face(2 if int(t * 7.0) % 2 == 0 else 0, 0.3)
+	if t > LAPSE: end_talk()
+
+func end_talk() -> void: # söhbət bitdi və ya “Keç” basıldı
+	if state != S.MEET or speed > 0.0 or said > TALK.size(): return
+	said = TALK.size() + 1; hud.cover(_next_lap)
+
+func _reward() -> void: # hər çatanda: pul; birinci dəfə həm də şəhər geyimi
+	Save.coins += coins + PRIZE; coins = 0; _keep(); hud.pop("+%d ₼" % PRIZE, Color("ffd94a")); var fresh := Save.give(Dress.JACKET, 5); fresh = Save.give(Dress.HAT, 5) or fresh
+	if fresh: hud.pop("Hədiyyə: şəhər geyimi!", Color("9be67a"))
+	Save.store(); hud.refresh(total(), Save.coins, hearts, int(score), 0.0, 0.0, 0.0)
+
+func _keep() -> void: # rekordu yaddaşa yaz
+	if home == 2: Save.record2 = maxi(Save.record2, int(score)); Save.record2_m = maxi(Save.record2_m, total())
+	else: Save.record = maxi(Save.record, int(score)); Save.record_m = maxi(Save.record_m, total())
+
+func _next_lap() -> void: # ekran qaranlıqdadır: yol kənddən yenidən başlayır, xal, can və yol davam edir
+	if state != S.MEET: return
+	odo += dist; lap += 1; stage = 1; dist = 0.0; part = 0; level = 0; cp_m = 0.0; reply_t = 0.0; Sfx.duck = 1.0; hud.end_talk()
+	spawn.reset(); player.reset(); world.reset(); bride.begin(); magnet = 0.0; dbl = 0.0; rain_end = 0.0; rain_at = randf_range(380.0, 620.0)
+	if Save.time_mode == 0: world.tod = 0.92 # səhər açılır
+	state = S.INTRO; t = 0.0; player.anim("Walk", 0.0, 1.3); player.rotation.y = 0.0; cam_front = false; cam.position = Vector3(0, 2.8, 5.4); cam.look_at(Vector3(0, 1.45, -5.5)); hud.show_route(false); hud.pop("%d-ci dövrə!" % (lap + 1) if not (lap + 1) % 10 in [3, 4, 6, 9, 0] else "Dövrə %d!" % (lap + 1), Color("8ad0ff"), true)
+
+func from_checkpoint() -> void:
+	var h := home; var l := lap; var o := odo; start_game(2, cp_m, cp_score); home = h; lap = l; odo = o
 
 func _salam() -> void: # ağsaqqalların yanına çatanda Miriş salam verir, onlar da əl eləyir
 	for e in world.elders:
@@ -154,18 +181,17 @@ func _clear_near() -> void:
 		if o.group in ["solid", "animal"] and player.position.z - o.pos.z < 24.0: spawn.remove(o)
 
 func toggle_pause() -> void:
-	if state in [S.RUN, S.DOWN, S.INTRO]: get_tree().paused = not get_tree().paused; hud.show_pause(get_tree().paused); Sfx.duck = 0.4 if get_tree().paused else 1.0
+	if state in [S.RUN, S.DOWN, S.INTRO, S.MEET]: get_tree().paused = not get_tree().paused; hud.show_pause(get_tree().paused); Sfx.duck = 0.4 if get_tree().paused else 1.0
 
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_PAUSED or w == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if hud and not get_tree().paused and state in [S.RUN, S.DOWN, S.INTRO] and not bot: toggle_pause()
+		if hud and not get_tree().paused and state in [S.RUN, S.DOWN, S.INTRO, S.MEET] and not bot: toggle_pause()
 		Save.store()
 	elif w == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if hud == null: return
 		if hud.close_panel(): return
 		if state == S.MENU: Save.store(); get_tree().quit()
 		elif state == S.OVER: to_menu()
-		elif state == S.FIN: pass
 		else: toggle_pause()
 	elif w == NOTIFICATION_WM_CLOSE_REQUEST: Save.store(); get_tree().quit()
 
@@ -206,9 +232,8 @@ func _process(dt: float) -> void:
 				if not rising: rising = true; player.get_up(); Sfx.play("m_angry", -1.0)
 				if t > 3.15: resume_run()
 		S.OVER: spawn.tick(dt, player, false)
-		S.FIN: _fin(dt)
-	if state in [S.RUN, S.DOWN] and stage == 2: run_time += dt
-	if state != S.MENU and state != S.FIN: bride.tick(dt, state in [S.RUN, S.INTRO])
+		S.MEET: _meet(dt)
+	if state != S.MENU and state != S.MEET: bride.tick(dt, state in [S.RUN, S.INTRO])
 	if state == S.RUN: _salam()
 	_reply(dt); Sfx.motor = spawn.engine(player.position.z) if state in [S.RUN, S.DOWN] else 0.0
 	player.asphalt = world.city(player.position.z); _glance(dt); contact.tick(self)
@@ -218,26 +243,26 @@ func _process(dt: float) -> void:
 static func cruise(m: float) -> float: return 9.0 + 14.0 * (1.0 - exp(-m / 1100.0)) # getdikcə sürətlənir: 9 -> 23 m/s
 
 func _run(dt: float) -> void:
-	var target := (Route.cruise(dist) if stage == 2 else cruise(dist)) + (4.0 if tea > 0.0 else 0.0); speed = move_toward(speed, target, dt * 4.0); player.speed = speed
+	var target := (Route.cruise(dist) if stage == 2 else cruise(dist + lap * LAP_M)) + minf(lap, 5.0) * 0.6 + (4.0 if tea > 0.0 else 0.0); speed = move_toward(speed, target, dt * 4.0); player.speed = speed
 	var dz := speed * dt; player.position.z -= dz; dist += dz; score += dz * (2.0 if dbl > 0.0 else 1.0)
 	magnet = maxf(0.0, magnet - dt); dbl = maxf(0.0, dbl - dt)
 	if tea > 0.0:
 		tea = maxf(0.0, tea - dt); player.invul = maxf(player.invul, 0.6 if tea > 0.0 else 1.5)
 	player.aura.visible = tea > 0.0
 	if bot: _bot()
-	player.tick(dt); spawn.generate(player.position.z, speed, dist); spawn.tick(dt, player, magnet > 0.0); _collide()
+	player.tick(dt); spawn.generate(player.position.z, speed, dist + lap * LAP_M); spawn.tick(dt, player, magnet > 0.0); _collide()
 	if stage == 2 and state == S.RUN: _city_run()
 	elif stage == 1 and village_end:
 		if dist > VILLAGE - 400.0: spawn.prewarm_town()
 		if dist > VILLAGE - 160.0: world.turn()
 		if player.position.z < world.gate: _enter_city()
-	hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, tea, dbl)
+	hud.refresh(total(), Save.coins + coins, hearts, int(score), magnet, tea, dbl)
 	if int(dist / 250.0) > level:
 		level = int(dist / 250.0)
 		if level % 2 == 1 and stage == 1: hud.pop(["Sürət artır!", "Daha sürətli!", "Qaç, Miriş, qaç!"][level % 3], Color("ffb14a"), true)
 	if not best_said and record() > 0 and int(score) > record(): best_said = true; hud.pop("YENİ REKORD!", Color("ffd94a"), true); Sfx.play("record", -3.0); Sfx.play("m_wow"); player.face(2, 2.0)
 
-func record() -> int: return Save.record2 if stage == 2 else Save.record
+func record() -> int: return Save.record2 if home == 2 else Save.record
 
 func _collide() -> void:
 	var p := player.position; var y1 := p.y + player.height()
@@ -265,11 +290,11 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	var side: bool = player.lane != player.prev_lane and absf(player.position.x - (player.lane - 1) * Player.LANE) > 0.55 and absf(dz) < o.hz and o.hx < 2.0
 	if side and not player.air:
 		o.done = false; player.bounce_back(); player.invul = 0.9; Sfx.play("bonk"); Sfx.play("m_uf"); player.face(3, 1.0); shake = 0.3; score = maxf(0.0, score - 10.0); hud.pop("Ehtiyatlı ol!", Color("ffd0a0")); return
-	hearts -= 1; falls += 1; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
+	hearts -= 1; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
 	if o.group == "animal": (o.node as Animal).struck(player.position.x); cam_side = 1.0
 	elif o.group == "vehicle": (o.node as Vehicle).struck(player.position.x); cam_side = 1.0
 	else: _knock(o); cam_side = 1.0
-	hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop("Ay Allah!", Color("ff8a6a"), true)
+	hud.refresh(total(), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop("Ay Allah!", Color("ff8a6a"), true)
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
 
 func bouquet_hit() -> void: # gül buketi dəydi: can getmir, Miriş büdrəyir, gəlin yaxınlaşır
@@ -304,10 +329,7 @@ func _collect(o: Spawner.Obj) -> void:
 func _game_over() -> void:
 	if state != S.DOWN or hearts > 0: return
 	state = S.OVER; speed = 0.0; player.speed = 0.0; var nr := int(score) > record(); Save.coins += coins; var got := coins; coins = 0
-	if nr: Save.set("record2" if stage == 2 else "record", int(score))
-	if stage == 2: Save.record2_m = maxi(Save.record2_m, int(dist))
-	else: Save.record_m = maxi(Save.record_m, int(dist))
-	Save.store(); Sfx.duck = 0.5; Sfx.play("record" if nr else "over", -4.0); hud.show_over(int(score), int(dist), got, nr)
+	_keep(); Save.store(); Sfx.duck = 0.5; Sfx.play("record" if nr else "over", -4.0); hud.show_over(int(score), total(), got, nr)
 	if bot: get_tree().create_timer(3.0).timeout.connect(start_game)
 
 var contact: Contact
@@ -336,10 +358,12 @@ func _camera(dt: float) -> void:
 		var H: float = hud.root.size.y; var top := 150.0 / H; var low := 1.0 - 505.0 / H; var hh := 2.02 / (low - top); cam.fov = 26.0; cam.position = Vector3(0, hh * (low - 0.5) - 0.03, -hh * 0.5 / tan(deg_to_rad(13.0))); cam.rotation = Vector3(0, PI, 0); player.rotation.y = turn; return
 	if state == S.MENU:
 		var a := sin(Time.get_ticks_msec() * 0.00035) * 0.22; cam.position = p + Vector3(sin(a) * 3.3 + 0.1, 1.55, -cos(a) * 3.3); cam.look_at(p + Vector3(0, 1.22, 0)); cam.fov = 50.0; player.rotation.y = -a + 0.12; return
-	if state == S.FIN and world.route(p.z) > MALL - 9.0: # kamera qapının qabağında qalır, sonra binanı göstərir
-		var zf := world.base - MALL; var to := Vector3(0.6, 3.0, zf + 13.5) if player.visible else Vector3(6.6, 2.7, zf + 22.5); var aim := Vector3(0, 2.6, zf - 4.0) if player.visible else Vector3(-9.0, 9.0, zf)
-		if not player.visible: cam.fov = lerpf(cam.fov, 84.0, minf(1.0, dt * 1.5))
-		cam.position = cam.position.lerp(to, minf(1.0, dt * 1.8)); var ft := cam.global_transform.looking_at(aim); cam.global_transform.basis = Basis(cam.global_transform.basis.get_rotation_quaternion().slerp(ft.basis.get_rotation_quaternion(), minf(1.0, dt * 2.5))); return
+	if state == S.MEET: # əvvəl dalınca gedir, sonra Mirişlə ağsaqqalın yanında yanına keçir: ikisi üz-üzə görünür
+		var zs := world.base - STOP; var near := clampf((14.0 - (p.z - zs)) / 12.0, 0.0, 1.0); near = near * near * (3.0 - 2.0 * near); var to := Vector3(0.0, 2.75, p.z + 4.5).lerp(Vector3(0.0, 2.2, p.z + 4.2), near); var aim := Vector3(0, 1.45, p.z - 5.5).lerp(Vector3(0, 1.35, zs - 1.0), near)
+		if speed <= 0.0: # kamera yana keçir ki, hər ikisinin üzü görünsün
+			var k := smoothstep(0.0, 1.3, t) if said == 0 or t < 1.3 else 1.0; to = Vector3(0.0, 2.2, p.z + 4.2).lerp(Vector3(2.75, 1.5, zs + 1.05), k) + Vector3(0.5 * sin(k * PI), 0, 0); aim = Vector3(0, 1.35, zs - 1.0).lerp(Vector3(0, 1.12, zs - 0.62), k); cam.position = to; cam.look_at(aim); cam.fov = lerpf(62.0, 56.0, k); player.rotation.y = lerp_angle(player.rotation.y, 0.0, minf(1.0, dt * 8.0)); return
+		cam.position = Vector3(lerpf(cam.position.x, to.x, minf(1.0, dt * 6.0)), lerpf(cam.position.y, to.y, minf(1.0, dt * 6.0)), minf(to.z, lerpf(cam.position.z - speed * dt, to.z, minf(1.0, dt * 6.0))) if near < 1.0 else lerpf(cam.position.z, to.z, minf(1.0, dt * 4.0))); cam.look_at(aim); cam.fov = lerpf(cam.fov, 62.0, minf(1.0, dt * 2.0))
+		player.rotation.y = lerp_angle(player.rotation.y, 0.0, minf(1.0, dt * 5.0)); return
 	player.rotation.y = lerpf(player.rotation.y, 0.0, minf(1.0, dt * 6.0)); var back := 4.5 if state != S.OVER and state != S.DOWN else 4.4; var goal := Vector3(p.x * 0.74, 2.75 + p.y * 0.25, p.z + back + 1.5 * bride.near_k); goal.y += 0.30 * bride.near_k
 	if state == S.DOWN or state == S.OVER: goal = Vector3(p.x + 2.5 * cam_side, 1.7, p.z - 2.3) if t > 0.45 or state == S.OVER else goal
 	var front := (state == S.DOWN and t > 0.45) or state == S.OVER
@@ -347,11 +371,11 @@ func _camera(dt: float) -> void:
 		cam_front = front; cam.position = goal; cam.look_at(p + Vector3(0, 0.7, 0) if front else Vector3(p.x * 0.58, 1.45, p.z - 5.5))
 	var k := minf(1.0, dt * 5.0)
 	if state == S.INTRO: k = minf(1.0, dt * 4.5); 
-	cam.position.x = lerpf(cam.position.x, goal.x, minf(1.0, dt * 8.0) if state in [S.RUN, S.FIN] else k); cam.position.y = lerpf(cam.position.y, goal.y, k)
-	cam.position.z = goal.z if state in [S.RUN, S.FIN] and absf(cam.position.z - goal.z) < 0.4 else lerpf(cam.position.z, goal.z, minf(1.0, dt * (9.0 if state in [S.RUN, S.FIN] else 5.0))) - (speed * dt if state in [S.RUN, S.FIN] else 0.0)
+	cam.position.x = lerpf(cam.position.x, goal.x, minf(1.0, dt * 8.0) if state == S.RUN else k); cam.position.y = lerpf(cam.position.y, goal.y, k)
+	cam.position.z = goal.z if state == S.RUN and absf(cam.position.z - goal.z) < 0.4 else lerpf(cam.position.z, goal.z, minf(1.0, dt * (9.0 if state == S.RUN else 5.0))) - (speed * dt if state == S.RUN else 0.0)
 	cam.fov = lerpf(cam.fov, 66.0 + (6.0 if tea > 0.0 else 0.0) + speed * 0.25, minf(1.0, dt * 3.0)); shake = maxf(0.0, shake - dt * 1.6); var sh := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.14
-	var look := Vector3(p.x * 0.58, 1.45, p.z - 5.5) if state in [S.RUN, S.INTRO, S.FIN] else p + Vector3(0, 0.7, 0)
-	if state in [S.RUN, S.INTRO, S.FIN]: cam.look_at(look + sh)
+	var look := Vector3(p.x * 0.58, 1.45, p.z - 5.5) if state in [S.RUN, S.INTRO] else p + Vector3(0, 0.7, 0)
+	if state in [S.RUN, S.INTRO]: cam.look_at(look + sh)
 	else: var tr := cam.global_transform.looking_at(look + sh); cam.global_transform.basis = Basis(cam.global_transform.basis.get_rotation_quaternion().slerp(tr.basis.get_rotation_quaternion(), minf(1.0, dt * 9.0)))
 
 const TOD := [0.05, 0.1, 0.66, 0.45] # Save.time_mode üzrə günün vaxtı

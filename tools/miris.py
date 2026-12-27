@@ -198,7 +198,7 @@ sh_ = RAW[-1]; low0 = skin_rest(met(sh_['Q']), sh_['W'] / sh_['W'].sum(1, keepdi
 for b in BN: pos_r[b] = pos_r[b] - [0, dy, 0]
 low0 = low0 - [0, dy, 0]; B = [(b, PAR[b], tuple(pos_r[b])) for b in BN]
 YERI = os.environ.get('YERI') # piyada: oturmur, yeriyir
-M = Model((('piyada' + YERI) if YERI else 'agsaqqal' + os.environ['AGSAQQAL']) if K else 'miris', B, ATL); H = bone('head'); M.align = {b: (RA[b], pos_r[b] - RA[b] @ JA[b]) for b in BN}
+M = Model((('piyada' + YERI) if YERI else 'dede' if AG.DURAN else 'agsaqqal' + os.environ['AGSAQQAL']) if K else 'miris', B, ATL); H = bone('head'); M.align = {b: (RA[b], pos_r[b] - RA[b] @ JA[b]) for b in BN}
 
 # ---------- kepka (xam bas koordinatinda qurulur) ----------
 CO = np.array([0, ey + .57, .60]); KS = 9.35
@@ -304,8 +304,12 @@ def angry(t):
     return ground({'hips': (3, -6, 0), 'spine': (9, 0, 0), 'chest': (7, -8, 2 * s), 'head': (-4, 6 + 7 * sin(2 * pi * t * 2), 0), 'armR': (-122 + 13 * s, 0, -24), 'foreR': (-78 - 16 * s, 0, 0), 'armL': (14, 0, 34), 'foreL': (-88, -52, 0),
                    'legL': (-46 * st, 0, 7), 'shinL': (54 * st, 0, 0), 'legR': (0, 0, -7), 'footL': (0, 10, -7), 'footR': (0, -10, 7)})
 M.anim('Angry', 1.6, angry, 24)
+def mine(t): # "mənəm e, ay dədə, Miriş": əlini sinəsinə qoyur, başını tərpədir
+    k = float(ss(0, .16, t) * ss(1, .84, t)); s = sin(2 * pi * t * 5) * k; b = sin(2 * pi * t); return ground({'spine': (2 + 5 * k, 0, 0), 'chest': (2 + 1.5 * s, 0, 0), 'neck': (2, 0, 0), 'head': (-6 * k + 4 * s, 0, 5 * k), 'armR': (-3 - 32 * k - 2 * s, 0, -5 - 9 * k), 'foreR': (-16 - 92 * k, 62 * k, 0), 'armL': (-3 - 14 * k, 0, 6 + 8 * k), 'foreL': (-16 - 34 * k - 4 * s, 0, 0),
+                   'legL': (0, 0, 3), 'legR': (0, 0, -3), 'footL': (0, 8, -3), 'footR': (0, -8, 3)})
+M.anim('Mine', 2.5, mine, 20, False)
 if K and not YERI:
-    M.anim = ANIM; M.posr = pos_r; M.mouth = met((0, ey - .69, 1.42)) - [0, dy, 0]; hy_ = AG.SEAT - (pos['legL'][1] - .115); M.hipoff = [0, hy_ - dy, 0]; cane, G_ = AG.seat_anims(M, B, pos, par); AG.props(M, cane, G_)
+    M.anim = ANIM; M.posr = pos_r; M.mouth = met((0, ey - .69, 1.42)) - [0, dy, 0]; hy_ = AG.SEAT - (pos['legL'][1] - .115) if not AG.DURAN else 0.; M.hipoff = [0, hy_ - dy, 0]; cane, G_ = AG.seat_anims(M, B, pos, par); AG.props(M, cane, G_)
 def assemble():
     global ISL_IMG
     M.geometry(); V, N, UV, F, J, WT = [M.V], [M.N], [M.UV], [M.F], [M.J], [M.WT]; o = len(M.V); wf = [np.eye(len(BN))[np.full(o, BN.index('head'))]]

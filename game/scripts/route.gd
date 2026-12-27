@@ -3,7 +3,7 @@ class_name Route
 const LEN := 3000.0
 const PART := 500.0
 const T0 := 100              # World.segs içində şəhər növlərinin başlanğıc nömrəsi
-const LAST_SEG := 77         # finişdən sonra meydan
+const LAST_SEG := 77         # 28 Mall-ın qabağındakı meydan
 const NAMES := ["Lökbatan dairəsi", "Salyan şosesi", "Şıx və Bibiheybət", "Bayıl və Bayraq meydanı", "Neftçilər prospekti", "28 May küçəsi"]
 ## seqment növü -> sol və sağ yarının modeli (models/b*.glb; tools/baku.py)
 const HALF := [["0_l", "0_r"], ["1_l", "1_r"], ["2_l", "2_r"], ["3_l", "3_r"], ["4_l", "4_r"], ["5_l", "5_r"], ["6_l", "6_r"], ["7_l", "7_r"], ["8_l", "8_r"], ["9_l", "9_r"], ["10_l", "10_r"], ["11_l", "11_r"], ["12_l", "12_r"], ["13_l", "1_r"], ["14_l", "9_r"]]
@@ -17,8 +17,6 @@ const MARKS := [
 	{n = "y_alov", m = 2600.0, x = 0.0, y = 34.0, yaw = 20.0, see = 1190.0, cl = 105.0},
 	{n = "y_qala", m = 2220.0, x = -21.0, y = 0.1, yaw = 60.0, see = 170.0, cl = 150.0},
 	{n = "y_hokumet", m = 2420.0, x = -19.0, y = 0.1, yaw = 90.0, see = 200.0, cl = 150.0},
-	{n = "y_lent", m = 2990.0, x = 0.0, y = 0.0, yaw = 0.0, see = 160.0, cl = 160.0},
-	{n = "y_lent2", m = 2990.0, x = 0.0, y = 0.0, yaw = 0.0, see = 160.0, cl = 160.0, back = 0.2},
 	{n = "y_mall", m = 3022.0, x = 0.0, y = 0.0, yaw = 0.0, see = 180.0, cl = 180.0}]
 
 ## Alov qüllələri təpədədir, yolun lap uzaq oxunda görünür: yavaş yaxınlaşır, 28 Mayda binaların arxasına keçir

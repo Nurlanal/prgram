@@ -238,11 +238,6 @@ def mall(): # 28 Mall: sahibin fotosu əsasında sadələşdirilib. Giriş qüll
     B(s, 'seki', (-67, 11.6, -D / 2), (18, 23.2, D), faces='xXYZ', sub=4., col=st); cap(-67, 23.2, 18, D, -D / 2); B(s, 'plaster', (-67, 13.4, .1), (10.5, 14, .3), sub=99, col=(.80, .80, .78)); s.quad('ekran', (-71.8, 7, .27), (-62.2, 7, .27), (-62.2, 19.8, .27), (-71.8, 19.8, .27), uv=TE['panel'], sub=99)
     [s.tube('metal', [(x, 0, 7.5), (x, .9, 7.5)], .07, 8) for x in np.arange(-56, -12, 3.)]; return s
 def qapi(): s = S(); cam(s, (-1.0, .08, 0), (1.0, .08, 0), (1.0, 3.92, 0), (-1.0, 3.92, 0), .5, 1, 1, .95); [s.box('paint', (x, 2.0, 0), (.09, 3.95, .10), col=W('33373c'), sub=99) for x in (-1.0, 1.0)]; [s.box('paint', (0, y, 0), (2.0, .09, .10), col=W('33373c'), sub=99) for y in (.09, 1.05, 3.93)]; return s
-def lent(): # finiş lenti və qapısı
-    s = S(); [(s.tube('paint', [(x, 0, 0), (x, 4.4, 0)], .12, 10, col=W('c8202c')), s.grid('gold', ell((x, 4.55, 0), (.2,) * 3, 10, 7))) for x in (-3.75, 3.75)]; tab(s, 'finis', (0, 3.95, .05), 7.3, .85); tab(s, 'finis', (0, 3.95, -.12), 7.3, .85, 180, False)
-    for i in range(26): x = -3.5 + i * .28; s.box('paint', (x, 3.38, 0), (.28, .14, .05), col=W('1a1a1a' if i % 2 else 'f6f6f6'), sub=99)
-    return s
-def lent2(): s = S(); q = np.linspace(-3.7, 3.7, 15); s.grid('cloth', np.stack([np.stack([q, np.full(15, y) - .05 * np.cos(q * .42), 0 * q], -1) for y in (.98, 1.18)]), col=W('d8202c')); return s
 def baki_nisani(): # kənd yolunun sonunda böyük "BAKI" nişanı
     s = S(); [(s.tube('metal', [(x, 0, 0), (x, 5.6, 0)], .11, 9), B(s, 'beton', (x, .15, 0), (.7, .3, .7))) for x in (-4.4, 4.4)]; B(s, 'metal', (0, 5.5, 0), (9.2, .14, .14)); B(s, 'metal', (0, 3.6, 0), (9.2, .14, .14)); tab(s, 'baki', (-1.9, 4.55, .10), 4.6, 1.8); tab(s, 'salyan', (2.4, 4.55, .10), 3.4, 1.33); return s
 # ================= maşınlar (üzü +Z) =================
@@ -443,7 +438,7 @@ if __name__ == '__main__':
     what, rest = sys.argv[2], sys.argv[3:]
     if what == 'seg': [seg(int(k)) for k in rest]
     elif what == 'yer':
-        for n, f, a in (('y_daire', dere_dairesi, 1.2), ('y_vulkan', vulkan, 0), ('y_alov', alovlar, 0), ('y_mescid', mescid, 2.), ('y_bayraq', boyuk_bayraq, 1.5), ('y_qala', qiz_qalasi, 1.5), ('y_hokumet', hokumet_evi, 2.), ('y_mall', mall, .9), ('y_qapi', qapi, 0), ('y_lent', lent, .5), ('y_lent2', lent2, 0), ('y_nisan', baki_nisani, .5)):
+        for n, f, a in (('y_daire', dere_dairesi, 1.2), ('y_vulkan', vulkan, 0), ('y_alov', alovlar, 0), ('y_mescid', mescid, 2.), ('y_bayraq', boyuk_bayraq, 1.5), ('y_qala', qiz_qalasi, 1.5), ('y_hokumet', hokumet_evi, 2.), ('y_mall', mall, .9), ('y_qapi', qapi, 0), ('y_nisan', baki_nisani, .5)):
             if not rest or n in rest: f().write(n, a, 10)
     elif what == 'masin':
         for n, f in (('c_sari', lambda: minik('f0b81c')), ('c_taksi', lambda: minik('5b2d6e', 'kab', True)), ('c_avtobus', avtobus), ('c_marsrut', marsrut), ('c_yuk', yuk), ('c_moped', moped)): f().write(n, .7)

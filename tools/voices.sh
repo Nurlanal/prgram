@@ -28,3 +28,8 @@ v essek_r  donkey 0.92 3.86
 v it_r     dog 2.18 2.95;      v it_r2 dog 3.36 3.92;        v it_r3 dog 4.38 5.00
 v toyuq_r  chicken 1.50 2.72;  v toyuq_r2 chicken 0.10 0.60; v toyuq2_r chicken 2.90 4.50 1.35 # hürkmüş: sürətli qaqqıltı
 fi
+# 28 Mall-ın qabağında Mirişlə ağsaqqalın söhbəti (sahibin göndərdiyi səs): dörd parça, aradakı boşluqlar atılır
+if [ -f $I/dede.mp3 ]; then
+	d() { ffmpeg -v error -y -ss $2 -t $3 -i $I/dede.mp3 -af "aformat=channel_layouts=mono,highpass=f=80,loudnorm=I=-15:TP=-1.5:LRA=7,aresample=44100,afade=t=in:d=0.02,afade=t=out:st=$(python3 -c "print($3-.08)"):d=0.08" -map_metadata -1 -c:a libvorbis -q:a 5 $O/$1.ogg; }
+	d a_kim 0.38 1.30; d m_dede 4.02 2.48; d a_boyuk 8.30 3.15; d m_he 11.86 0.52
+fi

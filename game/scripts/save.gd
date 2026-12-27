@@ -7,8 +7,6 @@ var coins := 0
 # 2-ci səviyyə: ayrıca rekord, ən yaxşı ulduz və vaxt
 var record2 := 0
 var record2_m := 0
-var stars2 := 0
-var time2 := 0.0
 var runs := 0
 var music := true
 var sound := true
@@ -27,7 +25,7 @@ var v_fx := 7      # pul, addım, tullanma, zərbə, düymə
 var worn: Array = [0, 0, 0, 0]          # geyilən: papaq, pencək, şalvar, ayaqqabı (Dress.ITEMS)
 var owned: Array = [[0], [0], [0], [0]]  # alınanlar
 const LEVELS := ["v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
-const KEYS := ["record", "record_m", "record2", "record2_m", "stars2", "time2", "coins", "runs", "music", "sound", "quality", "blur", "safe", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
+const KEYS := ["record", "record_m", "record2", "record2_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
 
 func _ready() -> void:
 	var c := ConfigFile.new()

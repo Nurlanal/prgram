@@ -73,11 +73,13 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - “Aşağı” keyfiyyətdə bunların ağırları sönür. Sınaq: `tools/dev/test_fx.gd`; şəkillər: `tools/dev/hava_fx.gd`.
 
 ## 2-ci səviyyə: Bakıya qaçış
-- Marşrut `game/scripts/route.gd` faylındadır: 3000 m, 6 hissə (Lökbatan dairəsi → 28 May küçəsi), seqment növləri, tanınan yerlər (finişdə 28 Mall, sahibin fotosu əsasında), günün vaxtı və sürət. Əsl yoldan qısadır, tikililər sadələşdirilib.
+- Marşrut `game/scripts/route.gd` faylındadır: 3000 m, 6 hissə (Lökbatan dairəsi → 28 May küçəsi), seqment növləri, tanınan yerlər (sonda 28 Mall, sahibin fotosu əsasında), günün vaxtı və sürət. Əsl yoldan qısadır, tikililər sadələşdirilib.
 - Kənd 1500 m-dən sonra bitir: `World.turn()` şəhər yolunun başlanğıcını (`gate`) qoyur, `Main._enter_city()` səviyyəni dəyişir. Menyuda hər iki səviyyə açıqdır.
 - Yaddaş: yalnız indiki və növbəti hissənin seqmentləri saxlanılır (`_ready_next`, `_drop`); şəhər maneələri `prewarm_town` ilə kadr-kadr hazırlanır.
 - Uzaq tikililər (bayraq, məscid, Alov qüllələri) kiçildilib yaxında göstərilir: perspektiv eynidir, duman onları tam örtmür.
-- Yoxlama nöqtəsi hər 500 m-dədir. Finişdə 500 ₼, ulduzlar, şəhər kostyumu və şlyapa verilir.
+- Yoxlama nöqtəsi hər 500 m-dədir. 
+- Finiş yoxdur: 28 Mall-ın qabağında (`main.gd` `_meet`) Miriş ayaq üstə duran ağsaqqalla (`dede.gd`) üz-üzə görüşür, 500 ₼ alır (birinci dəfə şəhər kostyumu və şlyapa da), `TALK` cədvəli ilə danışırlar (səs, yazı, hərəkət), sonra `_next_lap` yolu kənddən yenidən başladır. Xal, can və ümumi yol davam edir, hər dövrə sürət və çətinlik artır.
+- Söhbətin səsi sahibin göndərdiyi yazıdandır (`a_kim`, `m_dede`, `a_boyuk`, `m_he`; `tools/voices.sh`) və repoda saxlanılmır; olmasa, səhnə yazı ilə gedir.
 - Modellər: `tools/baku.py`; səthlər: `tools/seher_tex.py`; lövhələr, palma və üfüq: `tools/seher_atlas.py`.
 - Sınaq: `tools/dev/test_baki.gd`; şəkillər: `tools/dev/baki.gd`, `tools/dev/baki_menu.gd`.
 

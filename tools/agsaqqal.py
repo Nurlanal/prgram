@@ -11,6 +11,7 @@ CFG = {
  '5': dict(macro=(.95, -.1, .2), mods={'head/head-rectangular': .4, 'nose/nose-volume-incr': .5, 'eyes/l-eye-bag-incr': .4, 'eyes/r-eye-bag-incr': .4}, skin=(.70, .50, .38), hair=(.78, .77, .74), beard=(.07, .08), hat='papaq', hatc=('121214', '3c3c42'), jacket=('23314a', '5a6c8c'), pants=('38332c', '7a7060'), shirt=('d6d0c2', 'f0eade'), hold=None)}
 K = CFG.get(os.environ.get('AGSAQQAL', ''))
 SEAT = .50
+DURAN = os.environ.get('DURAN') # ayaq üstə duran ağsaqqal (models/dede.glb): 28 Mall-ın qabağında Mirişlə danışır
 def beard(q, ey, low=0.):
     """saqqal+bığ maskası (0..1); dodaqlar açıq qalır"""
     y, x, z = q[..., 1] - ey, np.abs(q[..., 0]), q[..., 2]; top = np.interp(x, [0, .14, .30, .45, .60, .8], [-.50, -.50, -.56, -.62, -.42, -.10]); m = ss(top + .03, top - .05, y) * ss(-1.42 - low, -1.12 - low, y) * ss(.22, .42, z) * ss(.76, .68, x)
@@ -39,7 +40,8 @@ def seat_anims(M, B, pos, par, RA=None):
             else: Rp, tp = G[pa]; G[b] = (Rp @ R, tp + Rp @ (pos[b] - pos[pa]))
         return G
     hy = SEAT - (pos['legL'][1] - .115); base = {'@hips': (0, hy, 0), 'spine': (7, 0, 0), 'chest': (5, 0, 0), 'head': (-15, 0, 0), 'neck': (-2, 0, 0)}
-    for S, sg in (('L', 1), ('R', -1)):
+    if DURAN: base = {'spine': (5, 0, 0), 'chest': (4, 0, 0), 'neck': (3, 0, 0), 'head': (-9, 0, 0), 'legL': (0, 0, 4), 'legR': (0, 0, -4), 'footL': (0, 9, -4), 'footR': (0, -9, 4)}
+    for S, sg in (('L', 1), ('R', -1)) if not DURAN else ():
         def e(v): g = fk({**base, 'leg' + S: (v[0], 0, sg * 9), 'shin' + S: (v[1], 0, 0)}); a = g['foot' + S][1]; k = g['shin' + S][1]; return [a[1] - pos['foot' + S][1], (a[2] - k[2] - (.06 if S == 'L' else -.04)) * .7]
         v = least_squares(e, [-85, 80]).x; base['leg' + S] = (v[0], 0, sg * 9); base['shin' + S] = (v[1], 0, 0); base['foot' + S] = (-v[0] - v[1], 0, 0)
     g0 = fk(base)
@@ -49,6 +51,7 @@ def seat_anims(M, B, pos, par, RA=None):
         def e(v): g = fk({**q, 'arm' + S: tuple(v[:3]), 'fore' + S: (v[3], v[4], 0)}); return np.r_[(g['hand' + S][1] - tgt) * 100, (v - x0) * [.012, .03, .03, .012, .03], max(0, v[3]) * .5]
         v = least_squares(e, x0).x; return {**q, 'arm' + S: tuple(v[:3]), 'fore' + S: (v[3], v[4], 0)}
     kn = {S: g0['shin' + S][1] for S in 'LR'}; knee = lambda S, dz=-.06: kn[S] + [0, .168, dz]; cane = np.array([-.10 if K['hold'] == 'cane' else 0., .80, kn['R'][2] + .10])
+    if DURAN: return stand(M, base, fk, reach)
     q = dict(base); q = reach(q, 'L', knee('L')) if K['hold'] != 'cane2' else reach(q, 'L', cane + [.03, .09, -.06])
     q = reach(q, 'R', cane + [-.01, .055, -.07]) if K['hold'] != 'tea' else reach(q, 'R', np.array([-.17, .82, .32])); q['handL'] = (12, 0, 0); q['handR'] = (0, 0, 0)
     def drink(q):
@@ -69,6 +72,18 @@ def seat_anims(M, B, pos, par, RA=None):
     def greet(t):
         k = float(ss(0, .22, t) * ss(1, .78, t)); u = bl(q, up, k); wv = s_(tp * t * 4) * k; a = np.array(u['armL']); u['foreL'] = tuple(np.array(u['foreL']) + [0, 0, 16 * wv]); return life(u, 0, 0, 12 * k * max(0, s_(tp * t * 1.5)))
     M.anim('Greet', 2.4, greet, 16, False); return cane, fk(q)
+def stand(M, base, fk, reach):
+    s_ = math.sin; tp = 2 * math.pi; bl = lambda a, b, t: {k: tuple(np.array(a.get(k, (0, 0, 0)), float) * (1 - t) + np.array(b.get(k, (0, 0, 0)), float) * t) for k in set(a) | set(b)}
+    cane = np.array([-.27, .84, .27]); q = reach({**base, 'handR': (0, 0, 0)}, 'R', cane + [-.01, .055, -.07]); q['armL'] = (-3, 0, 6); q['foreL'] = (-18, 0, 0); q['handL'] = (0, 0, 0)
+    def life(p, t, ny=0., nx=0.): p = dict(p); br = s_(tp * t * 2); p['chest'] = tuple(np.array(p['chest']) + [.9 * br, 0, 0]); p['head'] = tuple(np.array(p['head']) + [nx - .9 * br, ny, 1.5 * s_(tp * t)]); return p
+    lean = lambda p, k: {**p, 'spine': tuple(np.array(p['spine']) + [6 * k, 0, 0]), 'head': tuple(np.array(p['head']) + [-4 * k, 0, 5 * k])}
+    brow_ = reach(q, 'L', np.array([.15, 1.53, .24])); brow_['handL'] = (-20, 0, 60); lo = reach(q, 'L', np.array([.30, .92, .36])); hi = reach(q, 'L', np.array([.30, 1.20, .46])); lo['handL'] = (-62, 0, 0); hi['handL'] = (-10, 0, 0)
+    M.anim('Idle', 6.0, lambda t: life(q, t, 5 * s_(tp * t), 2 * s_(tp * t * 2 + 1)), 8)
+    def ask(t): k = float(ss(0, .22, t) * ss(1, .80, t)); return life(lean(bl(q, brow_, k), k), t, 5 * s_(tp * t * 2) * k, 3 * s_(tp * t * 3) * k) # əlini gözünün üstünə tutub baxır
+    M.anim('Ask', 1.9, ask, 16, False)
+    def grown(t): # "nə böyük oğlan olmusan": əli ilə boyunu göstərir, aşağıdan yuxarı
+        a = float(ss(0, .14, t) * ss(1, .86, t)); u = float(ss(.20, .62, t)); return life(lean(bl(q, bl(lo, hi, u), a), .5 * a), t, 4 * s_(tp * t * 2) * a, (6 * s_(tp * t * 4)) * a)
+    M.anim('Grown', 3.3, grown, 16, False); return cane, fk(q)
 def extras(M, part, wh, cc, H, pos_r):
     """papaq, əsa, çay stəkanı"""
     if K['hat'] == 'papaq':

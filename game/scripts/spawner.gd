@@ -157,7 +157,7 @@ func generate(pz: float, speed: float, dist: float) -> void:
 		var z := cursor; var ls := [-1, 0, 1]; ls.shuffle(); var a: int = ls[0]; var b: int = ls[1]; var c: int = ls[2]; var gap := speed * tempo(dist) + 6.0; var side: float = [-1.0, 1.0].pick_random()
 		if town:
 			var m := w.route(cursor)
-			if m > Route.LEN - 55.0: return # finişdən əvvəl yol açıqdır
+			if m > Route.LEN - 55.0: return # 28 Mall-ın qabağında yol açıqdır
 			gap = speed * lerpf(1.18, 0.92, clampf(m / Route.LEN, 0.0, 1.0)) + 7.0; gap += _town(m, z, a, b, c, side, speed); _bonus(gap, z); cursor -= gap + randf_range(0.0, 5.0); continue
 		match _pick(dist) if dist > 25.0 or cursor < -60.0 else "low":
 			"low": solid(LOW.pick_random(), a, z); line(a, z + 4.2, 6, true)

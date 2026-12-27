@@ -97,6 +97,8 @@ var elders: Array[Elders] = []
 const NO_GATE := -1.0e9
 var gate := NO_GATE          # bu z-dən irəli (kiçik z) şəhər yolu başlayır; 1e9 – hər yer şəhərdir
 var base := 0.0              # marşrutun 0-cı metri bu z-dədir
+var host: Dede               # 28 Mall-ın qabağında Mirişi gözləyən ağsaqqal
+const HOST := Vector3(0.0, 0.0, 9.35) # 28 Mall-a nisbətən (marşrutda 3012.65 m): Mirişlə üz-üzə
 var marks := {}              # tanınan yerlər: ad -> Node3D
 var ufq_m: ShaderMaterial
 var ufuq: MeshInstance3D
@@ -157,6 +159,7 @@ func _landmarks(pz: float) -> void:
 			var n := Mats.make(l.n); add_child(n); marks[l.n] = n
 			if l.n == "y_mall": # sürüşən qapı: iki tay, main.gd açıb-bağlayır
 				for i in 2: var q := Mats.make("y_qapi"); q.name = "qapi%d" % i; q.position = Vector3([-1.0, 1.0][i], 0, -2.55); n.add_child(q)
+				host = Dede.new(); n.add_child(host); host.position = HOST
 			for mi in Mats.meshes(n): mi.extra_cull_margin = 60.0
 		elif not on and marks.has(l.n): marks[l.n].queue_free(); marks.erase(l.n)
 		if not on: continue
@@ -199,6 +202,7 @@ func tick(dt: float, pz: float, speed: float) -> void:
 	if ufuq.visible: ufq_m.set_shader_parameter("a", ufuq_k); ufq_m.set_shader_parameter("k", smoothstep(1100.0, 1750.0, route(pz))); ufuq.rotation.y = lerpf(ufuq.rotation.y, bend.x * 60.0, minf(1.0, dt))
 	for s in segs:
 		if s.eld: s.eld.tick(dt, pz)
+	if not is_instance_valid(host) or host.is_queued_for_deletion(): host = null
 	for s in segs:
 		for o in s.oc:
 			var w: Vector3 = o[1]; var d := maxf(0.0, pz - (s.z + w.z)); o[0].position = w + Vector3(bend.x, bend.y, 0) * d * d

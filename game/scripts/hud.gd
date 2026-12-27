@@ -36,17 +36,7 @@ class Icon extends Control:
 				for x in [-0.17, 0.17]: draw_rect(Rect2(c.x + x * r - r * 0.09, c.y - r * 0.27, r * 0.18, r * 0.54), Color.WHITE)
 			"coin": draw_texture_rect(Mats.t("coin"), Rect2(Vector2.ZERO, s), false)
 
-class Stars extends Control: # 1..3 ulduz
-	var n := 0
-	func _init(k: int, h: float) -> void: n = k; custom_minimum_size = Vector2(h * 3.3, h); mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func _draw() -> void:
-		for i in 3:
-			var c := Vector2(size.x * 0.5 + (i - 1) * size.y * 1.08, size.y * (0.5 if i == 1 else 0.56)); var r := size.y * (0.52 if i == 1 else 0.44)
-			for q in [[1.0, Color("5a3a12")], [0.82, Color("ffcf45") if i < n else Color("5c5048")]]:
-				var p := PackedVector2Array(); for k in 10: var a := -PI / 2 + k * PI / 5; p.append(c + Vector2(cos(a), sin(a)) * r * float(q[0]) * (1.0 if k % 2 == 0 else 0.48))
-				draw_colored_polygon(p, q[1])
-
-class RouteBar extends Control: # Lökbatan ●────○ 28 May
+class RouteBar extends Control: # Lökbatan ●────○ 28 Mall
 	var k := 0.0
 	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
@@ -54,7 +44,7 @@ class RouteBar extends Control: # Lökbatan ●────○ 28 May
 		draw_line(Vector2(x0, y), Vector2(x1, y), Color(0.08, 0.06, 0.05, 0.75), 14.0); draw_line(Vector2(x0, y), Vector2(x1, y), Color(1, 1, 1, 0.45), 6.0); draw_line(Vector2(x0, y), Vector2(lerpf(x0, x1, k), y), Color("ffcf45"), 6.0)
 		for i in 7: var on := k >= i / 6.0 - 0.001; draw_circle(Vector2(lerpf(x0, x1, i / 6.0), y), 7.0, Color(0.08, 0.06, 0.05, 0.9)); draw_circle(Vector2(lerpf(x0, x1, i / 6.0), y), 4.5, Color("ffcf45") if on else Color(1, 1, 1, 0.75))
 		draw_circle(Vector2(lerpf(x0, x1, k), y), 13.0, Color("2a160c")); draw_circle(Vector2(lerpf(x0, x1, k), y), 9.5, Color("e2404a"))
-		for q in [["Lökbatan", 0.0, HORIZONTAL_ALIGNMENT_LEFT], ["28 May", 0.0, HORIZONTAL_ALIGNMENT_RIGHT]]:
+		for q in [["Lökbatan", 0.0, HORIZONTAL_ALIGNMENT_LEFT], ["28 Mall", 0.0, HORIZONTAL_ALIGNMENT_RIGHT]]:
 			draw_string_outline(f, Vector2(2, 48), q[0], q[2], size.x - 4, 22, 8, Color("2a160c")); draw_string(f, Vector2(2, 48), q[0], q[2], size.x - 4, 22, CREAM)
 
 class CoinIcon extends Control:
@@ -110,7 +100,7 @@ func _build_game() -> void:
 		var l := label(q[1], 23, Color.WHITE, 6); l.set_anchors_preset(Control.PRESET_FULL_RECT); p.add_child(l); bars.add_child(p); p.visible = false; bar[q[0]] = p
 
 func refresh(m: int, c: int, h: int, s: int, mg: float, te: float, db: float) -> void:
-	if route.visible: route.k = clampf(m / Route.LEN, 0.0, 1.0); route.queue_redraw()
+	if route.visible: route.k = clampf(main.dist / Route.LEN, 0.0, 1.0); route.queue_redraw()
 	l_coin.text = _fmt(c); l_dist.text = "%s m" % _fmt(m); l_score.text = _fmt(s)
 	for i in 3:
 		if hearts[i].on != (i < h): hearts[i].on = i < h; hearts[i].queue_redraw()
@@ -130,7 +120,24 @@ func hint() -> void:
 	p.add_child(label("Sola / sağa sürüşdür: zolağı dəyiş\nYuxarı: tullan      Aşağı: sürüş", 30)); game.add_child(p); hint_l = p
 	var tw := p.create_tween(); tw.tween_interval(5.0); tw.tween_property(p, "modulate:a", 0.0, 0.5); tw.tween_callback(p.queue_free)
 
+var line: Control
+var veil: ColorRect
+func talk(who: String, txt: String) -> void: # söhbətin yazısı aşağıda, “Keç” düyməsi sağda
+	end_talk(); route.visible = false; line = Control.new(); line.set_anchors_preset(Control.PRESET_FULL_RECT); line.mouse_filter = Control.MOUSE_FILTER_IGNORE; line.process_mode = Node.PROCESS_MODE_PAUSABLE; game.add_child(line)
+	var b := button("Keç", func() -> void: main.end_talk(), Color("3a3f48"), 30, 70); b.process_mode = Node.PROCESS_MODE_PAUSABLE; b.custom_minimum_size.x = 150; b.anchor_left = 1; b.anchor_right = 1; b.anchor_top = 1; b.anchor_bottom = 1; b.offset_left = -176; b.offset_right = -26; b.offset_top = -104; b.offset_bottom = -34; line.add_child(b)
+	if txt == "": return
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", box(DARK, 28, 3, Color(1, 1, 1, 0.18))); p.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); p.offset_left = 40; p.offset_right = -40; p.offset_top = -290; p.offset_bottom = -130; p.grow_vertical = Control.GROW_DIRECTION_BEGIN; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; line.add_child(p)
+	var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(v); v.add_child(label(who, 30, Color("ffc23c") if who == "Miriş" else Color("8ad0ff"), 8, title_f)); v.add_child(label(txt, 44, Color.WHITE, 10, title_f))
+func end_talk() -> void:
+	if is_instance_valid(line): line.queue_free()
+	line = null
+func cover(cb: Callable) -> void: # qaralır, qaranlıqda cb işləyir, sonra açılır; fasilədə dayanır
+	if is_instance_valid(veil): veil.queue_free()
+	veil = ColorRect.new(); veil.color = Color(0.02, 0.02, 0.03, 0.0); veil.set_anchors_preset(Control.PRESET_FULL_RECT); veil.mouse_filter = Control.MOUSE_FILTER_IGNORE; veil.process_mode = Node.PROCESS_MODE_PAUSABLE; game.add_child(veil); var v := veil
+	var tw := v.create_tween(); tw.tween_property(v, "color:a", 1.0, 0.3); tw.tween_interval(0.05); tw.tween_callback(cb); tw.tween_interval(0.15); tw.tween_property(v, "color:a", 0.0, 0.45); tw.tween_callback(v.queue_free)
 func _wipe() -> void:
+	end_talk()
+	if is_instance_valid(veil): veil.queue_free()
 	if is_instance_valid(menu): menu.queue_free()
 	menu = null; close_panel()
 func show_menu() -> void:
@@ -162,18 +169,10 @@ func show_game() -> void: _wipe(); game.visible = true; show_route(main.stage ==
 
 func show_levels() -> void: # səviyyə seçimi
 	var v := _panel("Səviyyə seç")
-	for q in [["1. Kənd", 1, Color("3f9a34"), "Kənd yolu, heyvanlar, traktorlar", "Rekord: %s xal, %s m" % [_fmt(Save.record), _fmt(Save.record_m)]], ["2. Bakı", 2, Color("2f6f9f"), "Lökbatan dairəsindən 28 Mayadək", "Rekord: %s xal, %s m" % [_fmt(Save.record2), _fmt(Save.record2_m)]]]:
+	for q in [["1. Kənd", 1, Color("3f9a34"), "Kənd yolu, heyvanlar, traktorlar", "Rekord: %s xal, %s m" % [_fmt(Save.record), _fmt(Save.record_m)]], ["2. Bakı", 2, Color("2f6f9f"), "Lökbatan dairəsindən 28 Malladək", "Rekord: %s xal, %s m" % [_fmt(Save.record2), _fmt(Save.record2_m)]]]:
 		v.add_child(button(q[0], func() -> void: main.start_game(q[1]), q[2], 54, 112)); v.add_child(label(q[3], 28)); v.add_child(label(q[4], 25, Color("e8c98a")))
-		if q[1] == 2 and Save.stars2 > 0: v.add_child(Stars.new(Save.stars2, 58))
 		if q[1] == 1: var gap := Control.new(); gap.custom_minimum_size.y = 10; v.add_child(gap)
 	v.add_child(button("Geri", func() -> void: close_panel(), Color("7a3b2c"), 32, 76))
-
-func show_finish(s: int, c: int, tm: float, st: int, nr: bool, fresh: bool) -> void:
-	game.visible = false; var v := _panel("Bakıya çatdın!"); v.add_child(Stars.new(st, 120)); v.add_child(label(_fmt(s), 92, Color.WHITE, 18, title_f))
-	if nr: v.add_child(label("YENİ REKORD!", 34, Color("ffd94a"), 8, title_f))
-	v.add_child(label("Vaxt: %d:%02d     Yıxılma: %d\nYığılan: %s ₼     Mükafat: +%d ₼" % [int(tm) / 60, int(tm) % 60, main.falls, _fmt(c), main.PRIZE], 31))
-	if fresh: v.add_child(label("Hədiyyə: Şəhər kostyumu və şlyapa!\n(Geyim bölməsindədir)", 28, Color("9be67a")))
-	v.add_child(button("Yenidən qaç", func() -> void: main.start_game(2))); v.add_child(button("Kənd səviyyəsi", func() -> void: main.start_game(1), Color("c8791e"), 34, 80)); v.add_child(button("Baş menyu", func() -> void: main.to_menu(), Color("7a3b2c"), 34, 80))
 
 func _panel(title: String) -> VBoxContainer:
 	close_panel(); panel = Control.new(); panel.set_anchors_preset(Control.PRESET_FULL_RECT); root.add_child(panel); var dim := ColorRect.new(); dim.color = Color(0, 0, 0, 0.5); dim.set_anchors_preset(Control.PRESET_FULL_RECT); panel.add_child(dim)
@@ -275,9 +274,10 @@ func _sound_done() -> void:
 func show_credits() -> void:
 	var v := _panel("Foto müəllifləri"); var l := label("Dağ, ev, daş, kirəmit, qapı və pəncərə fotoları:\n\n" + CREDITS + "\n\nGoogle Open Images / Flickr. Lisenziya: CC BY 2.0\ncreativecommons.org/licenses/by/2.0\nFotolar oyun üçün kəsilib və dəyişdirilib.\n\nBitki toxumaları: ez-tree, Daniel Greenheck (MIT)", 24); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; v.add_child(l); v.add_child(button("Geri", show_settings))
 func show_help() -> void:
-	var v := _panel("Necə oynanır"); var l := label("Barmağını ekranda sürüşdür:\n\nSola / sağa – zolağı dəyiş\nYuxarı – tullan\nAşağı – sürüş\n\nTirin, paltar ipinin, şlaqbaumun altından sürüş,\nsamanın, qoyunun, yol konusunun üstündən tullan.\nİnək, at, araba və maşın hündürdür – yan keç!\n\nKənddə 1500 m qaç – yol Bakıya çıxır!\n\nNar: +25 ₼    Maqnit: pulları çəkir\nArmudu çay: toxunulmazlıq və sürət\nÜrək: +1 can    2×: ikiqat xal", 29); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(540, 0); v.add_child(l); v.add_child(button("Aydındır", func() -> void: close_panel()))
+	var v := _panel("Necə oynanır"); var l := label("Barmağını ekranda sürüşdür:\n\nSola / sağa – zolağı dəyiş\nYuxarı – tullan\nAşağı – sürüş\n\nTirin, paltar ipinin, şlaqbaumun altından sürüş,\nsamanın, qoyunun, yol konusunun üstündən tullan.\nİnək, at, araba və maşın hündürdür – yan keç!\n\nKənddə 1500 m qaç – yol Bakıya çıxır!\n28 Mallda ağsaqqal gözləyir, sonra yeni dövrə.\nYolun sonu yoxdur!\n\nNar: +25 ₼    Maqnit: pulları çəkir\nArmudu çay: toxunulmazlıq və sürət\nÜrək: +1 can    2×: ikiqat xal", 29); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(540, 0); v.add_child(l); v.add_child(button("Aydındır", func() -> void: close_panel()))
 func show_over(s: int, m: int, c: int, nr: bool) -> void:
 	game.visible = false; var v := _panel("YENİ REKORD!" if nr else "Oyun bitdi"); v.add_child(label(_fmt(s), 104, Color.WHITE, 18, title_f)); v.add_child(label("Məsafə: %s m     Yığılan: %s ₼\nRekord: %s xal" % [_fmt(m), _fmt(c), _fmt(main.record())], 32))
+	if main.lap > 0: v.add_child(label("Tam dövrə: %d" % main.lap, 30, Color("8ad0ff")))
 	var b := button("Davam et (%d ₼)" % main.CONT_COST, func() -> void: main.do_continue(), Color("c8791e")); b.disabled = Save.coins < main.CONT_COST; v.add_child(b)
 	if main.stage == 2 and main.cp_m > 0.0: v.add_child(button("%s – oradan başla" % Route.NAMES[Route.part(main.cp_m)], func() -> void: main.from_checkpoint(), Color("2f6f9f"), 28, 84))
 	v.add_child(button("Yenidən başla", func() -> void: main.start_game())); v.add_child(button("Baş menyu", func() -> void: main.to_menu(), Color("7a3b2c")))

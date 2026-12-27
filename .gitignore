@@ -25,3 +25,11 @@ game/audio/*_r.ogg*
 game/audio/*_r[0-9].ogg*
 game/ui/giris.jpg
 game/ui/giris.jpg.import
+game/audio/a_kim.ogg
+game/audio/a_kim.ogg.import
+game/audio/m_dede.ogg
+game/audio/m_dede.ogg.import
+game/audio/a_boyuk.ogg
+game/audio/a_boyuk.ogg.import
+game/audio/m_he.ogg
+game/audio/m_he.ogg.import
