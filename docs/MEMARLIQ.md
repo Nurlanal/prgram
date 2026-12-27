@@ -93,3 +93,7 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 ## Demo keçidləri
 
 Veb demo açılanda `demo.gd` siyahısı görünür. Yeni hissə yazılanda siyahının başına əlavə edin: demo birinci sətirdən başlayır. APK-da bu siyahı yoxdur.
+
+## Telefonda açılış
+
+`boot.gd` yükləmə şəklini göstərir, şeyderləri kadr-kadr hazırlayır və mərhələni `user://acilis.txt`-ə yazır. Qəza olsa, növbəti açılış sadə rejimdədir və dayandığı yer ekranda yazılır. Telefonda örtmə sistemi (Embree) və Avto keyfiyyətdə MSAA işlədilmir. Sınaq: `test_acilis.gd -- --boot`.

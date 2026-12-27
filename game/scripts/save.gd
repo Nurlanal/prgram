@@ -28,7 +28,7 @@ const LEVELS := ["v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
 const KEYS := ["record", "record_m", "record2", "record2_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
 
 func _ready() -> void:
-	var c := ConfigFile.new()
+	Boot.begin(); var c := ConfigFile.new()
 	if c.load(PATH) == OK:
 		for k in KEYS: set(k, c.get_value("miris", k, get(k)))
 		if not c.has_section_key("miris", "weather"): weather = [0, 4, 1][clampi(c.get_value("miris", "rain_mode", 0), 0, 2)] # köhnə ayar

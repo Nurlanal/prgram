@@ -8,7 +8,7 @@ Azərbaycan kəndində keçən, tam oflayn 3D qaçış oyunu (Android, portret, 
 | `tools/` | Modelləri, animasiyaları, teksturaları və səsləri yaradan Python kodu, sınaq skriptləri |
 | `docs/` | [Memarlıq](docs/MEMARLIQ.md) |
 
-**Vəziyyət:** APK 1.0.0 yığılıb. Quraşdırma: [docs/QURASDIRMA.md](docs/QURASDIRMA.md).
+**Vəziyyət:** APK 1.0.1 yığılıb. Quraşdırma: [docs/QURASDIRMA.md](docs/QURASDIRMA.md).
 
 ## Açmaq və işlətmək
 1. [Godot 4.5.1](https://godotengine.org/download/archive/4.5.1-stable/) (standart versiya) yükləyin.

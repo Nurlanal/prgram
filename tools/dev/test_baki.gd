@@ -70,7 +70,7 @@ func _init() -> void:
 	chk("kənd maneəsi yoxdur", not kinds.has("o_beam") and not kinds.has("traktor") and not kinds.has("inek"))
 	# 28 Mall: ağsaqqal, söhbət, yeni dövrə (finiş yoxdur)
 	m.score = 5000.0; m.coins = 40; var c0: int = sv.coins; var tot: int; n = 0
-	while m.state == m.S.RUN and n < 900: n += 1; m.player.invul = 9.0; await process_frame
+	while m.state == m.S.RUN and n < 900: n += 1; m.player.invul = 9.0; m.coins = 40; await process_frame
 	chk("28 Malla çatır", m.state == m.S.MEET and W.host != null); n = 0
 	while m.said == 0 and n < 900: n += 1; await process_frame
 	var ho: Vector3 = W.host.global_position - m.player.position; chk("ağsaqqalla üz-üzə dayanır", n < 900 and m.speed == 0.0 and absf(ho.x) < 0.1 and ho.z < -1.0 and ho.z > -1.6 and absf(W.host.rotation.y) < 0.1); chk("ağsaqqal baxır", W.host.ap.current_animation == "Ask"); chk("Miriş görünür", m.player.visible and m.player.model.visible); chk("qapı açılıb", W.marks["y_mall"].get_node("qapi1").position.x > 3.0)

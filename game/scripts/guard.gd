@@ -1,6 +1,7 @@
 class_name Guard extends Node
 ## Qara səhnə qoruyucusu. Bəzi telefonların qrafika prosessoru bir effekti dəstəkləməyəndə 3D səhnə qapqara olur, düymələr isə görünür.
 ## Qaçış başlayanda və hava dəyişəndə ekranın ortası yoxlanır; qaradırsa, effektlər pillə-pillə söndürülür və pillə yadda qalır.
+## Telefonda Avto keyfiyyət həmişə 1-ci pillədən başlayır (demodakı kimi); əl ilə seçilən keyfiyyət hamısını açır.
 ## 1: MSAA və güzgü əksi, 2: bloom, 3: son keçid (itilik, rəng, bulanıqlıq), 4: kölgə və “aşağı” keyfiyyət
 const TIMES := [0.5, 1.5, 4.0]   # yoxlama anları, saniyə
 var main: Node
@@ -40,7 +41,7 @@ func down() -> void:
 	Save.safe += 1; Save.store(); push_warning("qara səhnə: uyğunluq rejimi %d" % Save.safe); main.apply_quality(); sig = "%s%s%d" % [main.fx.mirrored(), main.fx.fogging, main.q_now]; t = 0.0; left = [0.25, 1.0, 3.0]
 
 func apply() -> void: # main._set_q-dən sonra: pillənin qadağaları
-	var k: int = Save.safe; var v := get_viewport(); main.fx.safe = k
+	var k: int = maxi(Save.safe, 1) if Boot.on() and Save.quality < 0 else Save.safe; var v := get_viewport(); main.fx.safe = k
 	if k >= 1: v.msaa_3d = Viewport.MSAA_DISABLED
 	if k >= 2: main.world.env.glow_enabled = false
 	if k >= 3: main.post.visible = false

@@ -86,6 +86,7 @@ func _seg(type: int) -> Dictionary:
 		for k in Route.HALF[type - Route.T0]: s.node.add_child(Mats.make("b" + k))
 		return s
 	for k in ["l", "r"]: s.node.add_child(Mats.make("s%d_%s" % [type, k]))
+	if Boot.on(): return s # telefonda örtmə sistemi (Embree) işlədilmir
 	for h in houses[str(type)]:
 		var o := OccluderInstance3D.new(); var b := BoxOccluder3D.new(); b.size = Vector3(4.2, 2.6, 6.0); o.occluder = b; s.node.add_child(o); s.oc.append([o, Vector3(h[0] * h[1], 1.4, h[2])])
 	return s

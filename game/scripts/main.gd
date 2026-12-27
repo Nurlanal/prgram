@@ -52,12 +52,16 @@ var post: CanvasLayer  # görüntünü itiləşdirən son keçid
 
 func _ready() -> void:
 	randomize(); get_tree().auto_accept_quit = false
-	world = World.new(); add_child(world); player = Player.new(); add_child(player); spawn = Spawner.new(); add_child(spawn); spawn.prewarm()
+	if Boot.on(): set_process(false); var b := Boot.new(); b.main = self; add_child(b); b.run()
+	else: build()
+
+func build() -> void:
+	Boot.mark("kənd"); world = World.new(); add_child(world); Boot.mark("Miriş"); player = Player.new(); add_child(player); Boot.mark("maneələr"); spawn = Spawner.new(); add_child(spawn); spawn.prewarm(); Boot.mark("kamera, gəlin")
 	cam = Camera3D.new(); cam.far = 420.0; cam.near = 0.15; cam.fov = 66.0; add_child(cam); cam.current = true
 	add_child(player.dress); bride = Bride.new(); add_child(bride); bride.setup(self)
 	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material); guard = Guard.new(); guard.main = self; add_child(guard)
-	hud = Hud.new(); hud.main = self; add_child(hud)
-	contact = Contact.new(); add_child(contact); bot = "--bot" in OS.get_cmdline_user_args(); apply_quality(); to_menu()
+	Boot.mark("düymələr"); hud = Hud.new(); hud.main = self; add_child(hud)
+	contact = Contact.new(); add_child(contact); bot = "--bot" in OS.get_cmdline_user_args(); Boot.mark("keyfiyyət"); apply_quality(); Boot.mark("menyu qurulur"); to_menu()
 	if Demo.on() and not bot: hud.show_spots()
 
 func pick_quality() -> void: Save.safe = 0; Save.store(); apply_quality(); guard.watch() # əl ilə seçiləndə effektlər yenidən sınanır
@@ -84,7 +88,7 @@ func jump(i: int) -> void:
 func restart() -> void: jump(spot) if spot >= 0 else start_game()
 
 func start_game(st := -1, from := 0.0, sc := 0.0) -> void: # st: səviyyə (-1 – indiki), from: şəhərdə başlanğıc metr
-	spot = -1
+	spot = -1; Boot.mark("qaçış"); Boot.settle(8.0)
 	if st > 0: home = st
 	stage = home; lap = 0; odo = 0.0; said = 0; Sfx.duck = 1.0
 	Sfx.start_beds(); spawn.reset(); player.reset(); player.visible = true; world.reset(from if stage == 2 else -1.0); dist = from; score = sc; part = Route.part(from); cp_m = from; cp_score = sc
@@ -198,7 +202,7 @@ func toggle_pause() -> void:
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_PAUSED or w == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if hud and not get_tree().paused and state in [S.RUN, S.DOWN, S.INTRO, S.MEET] and not bot: toggle_pause()
-		Save.store()
+		Save.store(); Boot.clear() # arxa planda bağlanmaq qəza sayılmır
 	elif w == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if hud == null: return
 		if hud.close_panel(): return
