@@ -37,13 +37,14 @@ var cam_side := 1.0
 var cam_front := false
 var dressing := false
 var turn := 0.0        # geyim ekranında barmaqla döndərmə
+var bride: Bride
 var post: CanvasLayer  # görüntünü itiləşdirən son keçid
 
 func _ready() -> void:
 	randomize(); get_tree().auto_accept_quit = false
 	world = World.new(); add_child(world); player = Player.new(); add_child(player); spawn = Spawner.new(); add_child(spawn); spawn.prewarm()
 	cam = Camera3D.new(); cam.far = 420.0; cam.near = 0.15; cam.fov = 66.0; add_child(cam); cam.current = true
-	add_child(player.dress)
+	add_child(player.dress); bride = Bride.new(); add_child(bride); bride.setup(self)
 	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr)
 	hud = Hud.new(); hud.main = self; add_child(hud)
 	bot = "--bot" in OS.get_cmdline_user_args(); apply_quality(); to_menu()
@@ -55,7 +56,7 @@ func _set_q(q: int) -> void:
 	q_now = q; world.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2][q]
 
 func to_menu() -> void:
-	get_tree().paused = false; state = S.MENU; spawn.reset(); player.reset(); world.reset(); speed = 0.0; player.speed = 0.0; menu_t = 0.0
+	get_tree().paused = false; state = S.MENU; spawn.reset(); player.reset(); world.reset(); speed = 0.0; player.speed = 0.0; menu_t = 0.0; bride.begin(false)
 	player.anim("Idle", 0.0); dress_room(false); hud.show_menu(); Sfx.duck = 1.0
 
 func dress_room(on: bool) -> void: # geyim otağı: hava və vaxt müvəqqəti aydın gündüz olur
@@ -65,7 +66,7 @@ func dress_room(on: bool) -> void: # geyim otağı: hava və vaxt müvəqqəti a
 
 func start_game() -> void:
 	Sfx.start_beds(); spawn.reset(); player.reset(); world.reset(); dist = 0.0; score = 0.0; coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false; level = 0; reply_t = 0.0
-	apply_weather(); state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
+	bride.begin(); apply_weather(); state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
 
 func resume_run() -> void:
 	state = S.RUN; player.invul = 2.6; player.start_run()
@@ -134,7 +135,7 @@ func _process(dt: float) -> void:
 			player.position.y = 0.0
 		S.INTRO:
 			speed = 1.8; player.position.z -= speed * dt; player.speed = speed
-			if t > 1.0: state = S.RUN; speed = 8.0; player.speed = speed; player.start_run(); hud.hint()
+			if t > 1.0: state = S.RUN; speed = 8.0; player.speed = speed; player.start_run(); hud.hint(); hud.pop("Gəlin qovur! Qaç, Miriş!", Color("ffd0dc"))
 		S.RUN: _run(dt)
 		S.DOWN:
 			speed = move_toward(speed, 0.0, dt * 26.0); player.position.z -= speed * dt; player.speed = speed; player.tick(dt); spawn.tick(dt, player, false)
@@ -142,6 +143,7 @@ func _process(dt: float) -> void:
 				if not rising: rising = true; player.get_up(); Sfx.play("m_angry", -1.0)
 				if t > 3.15: resume_run()
 		S.OVER: spawn.tick(dt, player, false)
+	if state != S.MENU: bride.tick(dt, state in [S.RUN, S.INTRO])
 	if state == S.RUN: _salam()
 	_reply(dt); Sfx.motor = spawn.engine(player.position.z) if state in [S.RUN, S.DOWN] else 0.0
 	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _weather(dt); world.light(dt, cam.position, state == S.MENU); _perf(dt)
@@ -159,7 +161,8 @@ func _run(dt: float) -> void:
 	if bot: _bot()
 	player.tick(dt); spawn.generate(player.position.z, speed, dist); spawn.tick(dt, player, magnet > 0.0); _collide(); hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, tea, dbl)
 	if int(dist / 250.0) > level:
-		level = int(dist / 250.0); hud.pop(["Sürət artır!", "Daha sürətli!", "Qaç, Miriş, qaç!"][level % 3], Color("ffb14a"), true)
+		level = int(dist / 250.0)
+		if level % 2 == 1: hud.pop(["Sürət artır!", "Daha sürətli!", "Qaç, Miriş, qaç!"][level % 3], Color("ffb14a"), true)
 	if not best_said and Save.record > 0 and int(score) > Save.record: best_said = true; hud.pop("YENİ REKORD!", Color("ffd94a"), true); Sfx.play("record", -3.0); Sfx.play("m_wow"); player.face(2, 2.0)
 
 func _collide() -> void:
@@ -195,6 +198,14 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop("Ay Allah!", Color("ff8a6a"), true)
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
 
+func bouquet_hit() -> void: # gül buketi dəydi: can getmir, Miriş büdrəyir, gəlin yaxınlaşır
+	if state != S.RUN: return
+	if tea > 0.0: score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); return
+	speed *= 0.5; player.invul = maxf(player.invul, 1.3); combo = 0; shake = 0.3; Sfx.play("bonk", -5.0); player.face(3, 1.3); bride.near_t = 6.0; hud.pop("Gül buketi dəydi!", Color("ff9db4"))
+	if not player.air and player.slide_t <= 0.0: player.anim("Hit", 0.05); player.ap.queue("Run")
+
+func bouquet_dodged() -> void: score += 50.0; hud.pop("Buketdən yayındın! +50", Color("9be86a"))
+
 func _cry() -> void: # yıxılanda "Ay Allah"; sahibin səsi
 	Sfx.play("m_allah", 3.0)
 
@@ -229,7 +240,7 @@ func _camera(dt: float) -> void:
 		var H: float = hud.root.size.y; var top := 150.0 / H; var low := 1.0 - 505.0 / H; var hh := 2.02 / (low - top); cam.fov = 26.0; cam.position = Vector3(0, hh * (low - 0.5) - 0.03, -hh * 0.5 / tan(deg_to_rad(13.0))); cam.rotation = Vector3(0, PI, 0); player.rotation.y = turn; return
 	if state == S.MENU:
 		var a := sin(Time.get_ticks_msec() * 0.00035) * 0.22; cam.position = p + Vector3(sin(a) * 3.3 + 0.1, 1.55, -cos(a) * 3.3); cam.look_at(p + Vector3(0, 1.22, 0)); cam.fov = 50.0; player.rotation.y = -a + 0.12; return
-	player.rotation.y = lerpf(player.rotation.y, 0.0, minf(1.0, dt * 6.0)); var back := 4.5 if state != S.OVER and state != S.DOWN else 4.4; var goal := Vector3(p.x * 0.74, 2.75 + p.y * 0.25, p.z + back)
+	player.rotation.y = lerpf(player.rotation.y, 0.0, minf(1.0, dt * 6.0)); var back := 4.5 if state != S.OVER and state != S.DOWN else 4.4; var goal := Vector3(p.x * 0.74, 2.75 + p.y * 0.25, p.z + back + 1.5 * bride.near_k); goal.y += 0.30 * bride.near_k
 	if state == S.DOWN or state == S.OVER: goal = Vector3(p.x + 2.5 * cam_side, 1.7, p.z - 2.3) if t > 0.45 or state == S.OVER else goal
 	var front := (state == S.DOWN and t > 0.45) or state == S.OVER
 	if front != cam_front: # kino kəsimi: kamera Mirişin içindən keçməsin
@@ -282,6 +293,7 @@ func _bot() -> void:
 				else:
 					cost[l] += (60.0 if o.y1 > 1.1 and o.y0 < 0.5 else 5.0) * (1.6 - tt)
 					if l == player.lane and tt < 0.30: act = 2 if o.y0 > 0.5 else (1 if o.y1 < 1.1 else 0)
+	if bride.fly_t >= 0.0: cost[clampi(roundi(bride.tx / Player.LANE) + 1, 0, 2)] += 4.0
 	var best := player.lane
 	for l in 3:
 		if cost[l] < cost[best] - 0.4: best = l

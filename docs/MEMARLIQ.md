@@ -48,3 +48,9 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - `dress_panel.gd`: ekran. Toxunmaq yalnız yoxlamaqdır; almaq və geymək ayrıca düymədədir. `Save.worn` və `Save.owned` yaddaşda qalır, zədəli yaddaş `_fix_dress()` ilə düzəlir.
 - `post.gdshader`: orta və yüksək keyfiyyətdə son keçid (itiləşdirmə, rəng dərinliyi, yumşaq kənar). Orta keyfiyyət tam ölçüdə çəkilir; kadr sayı 40-dan aşağı düşəndə avto rejim əvvəl ölçünü 0.82-yə endirir, sonra keyfiyyət pilləsini.
 - Sınaq: `tools/dev/test_geyim.gd`; şəkil: `tools/dev/geyim.gd`.
+
+## Gəlin və gül buketi
+- `tools/gelin.py` modeli qurur: CC0 MakeHuman bədəni (üzü heç bir real adamın deyil), kodla çəkilmiş krujeva, ətək, qırmızı lent, duvaq (`gelin_duvaq`) və buket. `gelin.json` buketin əldəki yeridir.
+- `scripts/bride.gd` (`Bride`): oyunun əvvəlində, vaxtaşırı və hər 500 metrdən əvvəl yaxınlaşır (`NEAR`), qalan vaxt kameranın arxasındadır (`FAR`). Hər `EVERY` (500) metrdə buketi Mirişin həmin andakı zolağına atır; qırmızı halqa düşəcəyi yerdir.
+- Qayda: zolağı dəyişsən +50 xal; dəysə can getmir, Miriş büdrəyib yavaşıyır (`main.bouquet_hit`). Çay gücü qoruyur.
+- Sınaq: `tools/dev/test_gelin.gd`; şəkillər: `tools/dev/gelin.gd`, `tools/dev/film_gelin.gd`.

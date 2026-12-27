@@ -23,6 +23,8 @@ godot --headless --fixed-fps 60 -s ../tools/dev/test.gd                      # d
 godot --headless --fixed-fps 60 -s ../tools/dev/test_vehicles.gd             # traktor, velosipedlilər, sürət və çətinlik
 godot --headless --fixed-fps 60 -s ../tools/dev/test_weather.gd              # hava və günün vaxtı: menyu, pauza, avto
 godot --headless --fixed-fps 60 -s ../tools/dev/test_sound.gd                # səs səviyyələri
+godot --headless --fixed-fps 60 -s ../tools/dev/test_geyim.gd                # geyim otağı
+godot --headless --fixed-fps 60 -s ../tools/dev/test_gelin.gd                # gəlin və gül buketi
 godot --headless --fixed-fps 60 -s ../tools/dev/soak.gd -- --bot 1 300       # bot 300 saniyə oynayır
 ```
 
