@@ -79,7 +79,7 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - Uzaq tikililər (bayraq, məscid, Alov qüllələri) kiçildilib yaxında göstərilir: perspektiv eynidir, duman onları tam örtmür.
 - Yoxlama nöqtəsi hər 500 m-dədir. 
 - Finiş yoxdur: 28 Mall-ın qabağında (`main.gd` `_meet`) Miriş ayaq üstə duran ağsaqqalla (`dede.gd`) üz-üzə görüşür, 500 ₼ alır (birinci dəfə şəhər kostyumu və şlyapa da), `TALK` cədvəli ilə danışırlar (səs, yazı, hərəkət), sonra `_next_lap` yolu kənddən yenidən başladır. Xal, can və ümumi yol davam edir, hər dövrə sürət və çətinlik artır.
-- Söhbətin səsi sahibin göndərdiyi yazıdandır (`a_kim`, `m_dede`, `a_boyuk`, `m_he`; `tools/voices.sh`) və repoda saxlanılmır; olmasa, səhnə yazı ilə gedir.
+- Söhbətin səsi sahibin göndərdiyi yazıdandır (`m_dede`, `a_boyuk`, `m_he`; `tools/voices.sh`) və repoda saxlanılmır; olmasa, səhnə yazı ilə gedir.
 - Modellər: `tools/baku.py`; səthlər: `tools/seher_tex.py`; lövhələr, palma və üfüq: `tools/seher_atlas.py`.
 - Sınaq: `tools/dev/test_baki.gd`; şəkillər: `tools/dev/baki.gd`, `tools/dev/baki_menu.gd`.
 

@@ -64,10 +64,11 @@ func _init() -> void:
 	while m.said == 0 and n < 900: n += 1; await process_frame
 	var ho: Vector3 = W.host.global_position - m.player.position; chk("ağsaqqalla üz-üzə dayanır", n < 900 and m.speed == 0.0 and absf(ho.x) < 0.1 and ho.z < -1.0 and ho.z > -1.6 and absf(W.host.rotation.y) < 0.1); chk("ağsaqqal baxır", W.host.ap.current_animation == "Ask"); chk("Miriş görünür", m.player.visible and m.player.model.visible); chk("qapı açılıb", W.marks["y_mall"].get_node("qapi1").position.x > 3.0)
 	chk("mükafat", sv.coins == c0 + 540 and m.coins == 0); chk("rekord 2", sv.record2 >= 5000 and sv.record2_m >= 2980); chk("geyim hədiyyəsi", 5 in sv.owned[1] and 5 in sv.owned[0])
+	chk("ilk söz Mirişindir", m.TALK[0][1] == "m_dede" and not root.get_node("Sfx").streams.has("a_kim"))
 	for q in m.TALK: chk("səs var: " + q[1], root.get_node("Sfx").streams.get(q[1]) != null)
-	while m.said < 2: await process_frame
+	while m.said < 1: await process_frame
 	await w(3); chk("Miriş danışır", m.player.ap.current_animation == "Mine" and m.hud.line.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "Mənəm e" in l.text)); m.toggle_pause(); var at: float = m.t; chk("söhbətdə fasilə olur", paused and btn("Davam et") != null); await w(20); chk("fasilədə söhbət dayanır", is_equal_approx(m.t, at)); await press("Davam et"); chk("fasilə bitir", not paused)
-	while m.said < 3: await process_frame
+	while m.said < 2: await process_frame
 	await w(3); chk("ağsaqqal cavab verir", W.host.ap.current_animation == "Grown" and m.hud.line.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "böyük oğlan" in l.text))
 	m.hearts = 2; tot = m.total(); n = 0
 	while m.state == m.S.MEET and n < 900: n += 1; await process_frame

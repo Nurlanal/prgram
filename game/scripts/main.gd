@@ -115,9 +115,9 @@ var lap := 0             # neçə dövrə tamamlanıb
 var odo := 0.0           # əvvəlki hissələrdə qaçılan yol, m
 var home := 1            # qaçış hansı səviyyədən başlayıb: rekord ora yazılır
 var said := 0            # söhbətin neçə sözü deyilib
-const LAPSE := 8.3       # söhbətin uzunluğu, san
+const LAPSE := 7.4       # söhbətin uzunluğu, san
 ## vaxt, səs, danışan, yazı, hərəkət, səsin uzunluğu (sahibin göndərdiyi yazı: a_* ağsaqqal, m_* Miriş)
-const TALK := [[0.35, "a_kim", "", "", "Ask", 1.3], [1.8, "m_dede", "Miriş", "Mənəm e, ay dədə, Miriş!", "Mine", 2.3], [4.35, "a_boyuk", "Ağsaqqal", "Nə böyük oğlan olmusan!", "Grown", 3.1], [7.45, "m_he", "", "", "Laugh", 0.5]]
+const TALK := [[0.9, "m_dede", "Miriş", "Mənəm e, ay dədə, Miriş!", "Mine", 2.3], [3.45, "a_boyuk", "Ağsaqqal", "Nə böyük oğlan olmusan!", "Grown", 3.1], [6.55, "m_he", "", "", "Laugh", 0.5]]
 func total() -> int: return int(odo + dist)
 
 func _meet_begin() -> void:
@@ -131,10 +131,13 @@ func _meet(dt: float) -> void:
 	var rest := STOP - world.route(player.position.z); _doors(dt, true)
 	if rest > 0.05: # ağsaqqala yaxınlaşır
 		speed = minf(speed, sqrt(24.0 * rest) + 0.4); player.speed = speed; player.position.z -= minf(speed * dt, rest); player.tick(dt); spawn.tick(dt, player, false); t = 0.0
-	elif speed > 0.0: speed = 0.0; player.invul = 0.0; player.model.visible = true; player.speed = 0.0; t = 0.0; player.anim("Idle", 0.25); player.position.y = 0.0; _reward()
+	elif speed > 0.0: speed = 0.0; player.invul = 0.0; player.model.visible = true; player.speed = 0.0; t = 0.0; player.anim("Idle", 0.25); player.position.y = 0.0; _reward(); _look()
 	else: _talk()
 	if world.route(bride.position.z) < STOP - 6.4 and rest > 0.05: bride.tick(dt, true)
 	else: bride.left(dt)
+
+func _look() -> void: # ağsaqqal əlini gözünün üstünə qoyub gələnə baxır
+	if world.host: world.host.act("Ask")
 
 func _talk() -> void:
 	if said > TALK.size(): return
