@@ -153,6 +153,7 @@ func show_menu() -> void:
 	var h0 := HBoxContainer.new(); h0.add_theme_constant_override("separation", 16); v.add_child(h0); v.move_child(h0, h.get_index())
 	for q in [["Geyim", show_dress, Color("8a4fa0")], ["Hava: " + WNAME[Save.weather], show_weather, Color("2f6f9f")]]: var b := button(q[0], q[1], q[2], 34 if q[0] == "Geyim" else 28, 80); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.size_flags_stretch_ratio = 1.0; b.custom_minimum_size.x = 262; h0.add_child(b)
 	for q in [["Ayarlar", show_settings], ["Necə oynanır", show_help]]: var b := button(q[0], q[1], Color("96602c"), 34, 88); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(b)
+	if Demo.on(): v.add_child(button("Demo: yer seç", show_spots, Color("5a4a8a"), 30, 72))
 	if not OS.has_feature("web"): v.add_child(button("Çıxış", func() -> void: Save.store(); get_tree().quit(), Color("7a3b2c"), 30, 72))
 
 func _menu_art() -> void: # sahibin verdiyi giriş şəkli: loqo və üz həmişə görünür, altı düymələrin arxasında qalır
@@ -166,6 +167,12 @@ func _menu_art() -> void: # sahibin verdiyi giriş şəkli: loqo və üz həmiş
 	menu.resized.connect(fit); fit.call()
 
 func show_game() -> void: _wipe(); game.visible = true; show_route(main.stage == 2)
+
+func show_spots() -> void: # demo: birbaşa istənilən hissədən başla; birincisi ən yenisidir
+	var v := _panel("Demo"); v.add_child(label("Yenilik:", 32)); var q: Array = Demo.SPOTS
+	v.add_child(button(q[0][0], func() -> void: main.jump(0), Color("3f9a34"), 38, 124)); v.add_child(label("Başqa yerdən başla:", 28))
+	for i in range(1, q.size()): v.add_child(button(q[i][0], func() -> void: main.jump(i), Color("2f6f9f"), 32, 78))
+	v.add_child(button("Oyunun menyusu", func() -> void: close_panel(), Color("7a3b2c"), 32, 78))
 
 func show_levels() -> void: # səviyyə seçimi
 	var v := _panel("Səviyyə seç")
@@ -190,7 +197,7 @@ func close_panel() -> bool:
 func show_pause(on: bool) -> void:
 	if is_instance_valid(panel): panel.queue_free(); panel = null
 	if not on: return
-	var v := _panel("Fasilə"); panel.set_meta("pause", true); v.add_child(button("Davam et", func() -> void: main.toggle_pause())); v.add_child(button("Yenidən başla", func() -> void: main.toggle_pause(); main.start_game(), Color("c8791e")))
+	var v := _panel("Fasilə"); panel.set_meta("pause", true); v.add_child(button("Davam et", func() -> void: main.toggle_pause())); v.add_child(button("Yenidən başla", func() -> void: main.toggle_pause(); main.restart(), Color("c8791e")))
 	_toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Səs səviyyəsi", show_sound, Color("2f6f9f"), 34, 80)); v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(button("Baş menyu", func() -> void: main.toggle_pause(); main.to_menu(), Color("7a3b2c")))
 
 func _toggle(v: VBoxContainer, txt: String, key: String) -> void:
@@ -280,4 +287,4 @@ func show_over(s: int, m: int, c: int, nr: bool) -> void:
 	if main.lap > 0: v.add_child(label("Tam dövrə: %d" % main.lap, 30, Color("8ad0ff")))
 	var b := button("Davam et (%d ₼)" % main.CONT_COST, func() -> void: main.do_continue(), Color("c8791e")); b.disabled = Save.coins < main.CONT_COST; v.add_child(b)
 	if main.stage == 2 and main.cp_m > 0.0: v.add_child(button("%s – oradan başla" % Route.NAMES[Route.part(main.cp_m)], func() -> void: main.from_checkpoint(), Color("2f6f9f"), 28, 84))
-	v.add_child(button("Yenidən başla", func() -> void: main.start_game())); v.add_child(button("Baş menyu", func() -> void: main.to_menu(), Color("7a3b2c")))
+	v.add_child(button("Yenidən başla", func() -> void: main.restart())); v.add_child(button("Baş menyu", func() -> void: main.to_menu(), Color("7a3b2c")))

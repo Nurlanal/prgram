@@ -89,3 +89,7 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - `contact.gd`: təmas kölgəsi, bir çəkiliş; `head_look.gd`: başın və boynun dönməsi; `vehicle.gd` `_suspend`: yaylı asqı; `Sfx.play_at`: heyvan və maşın səsi öz yerindən gəlir; addım səsi qaçış animasiyasına bağlıdır.
 - `gl_compatibility` renderində yoxdur: SSAO, SDFGI (qlobal işıq). Əvəzi: modellərə əvvəlcədən hesablanmış AO, səma/yer işığı və təmas kölgəsi.
 - Şəkil çəkəndə `Save.safe = 0` və `guard.set_process(false)` lazımdır, yoxsa qoruyucu boş kadrı qara səhnə sayıb effektləri söndürür.
+
+## Demo keçidləri
+
+Veb demo açılanda `demo.gd` siyahısı görünür. Yeni hissə yazılanda siyahının başına əlavə edin: demo birinci sətirdən başlayır. APK-da bu siyahı yoxdur.

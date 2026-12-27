@@ -58,6 +58,7 @@ func _ready() -> void:
 	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material); guard = Guard.new(); guard.main = self; add_child(guard)
 	hud = Hud.new(); hud.main = self; add_child(hud)
 	contact = Contact.new(); add_child(contact); bot = "--bot" in OS.get_cmdline_user_args(); apply_quality(); to_menu()
+	if Demo.on() and not bot: hud.show_spots()
 
 func pick_quality() -> void: Save.safe = 0; Save.store(); apply_quality(); guard.watch() # əl ilə seçiləndə effektlər yenidən sınanır
 func apply_quality() -> void:
@@ -75,7 +76,12 @@ func dress_room(on: bool) -> void: # geyim otağı: hava və vaxt müvəqqəti a
 	if not on: apply_weather(); return
 	world.tod = 0.1; world.set_weather(World.CLEAR, true); world.light(0.0, cam.position, true); player.anim("Idle", 0.2); player.face(0, 0.0)
 
+var spot := -1            # demoda seçilmiş yer: “Yenidən başla” ora qaytarır
+func jump(i: int) -> void: start_game(Demo.SPOTS[i][1], Demo.SPOTS[i][2]); spot = i
+func restart() -> void: jump(spot) if spot >= 0 else start_game()
+
 func start_game(st := -1, from := 0.0, sc := 0.0) -> void: # st: səviyyə (-1 – indiki), from: şəhərdə başlanğıc metr
+	spot = -1
 	if st > 0: home = st
 	stage = home; lap = 0; odo = 0.0; said = 0; Sfx.duck = 1.0
 	Sfx.start_beds(); spawn.reset(); player.reset(); player.visible = true; world.reset(from if stage == 2 else -1.0); dist = from; score = sc; part = Route.part(from); cp_m = from; cp_score = sc

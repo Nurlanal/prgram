@@ -20,6 +20,11 @@ func _init() -> void:
 	# seçim ekranı
 	await press("OYNA"); chk("OYNA oyunu dərhal başlatmır", m.state == m.S.MENU); await press("Geri"); chk("Geri menyuya qaytarır", btn("OYNA") != null); await press("OYNA"); await press("1. Kənd"); chk("1-ci səviyyə", m.stage == 1 and m.state == m.S.INTRO and not m.hud.route.visible and not W.city(-1000.0))
 	m.to_menu(); await w(2); await press("OYNA"); await press("2. Bakı"); chk("2-ci səviyyə", m.stage == 2 and m.state == m.S.INTRO and m.hud.route.visible); chk("ilk seqment Lökbatandır", W.segs[0].type >= R.T0 and R.last_part(W.segs[0].type - R.T0) == 0); await w(70); chk("qaçış başlayır", m.state == m.S.RUN)
+	# demo keçidləri
+	var D: GDScript = load("res://scripts/demo.gd"); chk("demo adi oyunda bağlıdır", not D.on() and m.hud.panel == null); m.to_menu(); await w(2)
+	for i in D.SPOTS.size():
+		m.hud.show_spots(); await w(1); await press(D.SPOTS[i][0]); await w(70); chk("keçid: " + D.SPOTS[i][0], m.stage == D.SPOTS[i][1] and m.dist >= D.SPOTS[i][2] and m.dist < D.SPOTS[i][2] + 30.0 and m.state in [m.S.RUN, m.S.MEET] and m.hud.panel == null)
+	m.jump(0); await w(5); m.restart(); chk("yenidən başla həmin yerdən", m.dist == D.SPOTS[0][2] and m.spot == 0); m.start_game(1); chk("adi oyun əvvəldən", m.dist == 0.0 and m.spot == -1); m.start_game(2)
 	# marşrut cədvəli
 	var good := true; for i in R.LAST_SEG + 1:
 		for h in R.HALF[R.type_at(i)]: good = good and ResourceLoader.exists("res://models/b%s.glb" % h)
