@@ -177,12 +177,15 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	var side: bool = player.lane != player.prev_lane and absf(player.position.x - (player.lane - 1) * Player.LANE) > 0.55 and absf(dz) < o.hz and o.hx < 2.0
 	if side and not player.air:
 		o.done = false; player.bounce_back(); player.invul = 0.9; Sfx.play("bonk"); Sfx.play("m_uf"); player.face(3, 1.0); shake = 0.3; score = maxf(0.0, score - 10.0); hud.pop("Ehtiyatlı ol!", Color("ffd0a0")); return
-	hearts -= 1; shake = 0.6; Sfx.play("crash", -2.0); Sfx.play(["m_vay", "m_ay", "m_oy"].pick_random(), 2.0); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
+	hearts -= 1; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
 	if o.group == "animal": (o.node as Animal).struck(player.position.x); cam_side = 1.0
 	elif o.group == "vehicle": (o.node as Vehicle).struck(player.position.x); cam_side = 1.0
 	else: _knock(o); cam_side = 1.0
-	hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop(["Vay-vay-vay!", "Ay belim!", "Ay Allah!", "Bu nə idi?!"].pick_random(), Color("ff8a6a"), true)
+	hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop("Ay Allah!", Color("ff8a6a"), true)
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
+
+func _cry() -> void: # yıxılanda "Ay Allah"; səs faylı yoxdursa, köhnə nidalar
+	Sfx.play("m_allah" if Sfx.streams["m_allah"] else ["m_vay", "m_ay", "m_oy"].pick_random(), 3.0)
 
 func _knock(o: Spawner.Obj) -> void:
 	if o.hx > 2.0: return

@@ -21,6 +21,9 @@ func _init() -> void:
 			for q in 60: m.spawn.tick(1.0 / 60.0, p, false)
 			chk(k + " yıxılmır, yana keçir", absf(o.node.position.x) > 0.6 and o.node.visible)
 		clear(); m.hearts = 3; p.invul = 0.0; m.state = m.S.RUN; m.tea = 3.0; m.spawn.vehicle(k, 1, p.position.z); p.position.x = 2.1; m._collide(); p.position.x = 0.0; m.tea = 0.0; chk(k + " çay gücü ilə can getmir", m.hearts == 3)
+	var sx := root.get_node("Sfx"); var said := func() -> int: return sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["m_allah"]).size()
+	await w(20); sv.sound = true; clear(); m.hearts = 3; p.invul = 0.0; m.tea = 0.0; m.state = m.S.RUN; m.spawn.solid("o_cart", 0, p.position.z); p.position = Vector3(0, 0, p.position.z); m._collide(); chk("yıxıldı", m.hearts == 2); await w(20)
+	chk("yıxılanda Ay Allah, bir dəfə (%d)" % said.call(), sx.streams["m_allah"] != null and said.call() == 1); sv.sound = false; m.state = m.S.RUN
 	clear(); m.spawn.vehicle("traktor", 0, p.position.z - 10.0); chk("traktor səsi yaxında eşidilir", m.spawn.engine(p.position.z) > 0.5); clear(); chk("traktor yoxdursa susur", m.spawn.engine(p.position.z) == 0.0)
 	for k in ["traktor", "siqnal", "zeng"]: chk("səs faylı " + k, ResourceLoader.exists("res://audio/%s.ogg" % k))
 	var mono := true

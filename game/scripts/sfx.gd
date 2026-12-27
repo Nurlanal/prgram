@@ -12,7 +12,7 @@ var motor := 0.0 # traktorun yaxınlığı: >0 qarşıda, <0 arxada
 var night := 0.0
 var wet := 0.0
 var duck := 1.0
-const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "m_salam", "a_xeyir", "qoyun", "quzu", "inek", "dana", "at", "essek", "keci", "toyuq", "toyuq2", "xoruz", "it", "inek_b", "keci_b", "keci_c", "xoruz_b", "qoyun_r", "quzu_r", "quzu_r2", "quzu_r3", "essek_r", "it_r", "it_r2", "it_r3", "toyuq_r", "toyuq_r2", "toyuq2_r",
+const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "m_salam", "m_allah", "a_xeyir", "qoyun", "quzu", "inek", "dana", "at", "essek", "keci", "toyuq", "toyuq2", "xoruz", "it", "inek_b", "keci_b", "keci_c", "xoruz_b", "qoyun_r", "quzu_r", "quzu_r2", "quzu_r3", "essek_r", "it_r", "it_r2", "it_r3", "toyuq_r", "toyuq_r2", "toyuq2_r",
 	"coin", "power", "jump", "slide", "step0", "step1", "crash", "bonk", "click", "over", "record", "stars", "siqnal", "zeng", "goy"]
 
 const VAR := {"inek": ["inek", "inek_b"], "keci": ["keci", "keci_b", "keci_c"], "xoruz": ["xoruz", "xoruz_b"],

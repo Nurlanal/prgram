@@ -20,7 +20,7 @@ Aşağıdakılar oyunda səslənir, amma kompüterdə sintez olunub. Real yazı 
 ## Mirişin səsləri (ayrı-ayrı, 1–2 saniyə)
 | Səs | Nə vaxt | Fayl |
 |---|---|---|
-| “Ay!”, “Vay!”, “Oy!”, “Uf!” | yıxılanda | m_ay, m_vay, m_oy, m_uf |
+| “Uf!” | yana dəyəndə (yıxılanda real “Ay Allah” var: m_allah) | m_uf |
 | “Hop!” | tullananda | m_hop |
 | Gülüş (uzun və qısa) | giriş, ucuz qurtaranda | m_laugh, m_hehe |
 | “Ey!” | oyun başlayanda | m_ey |

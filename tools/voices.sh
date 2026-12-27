@@ -18,6 +18,8 @@ v xoruz  rooster 0 1.95;     v xoruz_b rooster_fun 0 1.56
 [ -f $I/salam.wav ] && ffmpeg -v error -y -ss 0.25 -t 0.97 -i $I/salam.wav -af "highpass=f=140,afftdn=nr=12:nf=-28,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,afade=t=in:d=0.03,afade=t=out:st=0.87:d=0.10" -map_metadata -1 -ac 1 -c:a libvorbis -q:a 5 $O/m_salam.ogg
 # Ağsaqqalların cavabı "xeyir ola, ay Miriş" (sahibin verdiyi video klipdən)
 [ -f $I/xeyirola.wav ] && ffmpeg -v error -y -ss 0.12 -t 1.19 -i $I/xeyirola.wav -af "highpass=f=120,afftdn=nr=12:nf=-28,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,afade=t=in:d=0.03,afade=t=out:st=1.09:d=0.10" -map_metadata -1 -ac 1 -c:a libvorbis -q:a 5 $O/a_xeyir.ogg
+# Yıxılanda "Ay Allah" (sahibin göndərdiyi səs)
+[ -f $I/ayallah.mp3 ] && ffmpeg -v error -y -ss 0.03 -t 1.25 -i $I/ayallah.mp3 -af "highpass=f=90,acompressor=threshold=-30dB:ratio=3:attack=5:release=80:makeup=4,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,afade=t=in:d=0.02,afade=t=out:st=1.05:d=0.20" -map_metadata -1 -ac 1 -c:a libvorbis -q:a 5 $O/m_allah.ogg
 # Sahibin endirdiyi real səslər (Pixabay). "_r" faylları repoda deyil; olmasa, audio.py-nin düzəltdiyi səs çalınır.
 if [ -f $I/sheep.mp3 ]; then
 v qoyun_r  sheep 0.09 1.03
