@@ -1,4 +1,5 @@
 class_name Hud extends CanvasLayer
+const CREDITS := "Andrei Dimofte, Xavi, Enrique López-Tamayo Biosca, Kevin Coles, Christopher John SSF, mrkskolz, 8Uhr, Marixa Namir Andrade, Lucky Lynda, David Flores, Robert J Heath, claire rowland, jean-louis Zimmermann, Rich Young, Stephane Mignon, Bunny Paffenroth"
 ## Azərbaycan dilində interfeys: menyu, göstəricilər, pauza, ayarlar, oyun sonu.
 var main: Node
 var root: Control
@@ -147,7 +148,9 @@ func _cycle(v: VBoxContainer, txt: String, key: String, names: Array, from: int,
 
 func show_settings() -> void:
 	var v := _panel("Ayarlar"); _toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); _cycle(v, "Qrafika", "quality", ["Avto", "Aşağı", "Orta", "Yüksək"], -1, main.apply_quality)
-	_cycle(v, "Vaxt", "time_mode", ["Avto", "Gündüz", "Gecə"], 0); _cycle(v, "Hava", "rain_mode", ["Avto", "Yağışlı", "Yağışsız"], 0); v.add_child(button("Bağla", func() -> void: close_panel()))
+	_cycle(v, "Vaxt", "time_mode", ["Avto", "Gündüz", "Gecə"], 0); _cycle(v, "Hava", "rain_mode", ["Avto", "Yağışlı", "Yağışsız"], 0); v.add_child(button("Foto müəllifləri", show_credits, Color("96602c"), 30, 76)); v.add_child(button("Bağla", func() -> void: close_panel()))
+func show_credits() -> void:
+	var v := _panel("Foto müəllifləri"); var l := label("Dağ, ev, daş, kirəmit, qapı və pəncərə fotoları:\n\n" + CREDITS + "\n\nGoogle Open Images / Flickr. Lisenziya: CC BY 2.0\ncreativecommons.org/licenses/by/2.0\nFotolar oyun üçün kəsilib və dəyişdirilib.\n\nBitki toxumaları: ez-tree, Daniel Greenheck (MIT)", 24); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; v.add_child(l); v.add_child(button("Geri", show_settings))
 func show_help() -> void:
 	var v := _panel("Necə oynanır"); var l := label("Barmağını ekranda sürüşdür:\n\nSola / sağa – zolağı dəyiş\nYuxarı – tullan\nAşağı – sürüş\n\nTirin və paltar ipinin altından sürüş,\nsamanın, qarpızın, qoyunun üstündən tullan.\nİnək, at, eşşək və araba hündürdür – yan keç!\n\nNar: +25 ₼    Maqnit: pulları çəkir\nArmudu çay: toxunulmazlıq və sürət\nÜrək: +1 can    2×: ikiqat xal", 29); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(540, 0); v.add_child(l); v.add_child(button("Aydındır", func() -> void: close_panel()))
 func show_over(s: int, m: int, c: int, nr: bool) -> void:

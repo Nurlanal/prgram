@@ -1,23 +1,22 @@
 shader_type spatial;
-render_mode unshaded, shadows_disabled, fog_disabled;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+// Real dağ fotoları: arxada qarlı zirvələr, öndə yaşıl dərə. Güzgülü təkrar, tikiş görünmür.
 uniform vec3 hor : source_color; uniform vec3 light : source_color; uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);
-uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
-uniform sampler2D rock : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D wood : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D far_t : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D near_t : source_color, filter_linear_mipmap, repeat_disable;
 uniform float haze = 0.0;
-varying vec3 p; varying vec3 n;
-void vertex() { p = VERTEX; n = NORMAL; }
+varying vec3 p;
+void vertex() { p = VERTEX; }
+float tri(float x) { return abs(mod(x + 1.0, 2.0) - 1.0); }
 void fragment() {
-	float t = texture(noise, p.xz * 0.012).r; float t2 = texture(noise, p.xz * 0.05 + p.yy * 0.03).r;
-	vec3 gr = mix(vec3(0.16, 0.20, 0.06), vec3(0.34, 0.33, 0.14), t2); vec2 sp = vec2(atan(p.x, -p.z) / 6.28319, p.y * 1.3 + length(p.xz) * 0.5);
-	vec3 fw = texture(wood, sp * vec2(44.0, 0.045)).rgb; vec3 rk = texture(rock, sp * vec2(20.0, 0.018)).rgb * 1.15; float rl = dot(rk, vec3(0.33));
-	float trees = smoothstep(0.40, 0.56, t * 0.6 + t2 * 0.45 + 0.02);
-	vec3 green = mix(gr * (0.7 + 0.6 * t2), fw, trees); vec3 rock_c = rk;
-	vec3 nn = normalize(n + vec3(t2 - 0.5, (rl - 0.35) * 0.8, t - 0.5) * 0.8);
-	float hgt = p.y + (t - 0.5) * 26.0 + (t2 - 0.5) * 14.0 + (rl - 0.3) * 22.0;
-	vec3 c = mix(green, rock_c, smoothstep(20.0, 40.0, hgt + (1.0 - nn.y) * 14.0));
-	c = mix(c, vec3(0.86, 0.90, 0.96), smoothstep(44.0, 49.0, hgt) * smoothstep(0.25, 0.55, nn.y));
-	c *= light * (0.42 + 0.95 * max(dot(nn, sun_dir), 0.0));
-	float dist = length(p.xz);
-	ALBEDO = mix(c, hor, clamp((dist - 110.0) / 420.0 + 0.10 + haze - p.y * 0.0012, 0.0, 0.97));
+	float az = atan(p.x, -p.z); float el = p.y / 300.0;
+	vec2 g = vec2(dFdx(p.x) + dFdy(p.x), 0.0); float lodd = 0.0;
+	// uzaq silsilə: 90°, ön istiqamət fotonun 0.60 nöqtəsinə düşür
+	vec4 a = textureLod(far_t, vec2(tri(az / 1.5708 + 0.60), clamp(1.0 - (el + 0.02) / 0.372, 0.002, 0.998)), lodd);
+	vec4 b = textureLod(near_t, vec2(tri(az / 1.0472 + 0.42), clamp(1.0 - (el + 0.30) / 0.415, 0.002, 0.998)), lodd);
+	vec3 lt = light * 0.80;
+	vec3 fc = mix(a.rgb * lt, hor, clamp(0.20 + haze * 1.3 + 0.35 * smoothstep(0.14, 0.0, el), 0.0, 0.97));
+	vec3 nc = mix(b.rgb * lt, hor, clamp(0.10 + haze + 0.18 * smoothstep(0.06, -0.02, el), 0.0, 0.95));
+	float m = b.a;
+	ALBEDO = mix(fc, nc, m); ALPHA = max(a.a, m);
 }

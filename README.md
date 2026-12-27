@@ -34,7 +34,7 @@ cd tools
 python miris.py ../game            # Miriş + 10 animasiya
 python animals.py ../game          # 10 heyvan
 python textures.py ../game/textures # hesablanan teksturalar (səs-küy, dəmir hissələr, saman)
-python photo.py ../game stone road_stone road_dirt grass roof planks planks_grey bark plaster tin leaf leaf_dark needle flower tuft carpet sky_day sky_dusk && python photo.py ../game forest rock  # foto-materiallar, textures.py-dən SONRA
+python photo.py ../game stone road_stone road_dirt grass roof planks planks_grey bark plaster tin leaf leaf_dark needle flower tuft carpet sky_day sky_dusk && python foto.py ../game  # foto-materiallar, textures.py-dən SONRA
 python env.py ../game items        # maneələr, bonuslar;  0..7 – kənd seqmentləri;  sonda: houses
 python audio.py ../game/audio miris|animals|fx|beds|music
 ./voices.sh                        # real heyvan səsləri (tools/ref/voices), audio.py-dən SONRA

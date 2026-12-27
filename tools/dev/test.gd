@@ -22,7 +22,7 @@ func _init() -> void:
 	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await w(3); var sv := root.get_node("Save"); var S = m.S; var p = m.player
 	await press("Ayarlar"); chk("ayarlar açılır", m.hud.panel != null)
 	for q in [["Musiqi", "music"], ["Səslər", "sound"], ["Qrafika", "quality"], ["Vaxt", "time_mode"], ["Hava", "rain_mode"]]: var a = sv.get(q[1]); await press(q[0]); chk("ayar " + q[0], sv.get(q[1]) != a)
-	await press("Bağla"); chk("ayarlar bağlanır", m.hud.panel == null); await press("Necə"); chk("kömək", m.hud.panel != null); await press("Aydındır"); chk("kömək bağlanır", m.hud.panel == null)
+	await press("Bağla"); chk("ayarlar bağlanır", m.hud.panel == null); await press("Necə"); chk("kömək", m.hud.panel != null); await press("Aydındır"); chk("kömək bağlanır", m.hud.panel == null); await press("Ayarlar"); await press("Foto"); chk("foto müəllifləri", m.hud.panel != null and m.hud.panel.get_global_rect().size.y <= 1930.0); await press("Geri"); await press("Bağla"); chk("müəlliflər bağlanır", m.hud.panel == null)
 	sv.quality = 1; sv.time_mode = 0; sv.rain_mode = 0; await press("OYNA"); chk("oyun başlayır", m.state == S.INTRO); await w(90); chk("qaçış", m.state == S.RUN); clear()
 	await swipe(Vector2(90, 0)); chk("sağa", p.lane == 2); await w(20); await swipe(Vector2(-90, 0)); chk("sola", p.lane == 1); await swipe(Vector2(0, -90)); chk("tullanma", p.air); await w(60); chk("yerə enmə", not p.air); await swipe(Vector2(0, 90)); chk("sürüşmə", p.slide_t > 0.0); await w(60)
 	await press(""); chk("pauza", paused); var z: float = p.position.z; await w(20); chk("pauzada dayanır", p.position.z == z); await press("Davam et"); chk("pauzadan çıxış", not paused)

@@ -76,20 +76,26 @@ class S:
         print(name, tr, 'tris', len(M), 'mats')
 W = hexc
 # ================= binalar (on teref +Z) =================
-def window(s, x, y, z, w=.9, h=1.1, fr='6a4a2c', rot=0, sh=None):
-    c = W(fr); s.box('glow', (x, y, z - .02), (w - .1, h - .1, .03), col=(1, 1, 1), faces='Z', sub=9); s.box('stone', (x, y + h / 2 + .13, z + .03), (w + .34, .17, .12), 1.6, col=(1.1, 1.08, 1.0), sub=9)
-    for dx in (-w / 2, w / 2): s.box('paint', (x + dx, y, z + .05), (.10, h + .1, .14), col=c, sub=9)
-    for dy in (-h / 2, h / 2): s.box('paint', (x, y + dy, z + .05), (w + .1, .10, .14), col=c, sub=9)
-    s.box('paint', (x, y, z + .04), (.05, h, .07), col=c, sub=9); s.box('paint', (x, y + h * .15, z + .04), (w, .05, .07), col=c, sub=9); s.box('stone', (x, y - h / 2 - .09, z + .10), (w + .3, .10, .30), 1.6, sub=9)
-    if sh:
-        for sg in (-1, 1):
-            t = S(); t.box('paint', (sg * w * .25, 0, 0), (w * .5, h, .045), col=W(sh), sub=9)
-            for q in np.linspace(-h / 2 + .12, h / 2 - .12, 7): t.box('paint', (sg * w * .25, q, .028), (w * .38, .05, .02), col=W(sh) * .78, sub=9, faces='ZyY')
-            s.add(t, (x + sg * (w / 2 + .05), y, z + .09), -14 * sg)
-def door(s, x, z, w=1.05, h=2.05, col='7a5230'):
-    s.box('planks', (x, h / 2, z + .03), (w, h, .06), 1.0, col=W(col) * 1.6, sub=1); 
-    for dx in (-w / 2 - .05, w / 2 + .05): s.box('paint', (x + dx, h / 2, z + .05), (.12, h + .1, .16), col=W('523620'), sub=2)
-    s.box('paint', (x, h + .06, z + .05), (w + .34, .14, .18), col=W('523620'), sub=2); s.box('metal', (x + w * .36, 1.0, z + .08), (.05, .14, .05), sub=9); s.box('stone', (x, .07, z + .28), (w + .5, .16, .6), 1.6)
+CELL = dict(d_dark=(0, 0, 256, 512), d_brown=(256, 0, 256, 512), d_red=(512, 0, 256, 512), d_grey=(768, 0, 256, 512), w_shut=(1024, 0, 384, 512), w_brown=(1408, 0, 384, 512), d_gate=(1792, 0, 256, 512), w_bars=(0, 512, 768, 512), w_blue=(768, 512, 512, 512), w_white=(1280, 512, 512, 512))
+STYLE = {}
+def photo(s, k, x, y, z, w, h, flip=False):
+    """foto atlasından bir xana (qapı/pəncərə) - z müstəvisində düzbucaqlı"""
+    a, b, c, d = CELL[k]; e = 2.; u = ((a + e) / 2048, (b + e) / 1024, (a + c - e) / 2048, (b + d - e) / 1024); u = (u[2], u[1], u[0], u[3]) if flip else u
+    s.quad('front', (x - w / 2, y - h / 2, z), (x + w / 2, y - h / 2, z), (x + w / 2, y + h / 2, z), (x - w / 2, y + h / 2, z), uv=u, sub=9)
+def window(s, x, y, z, w=.9, h=1.1, fr='6a4a2c', rot=0, sh=None, k=None):
+    k = k or STYLE.get('win', 'w_brown'); W2 = {'w_bars': 1.95, 'w_blue': 1.45, 'w_white': 1.35, 'w_shut': 1.05}.get(k, 1.08) * w; H2 = h * {'w_blue': 1.32, 'w_white': 1.28}.get(k, 1.08); c = W(fr)
+    if k == 'w_bars': # açıq qapaqlar bir az irəli
+        photo(s, k, x, y, z + .045, W2, H2)
+    else: photo(s, k, x, y, z + (.03 if k in ('w_blue', 'w_white') else .02), W2, H2)
+    if k in ('w_brown', 'w_shut'):
+        for dx in (-W2 / 2, W2 / 2): s.box('planks', (x + dx, y, z + .05), (.10, H2 + .1, .14), .8, sub=9)
+        s.box('planks', (x, y + H2 / 2 + .05, z + .06), (W2 + .3, .13, .18), .8, sub=9)
+    elif k == 'w_bars': s.box('planks', (x, y + H2 / 2 + .05, z + .06), (W2 * .56, .12, .20), .8, sub=9)
+    s.box('stone', (x, y - H2 / 2 - .05, z + .09), (min(W2, w * 1.3) + .25, .10, .28), 1.6, sub=9)
+def door(s, x, z, w=1.05, h=2.05, col='7a5230', k=None):
+    k = k or STYLE.get('door', 'd_brown'); photo(s, k, x, h / 2 + .06, z + .06, w, h)
+    for dx in (-w / 2 - .06, w / 2 + .06): s.box('planks', (x + dx, h / 2, z + .06), (.14, h + .1, .18), .9, sub=2)
+    s.box('planks', (x, h + .10, z + .07), (w + .42, .16, .22), .9, sub=2); s.box('stone', (x, .07, z + .28), (w + .5, .16, .6), 1.6)
 def hip(s, w, d, y, h, ov=.45, m='roof', sc=2.0, ridge=.5):
     a, b = w / 2 + ov, d / 2 + ov; r = max(0, a - b * (2 * ridge)); y0 = y - .10; A, B, C, D = (-a, y0, b), (a, y0, b), (a, y0, -b), (-a, y0, -b); E, F = (-r, y + h, 0), (r, y + h, 0)
     s.quad(m, A, B, F, E, sc, sub=1.6); s.quad(m, C, D, E, F, sc, sub=1.6); s.quad(m, B, C, F, F, sc, sub=1.6); s.quad(m, D, A, E, E, sc, sub=1.6); s.box('planks', (0, y0 - .05, 0), (2 * a, .10, 2 * b), 1.4, faces='yxXzZ')
@@ -208,16 +214,16 @@ def haybale():
 def haystack():
     s = S(); y = np.array([0, .3, .9, 1.6, 2.2, 2.7, 3.0, 3.1]); r = np.array([1.35, 1.55, 1.6, 1.35, .95, .5, .2, .02]); P, q = smooth_path([(0, a, 0) for a in y], [(a, a) for a in r], 16); t = tube(P, q[:, 0], q[:, 1], 20); d = t * [1, 0, 1]; t = t + d * ((fbm(t, 3, 3) - .5) * .5)[..., None]; t[:, -1] = t[:, 0]; s.grid('hay', t, (5, 2.4)); s.tube('planks', [(0, 2.8, 0), (.05, 3.8, 0)], .05, 6); return s
 def wall(L=4.0, h=1.25, seed=0):
-    s = S(); s.box('stone', (0, h / 2, 0), (L, h, .45), 1.6, faces='xXzZY', sub=.8); g = np.random.default_rng(seed); x = -L / 2
+    s = S(); s.box('rubble', (0, h / 2, 0), (L, h, .45), 1.6, faces='xXzZY', sub=.8); g = np.random.default_rng(seed); x = -L / 2
     while x < L / 2 - .1:
-        w = g.uniform(.38, .62); w = min(w, L / 2 - x); e = ell((x + w / 2, h + .04, 0), (w * .54, .13, .29), 7, 4); s.grid('stone', e, (.5, .3), col=(np.ones(3) * g.uniform(.85, 1.1))); x += w
+        w = g.uniform(.38, .62); w = min(w, L / 2 - x); e = ell((x + w / 2, h + .04, 0), (w * .54, .13, .29), 7, 4); s.grid('rubble', e, (.5, .3), col=(np.ones(3) * g.uniform(.85, 1.1))); x += w
     return s
 def gate():
     s = S()
     for sg in (-1, 1): s.box('stone', (sg * 1.75, 1.15, 0), (.6, 2.3, .6), 1.5); s.box('roof', (sg * 1.75, 2.36, 0), (.8, .12, .8), 1.4)
     s.box('planks', (0, 2.36, 0), (3.1, .18, .3), 1.); s.quad('roof', (-1.7, 2.46, .55), (1.7, 2.46, .55), (1.7, 2.85, 0), (-1.7, 2.85, 0), 1.7); s.quad('roof', (1.7, 2.46, -.55), (-1.7, 2.46, -.55), (-1.7, 2.85, 0), (1.7, 2.85, 0), 1.7)
     for sg in (-1, 1):
-        s.box('planks', (sg * .72, 1.1, 0), (1.42, 2.1, .07), 1.); s.box('planks', (sg * .72, 1.1, .06), (.13, 2.3, .05), 1., rot=(0, 0, 32 * sg))
+        s.box('planks', (sg * .72, 1.1, 0), (1.42, 2.1, .06), 1.); photo(s, 'd_gate', sg * .72, 1.1, .035, 1.42, 2.1, sg > 0)
         for y in (.35, 1.85): s.box('metal', (sg * .85, y, .06), (1.1, .07, .03), sub=9)
         s.tube('metal', [(sg * .16 + .06 * math.cos(a), 1.05 + .06 * math.sin(a), .07) for a in np.linspace(0, 6.28, 9)], .012, 4)
     return s
@@ -374,7 +380,10 @@ def half(kind, side, seed):
         for x in (-.62, 0, .62):
             for z0 in (-10, 10): q = np.linspace(0, 1, 7); s.tube('wire', [(4.15 + x, 6.1 - .45 * 4 * t * (1 - t), z0 + 20 * t - (20 if z0 > 0 else 0) * 0 - (0)) for t in q], .010, 3, col=(.08, .08, .08), cap0=False, cap1=False)
     return s
-PROPS = dict(house_a=house_a, shop=shop, barn=barn, coop=coop, haybale=haybale, haystack=haystack, wall=wall, gate=gate, fence=fence, well=well, spring=spring, tree_a=lambda: tree(0, 1), tree_b=lambda: tree(1, 2), tree_c=lambda: tree(2, 3), bush=bush, flowerbush=lambda: bush('flower', 4, 11, .55), tuft=tuft, pole=pole, lamp=lamp, flag=flagpole, cart=cart, barrel=barrel, h2a=lambda: house2('e9c98a', '2f6c78', '3f8a96', rugs=1, seed=1), h2b=lambda: house2('d9836a', 'e8dcc0', '6d8f5a', stone=False, rugs=2, seed=2), h2c=lambda: house2('9cc4cf', '7a4a28', 'a8542f', rugs=1, seed=3), h1a=lambda: house1('f0e2c0', '3d7f94', '3f93a8'), h1b=lambda: house1('b9d3b4', '7a3f28', 'b0522f'), h1c=lambda: house1('eab98c', '4a6b3a', '5d8a48'), woodpile=woodpile, crates=crates, pumpkins=pumpkins, melons_=melons, ruglin=ruglin, jugs=jugs, garland=garland)
+def styled(st, f):
+    def g(): STYLE.clear(); STYLE.update(st); r = f(); STYLE.clear(); return r
+    return g
+PROPS = dict(house_a=house_a, shop=shop, barn=barn, coop=coop, haybale=haybale, haystack=haystack, wall=wall, gate=gate, fence=fence, well=well, spring=spring, tree_a=lambda: tree(0, 1), tree_b=lambda: tree(1, 2), tree_c=lambda: tree(2, 3), bush=bush, flowerbush=lambda: bush('flower', 4, 11, .55), tuft=tuft, pole=pole, lamp=lamp, flag=flagpole, cart=cart, barrel=barrel, h2a=styled(dict(win='w_bars', door='d_dark'), lambda: house2('e9c98a', '2f6c78', '3f8a96', rugs=1, seed=1)), h2b=styled(dict(win='w_blue', door='d_red'), lambda: house2('d9836a', 'e8dcc0', '6d8f5a', stone=False, rugs=2, seed=2)), h2c=styled(dict(win='w_brown', door='d_brown'), lambda: house2('9cc4cf', '7a4a28', 'a8542f', rugs=1, seed=3)), h1a=styled(dict(win='w_white', door='d_grey'), lambda: house1('f0e2c0', '3d7f94', '3f93a8')), h1b=styled(dict(win='w_brown', door='d_dark'), lambda: house1('b9d3b4', '7a3f28', 'b0522f')), h1c=styled(dict(win='w_shut', door='d_brown'), lambda: house1('eab98c', '4a6b3a', '5d8a48')), woodpile=woodpile, crates=crates, pumpkins=pumpkins, melons_=melons, ruglin=ruglin, jugs=jugs, garland=garland)
 if __name__ == '__main__':
     what = sys.argv[2]
     if what == 'props':

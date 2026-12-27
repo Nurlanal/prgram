@@ -8,13 +8,14 @@ uniform float depth = 1.0;
 uniform float rough = 0.82;
 uniform float spec = 0.30;
 uniform float macro = 0.35;
+uniform float uvk = 1.0;
 varying vec3 wp;
 void vertex() { wp = VERTEX; VERTEX = bent(VERTEX); }
 void fragment() {
 	float m = texture(noise, wp.xz * 0.043 + wp.yy * 0.07).r;
-	vec3 t = texture(tex, UV).rgb; float ao = dot(COLOR.rgb, vec3(0.333));
+	vec3 t = texture(tex, UV * uvk).rgb; float ao = mix(0.35, 1.0, dot(COLOR.rgb, vec3(0.333)));
 	vec3 c = t * mix(vec3(1.0), COLOR.rgb, 0.72) * (1.0 + (m - 0.5) * macro) * (1.0 - 0.32 * wet);
-	vec3 n = unpack_n(texture(nrm, UV).rgb, depth, TANGENT, BINORMAL, NORMAL);
+	vec3 n = unpack_n(texture(nrm, UV * uvk).rgb, depth, TANGENT, BINORMAL, NORMAL);
 	if (!FRONT_FACING) n = -n;
 	NORMAL = n; ALBEDO = c;
 	EMISSION = c * hemi((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz) * ao;

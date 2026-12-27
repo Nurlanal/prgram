@@ -100,14 +100,6 @@ def carpet():
     for cy in range(34, 98, 10):
         for cx in (36, 91): d = np.maximum(np.abs(X - cx), np.abs(Y - cy)); e = np.abs(X - cx) + np.abs(Y - cy); c[(e < 5) & (b > 28)] = P[4 if (cy // 10) % 2 else 3]; c[(e < 2.5) & (b > 28)] = P[2]
     c = np.kron(c, np.ones((4, 4, 1))); Y, X = np.mgrid[0:n, 0:n]; kn = .5 + .5 * np.sin(X * np.pi / 2) * np.sin(Y * np.pi / 2); c = c * (.80 + .22 * kn + .22 * fb(n, 8, 4, 3))[..., None]; save('carpet', c, .6 * kn + .4 * fb(n, 3, 2, 5), 1.5)
-def forest():
-    n = 512; r = np.random.default_rng(3); im = Image.new('RGB', (n, n), (18, 28, 14)); T = [np.asarray(Image.open(f'{OUT}/{k}.png').convert('RGBA')) for k in ('leaf', 'leaf_dark', 'leaf_dark', 'needle')]
-    for q in range(620):
-        w = int(r.uniform(34, 62)); t = Image.fromarray(T[r.integers(4)]).resize((w, w), 3).rotate(r.uniform(0, 360)); z = r.uniform(.55, 1.15); a = np.asarray(t).astype(float); g = np.linspace(1.25, .5, w)[:, None, None]; a[..., :3] = np.clip(a[..., :3] * z * g, 0, 255); t = Image.fromarray(a.astype(np.uint8)); x, y = r.integers(0, n, 2)
-        for ox in (0, -n):
-            for oy in (0, -n): im.paste(t, (int(x + ox), int(y + oy)), t)
-    save('forest', np.asarray(im) / 255.)
-def rock(): c = np.asarray(Image.fromarray((mix(tint(flat(ph('rock_05')), '8a8076', .4, 1.5), tint(flat(ph('mossy_rock')), '7c7a70', .4, 1.4), ss(.4, .6, fb(1024, 60, 5, 2))) * 255).astype(np.uint8)).resize((512, 512), 3)) / 255.; save('rock', c)
-J = {'forest': forest, 'rock': rock, 'carpet': carpet, 'leaf': lambda: cluster('leaf', ('ash', 'oak'), 52, .32, '86a640', 5), 'leaf_dark': lambda: cluster('leaf_dark', ('oak',), 50, .32, '55783a', 6), 'needle': lambda: cluster('needle', ('pine',), 46, .34, '4c6b3c', 7), 'flower': lambda: cluster('flower', ('ash', 'oak'), 46, .31, '6f8f3c', 8, bloom=('d42a72', 'ff9ac6', 95)), 'tuft': tuft,
+J = {'carpet': carpet, 'leaf': lambda: cluster('leaf', ('ash', 'oak'), 52, .32, '86a640', 5), 'leaf_dark': lambda: cluster('leaf_dark', ('oak',), 50, .32, '55783a', 6), 'needle': lambda: cluster('needle', ('pine',), 46, .34, '4c6b3c', 7), 'flower': lambda: cluster('flower', ('ash', 'oak'), 46, .31, '6f8f3c', 8, bloom=('d42a72', 'ff9ac6', 95)), 'tuft': tuft,
      'sky_day': lambda: sky('sky_day', 'abandoned_tank_farm_02.jpg', .56, 17, 86, 90), 'sky_dusk': lambda: sky('sky_dusk', 'the_sky_is_on_fire.jpg', .665, 1.5, 80)}
 for n_ in sys.argv[2:]: J[n_]() if n_ in J else do(n_)

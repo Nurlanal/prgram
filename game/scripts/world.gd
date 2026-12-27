@@ -43,14 +43,14 @@ func _ready() -> void:
 	var we := WorldEnvironment.new(); env = Environment.new(); we.environment = env; add_child(we)
 	env.background_mode = Environment.BG_COLOR; env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES; env.tonemap_exposure = 0.76; env.tonemap_white = 6.0
-	env.adjustment_enabled = true; env.adjustment_contrast = 1.0; env.adjustment_saturation = 1.10
+	env.adjustment_enabled = true; env.adjustment_contrast = 1.0; env.adjustment_saturation = 0.93
 	env.glow_enabled = true; env.glow_intensity = 0.45; env.glow_strength = 0.9; env.glow_bloom = 0.04; env.glow_hdr_threshold = 1.0; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_depth_begin = 35.0; env.fog_depth_end = 190.0; env.fog_depth_curve = 1.1; env.fog_density = 0.9
 	sun = DirectionalLight3D.new(); sun.shadow_enabled = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.directional_shadow_max_distance = 42.0; sun.shadow_opacity = 0.82; sun.shadow_blur = 1.2; sun.directional_shadow_fade_start = 0.75; add_child(sun)
 	backdrop = Node3D.new(); add_child(backdrop)
 	var dome := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 380.0; sp.height = 760.0; sp.radial_segments = 32; sp.rings = 16; dome.mesh = sp
 	sky_m = Mats.sh("sky"); sky_m.set_shader_parameter("noise", Mats.t("noise")); sky_m.set_shader_parameter("day_t", Mats.t("sky_day")); sky_m.set_shader_parameter("dusk_t", Mats.t("sky_dusk")); sky_m.render_priority = -100; dome.material_override = sky_m; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dome.ignore_occlusion_culling = true; backdrop.add_child(dome)
-	mount = MeshInstance3D.new(); mount.mesh = _mountains(); mnt_m = Mats.sh("mount"); mnt_m.set_shader_parameter("noise", Mats.t("noise")); mnt_m.set_shader_parameter("rock", Mats.t("rock")); mnt_m.set_shader_parameter("wood", Mats.t("forest")); mount.material_override = mnt_m; mount.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mount.ignore_occlusion_culling = true; backdrop.add_child(mount)
+	mount = MeshInstance3D.new(); mount.mesh = _mountains(); mnt_m = Mats.sh("mount"); mnt_m.set_shader_parameter("far_t", Mats.t("pano_far")); mnt_m.set_shader_parameter("near_t", Mats.t("pano_near")); mnt_m.render_priority = -90; mount.material_override = mnt_m; mount.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mount.ignore_occlusion_culling = true; backdrop.add_child(mount)
 	rain_node = Node3D.new(); add_child(rain_node); rain_m = Mats.sh("rain")
 	for i in 3:
 		var c := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 2.6 + i * 3.5; cy.bottom_radius = cy.top_radius; cy.height = 13.0; cy.cap_top = false; cy.cap_bottom = false; cy.radial_segments = 20; cy.rings = 0; c.mesh = cy
@@ -60,20 +60,8 @@ func _ready() -> void:
 	for i in 8:
 		var r := MeshInstance3D.new(); r.mesh = pm; r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; r.extra_cull_margin = 14.0; add_child(r); roads.append(r); r.visible = false
 
-func _mountains() -> ArrayMesh:
-	var n := FastNoiseLite.new(); n.seed = 12; n.frequency = 0.010; n.fractal_type = FastNoiseLite.FRACTAL_RIDGED; n.fractal_octaves = 4
-	var n2 := FastNoiseLite.new(); n2.seed = 5; n2.frequency = 0.012
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var A := 150; var RR := [105.0, 122.0, 140.0, 160.0, 182.0, 205.0, 228.0, 252.0, 278.0, 305.0, 335.0]
-	for r in RR.size():
-		for a in A + 1:
-			var th := TAU * (a % A) / A; var x: float = sin(th) * RR[r]; var z: float = cos(th) * RR[r]; var k: float = float(r) / (RR.size() - 1)
-			var hills := smoothstep(0.0, 0.25, k) * (13.0 + 13.0 * n2.get_noise_2d(x, z)); var pk := smoothstep(0.28, 0.80, k) * smoothstep(1.08, 0.86, k) * (22.0 + 46.0 * (n.get_noise_2d(x * 0.8, z * 0.8) * 0.5 + 0.5))
-			st.add_vertex(Vector3(x, hills + pk - 5.0 - 30.0 * float(r == 0), z))
-	for r in RR.size() - 1:
-		for a in A:
-			var i := r * (A + 1) + a; var j := i + A + 1
-			for q in [i, i + 1, j, i + 1, j + 1, j]: st.add_index(q)
-	st.generate_normals(); return st.commit()
+func _mountains() -> CylinderMesh: # foto-panorama üçün silindr
+	var c := CylinderMesh.new(); c.top_radius = 300.0; c.bottom_radius = 300.0; c.height = 240.0; c.cap_top = false; c.cap_bottom = false; c.radial_segments = 48; c.rings = 1; return c
 
 func quality(q: int) -> void:
 	env.glow_enabled = q > 0
@@ -135,7 +123,7 @@ func light(dt: float, cam: Vector3, front := false) -> void:
 	var ld := Vector3(-0.34, maxf(0.42, dir.y), 0.62).normalized() if night < 0.6 else Vector3(0.4, 0.8, 0.3).normalized()
 	if front: ld = Vector3(-0.38, 0.5, -0.9).normalized()
 	sun.look_at_from_position(ld * 10.0, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se * SUN
-	var al := ac.srgb_to_linear() * ae * AMB * (1.0 + 1.4 * night); var gl := sc.srgb_to_linear() * se * 0.20 * Color(1.0, 0.86, 0.66) + al * 0.42 # yerdən qayıdan işıq
+	var al := ac.srgb_to_linear() * ae * AMB * (1.0 + 1.4 * night); var gl := sc.srgb_to_linear() * se * 0.36 * Color(1.0, 0.86, 0.66) + al * 0.60 # yerdən qayıdan işıq
 	RenderingServer.global_shader_parameter_set("amb_sky", al.linear_to_srgb()); RenderingServer.global_shader_parameter_set("amb_gnd", gl.linear_to_srgb())
 	var lo := smoothstep(0.30, 0.42, tod) * (1.0 - smoothstep(0.52, 0.56, tod)) + smoothstep(0.82, 0.90, tod) * (1.0 - smoothstep(0.94, 1.0, tod)); sky_m.set_shader_parameter("duskk", lo)
 	env.ambient_light_color = ac; env.ambient_light_energy = ae; env.fog_light_color = hor; env.background_color = hor; env.fog_depth_end = lerpf(190.0, 120.0, wet); env.fog_depth_begin = lerpf(35.0, 12.0, wet)

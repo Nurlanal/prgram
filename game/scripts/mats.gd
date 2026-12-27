@@ -1,7 +1,7 @@
 class_name Mats
 ## Material kitabxanası: GLB-dəki material adına görə mobil üçün yüngül şeyder verir.
 static var cache := {}
-const TEX := ["stone", "grass", "roof", "planks", "planks_grey", "bark", "hay", "plaster", "tin", "carpet"]
+const TEX := ["stone", "grass", "roof", "planks", "planks_grey", "bark", "hay", "plaster", "tin", "carpet", "rubble"]
 
 static func t(n: String) -> Texture2D: return load("res://textures/%s.png" % n)
 
@@ -17,7 +17,11 @@ static func named(n: String) -> Material:
 	if n in TEX:
 		m = sh("tex"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
 		if n == "tin": m.set_shader_parameter("rough", 0.5); m.set_shader_parameter("spec", 0.6)
+		if n == "stone": m.set_shader_parameter("uvk", 0.5)
+		if n == "rubble": m.set_shader_parameter("uvk", 0.8)
 		if n == "grass": m.set_shader_parameter("macro", 0.6)
+	elif n == "front": # foto qapı-pəncərə atlası
+		m = sh("front"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
 	elif n.begins_with("road"):
 		m = sh("road"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
 	elif n in ["leaf", "leaf_dark", "needle", "flower", "tuft"]:

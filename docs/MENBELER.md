@@ -4,6 +4,7 @@
 |---|---|---|
 | Mirişin bədəni, kostyumu, ayaqqabısı | MakeHuman (npm `ara3d-data`) | CC0 |
 | Daş, torpaq, taxta, suvaq, səma fotoları | Poly Haven, ambientCG (npm `aframe-enviropacks`) | CC0 |
+| Dağlar, kənd dərəsi, daş hörgü, kirəmit, qapı və pəncərə fotoları | Google Open Images (siyahı: [FOTOLAR.md](FOTOLAR.md)) | CC BY 2.0 |
 | Yarpaq, qabıq, ot teksturaları | ez-tree, Daniel Greenheck | MIT (mətn aşağıda) |
 | Keçi, inək, dana, at, xoruz səsləri | layihə sahibinin verdiyi mp3 fayllar | sahib tərəfindən verilib |
 | Qoyun, quzu, eşşək, it, toyuq, Miriş, musiqi, effektlər | `tools/audio.py` ilə hesablanıb | layihənin özü |

@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://50fksquv33jp"
-path.s3tc="res://.godot/imported/forest.png-87771f4e11f62a4764d3fc276ae6b674.s3tc.ctex"
-path.etc2="res://.godot/imported/forest.png-87771f4e11f62a4764d3fc276ae6b674.etc2.ctex"
+uid="uid://bhjpucw0fo1iy"
+path.s3tc="res://.godot/imported/pano_far.png-15232aa96446d59fd307b80dd413394e.s3tc.ctex"
+path.etc2="res://.godot/imported/pano_far.png-15232aa96446d59fd307b80dd413394e.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://textures/forest.png"
-dest_files=["res://.godot/imported/forest.png-87771f4e11f62a4764d3fc276ae6b674.s3tc.ctex", "res://.godot/imported/forest.png-87771f4e11f62a4764d3fc276ae6b674.etc2.ctex"]
+source_file="res://textures/pano_far.png"
+dest_files=["res://.godot/imported/pano_far.png-15232aa96446d59fd307b80dd413394e.s3tc.ctex", "res://.godot/imported/pano_far.png-15232aa96446d59fd307b80dd413394e.etc2.ctex"]
 
 [params]
 
