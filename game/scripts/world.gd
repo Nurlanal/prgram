@@ -124,7 +124,7 @@ func light(dt: float, cam: Vector3, front := false) -> void:
 	var k: float = smoothstep(a[0], b[0], tod); var g := Color("8b97a3")
 	var top := Color(a[1]).lerp(Color(b[1]), k); var hor := Color(a[2]).lerp(Color(b[2]), k); var sc := Color(a[3]).lerp(Color(b[3]), k); var se := lerpf(a[4], b[4], k)
 	night = lerpf(a[7], b[7], k); var ac := Color(a[5]).lerp(Color(b[5]), k); var ae := lerpf(a[6], b[6], k)
-	var dim := lerpf(1.0, 0.28, night); hor = hor.lerp(g * dim, wet * 0.72); top = top.lerp(Color("5a6672") * dim, wet * 0.8); se *= 1.0 - 0.62 * wet; ae *= 1.0 + 0.10 * wet
+	var dim := lerpf(1.0, 0.42, night); hor = hor.lerp(g * dim, wet * 0.72); top = top.lerp(Color("5a6672") * dim, wet * 0.8); se *= 1.0 - lerpf(0.62, 0.15, night) * wet; ae *= 1.0 + lerpf(0.10, 0.75, night) * wet
 	var el := deg_to_rad(lerpf(a[8], b[8], k)); var az := deg_to_rad(lerpf(a[9], b[9], k))
 	var dir := Vector3(sin(az) * cos(el), sin(el), -cos(az) * cos(el))
 	var ld := Vector3(-0.55, maxf(0.42, dir.y), 0.42).normalized() if night < 0.6 else Vector3(0.4, 0.8, 0.3).normalized()

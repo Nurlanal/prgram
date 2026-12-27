@@ -32,6 +32,7 @@ var bot := false
 var menu_t := 0.0
 var rising := false
 var cam_side := 1.0
+var cam_front := false
 
 func _ready() -> void:
 	randomize(); get_tree().auto_accept_quit = false
@@ -191,7 +192,10 @@ func _camera(dt: float) -> void:
 	if state == S.MENU:
 		var a := sin(Time.get_ticks_msec() * 0.00035) * 0.22; cam.position = p + Vector3(sin(a) * 3.3 + 0.1, 1.55, -cos(a) * 3.3); cam.look_at(p + Vector3(0, 1.22, 0)); cam.fov = 50.0; player.rotation.y = -a + 0.12; return
 	player.rotation.y = lerpf(player.rotation.y, 0.0, minf(1.0, dt * 6.0)); var back := 4.5 if state != S.OVER and state != S.DOWN else 4.4; var goal := Vector3(p.x * 0.74, 2.75 + p.y * 0.25, p.z + back)
-	if state == S.DOWN or state == S.OVER: goal = Vector3(p.x + 2.5 * cam_side, 1.7, p.z - 2.3) if t > 0.5 or state == S.OVER else goal
+	if state == S.DOWN or state == S.OVER: goal = Vector3(p.x + 2.5 * cam_side, 1.7, p.z - 2.3) if t > 0.45 or state == S.OVER else goal
+	var front := (state == S.DOWN and t > 0.45) or state == S.OVER
+	if front != cam_front: # kino kəsimi: kamera Mirişin içindən keçməsin
+		cam_front = front; cam.position = goal; cam.look_at(p + Vector3(0, 0.7, 0) if front else Vector3(p.x * 0.58, 1.45, p.z - 5.5))
 	var k := minf(1.0, dt * 5.0)
 	if state == S.INTRO: k = minf(1.0, dt * 4.5); 
 	cam.position.x = lerpf(cam.position.x, goal.x, minf(1.0, dt * 8.0) if state == S.RUN else k); cam.position.y = lerpf(cam.position.y, goal.y, k)
