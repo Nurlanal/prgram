@@ -57,8 +57,12 @@ func _init() -> void:
 		clear(); var ez := e.global_position.z; var es := signf(e.global_position.x); m.set_process(false)
 		for d in [["inek", 3.9, 0.0], ["at", 4.1, -5.2], ["dana", 3.9, 2.1], ["quzu", 4.0, -5.0]]:
 			for sd in [-1.0, 1.0]: m.spawn.animal(d[0], sd * d[1], ez, sd * d[2]); var an: Animal = m.spawn.live[-1].node; chk("heyvan ağsaqqala dəymir " + d[0], an.position.x * es < 0.0 and an.tx * es < 2.4); clear()
-		e.greeted = false; for q in 60: e.tick(0.016, ez + 15.0); await process_frame
-		chk("salamlaşma", e.el.all(func(x: Dictionary) -> bool: return x.ap.assigned_animation == "Greet")); m.set_process(true); m.to_menu()
+		e.greeted = false; for q in 60: e.tick(0.016, ez + 13.0); await process_frame
+		chk("salamlaşma", e.el.all(func(x: Dictionary) -> bool: return x.ap.assigned_animation == "Greet"))
+		var sx := root.get_node("Sfx"); var snd: bool = sv.sound; sv.sound = true; for x in sx.pool: x.stop(); x.stream = null
+		e.said = false; print("testdə sürət: ", m.speed); m.speed = 9.0; m.player.position.z = ez + 40.0; m._salam(); chk("uzaqdan salam yoxdur", not e.said)
+		m.player.position.z = ez + 9.0; m._salam(); var hits: int = sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["m_salam"]).size(); m._salam()
+		chk("Miriş salam verir (bir dəfə)", e.said and sx.streams["m_salam"] != null and hits == 1 and sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["m_salam"]).size() == 1); sv.sound = snd; m.set_process(true); m.to_menu()
 	var sf := root.get_node("Sfx"); root.get_node("Save").sound = true # real heyvan səsləri: hər variant səslənir, dalbadal təkrar yoxdur
 	for k in ["inek", "keci", "xoruz"]:
 		var heard := {}; var rep := false; var prev: AudioStream = null

@@ -62,6 +62,12 @@ func do_continue() -> void:
 	if Save.coins < CONT_COST: return
 	Save.coins -= CONT_COST; Save.store(); hearts = 2; hud.show_game(); state = S.DOWN; t = 2.3; rising = false; Sfx.duck = 1.0; _clear_near()
 
+func _salam() -> void: # ağsaqqalların yanına çatanda Miriş salam verir, onlar da əl eləyir
+	for e in world.elders:
+		var d := player.position.z - e.global_position.z
+		if e.visible and not e.said and d > 1.0 and d < speed * 1.7 + 4.0:
+			e.said = true; e.salute(0.1); Sfx.play("m_salam", 3.0); player.face(2, 1.4); hud.pop("Salam! Sağ ol!", Color("ffe9b0"))
+
 func _clear_near() -> void:
 	for o in spawn.live.duplicate():
 		if o.group in ["solid", "animal"] and player.position.z - o.pos.z < 24.0: spawn.remove(o)
@@ -118,6 +124,7 @@ func _process(dt: float) -> void:
 				if not rising: rising = true; player.get_up(); Sfx.play("m_angry", -1.0)
 				if t > 3.15: resume_run()
 		S.OVER: spawn.tick(dt, player, false)
+	if state == S.RUN: _salam()
 	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _weather(dt); world.light(dt, cam.position, state == S.MENU); _perf(dt)
 
 func _run(dt: float) -> void:

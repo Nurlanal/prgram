@@ -53,7 +53,7 @@ def seat_anims(M, B, pos, par, RA=None):
         w = lambda v: {**q, 'armR': tuple(v[:3]), 'foreR': (v[3], v[4], 0), 'handR': tuple(v[5:])}
         def e(v): R, t = fk(w(v))['handR']; return np.r_[(t + R @ loc - mouth) * 100, (R @ up0 - np.array([0, .88, -.47])) * 4, (v - x0) * [.008, .015, .02, .008, .015, .02, .02, .02]]
         return w(least_squares(e, x0).x)
-    up = reach(q, 'L', np.array([.44, 1.30, .22])); up['handL'] = (-25, 0, 0); ges = reach(q, 'L', np.array([.26, .92, .36])); ges2 = reach(q, 'L', np.array([.36, 1.02, .30])); sip = drink(q)
+    up = reach(q, 'L', np.array([.34, 1.42, .38])); up['handL'] = (-25, 0, 0); ges = reach(q, 'L', np.array([.26, .92, .36])); ges2 = reach(q, 'L', np.array([.36, 1.02, .30])); sip = drink(q)
     bl = lambda a, b, t: {k: tuple(np.array(a.get(k, (0, 0, 0)), float) * (1 - t) + np.array(b.get(k, (0, 0, 0)), float) * t) for k in set(a) | set(b)}; s_ = math.sin; tp = 2 * math.pi
     def life(p, t, hy_=0., hx=0.):  # nəfəs + baş hərəkəti
         p = dict(p); br = s_(tp * t * 2); p['chest'] = tuple(np.array(p['chest']) + [.9 * br, 0, 0]); p['head'] = tuple(np.array(p['head']) + [hx - .9 * br, hy_, 1.5 * s_(tp * t)]); return p

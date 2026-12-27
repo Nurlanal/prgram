@@ -14,3 +14,5 @@ v dana   cow2 0.29 1.68 1.38 # dana: ikinci böyürtünün cavan (zil) variantı
 v keci   goat 0 1.72;        v keci_b goat 2.34 3.27;   v keci_c goat 4.50 5.97
 v at     horse 0 1.39
 v xoruz  rooster 0 1.95;     v xoruz_b rooster_fun 0 1.56
+# Mirişin "salam, sağol"u (sahibin verdiyi video klipdən): iki nida qalır, fon səsi zəiflədilir
+[ -f $I/salam.wav ] && ffmpeg -v error -y -ss 0.25 -t 0.97 -i $I/salam.wav -af "highpass=f=140,afftdn=nr=12:nf=-28,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,afade=t=in:d=0.03,afade=t=out:st=0.87:d=0.10" -map_metadata -1 -ac 1 -c:a libvorbis -q:a 5 $O/m_salam.ogg

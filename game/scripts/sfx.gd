@@ -10,7 +10,7 @@ var rain: AudioStreamPlayer
 var night := 0.0
 var wet := 0.0
 var duck := 1.0
-const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "qoyun", "quzu", "inek", "dana", "at", "essek", "keci", "toyuq", "toyuq2", "xoruz", "it", "inek_b", "keci_b", "keci_c", "xoruz_b",
+const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "m_salam", "qoyun", "quzu", "inek", "dana", "at", "essek", "keci", "toyuq", "toyuq2", "xoruz", "it", "inek_b", "keci_b", "keci_c", "xoruz_b",
 	"coin", "power", "jump", "slide", "step0", "step1", "crash", "bonk", "click", "over", "record", "stars"]
 
 const VAR := {"inek": ["inek", "inek_b"], "keci": ["keci", "keci_b", "keci_c"], "xoruz": ["xoruz", "xoruz_b"]} # real səslərin variantları
@@ -18,7 +18,8 @@ var last := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for n in NAMES: streams[n] = load("res://audio/%s.ogg" % n)
+	for n in NAMES:
+		var f := "res://audio/%s.ogg" % n; streams[n] = load(f) if ResourceLoader.exists(f) else null
 	for i in 14:
 		var p := AudioStreamPlayer.new(); add_child(p); pool.append(p)
 	music = _loop("music"); day = _loop("amb_day"); nightp = _loop("amb_night"); rain = _loop("rain")
@@ -35,6 +36,7 @@ func play(n: String, vol := 0.0, pitch := 1.0) -> void:
 	if not Save.sound: return
 	if VAR.has(n): # eyni səs dalbadal təkrarlanmasın
 		var o: Array = VAR[n].filter(func(q: String) -> bool: return q != last.get(n, "")); var c: String = o.pick_random(); last[n] = c; n = c
+	if streams.get(n) == null: return
 	var p := pool[idx]; idx = (idx + 1) % pool.size()
 	p.stream = streams[n]; p.volume_db = vol; p.pitch_scale = pitch; p.play()
 

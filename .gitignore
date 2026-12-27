@@ -14,3 +14,6 @@ game/ui/icon.png
 game/textures/miris_faces.png
 game/textures/miris_a.png
 game/models/miris.glb
+# film klipindən götürülmüş səs: hüquqları sahibinə məxsusdur, açıq repoya göndərilmir
+game/audio/m_salam.ogg
+game/audio/m_salam.ogg.import
