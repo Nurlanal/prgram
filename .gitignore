@@ -1,0 +1,16 @@
+build/
+game/.godot/
+__pycache__/
+*.keystore
+*.jks
+*.apk
+*.aab
+*.idsig
+
+# Repo açıqdır: real insanın üzü olan fayllar sahibin razılığı olmadan göndərilmir
+tools/ref/
+tools/web/poster.jpg
+game/ui/icon.png
+game/textures/miris_faces.png
+game/textures/miris_a.png
+game/models/miris.glb

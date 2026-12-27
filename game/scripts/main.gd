@@ -1,0 +1,242 @@
+extends Node3D
+## Oyunun idarəsi: menyu → qaçış → yıxılma → davam / oyun sonu.
+enum S { MENU, INTRO, RUN, DOWN, OVER }
+const CONT_COST := 100
+var state := S.MENU
+var player: Player
+var world: World
+var spawn: Spawner
+var hud: Hud
+var cam: Camera3D
+var fill: OmniLight3D
+var dist := 0.0
+var score := 0.0
+var coins := 0
+var hearts := 3
+var speed := 0.0
+var t := 0.0
+var magnet := 0.0
+var tea := 0.0
+var dbl := 0.0
+var rain_at := 420.0
+var rain_end := 0.0
+var touch0 := Vector2.ZERO
+var touching := false
+var shake := 0.0
+var combo := 0
+var best_said := false
+var q_now := 1
+var fps_t := 0.0
+var fps_low := 0.0
+var bot := false
+var menu_t := 0.0
+var rising := false
+var cam_side := 1.0
+
+func _ready() -> void:
+	randomize(); get_tree().auto_accept_quit = false
+	world = World.new(); add_child(world); player = Player.new(); add_child(player); spawn = Spawner.new(); add_child(spawn); spawn.prewarm()
+	cam = Camera3D.new(); cam.far = 420.0; cam.near = 0.15; cam.fov = 66.0; add_child(cam); cam.current = true
+	hud = Hud.new(); hud.main = self; add_child(hud)
+	bot = "--bot" in OS.get_cmdline_user_args(); apply_quality(); to_menu()
+
+func apply_quality() -> void:
+	q_now = Save.quality if Save.quality >= 0 else (1 if OS.has_feature("mobile") or OS.has_feature("web") else 2)
+	_set_q(q_now)
+func _set_q(q: int) -> void:
+	q_now = q; world.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.62, 0.82, 1.0][q]; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2][q]
+
+func to_menu() -> void:
+	get_tree().paused = false; state = S.MENU; spawn.reset(); player.reset(); world.reset(); speed = 0.0; player.speed = 0.0; menu_t = 0.0
+	player.anim("Idle", 0.0); world.tod = 0.05 if Save.time_mode != 2 else 0.66; world.wet_to = 1.0 if Save.rain_mode == 1 else 0.0; hud.show_menu(); Sfx.duck = 1.0
+
+func start_game() -> void:
+	Sfx.start_beds(); spawn.reset(); player.reset(); world.reset(); dist = 0.0; score = 0.0; coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; combo = 0; best_said = false
+	rain_at = randf_range(380.0, 620.0); rain_end = 0.0; state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
+
+func resume_run() -> void:
+	state = S.RUN; player.invul = 2.6; player.start_run()
+
+func do_continue() -> void:
+	if Save.coins < CONT_COST: return
+	Save.coins -= CONT_COST; Save.store(); hearts = 2; hud.show_game(); state = S.DOWN; t = 2.3; rising = false; Sfx.duck = 1.0; _clear_near()
+
+func _clear_near() -> void:
+	for o in spawn.live.duplicate():
+		if o.group in ["solid", "animal"] and player.position.z - o.pos.z < 24.0: spawn.remove(o)
+
+func toggle_pause() -> void:
+	if state in [S.RUN, S.DOWN, S.INTRO]: get_tree().paused = not get_tree().paused; hud.show_pause(get_tree().paused); Sfx.duck = 0.4 if get_tree().paused else 1.0
+
+func _notification(w: int) -> void:
+	if w == NOTIFICATION_APPLICATION_PAUSED or w == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if hud and not get_tree().paused and state in [S.RUN, S.DOWN, S.INTRO] and not bot: toggle_pause()
+		Save.store()
+	elif w == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if hud == null: return
+		if hud.close_panel(): return
+		if state == S.MENU: Save.store(); get_tree().quit()
+		elif state == S.OVER: to_menu()
+		else: toggle_pause()
+	elif w == NOTIFICATION_WM_CLOSE_REQUEST: Save.store(); get_tree().quit()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if state != S.RUN and state != S.INTRO: return
+	if e is InputEventScreenTouch and e.index == 0: touching = e.pressed; touch0 = e.position
+	elif e is InputEventScreenDrag and touching and e.index == 0:
+		var d: Vector2 = e.position - touch0
+		if d.length() > 42.0: touching = false; _swipe(d)
+	elif e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_LEFT, KEY_A: player.shift(-1)
+			KEY_RIGHT, KEY_D: player.shift(1)
+			KEY_UP, KEY_W, KEY_SPACE: player.jump()
+			KEY_DOWN, KEY_S: player.slide()
+			KEY_ESCAPE, KEY_P: toggle_pause()
+
+func _swipe(d: Vector2) -> void:
+	if state != S.RUN: return
+	if absf(d.x) > absf(d.y): player.shift(1 if d.x > 0.0 else -1)
+	elif d.y < 0.0: player.jump()
+	else: player.slide()
+
+func _process(dt: float) -> void:
+	dt = minf(dt, 0.05); t += dt
+	match state:
+		S.MENU:
+			menu_t += dt
+			if menu_t > 6.0: menu_t = 0.0; var laugh := randf() < 0.6; player.anim("Laugh" if laugh else "Angry", 0.3); player.face(2 if laugh else 1, 3.2); get_tree().create_timer(3.4).timeout.connect(func() -> void: if state == S.MENU: player.anim("Idle", 0.4))
+			player.position.y = 0.0
+		S.INTRO:
+			speed = 1.8; player.position.z -= speed * dt; player.speed = speed
+			if t > 1.0: state = S.RUN; speed = 8.0; player.speed = speed; player.start_run(); hud.hint()
+		S.RUN: _run(dt)
+		S.DOWN:
+			speed = move_toward(speed, 0.0, dt * 26.0); player.position.z -= speed * dt; player.speed = speed; player.tick(dt); spawn.tick(dt, player, false)
+			if t > 2.3 and hearts > 0:
+				if not rising: rising = true; player.get_up(); Sfx.play("m_angry", -1.0)
+				if t > 3.15: resume_run()
+		S.OVER: spawn.tick(dt, player, false)
+	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _weather(dt); world.light(dt, cam.position, state == S.MENU); _perf(dt)
+
+func _run(dt: float) -> void:
+	var target := 9.0 + 9.0 * (1.0 - exp(-dist / 1300.0)) + (4.0 if tea > 0.0 else 0.0); speed = move_toward(speed, target, dt * 4.0); player.speed = speed
+	var dz := speed * dt; player.position.z -= dz; dist += dz; score += dz * (2.0 if dbl > 0.0 else 1.0)
+	magnet = maxf(0.0, magnet - dt); dbl = maxf(0.0, dbl - dt)
+	if tea > 0.0:
+		tea = maxf(0.0, tea - dt); player.invul = maxf(player.invul, 0.6 if tea > 0.0 else 1.5)
+	player.aura.visible = tea > 0.0
+	if bot: _bot()
+	player.tick(dt); spawn.generate(player.position.z, speed, dist); spawn.tick(dt, player, magnet > 0.0); _collide(); hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, tea, dbl)
+	if not best_said and Save.record > 0 and int(score) > Save.record: best_said = true; hud.pop("YENİ REKORD!", Color("ffd94a"), true); Sfx.play("record", -3.0); Sfx.play("m_wow"); player.face(2, 2.0)
+
+func _collide() -> void:
+	var p := player.position; var y1 := p.y + player.height()
+	for o in spawn.live.duplicate():
+		if o.done: continue
+		var dz: float = p.z - o.pos.z; var ay: float = o.pos.y
+		if o.group == "coin" or o.group == "item":
+			if absf(dz) < o.hz + 0.35 and absf(p.x - o.pos.x) < o.hx + 0.2 and (o.pull or (y1 > ay + o.y0 and p.y < ay + o.y1)): _collect(o)
+			continue
+		var ex := absf(p.x - o.pos.x); var ez: float = o.hz + 0.22 + speed * 0.012
+		if absf(dz) < ez and ex < o.hx + 0.24 and y1 > ay + o.y0 and p.y + 0.12 < ay + o.y1: _hit(o, dz)
+		elif dz < -0.2 and dz > -1.4 and not o.near and o.group == "animal" and ex < 1.5 and not (o.kind in ["toyuq", "xoruz", "it"]):
+			o.near = true; combo += 1; score += 15.0; hud.pop(["Az qaldı! +15", "Ucuz qurtardı! +15", "Afərin, Miriş! +15"].pick_random(), Color("9be86a"))
+			if combo % 3 == 0: Sfx.play("m_hehe", -3.0); player.face(2, 1.2)
+
+func _hit(o: Spawner.Obj, dz: float) -> void:
+	if o.kind in ["toyuq", "xoruz"]:
+		o.done = true; (o.node as Animal).struck(player.position.x); (o.node as Animal).vel.y = 3.0; Sfx.play("toyuq2"); hud.pop("Qa-qa-qa!", Color("ffe9b0")); shake = 0.15
+		if not player.air and player.slide_t <= 0.0: player.anim("Hit", 0.05); player.ap.queue("Run")
+		return
+	if tea > 0.0: o.done = true; Sfx.play("bonk"); shake = 0.25; score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); _knock(o); return
+	if player.invul > 0.0: return
+	o.done = true; combo = 0
+	var side: bool = player.lane != player.prev_lane and absf(player.position.x - (player.lane - 1) * Player.LANE) > 0.55 and absf(dz) < o.hz and o.hx < 2.0
+	if side and not player.air:
+		o.done = false; player.bounce_back(); player.invul = 0.9; Sfx.play("bonk"); Sfx.play("m_uf"); player.face(3, 1.0); shake = 0.3; score = maxf(0.0, score - 10.0); hud.pop("Ehtiyatlı ol!", Color("ffd0a0")); return
+	hearts -= 1; shake = 0.6; Sfx.play("crash", -2.0); Sfx.play(["m_vay", "m_ay", "m_oy"].pick_random(), 2.0); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
+	if o.group == "animal": (o.node as Animal).struck(player.position.x); cam_side = 1.0
+	else: _knock(o); cam_side = 1.0
+	hud.refresh(int(dist), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop(["Vay-vay-vay!", "Ay belim!", "Ay Allah!", "Bu nə idi?!"].pick_random(), Color("ff8a6a"), true)
+	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
+
+func _knock(o: Spawner.Obj) -> void:
+	if o.hx > 2.0: return
+	var tw := create_tween().set_parallel(); tw.tween_property(o.node, "position", o.node.position + Vector3([-2.5, 2.5].pick_random(), 2.2, -3.0), 0.5); tw.tween_property(o.node, "rotation", Vector3(2.0, 1.0, 1.5), 0.5); tw.chain().tween_callback(func() -> void: o.node.visible = false)
+
+func _collect(o: Spawner.Obj) -> void:
+	o.done = true; var m := 2 if dbl > 0.0 else 1
+	match o.kind:
+		"i_coin": coins += m; score += 10.0 * m; Sfx.play("coin", -9.0, 1.0 + 0.03 * (coins % 8))
+		"i_nar": coins += 25 * m; score += 100.0; hud.pop("Nar! +%d ₼" % (25 * m), Color("ff7a7a")); Sfx.play("power", -4.0)
+		"i_magnet": magnet = 10.0; hud.pop("Maqnit!", Color("8ad0ff")); Sfx.play("power", -4.0)
+		"i_tea": tea = 6.0; hud.pop("Armudu çay! Güc gəldi!", Color("ffb45a"), true); Sfx.play("power", -2.0); Sfx.play("m_wow"); player.face(2, 2.0)
+		"i_double": dbl = 12.0; hud.pop("2× xal və pul!", Color("ffd94a")); Sfx.play("power", -4.0)
+		"i_heart":
+			if hearts < 3: hearts += 1; hud.pop("+1 can", Color("ff7a8a"))
+			else: coins += 10; hud.pop("+10 ₼", Color("ffd94a"))
+			Sfx.play("power", -4.0); Sfx.play("m_hehe", -3.0); player.face(2, 1.5)
+	spawn.remove(o)
+
+func _game_over() -> void:
+	if state != S.DOWN or hearts > 0: return
+	state = S.OVER; speed = 0.0; player.speed = 0.0; var nr := int(score) > Save.record; Save.coins += coins; var got := coins; coins = 0
+	if nr: Save.record = int(score)
+	Save.record_m = maxi(Save.record_m, int(dist)); Save.store(); Sfx.duck = 0.5; Sfx.play("record" if nr else "over", -4.0); hud.show_over(int(score), int(dist), got, nr)
+	if bot: get_tree().create_timer(3.0).timeout.connect(start_game)
+
+func _camera(dt: float) -> void:
+	var p := player.position
+	if state == S.MENU:
+		var a := sin(Time.get_ticks_msec() * 0.00035) * 0.22; cam.position = p + Vector3(sin(a) * 3.3 + 0.1, 1.55, -cos(a) * 3.3); cam.look_at(p + Vector3(0, 1.22, 0)); cam.fov = 50.0; player.rotation.y = -a + 0.12; return
+	player.rotation.y = lerpf(player.rotation.y, 0.0, minf(1.0, dt * 6.0)); var back := 4.5 if state != S.OVER and state != S.DOWN else 4.4; var goal := Vector3(p.x * 0.74, 2.75 + p.y * 0.25, p.z + back)
+	if state == S.DOWN or state == S.OVER: goal = Vector3(p.x + 2.5 * cam_side, 1.7, p.z - 2.3) if t > 0.5 or state == S.OVER else goal
+	var k := minf(1.0, dt * 5.0)
+	if state == S.INTRO: k = minf(1.0, dt * 4.5); 
+	cam.position.x = lerpf(cam.position.x, goal.x, minf(1.0, dt * 8.0) if state == S.RUN else k); cam.position.y = lerpf(cam.position.y, goal.y, k)
+	cam.position.z = goal.z if state == S.RUN and absf(cam.position.z - goal.z) < 0.4 else lerpf(cam.position.z, goal.z, minf(1.0, dt * (9.0 if state == S.RUN else 5.0))) - (speed * dt if state == S.RUN else 0.0)
+	cam.fov = lerpf(cam.fov, 66.0 + (6.0 if tea > 0.0 else 0.0) + speed * 0.25, minf(1.0, dt * 3.0)); shake = maxf(0.0, shake - dt * 1.6); var sh := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.14
+	var look := Vector3(p.x * 0.58, 1.45, p.z - 5.5) if state in [S.RUN, S.INTRO] else p + Vector3(0, 0.7, 0)
+	if state == S.RUN or state == S.INTRO: cam.look_at(look + sh)
+	else: var tr := cam.global_transform.looking_at(look + sh); cam.global_transform.basis = Basis(cam.global_transform.basis.get_rotation_quaternion().slerp(tr.basis.get_rotation_quaternion(), minf(1.0, dt * 9.0)))
+
+func _weather(dt: float) -> void:
+	if Save.time_mode == 1: world.tod = move_toward(world.tod, 0.1, dt * 0.2)
+	elif Save.time_mode == 2: world.tod = move_toward(world.tod, 0.66, dt * 0.3)
+	elif state == S.RUN: world.tod = fmod(world.tod + speed * dt / 1700.0, 1.0)
+	if Save.rain_mode == 1: world.wet_to = 1.0
+	elif Save.rain_mode == 2: world.wet_to = 0.0
+	elif state == S.RUN:
+		if world.wet_to < 0.5 and dist > rain_at: world.wet_to = 1.0; rain_end = dist + randf_range(220.0, 380.0); hud.pop("Yağış başladı!", Color("a8d4ff"))
+		elif world.wet_to > 0.5 and dist > rain_end: world.wet_to = 0.0; rain_at = dist + randf_range(500.0, 900.0)
+
+func _perf(dt: float) -> void:
+	if Save.quality >= 0 or state != S.RUN: return
+	fps_t += dt
+	if fps_t > 2.0:
+		fps_t = 0.0; fps_low = fps_low + 1.0 if Engine.get_frames_per_second() < 27.0 else 0.0
+		if fps_low >= 2.0 and q_now > 0: fps_low = 0.0; _set_q(q_now - 1)
+
+## Sınaq botu (yalnız --bot arqumenti ilə): oyunun keçilə bildiyini yoxlayır.
+func _bot() -> void:
+	var cost := [0.0, 0.0, 0.0]; var act := 0; var p := player.position
+	for l in 3: cost[l] = absf(l - player.lane) * 1.5 + absf(l - 1) * 0.3
+	for o in spawn.live:
+		var d: float = p.z - o.pos.z
+		if d < -0.5 or d > speed * 1.5: continue
+		var v: Vector3 = (o.node as Animal).vel if o.group == "animal" else Vector3.ZERO; var tt := d / maxf(1.0, speed + v.z); var x: float = o.pos.x + v.x * tt
+		for l in 3:
+			if absf((l - 1) * Player.LANE - x) < o.hx + 0.45:
+				if o.group == "coin": cost[l] -= 0.35
+				elif o.group == "item": cost[l] -= 6.0
+				elif o.kind in ["toyuq", "xoruz"]: cost[l] += 0.5
+				else:
+					cost[l] += (60.0 if o.y1 > 1.1 and o.y0 < 0.5 else 5.0) * (1.6 - tt)
+					if l == player.lane and tt < 0.30: act = 2 if o.y0 > 0.5 else (1 if o.y1 < 1.1 else 0)
+	var best := player.lane
+	for l in 3:
+		if cost[l] < cost[best] - 0.4: best = l
+	if act == 1 and not player.air: player.jump()
+	elif act == 2 and player.slide_t <= 0.0 and not player.air: player.slide()
+	elif best != player.lane and absf(p.x - (player.lane - 1) * Player.LANE) < 0.35: player.shift(signi(best - player.lane))

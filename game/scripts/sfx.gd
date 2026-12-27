@@ -1,0 +1,42 @@
+extends Node
+## Səs meneceri: effekt hovuzu, musiqi, kənd fonu və yağış.
+var streams := {}
+var pool: Array[AudioStreamPlayer] = []
+var idx := 0
+var music: AudioStreamPlayer
+var day: AudioStreamPlayer
+var nightp: AudioStreamPlayer
+var rain: AudioStreamPlayer
+var night := 0.0
+var wet := 0.0
+var duck := 1.0
+const NAMES := ["m_ay", "m_vay", "m_hop", "m_uf", "m_laugh", "m_hehe", "m_ey", "m_angry", "m_oy", "m_wow", "qoyun", "quzu", "inek", "dana", "at", "essek", "keci", "toyuq", "toyuq2", "xoruz", "it",
+	"coin", "power", "jump", "slide", "step0", "step1", "crash", "bonk", "click", "over", "record", "stars"]
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for n in NAMES: streams[n] = load("res://audio/%s.ogg" % n)
+	for i in 14:
+		var p := AudioStreamPlayer.new(); add_child(p); pool.append(p)
+	music = _loop("music"); day = _loop("amb_day"); nightp = _loop("amb_night"); rain = _loop("rain")
+
+func _loop(n: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % n)
+	s.loop = true; p.stream = s; p.volume_db = -80.0; add_child(p); return p
+
+func start_beds() -> void:
+	for p in [music, day, nightp, rain]:
+		if not p.playing: p.play()
+
+func play(n: String, vol := 0.0, pitch := 1.0) -> void:
+	if not Save.sound: return
+	var p := pool[idx]; idx = (idx + 1) % pool.size()
+	p.stream = streams[n]; p.volume_db = vol; p.pitch_scale = pitch; p.play()
+
+func _process(dt: float) -> void:
+	var on := 1.0 if Save.sound else 0.0
+	_fade(music, (0.30 if Save.music else 0.0) * duck, dt); _fade(day, 0.50 * (1.0 - night) * (1.0 - wet * 0.8) * on, dt)
+	_fade(nightp, 0.45 * night * (1.0 - wet * 0.7) * on, dt); _fade(rain, 0.55 * wet * on, dt)
+
+func _fade(p: AudioStreamPlayer, target: float, dt: float) -> void:
+	p.volume_db = linear_to_db(maxf(0.0001, lerpf(db_to_linear(p.volume_db), target, minf(1.0, dt * 3.0))))

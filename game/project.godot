@@ -1,0 +1,92 @@
+; Miriş – Kənd Macərası (Godot 4.5, tam oflayn)
+config_version=5
+
+[application]
+
+config/name="Miriş"
+config/description="Miriş – Azərbaycan Kənd Macərası: oflayn 3D qaçış oyunu"
+config/version="1.0.0"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.16, 0.11, 0.07, 1)
+boot_splash/image="res://ui/logo.png"
+boot_splash/fullsize=false
+config/icon="res://ui/icon.png"
+
+[autoload]
+
+Save="*res://scripts/save.gd"
+Sfx="*res://scripts/sfx.gd"
+
+[display]
+
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[gui]
+
+theme/custom_font="res://fonts/Nunito-ExtraBold.ttf"
+
+[importer_defaults]
+
+texture={
+"compress/mode": 2,
+"mipmaps/generate": true,
+"detect_3d/compress_to": 0
+}
+scene={
+"gltf/embedded_image_handling": 0,
+"meshes/generate_lods": true,
+"meshes/create_shadow_meshes": true,
+"meshes/ensure_tangents": true,
+"animation/fps": 30
+}
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+
+3d/run_on_separate_thread=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=1
+occlusion_culling/use_occlusion_culling=true
+mesh_lod/lod_change/threshold_pixels=1.5
+anti_aliasing/quality/msaa_3d=1
+
+[shader_globals]
+
+bend={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+player_z={
+"type": "float",
+"value": 0.0
+}
+wet={
+"type": "float",
+"value": 0.0
+}
+night={
+"type": "float",
+"value": 0.0
+}
+sky_refl={
+"type": "color",
+"value": Color(0.6, 0.7, 0.8, 1)
+}

@@ -1,0 +1,52 @@
+class_name Mats
+## Material kitabxanası: GLB-dəki material adına görə mobil üçün yüngül şeyder verir.
+static var cache := {}
+const TEX := ["stone", "grass", "roof", "planks", "planks_grey", "bark", "hay", "plaster", "tin"]
+
+static func t(n: String) -> Texture2D: return load("res://textures/%s.png" % n)
+
+static func sh(n: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n); return m
+
+static func paint(rough: float, spec: float, glow := 0.0, tint := Color.WHITE) -> ShaderMaterial:
+	var m := sh("paint"); m.set_shader_parameter("rough", rough); m.set_shader_parameter("spec", spec); m.set_shader_parameter("glow", glow); m.set_shader_parameter("tint", tint); return m
+
+static func named(n: String) -> Material:
+	if cache.has(n): return cache[n]
+	var m: ShaderMaterial
+	if n in TEX:
+		m = sh("tex"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("nrm", t(n + "_n"))
+	elif n.begins_with("road"):
+		m = sh("road"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
+	elif n in ["leaf", "leaf_dark", "flower", "tuft"]:
+		m = sh("foliage"); m.set_shader_parameter("tex", t(n))
+	elif n in ["glow", "flag", "cloth", "water", "sign", "coin"]:
+		m = sh("special"); m.set_shader_parameter("kind", {"glow": 0, "flag": 1, "cloth": 2, "water": 3, "sign": 4, "coin": 4}[n])
+		if n in ["flag", "sign", "coin"]: m.set_shader_parameter("tex", t(n))
+	elif n == "pool": m = sh("pool")
+	elif n == "glass": m = sh("glass")
+	elif n == "metal": m = paint(0.45, 0.5, 0.0, Color(0.32, 0.31, 0.30))
+	elif n == "gold": m = paint(0.3, 0.8, 0.55, Color(1.0, 0.66, 0.16))
+	elif n == "gloss": m = paint(0.22, 0.7, 0.45)
+	else: m = paint(0.85, 0.12)
+	cache[n] = m; return m
+
+static func skin(n: String) -> ShaderMaterial:
+	var k := "skin_" + n
+	if not cache.has(k):
+		var m := sh("skin"); m.set_shader_parameter("tex", t(n + "_a")); m.set_shader_parameter("nrm", t(n + "_n")); cache[k] = m
+	return cache[k]
+
+static func meshes(n: Node) -> Array[MeshInstance3D]:
+	var r: Array[MeshInstance3D] = []
+	for c in n.find_children("*", "MeshInstance3D", true, false): r.append(c)
+	return r
+
+static func make(model: String, shadow := true) -> Node3D:
+	var n: Node3D = (load("res://models/%s.glb" % model) as PackedScene).instantiate()
+	for mi in meshes(n):
+		for i in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(i, named(mi.mesh.surface_get_material(i).resource_name))
+		mi.extra_cull_margin = 14.0
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n

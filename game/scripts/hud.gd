@@ -1,0 +1,156 @@
+class_name Hud extends CanvasLayer
+## Azərbaycan dilində interfeys: menyu, göstəricilər, pauza, ayarlar, oyun sonu.
+var main: Node
+var root: Control
+var game: Control
+var menu: Control
+var panel: Control
+var l_coin: Label
+var l_dist: Label
+var l_score: Label
+var hearts: Array[Icon] = []
+var pops: VBoxContainer
+var bars: VBoxContainer
+var bar := {}
+var hint_l: Control
+var title_f: Font
+const DARK := Color(0.11, 0.09, 0.07, 0.80)
+const CREAM := Color("fff3da")
+
+class Icon extends Control:
+	var kind := ""
+	var on := true
+	func _init(k: String, s: float) -> void: kind = k; custom_minimum_size = Vector2(s, s); mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var s := size; var c := s * 0.5; var r := minf(s.x, s.y)
+		match kind:
+			"heart":
+				var p := PackedVector2Array(); var q := PackedVector2Array()
+				for i in 40:
+					var a := TAU * i / 40.0; var v := Vector2(16.0 * pow(sin(a), 3), -(13.0 * cos(a) - 5.0 * cos(2 * a) - 2.0 * cos(3 * a) - cos(4 * a))) / 36.0; p.append(c + v * r * 1.02); q.append(c + v * r * 0.82)
+				draw_colored_polygon(p, Color(0.10, 0.06, 0.06)); draw_colored_polygon(q, Color("ee2338") if on else Color("3c3a42"))
+				if on: draw_circle(c + Vector2(-0.17, -0.14) * r, r * 0.07, Color(1, 1, 1, 0.75))
+			"pause":
+				for x in [-0.17, 0.17]: draw_rect(Rect2(c.x + x * r - r * 0.09, c.y - r * 0.27, r * 0.18, r * 0.54), Color.WHITE)
+			"coin": draw_texture_rect(Mats.t("coin"), Rect2(Vector2.ZERO, s), false)
+
+class CoinIcon extends Control:
+	func _init(s: float) -> void: custom_minimum_size = Vector2(s, s); mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var c := size * 0.5; var r := size.x * 0.5; draw_circle(c, r, Color("a86a10")); draw_circle(c, r * 0.88, Color("ffcf45")); draw_arc(c + Vector2(0, r * 0.18), r * 0.42, PI, TAU, 16, Color("a86a10"), r * 0.16)
+		for x in [-0.42, 0.0, 0.42]: draw_line(c + Vector2(x * r, -0.55 * r if x == 0.0 else 0.15 * r), c + Vector2(x * r, 0.5 * r), Color("a86a10"), r * 0.16)
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS; title_f = load("res://fonts/Baloo2-ExtraBold.ttf")
+	root = Control.new(); root.set_anchors_preset(Control.PRESET_FULL_RECT); root.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(root)
+	_safe(); get_viewport().size_changed.connect(_safe); _build_game()
+
+func _safe() -> void:
+	if not OS.has_feature("mobile"): return
+	var w := Vector2(DisplayServer.window_get_size()); var r := DisplayServer.get_display_safe_area(); var k := root.get_viewport().get_visible_rect().size.y / maxf(1.0, w.y)
+	root.offset_top = maxf(0.0, r.position.y * k); root.offset_bottom = -maxf(0.0, (w.y - r.end.y) * k)
+
+func box(c: Color, rad := 26, border := 0, bc := Color.WHITE) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(rad); s.set_border_width_all(border); s.border_color = bc; s.content_margin_left = 22; s.content_margin_right = 22; s.content_margin_top = 8; s.content_margin_bottom = 8; s.anti_aliasing = true; return s
+func label(txt: String, size: int, c := CREAM, outline := 0, f: Font = null) -> Label:
+	var l := Label.new(); l.text = txt; l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", c); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if f: l.add_theme_font_override("font", f)
+	if outline: l.add_theme_constant_override("outline_size", outline); l.add_theme_color_override("font_outline_color", Color("2a160c"))
+	return l
+func button(txt: String, cb: Callable, c := Color("3f9a34"), size := 40, h := 92.0) -> Button:
+	var b := Button.new(); b.text = txt; b.custom_minimum_size = Vector2(0, h); b.add_theme_font_override("font", title_f); b.add_theme_font_size_override("font_size", size); b.focus_mode = Control.FOCUS_NONE
+	for q in [["normal", c], ["hover", c.lightened(0.08)], ["pressed", c.darkened(0.2)], ["disabled", Color(0.35, 0.33, 0.30, 0.9)]]:
+		var s := box(q[1], 28, 0); s.border_width_bottom = 9 if q[0] != "pressed" else 3; s.border_color = (q[1] as Color).darkened(0.38); s.border_blend = false; b.add_theme_stylebox_override(q[0], s)
+	for q in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(q, Color.WHITE)
+	b.add_theme_color_override("font_outline_color", c.darkened(0.55)); b.add_theme_constant_override("outline_size", 8); b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.55))
+	b.pressed.connect(func() -> void: Sfx.start_beds(); Sfx.play("click", -4.0); cb.call()); return b
+
+func _build_game() -> void:
+	game = Control.new(); game.set_anchors_preset(Control.PRESET_FULL_RECT); game.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(game); game.visible = false
+	var pb := Button.new(); pb.focus_mode = Control.FOCUS_NONE; pb.position = Vector2(26, 34); pb.size = Vector2(92, 92); game.add_child(pb)
+	for q in ["normal", "hover", "pressed"]: pb.add_theme_stylebox_override(q, box(DARK if q != "pressed" else Color(0, 0, 0, 0.9), 26, 3, Color(1, 1, 1, 0.25)))
+	var ic := Icon.new("pause", 92); pb.add_child(ic); pb.pressed.connect(func() -> void: Sfx.play("click"); main.toggle_pause())
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); v.anchor_left = 1; v.anchor_right = 1; v.offset_left = -290; v.offset_right = -26; v.offset_top = 34; v.mouse_filter = Control.MOUSE_FILTER_IGNORE; game.add_child(v)
+	l_coin = label("0", 40); l_dist = label("0 m", 34)
+	for q in [[l_coin, 264.0, true], [l_dist, 200.0, false]]:
+		var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", box(DARK, 32, 3, Color(1, 1, 1, 0.16))); p.custom_minimum_size = Vector2(q[1], 0); p.size_flags_horizontal = Control.SIZE_SHRINK_END; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; var h := HBoxContainer.new(); p.add_child(h)
+		if q[2]: h.add_child(CoinIcon.new(46))
+		q[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL; q[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(q[0]); v.add_child(p)
+	var hh := HBoxContainer.new(); hh.alignment = BoxContainer.ALIGNMENT_END; v.add_child(hh)
+	for i in 3: var hi := Icon.new("heart", 60); hearts.append(hi); hh.add_child(hi)
+	l_score = label("0", 54, Color.WHITE, 14, title_f); l_score.set_anchors_preset(Control.PRESET_TOP_WIDE); l_score.offset_top = 36; l_score.offset_bottom = 104; l_score.offset_left = 130; l_score.offset_right = -300; game.add_child(l_score)
+	pops = VBoxContainer.new(); pops.set_anchors_preset(Control.PRESET_TOP_WIDE); pops.offset_top = 268; pops.mouse_filter = Control.MOUSE_FILTER_IGNORE; game.add_child(pops)
+	bars = VBoxContainer.new(); bars.position = Vector2(26, 146); bars.mouse_filter = Control.MOUSE_FILTER_IGNORE; game.add_child(bars)
+	for q in [["magnet", "Maqnit", Color("e2404a"), 10.0], ["tea", "Çay gücü", Color("f0912c"), 6.0], ["dbl", "2×", Color("ffcf45"), 12.0]]:
+		var p := ProgressBar.new(); p.custom_minimum_size = Vector2(190, 36); p.max_value = q[3]; p.show_percentage = false; p.add_theme_stylebox_override("background", box(DARK, 18)); p.add_theme_stylebox_override("fill", box(q[2], 18)); p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var l := label(q[1], 23, Color.WHITE, 6); l.set_anchors_preset(Control.PRESET_FULL_RECT); p.add_child(l); bars.add_child(p); p.visible = false; bar[q[0]] = p
+
+func refresh(m: int, c: int, h: int, s: int, mg: float, te: float, db: float) -> void:
+	l_coin.text = _fmt(c); l_dist.text = "%s m" % _fmt(m); l_score.text = _fmt(s)
+	for i in 3:
+		if hearts[i].on != (i < h): hearts[i].on = i < h; hearts[i].queue_redraw()
+	for q in [["magnet", mg], ["tea", te], ["dbl", db]]: bar[q[0]].visible = q[1] > 0.0; bar[q[0]].value = q[1]
+func _fmt(n: int) -> String: return str(n) if n < 1000 else "%d.%03d" % [n / 1000, n % 1000]
+
+func pop(txt: String, c := CREAM, big := false) -> void:
+	if pops.get_child_count() > 2: pops.get_child(0).queue_free()
+	var l := label(txt, 62 if big else 44, c, 16, title_f); pops.add_child(l); l.pivot_offset = Vector2(root.size.x * 0.5, 40); l.scale = Vector2.ONE * 0.4
+	var tw := l.create_tween(); tw.tween_property(l, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_interval(1.1 if big else 0.8); tw.tween_property(l, "modulate:a", 0.0, 0.3); tw.tween_callback(l.queue_free)
+
+func hint() -> void:
+	if Save.runs > 3 and not main.bot: return
+	if is_instance_valid(hint_l): hint_l.queue_free()
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", box(DARK, 26)); p.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); p.offset_left = 50; p.offset_right = -50; p.offset_top = -190; p.offset_bottom = -90; p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.add_child(label("Sola / sağa sürüşdür: zolağı dəyiş\nYuxarı: tullan      Aşağı: sürüş", 30)); game.add_child(p); hint_l = p
+	var tw := p.create_tween(); tw.tween_interval(5.0); tw.tween_property(p, "modulate:a", 0.0, 0.5); tw.tween_callback(p.queue_free)
+
+func _wipe() -> void:
+	if is_instance_valid(menu): menu.queue_free()
+	menu = null; close_panel()
+func show_menu() -> void:
+	_wipe(); game.visible = false; menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); menu.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(menu)
+	var g := TextureRect.new(); var gt := GradientTexture2D.new(); gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(0, 1); gt.gradient = Gradient.new(); gt.gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0]); gt.gradient.colors = PackedColorArray([Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0), Color(0.06, 0.04, 0.02, 0.78)]); g.texture = gt; g.set_anchors_preset(Control.PRESET_FULL_RECT); g.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(g)
+	var lg := TextureRect.new(); lg.texture = load("res://ui/logo.png"); lg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; lg.set_anchors_preset(Control.PRESET_TOP_WIDE); lg.offset_top = 26; lg.offset_bottom = 350; lg.offset_left = 50; lg.offset_right = -50; lg.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(lg)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); v.anchor_left = 0.5; v.anchor_right = 0.5; v.anchor_top = 1; v.anchor_bottom = 1; v.offset_left = -270; v.offset_right = 270; v.offset_top = -420; v.offset_bottom = -40; v.grow_vertical = Control.GROW_DIRECTION_BEGIN; menu.add_child(v)
+	v.add_child(label("Rekord: %s xal   |   %s ₼" % [_fmt(Save.record), _fmt(Save.coins)], 32, CREAM, 10)); v.add_child(button("OYNA", func() -> void: main.start_game(), Color("3f9a34"), 62, 126))
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); v.add_child(h)
+	for q in [["Ayarlar", show_settings], ["Necə oynanır", show_help]]: var b := button(q[0], q[1], Color("96602c"), 34, 88); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(b)
+	if not OS.has_feature("web"): v.add_child(button("Çıxış", func() -> void: Save.store(); get_tree().quit(), Color("7a3b2c"), 30, 72))
+
+func show_game() -> void: _wipe(); game.visible = true
+
+func _panel(title: String) -> VBoxContainer:
+	close_panel(); panel = Control.new(); panel.set_anchors_preset(Control.PRESET_FULL_RECT); root.add_child(panel); var dim := ColorRect.new(); dim.color = Color(0, 0, 0, 0.5); dim.set_anchors_preset(Control.PRESET_FULL_RECT); panel.add_child(dim)
+	var cc := CenterContainer.new(); cc.set_anchors_preset(Control.PRESET_FULL_RECT); panel.add_child(cc); var p := PanelContainer.new(); var s := box(Color("3a2616"), 36, 7, Color("c08a4a")); s.content_margin_left = 34; s.content_margin_right = 34; s.content_margin_top = 24; s.content_margin_bottom = 34; s.shadow_size = 24; s.shadow_color = Color(0, 0, 0, 0.5); p.add_theme_stylebox_override("panel", s); p.custom_minimum_size = Vector2(610, 0); cc.add_child(p)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); p.add_child(v); v.add_child(label(title, 60, Color("ffc23c"), 14, title_f)); return v
+func close_panel() -> bool:
+	if is_instance_valid(panel) and not panel.is_queued_for_deletion():
+		if main and main.get_tree().paused and panel.has_meta("pause"): main.toggle_pause(); return true
+		panel.queue_free(); panel = null; return true
+	return false
+
+func show_pause(on: bool) -> void:
+	if is_instance_valid(panel): panel.queue_free(); panel = null
+	if not on: return
+	var v := _panel("Fasilə"); panel.set_meta("pause", true); v.add_child(button("Davam et", func() -> void: main.toggle_pause())); v.add_child(button("Yenidən başla", func() -> void: main.toggle_pause(); main.start_game(), Color("c8791e")))
+	_toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Baş menyu", func() -> void: main.toggle_pause(); main.to_menu(), Color("7a3b2c")))
+
+func _toggle(v: VBoxContainer, txt: String, key: String) -> void:
+	var b: Button = button("", func() -> void: pass, Color("6b4a2a"), 34, 80); var upd := func() -> void: b.text = "%s: %s" % [txt, "açıq" if Save.get(key) else "bağlı"]
+	b.pressed.connect(func() -> void: Save.set(key, not Save.get(key)); Save.store(); upd.call()); upd.call(); v.add_child(b)
+func _cycle(v: VBoxContainer, txt: String, key: String, names: Array, from: int, cb := Callable()) -> void:
+	var b: Button = button("", func() -> void: pass, Color("6b4a2a"), 34, 80); var upd := func() -> void: b.text = "%s: %s" % [txt, names[Save.get(key) - from]]
+	b.pressed.connect(func() -> void:
+		Save.set(key, (Save.get(key) - from + 1) % names.size() + from); Save.store(); upd.call()
+		if cb.is_valid(): cb.call())
+	upd.call(); v.add_child(b)
+
+func show_settings() -> void:
+	var v := _panel("Ayarlar"); _toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); _cycle(v, "Qrafika", "quality", ["Avto", "Aşağı", "Orta", "Yüksək"], -1, main.apply_quality)
+	_cycle(v, "Vaxt", "time_mode", ["Avto", "Gündüz", "Gecə"], 0); _cycle(v, "Hava", "rain_mode", ["Avto", "Yağışlı", "Yağışsız"], 0); v.add_child(button("Bağla", func() -> void: close_panel()))
+func show_help() -> void:
+	var v := _panel("Necə oynanır"); var l := label("Barmağını ekranda sürüşdür:\n\nSola / sağa – zolağı dəyiş\nYuxarı – tullan\nAşağı – sürüş\n\nTirin və paltar ipinin altından sürüş,\nsamanın, qarpızın, qoyunun üstündən tullan.\nİnək, at, eşşək və araba hündürdür – yan keç!\n\nNar: +25 ₼    Maqnit: pulları çəkir\nArmudu çay: toxunulmazlıq və sürət\nÜrək: +1 can    2×: ikiqat xal", 29); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(540, 0); v.add_child(l); v.add_child(button("Aydındır", func() -> void: close_panel()))
+func show_over(s: int, m: int, c: int, nr: bool) -> void:
+	game.visible = false; var v := _panel("YENİ REKORD!" if nr else "Oyun bitdi"); v.add_child(label(_fmt(s), 104, Color.WHITE, 18, title_f)); v.add_child(label("Məsafə: %s m     Yığılan: %s ₼\nRekord: %s xal" % [_fmt(m), _fmt(c), _fmt(Save.record)], 32))
+	var b := button("Davam et (%d ₼)" % main.CONT_COST, func() -> void: main.do_continue(), Color("c8791e")); b.disabled = Save.coins < main.CONT_COST; v.add_child(b)
+	v.add_child(button("Yenidən başla", func() -> void: main.start_game())); v.add_child(button("Baş menyu", func() -> void: main.to_menu(), Color("7a3b2c")))

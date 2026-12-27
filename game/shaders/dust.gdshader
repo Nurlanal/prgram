@@ -1,0 +1,11 @@
+shader_type spatial;
+render_mode shadows_disabled, depth_draw_never, cull_disabled, specular_disabled;
+global uniform float wet;
+void vertex() {
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0] * length(MODEL_MATRIX[0].xyz), INV_VIEW_MATRIX[1] * length(MODEL_MATRIX[1].xyz), INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	NORMAL = vec3(0.0, 1.0, 0.0);
+}
+void fragment() {
+	ALBEDO = mix(vec3(0.72, 0.60, 0.44), vec3(0.75, 0.82, 0.90), wet);
+	ALPHA = COLOR.a * smoothstep(0.5, 0.05, length(UV - 0.5));
+}

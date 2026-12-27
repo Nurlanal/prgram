@@ -1,0 +1,14 @@
+shader_type spatial;
+render_mode world_vertex_coords;
+#include "res://shaders/common.gdshaderinc"
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float rough = 0.85;
+uniform float spec = 0.15;
+uniform float glow = 0.0;
+void vertex() { VERTEX = bent(VERTEX); }
+void fragment() {
+	vec3 c = pow(COLOR.rgb, vec3(2.2)) * tint;
+	ALBEDO = c; ROUGHNESS = rough; SPECULAR = spec;
+	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+	EMISSION = c * glow * (0.45 + rim);
+}
