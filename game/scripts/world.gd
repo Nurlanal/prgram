@@ -56,6 +56,7 @@ func _ready() -> void:
 		var c := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 2.6 + i * 3.5; cy.bottom_radius = cy.top_radius; cy.height = 13.0; cy.cap_top = false; cy.cap_bottom = false; cy.radial_segments = 20; cy.rings = 0; c.mesh = cy
 		var m: ShaderMaterial = rain_m.duplicate(); m.set_shader_parameter("cells", Vector2(70.0 + i * 55.0, 4.0 + i * 1.5)); c.material_override = m; c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; c.rotation_degrees = Vector3(7, i * 40.0, 0); rain_node.add_child(c)
 	rain_node.visible = false
+	for i in 2: var e := Elders.new(); e.setup(); e.visible = false; elders.append(e)
 	var pm := PlaneMesh.new(); pm.size = Vector2(7.6, SEG); pm.subdivide_depth = 19; pm.subdivide_width = 2
 	for i in 8:
 		var r := MeshInstance3D.new(); r.mesh = pm; r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; r.extra_cull_margin = 14.0; add_child(r); roads.append(r); r.visible = false
@@ -76,12 +77,33 @@ func _seg(type: int) -> Dictionary:
 		var o := OccluderInstance3D.new(); var b := BoxOccluder3D.new(); b.size = Vector3(4.2, 2.6, 6.0); o.occluder = b; s.node.add_child(o); s.oc.append([o, Vector3(h[0] * h[1], 1.4, h[2])])
 	return s
 
+## Ağsaqqalların oturduğu boş yerlər (evlərin qabağı): seqment növü -> [tərəf, z]
+const SPOTS := {0: [[-1, -15.8], [-1, -3.8], [-1, 12.2], [1, -13.2], [1, 0.2], [1, 13.2]], 1: [[-1, -11.8], [-1, 0.2], [-1, 12.2], [1, -3.8], [1, 13.2]], 2: [[-1, -16.2], [-1, 8.4], [1, -3.8], [1, 7.2]], 3: [[1, -7.2]], 4: [[-1, -8.2]], 5: [[-1, 11.4], [1, 13.2]], 6: [[-1, -11.8], [-1, -3.8], [-1, 8.2], [1, 7.2]], 7: [[-1, 12.2], [1, 12.6]]}
+var elders: Array[Elders] = []
+var no_eld := 0 # neçə seqmentdir ağsaqqal yoxdur
+
+func _seat(s: Dictionary) -> void:
+	s.eld = null; no_eld += 1
+	if segs.size() > 0 and no_eld < 3 and randf() > 0.4: return
+	for e in elders:
+		if e.visible: continue
+		var q: Array = SPOTS[s.type].pick_random()
+		if e.get_parent(): e.get_parent().remove_child(e)
+		s.node.add_child(e)
+		e.position = Vector3(q[0] * 3.8, 0.02, q[1]); e.rotation = Vector3(0, (-PI / 2 + 0.25) * q[0], 0); e.begin(); s.eld = e; no_eld = 0; return
+
+func seat_side(z: float) -> float:
+	for e in elders:
+		if e.visible and z + 5.0 > e.global_position.z and z - 14.0 < e.global_position.z: return signf(e.global_position.x)
+	return 0.0
+
 func reset() -> void:
 	for s in segs: _release(s)
 	segs.clear(); next_z = SEG * 0.5 + SEG * 0.25; last = -1; bend_t = 0.0; advance(0.0)
 
 func _release(s: Dictionary) -> void:
 	s.node.visible = false; s.road.visible = false
+	if s.eld: s.eld.visible = false; s.eld = null
 	for o in s.oc: o[0].visible = false
 	if not free.has(s.type): free[s.type] = []
 	free[s.type].append(s)
@@ -96,7 +118,7 @@ func advance(pz: float) -> void:
 			if not q.visible: r = q; break
 		r.visible = true; r.position = Vector3(0, 0.0, next_z); r.material_override = Mats.named("road_stone" if int(floorf(-next_z / 320.0)) % 2 == 1 else "road_dirt"); s.road = r
 		for o in s.oc: o[0].visible = true
-		segs.append(s); next_z -= SEG
+		_seat(s); segs.append(s); next_z -= SEG
 	while segs.size() > 0 and segs[0].z - SEG * 0.5 > pz + 9.0: _release(segs.pop_front())
 
 func tick(dt: float, pz: float, speed: float) -> void:
@@ -105,6 +127,8 @@ func tick(dt: float, pz: float, speed: float) -> void:
 	bend = bend.lerp(bend_to, minf(1.0, dt * 0.35 * speed / 10.0)); mount.rotate_y(bend.x * speed * dt * 0.9)
 	RenderingServer.global_shader_parameter_set("bend", bend); RenderingServer.global_shader_parameter_set("player_z", pz)
 	advance(pz)
+	for s in segs:
+		if s.eld: s.eld.tick(dt, pz)
 	for s in segs:
 		for o in s.oc:
 			var w: Vector3 = o[1]; var d := maxf(0.0, pz - (s.z + w.z)); o[0].position = w + Vector3(bend.x, bend.y, 0) * d * d

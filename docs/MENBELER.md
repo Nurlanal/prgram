@@ -3,6 +3,7 @@
 | Nə | Haradan | Lisenziya |
 |---|---|---|
 | Mirişin bədəni, kostyumu, ayaqqabısı | MakeHuman (npm `ara3d-data`) | CC0 |
+| Ağsaqqalların bədəni, üzü, geyimi | MakeHuman (npm `ara3d-data`); real insan üzü istifadə olunmayıb | CC0 |
 | Daş, torpaq, taxta, suvaq, səma fotoları | Poly Haven, ambientCG (npm `aframe-enviropacks`) | CC0 |
 | Dağlar, kənd dərəsi, daş hörgü, kirəmit, qapı və pəncərə fotoları | Google Open Images (siyahı: [FOTOLAR.md](FOTOLAR.md)) | CC BY 2.0 |
 | Yarpaq, qabıq, ot teksturaları | ez-tree, Daniel Greenheck | MIT (mətn aşağıda) |

@@ -18,6 +18,7 @@ Bu oyun üçün üstünlük Godot-dadır: tam oflayn, açıq mənbə, bütün la
 | `player.gd` | Zolaq, tullanma, sürüşmə, yıxılma, üz ifadələri |
 | `animal.gd` | 10 növün AI-si |
 | `spawner.gd` | Maneə, heyvan və bonus düzülüşü, object pooling |
+| `elders.gd` | Yol kənarında skamyada oturan üç ağsaqqal: söhbət, çay, Mirişə əl eləmək |
 | `world.gd` | Seqment hovuzu, səma, dağlar, gecə-gündüz, yağış, occluder-lər |
 | `hud.gd`, `sfx.gd`, `save.gd` | İnterfeys, səs, yaddaş (`user://miris.cfg`) |
 | `mats.gd`, `dust.gd` | Materiallar, toz |

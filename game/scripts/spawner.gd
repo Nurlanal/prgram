@@ -57,6 +57,10 @@ func solid(k: String, lane: float, z: float) -> void:
 	var o := _add(k, "solid", Vector3(lane * L, 0, z)); var d: Array = OBST[k]; o.hx = d[0]; o.hz = d[1]; o.y0 = d[2]; o.y1 = d[3]
 	if k in ["o_rocks", "o_melons", "o_haybale"]: o.node.rotation.y = randf_range(-0.12, 0.12)
 func animal(k: String, x: float, z: float, tx := 0.0, along := false) -> void:
+	var es: float = get_parent().world.seat_side(z) # ağsaqqallar oturan tərəf: heyvan oradan çıxmır, ora keçmir
+	if es != 0.0 and absf(x) > 2.5:
+		var same := signf(x) == signf(tx); x = -es * absf(x)
+		if absf(tx) > 2.5: tx = -es * absf(tx) if same else es * L
 	var o := _add(k, "animal", Vector3(x, 0, z)); var a := o.node as Animal; a.begin(o.pos, tx); a.flag = along
 	o.hx = a.d.hx; o.hz = a.d.hz; o.y0 = 0.0; o.y1 = a.d.h
 func coin(lane: float, z: float, y := 0.75) -> void:

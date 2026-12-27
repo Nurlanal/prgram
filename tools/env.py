@@ -383,6 +383,23 @@ def half(kind, side, seed):
 def styled(st, f):
     def g(): STYLE.clear(); STYLE.update(st); r = f(); STYLE.clear(); return r
     return g
+def elders(): # ağsaqqalların yeri: söykənəcəkli skamya, xalça, samovarlı masa, nərd
+    s = S(); s.box('planks', (0, .455, -.02), (2.75, .06, .46), 1.); [s.box('planks', (x, .21, -.02), (.10, .43, .40), 1.) for x in (-1.2, 0, 1.2)]
+    for y in (.70, .90): s.box('planks', (0, y, -.27), (2.75, .13, .035), 1., rot=(-8, 0, 0))
+    for x in (-1.25, 1.25): s.box('planks', (x, .55, -.26), (.08, 1.0, .06), 1.)
+    s.box('carpet', (0, .492, -.01), (2.6, .015, .48), 1.3); s.box('planks', (1.95, .62, .05), (.95, .05, .62), 1.)
+    for x in (1.55, 2.35):
+        for z in (-.18, .28): s.box('planks', (x, .30, z), (.06, .60, .06), 1.)
+    g = W('d9a441'); X, Z = 2.18, -.06 # samovar
+    s.tube('gold', [(X, y, Z) for y in (.645, .665, .69, .72, .76, .84, .93, .98, 1.0, 1.03, 1.06, 1.10)], [.10, .10, .05, .05, .10, .135, .13, .10, .07, .075, .05, .055], 16, col=g); s.tube('gold', [(X, .78, Z + .12), (X, .78, Z + .19), (X, .75, Z + .20)], .012, 6, col=g)
+    for sg in (-1, 1): s.tube('gold', [(X + sg * .12, .90, Z), (X + sg * .18, .92, Z), (X + sg * .18, .86, Z), (X + sg * .13, .82, Z)], .010, 6, col=g)
+    for i, (x, z) in enumerate(((1.98, .24), (2.16, .26))): # armudu stəkan + nəlbəki
+        s.tube('gloss', [(x, .648, z), (x, .652, z), (x, .66, z)], [.03, .052, .056], 12, col=W('f3efe6')); s.tube('gloss', [(x, .655 + k, z) for k in (0, .02, .045, .07, .085)], [.018, .023, .016, .022, .025], 10, col=W('b5461a'))
+    s.box('planks', (1.70, .665, .08), (.40, .035, .44), .5, rot=(0, 8, 0)); s.box('paint', (1.70, .684, .08), (.35, .004, .39), col=W('d8b27a'), rot=(0, 8, 0), sub=9) # nərd taxtası
+    for i in range(6):
+        for q in (0, 1): z = .08 + (.12 if q else -.12); x = 1.56 + i * .055; s.tri('paint', [(x - .02, .6875, z + (.06 if q else -.06)), (x + .02, .6875, z + (.06 if q else -.06)), (x, .6875, z - (.05 if q else -.05))], [(0, 1, 0)] * 3, [(0, 0)] * 3, tuple(W('5a2a18' if (i + q) % 2 else '22201e')), [[0, 1, 2] if q else [0, 2, 1]])
+    for i, (x, z) in enumerate(((1.57, -.04), (1.62, .20), (1.73, .19), (1.78, -.05), (1.84, .02), (1.67, .05))): s.tube('gloss', [(x, .687, z), (x, .698, z)], .019, 10, col=W('f1e6cf' if i % 2 else '2a1a14'))
+    return s
 PROPS = dict(house_a=house_a, shop=shop, barn=barn, coop=coop, haybale=haybale, haystack=haystack, wall=wall, gate=gate, fence=fence, well=well, spring=spring, tree_a=lambda: tree(0, 1), tree_b=lambda: tree(1, 2), tree_c=lambda: tree(2, 3), bush=bush, flowerbush=lambda: bush('flower', 4, 11, .55), tuft=tuft, pole=pole, lamp=lamp, flag=flagpole, cart=cart, barrel=barrel, h2a=styled(dict(win='w_bars', door='d_dark'), lambda: house2('e9c98a', '2f6c78', '3f8a96', rugs=1, seed=1)), h2b=styled(dict(win='w_blue', door='d_red'), lambda: house2('d9836a', 'e8dcc0', '6d8f5a', stone=False, rugs=2, seed=2)), h2c=styled(dict(win='w_brown', door='d_brown'), lambda: house2('9cc4cf', '7a4a28', 'a8542f', rugs=1, seed=3)), h1a=styled(dict(win='w_white', door='d_grey'), lambda: house1('f0e2c0', '3d7f94', '3f93a8')), h1b=styled(dict(win='w_brown', door='d_dark'), lambda: house1('b9d3b4', '7a3f28', 'b0522f')), h1c=styled(dict(win='w_shut', door='d_brown'), lambda: house1('eab98c', '4a6b3a', '5d8a48')), woodpile=woodpile, crates=crates, pumpkins=pumpkins, melons_=melons, ruglin=ruglin, jugs=jugs, garland=garland)
 if __name__ == '__main__':
     what = sys.argv[2]
@@ -390,6 +407,7 @@ if __name__ == '__main__':
         for n in PROPS: P_(n).write('p_' + n, .9)
     elif what == 'houses': # seqmentlərdəki evlərin yeri -> occluder-lər
         json.dump({i: [[a, round(b, 2), round(c, 1)] for a, b, c in json.load(open(f'{OUT}/../build/houses_{i}.json'))] for i in range(8)}, open(f'{OUT}/models/houses.json', 'w'))
+    elif what == 'elders': elders().write('skamya', .6)
     elif what == 'items':
         for n, f, a in (('o_haybale', haybale, .6), ('o_logs', logs, .5), ('o_hurdle', hurdle, .5), ('o_melons', melons, .4), ('o_barrel', barrel, .5), ('o_rocks', rocks, .5), ('o_cart', cart, .8), ('o_beam', beam, .5), ('o_washline', washline, 0), ('i_coin', coin, 0), ('i_heart', heart, 0), ('i_magnet', magnet, 0), ('i_tea', tea, 0), ('i_nar', nar, 0), ('i_double', double, 0), ('i_star', star, 0)): f().write(n, a)
     else:

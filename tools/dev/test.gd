@@ -51,6 +51,14 @@ func _init() -> void:
 	m.tea = 0.0; p.aura.visible = false; p.invul = 0.0; m.coins = 150; m.hearts = 1; clear(); p.lane = 1; p.position.x = 0.0; m.spawn.solid("o_cart", 0, p.position.z - 9.0); await w(240); chk("oyun bitdi", m.state == S.OVER); var rec: int = sv.record; chk("rekord", rec > 0)
 	var f := ConfigFile.new(); f.load("user://miris.cfg"); chk("rekord diskdə", f.get_value("miris", "record", 0) == rec); var c1: int = sv.coins; await press("Davam et"); chk("davam et", sv.coins == c1 - 100 and m.hearts == 2); await w(120); chk("davam qaçış", m.state == S.RUN)
 	m._game_over(); m.hearts = 0; m.state = S.DOWN; m._game_over(); await w(3); await press("Baş menyu"); chk("baş menyu", m.state == S.MENU)
+	m.start_game(); await w(5); var e: Elders; for q in m.world.elders: if q.visible: e = q; break
+	chk("ağsaqqallar yol kənarında", e != null and absf(e.global_position.x) > 3.0 and e.el.size() == 3)
+	if e:
+		clear(); var ez := e.global_position.z; var es := signf(e.global_position.x); m.set_process(false)
+		for d in [["inek", 3.9, 0.0], ["at", 4.1, -5.2], ["dana", 3.9, 2.1], ["quzu", 4.0, -5.0]]:
+			for sd in [-1.0, 1.0]: m.spawn.animal(d[0], sd * d[1], ez, sd * d[2]); var an: Animal = m.spawn.live[-1].node; chk("heyvan ağsaqqala dəymir " + d[0], an.position.x * es < 0.0 and an.tx * es < 2.4); clear()
+		e.greeted = false; for q in 60: e.tick(0.016, ez + 15.0); await process_frame
+		chk("salamlaşma", e.el.all(func(x: Dictionary) -> bool: return x.ap.assigned_animation == "Greet")); m.set_process(true); m.to_menu()
 	var sf := root.get_node("Sfx"); root.get_node("Save").sound = true # real heyvan səsləri: hər variant səslənir, dalbadal təkrar yoxdur
 	for k in ["inek", "keci", "xoruz"]:
 		var heard := {}; var rep := false; var prev: AudioStream = null
