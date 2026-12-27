@@ -18,3 +18,11 @@ v xoruz  rooster 0 1.95;     v xoruz_b rooster_fun 0 1.56
 [ -f $I/salam.wav ] && ffmpeg -v error -y -ss 0.25 -t 0.97 -i $I/salam.wav -af "highpass=f=140,afftdn=nr=12:nf=-28,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,afade=t=in:d=0.03,afade=t=out:st=0.87:d=0.10" -map_metadata -1 -ac 1 -c:a libvorbis -q:a 5 $O/m_salam.ogg
 # Ağsaqqalların cavabı "xeyir ola, ay Miriş" (sahibin verdiyi video klipdən)
 [ -f $I/xeyirola.wav ] && ffmpeg -v error -y -ss 0.12 -t 1.19 -i $I/xeyirola.wav -af "highpass=f=120,afftdn=nr=12:nf=-28,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,afade=t=in:d=0.03,afade=t=out:st=1.09:d=0.10" -map_metadata -1 -ac 1 -c:a libvorbis -q:a 5 $O/a_xeyir.ogg
+# Sahibin endirdiyi real səslər (Pixabay). "_r" faylları repoda deyil; olmasa, audio.py-nin düzəltdiyi səs çalınır.
+if [ -f $I/sheep.mp3 ]; then
+v qoyun_r  sheep 0.09 1.03
+v quzu_r   lamb 6.77 7.95;     v quzu_r2 lamb 17.70 18.76;   v quzu_r3 lamb 23.50 24.98
+v essek_r  donkey 0.92 3.86
+v it_r     dog 2.18 2.95;      v it_r2 dog 3.36 3.92;        v it_r3 dog 4.38 5.00
+v toyuq_r  chicken 1.50 2.72;  v toyuq_r2 chicken 0.10 0.60; v toyuq2_r chicken 2.90 4.50 1.35 # hürkmüş: sürətli qaqqıltı
+fi

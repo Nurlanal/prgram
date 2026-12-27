@@ -67,6 +67,12 @@ func _init() -> void:
 		m.state = m.S.RUN; m._reply(0.5); chk("cavab salamdan əvvəl gəlmir", ax.call() == 0)
 		m._reply(0.6); m._reply(2.0); chk("ağsaqqallar cavab verir (bir dəfə)", sx.streams["a_xeyir"] != null and ax.call() == 1)
 		sv.sound = snd; m.set_process(true); m.to_menu()
+	var sr := root.get_node("Sfx"); var so: bool = sv.sound; sv.sound = true
+	for an in ["qoyun", "quzu", "essek", "it", "toyuq", "toyuq2"]:
+		var real := true
+		for q in 5: sr.play(an); real = real and sr.last.get(an, "") in sr.VAR[an]
+		chk("real səs çalınır: " + an, real)
+	sv.sound = so; m.to_menu(); await w(3); chk("giriş şəkli", m.hud.menu.get_child(1) is TextureRect and (m.hud.menu.get_child(1) as TextureRect).size.y >= m.hud.menu.size.y)
 	var sf := root.get_node("Sfx"); root.get_node("Save").sound = true # real heyvan səsləri: hər variant səslənir, dalbadal təkrar yoxdur
 	for k in ["inek", "keci", "xoruz"]:
 		var heard := {}; var rep := false; var prev: AudioStream = null

@@ -110,13 +110,26 @@ func _wipe() -> void:
 	menu = null; close_panel()
 func show_menu() -> void:
 	_wipe(); game.visible = false; menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); menu.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(menu)
+	var art := ResourceLoader.exists("res://ui/giris.jpg")
+	if art: _menu_art()
 	var g := TextureRect.new(); var gt := GradientTexture2D.new(); gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(0, 1); gt.gradient = Gradient.new(); gt.gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0]); gt.gradient.colors = PackedColorArray([Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0), Color(0.06, 0.04, 0.02, 0.78)]); g.texture = gt; g.set_anchors_preset(Control.PRESET_FULL_RECT); g.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(g)
-	var lg := TextureRect.new(); lg.texture = load("res://ui/logo.png"); lg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; lg.set_anchors_preset(Control.PRESET_TOP_WIDE); lg.offset_top = 26; lg.offset_bottom = 350; lg.offset_left = 50; lg.offset_right = -50; lg.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(lg)
+	if not art: # şəkil olmayanda: 3D səhnə üstündə loqo
+		var lg := TextureRect.new(); lg.texture = load("res://ui/logo.png"); lg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; lg.set_anchors_preset(Control.PRESET_TOP_WIDE); lg.offset_top = 26; lg.offset_bottom = 350; lg.offset_left = 50; lg.offset_right = -50; lg.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(lg)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); v.anchor_left = 0.5; v.anchor_right = 0.5; v.anchor_top = 1; v.anchor_bottom = 1; v.offset_left = -270; v.offset_right = 270; v.offset_top = -420; v.offset_bottom = -40; v.grow_vertical = Control.GROW_DIRECTION_BEGIN; menu.add_child(v)
 	v.add_child(label("Rekord: %s xal   |   %s ₼" % [_fmt(Save.record), _fmt(Save.coins)], 32, CREAM, 10)); v.add_child(button("OYNA", func() -> void: main.start_game(), Color("3f9a34"), 62, 126))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); v.add_child(h)
 	for q in [["Ayarlar", show_settings], ["Necə oynanır", show_help]]: var b := button(q[0], q[1], Color("96602c"), 34, 88); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(b)
 	if not OS.has_feature("web"): v.add_child(button("Çıxış", func() -> void: Save.store(); get_tree().quit(), Color("7a3b2c"), 30, 72))
+
+func _menu_art() -> void: # sahibin verdiyi giriş şəkli: loqo və üz həmişə görünür, altı düymələrin arxasında qalır
+	var tx: Texture2D = load("res://ui/giris.jpg"); var ar := float(tx.get_height()) / tx.get_width(); var r: Array[TextureRect] = []
+	for i in 2: var q := TextureRect.new(); q.texture = tx; q.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; q.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(q); r.append(q)
+	r[0].modulate = Color(0.35, 0.35, 0.35); menu.clip_contents = true
+	var fit := func() -> void:
+		var z := menu.size; var w := minf(z.x, z.y * 0.68) # enli ekranda (planşet, kompüter) ortada, yanlar tünd
+		w = maxf(w, z.y / ar); var h := w * ar; r[1].size = Vector2(w, h); r[1].position = Vector2((z.x - w) * 0.5, -minf((h - z.y) * 0.75, h * 0.15))
+		r[0].visible = z.x > w + 1.0; r[0].size = Vector2(z.x, z.x * ar); r[0].position = Vector2(0, -z.x * ar * 0.35)
+	menu.resized.connect(fit); fit.call()
 
 func show_game() -> void: _wipe(); game.visible = true
 

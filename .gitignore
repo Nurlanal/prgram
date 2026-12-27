@@ -19,3 +19,7 @@ game/audio/m_salam.ogg
 game/audio/m_salam.ogg.import
 game/audio/a_xeyir.ogg
 game/audio/a_xeyir.ogg.import
+game/audio/*_r.ogg*
+game/audio/*_r[0-9].ogg*
+game/ui/giris.jpg
+game/ui/giris.jpg.import

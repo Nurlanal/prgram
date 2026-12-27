@@ -35,3 +35,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+Qoyun, quzu, eşşək, it və toyuq səsləri (`game/audio/*_r*.ogg`), giriş şəkli (`game/ui/giris.jpg`) və iki danışıq səsi (`m_salam`, `a_xeyir`) sahibin verdiyi fayllardandır və repoda saxlanılmır; olmayanda oyun ehtiyat variantlarla işləyir.
