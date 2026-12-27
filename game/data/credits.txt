@@ -1,0 +1,23 @@
+[b]Bina, yol, su, sərhəd və yer adları[/b]
+© OpenStreetMap contributors, Overture Maps Foundation (2026-12-16.0). Lisenziya: ODbL 1.0 — opendatacommons.org/licenses/odbl. Overture bina qatı Microsoft və Google açıq bina məlumatlarını da ehtiva edə bilər.
+
+[b]Peyk rəngləri[/b]
+Contains modified Copernicus Sentinel data (Sentinel-2 L2A), European Space Agency.
+
+[b]Relyef[/b]
+Terrain Tiles (Mapzen/Tilezen, AWS Open Data): SRTM — NASA/USGS; GMTED2010 — USGS; ETOPO1 — NOAA.
+
+[b]Torpaq örtüyü[/b]
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0.
+
+[b]Hava limanı kataloqu[/b]
+OurAirports (ictimai mülkiyyət).
+
+[b]Şriftlər[/b]
+Exo 2, B612 Mono — SIL Open Font License 1.1.
+
+[b]Mühərrik[/b]
+Godot Engine 4.5 — MIT. godotengine.org/license
+
+[b]Səslər, 3D modellər, teksturalar[/b]
+Bu layihə üçün proqramla yaradılıb. Səsli xəbərdarlıqlar: eSpeak NG ilə sintez.

@@ -1,0 +1,155 @@
+"""Orijinal livreya ("XƏZƏR SƏMA"), kabinə panelləri və səth teksturaları. Rəsmi AZAL materialı YOXDUR."""
+import numpy as np,sys,os
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
+from scipy.ndimage import gaussian_filter,zoom
+from aircraft_specs import S
+G=sys.argv[1]; T=G+'/tex/'; os.makedirs(T,exist_ok=True); F=G+'/fonts/'
+def font(n,s,w=None):
+    f=ImageFont.truetype(F+n,s)
+    if w: f.set_variation_by_axes([w])
+    return f
+PEARL=(238,241,243);NAVY=(10,38,74);TEAL=(0,140,158);GOLD=(214,164,74);POM=(158,28,52)
+def livery(k,p):
+    W,H=4096,1024; L=p['L']; px=W/L; im=Image.new('RGB',(W,H),PEARL); d=ImageDraw.Draw(im)
+    em=Image.new('L',(W,H),0); e=ImageDraw.Draw(em); mr=Image.new('RGB',(W,H),(0,70,0)) # G=roughness
+    m=ImageDraw.Draw(mr)
+    # hər tərəf: v 0..0.5 (sağ), 1..0.5 (sol). ayrı-ayrı yarım şəkil çəkib yerləşdiririk
+    def side(right):
+        h=H//2; a=Image.new('RGB',(W,h),PEARL); d=ImageDraw.Draw(a); g=Image.new('L',(W,h),0); eg=ImageDraw.Draw(g); r=Image.new('L',(W,h),64); rd=ImageDraw.Draw(r)
+        x=np.arange(0,W+8,8); t=x/W
+        def band(c,y0,am,ph,th,x0,x1):
+            y=h*(y0-am*np.sin((t*2.2+ph)*np.pi)-.55*np.clip(t-.62,0,1)**1.5*2.2); th_=h*th*np.clip((t-x0)/.12,0,1)
+            pts=[(a_,b) for a_,b,q in zip(x,y,t) if q>=x0]+[(a_,b+c_) for a_,b,c_,q in list(zip(x,y,th_,t))[::-1] if q>=x0]; d.polygon(pts,fill=c)
+        d.rectangle([0,h*.80,W,h],fill=(206,213,219))
+        band(NAVY,.86,.035,.10,1.2,.40,1); band(TEAL,.83,.035,.10,.035,.34,1); band(GOLD,.875,.03,.14,.010,.38,1)
+        # qapılar
+        dr=[.115,.45,.845] if L<50 else [.12,.36,.60,.86]
+        dh=1.9/(np.pi*p['fh']/1)*H
+        wy=h*(.5-.045 if False else .43)
+        for q in dr: d.rounded_rectangle([q*W,wy-dh*.42,q*W+.9*px,wy+dh*.62],10,outline=(120,128,136),width=3)
+        # pəncərələr
+        n0,n1=.145*W,.835*W; st=.533*px; ww,wh=.25*px,.36/(np.pi*p['fh'])*H*1.15; X=n0
+        while X<n1:
+            if all(abs(X-(q*W+.45*px))>.8*px for q in dr):
+                b=[X-ww/2,wy-wh/2,X+ww/2,wy+wh/2]; d.rounded_rectangle([b[0]-2,b[1]-2,b[2]+2,b[3]+2],8,fill=(196,202,208)); d.rounded_rectangle(b,7,fill=(22,28,36)); eg.rounded_rectangle(b,7,fill=int(150+100*((X*7.3)%1.0))); rd.rounded_rectangle(b,7,fill=20)
+            X+=st
+        # panel birləşmələri
+        for X in np.arange(.06*W,.95*W,W*.047): d.line([(X,0),(X,h)],fill=(214,218,221),width=1); 
+        for y in(.2,.62,.76): d.line([(0,h*y),(W,h*y)],fill=(216,220,223),width=1)
+        # kokpit şüşəsi (xaricdən): qövs üzrə 3 panel
+        fh=p['fh']; x0=fh*.30*px; 
+        gl=(16,20,27)
+        V=lambda xm,v:(xm*px,v*2*h/1)
+        u=fh/4.14; q=[[(.95,.012),(1.62,.012),(1.90,.105),(1.30,.150)],[(1.36,.156),(1.96,.112),(2.52,.122),(2.42,.190)],[(2.50,.190),(2.60,.124),(3.02,.134),(3.02,.186)]]
+        for poly in q:
+            pts=[V(a_*u,b_) for a_,b_ in poly]; d.polygon(pts,fill=gl); d.line(pts+[pts[0]],fill=(130,136,142),width=5); rd.polygon(pts,fill=14)
+        # yazı
+        f=font('Exo2.ttf',int(H*.105),800); tx=Image.new('L',(W//2,int(H*.16)),0); ImageDraw.Draw(tx).text((0,0),'XƏZƏR SƏMA',font=f,fill=255); bb=tx.getbbox(); tx=tx.crop(bb); tx=tx.resize((int(tx.width*1.0*(H/np.pi/fh)**-1*px),tx.height)) 
+        if right: tx=tx.transpose(Image.FLIP_LEFT_RIGHT)
+        a.paste(Image.new('RGB',tx.size,NAVY),(int(.17*W),int(h*.175)),tx)
+        reg=Image.new('L',(600,90),0); ImageDraw.Draw(reg).text((0,0),{'a320':'4K-XS20','a321':'4K-XS21','b787':'4K-XS87','b767':'4K-XS67','e190':'4K-XS90'}[k],font=font('Exo2.ttf',52,700),fill=255); reg=reg.crop(reg.getbbox())
+        if right: reg=reg.transpose(Image.FLIP_LEFT_RIGHT)
+        a.paste(Image.new('RGB',reg.size,PEARL),(int(.80*W),int(h*.47)+20),reg)
+        return a,g,r
+    # sağ tərəfdə burun sağdadır: xaricdən baxanda u tərsinə görünür → yazı güzgülənir
+    R=side(True); Lf=side(False)
+    im.paste(R[0],(0,0)); im.paste(Lf[0].transpose(Image.FLIP_TOP_BOTTOM),(0,H//2)); em.paste(R[1],(0,0)); em.paste(Lf[1].transpose(Image.FLIP_TOP_BOTTOM),(0,H//2)); rg=Image.new('L',(W,H)); rg.paste(R[2],(0,0)); rg.paste(Lf[2].transpose(Image.FLIP_TOP_BOTTOM),(0,H//2))
+    a=np.asarray(im).astype(float); rng=np.random.default_rng(3); n=gaussian_filter(rng.random((H//4,W//4)),(1,14),mode='wrap'); n=(n-n.mean())/n.std(); a*=1+.010*np.kron(n,np.ones((4,4)))[...,None]
+    Image.fromarray(a.clip(0,255).astype('uint8')).save(f'{T}{k}_body.webp',quality=90); em.resize((2048,512)).save(f'{T}{k}_emis.webp',quality=80); rg.resize((2048,512)).save(f'{T}{k}_rough.webp',quality=80)
+def fin():
+    n=1024; im=Image.new('RGB',(n,n),NAVY); d=ImageDraw.Draw(im); y=np.arange(0,n+1,8)
+    for c,o,w in((TEAL,.16,.30),((0,176,186),.30,.10),(GOLD,.415,.022),(POM,.56,.05)):
+        q=[(n*(o+.62*(1-v/n)+.07*np.sin(v/n*5.2)),v) for v in y]; d.polygon(q+[(a+n*w,b) for a,b in q[::-1]],fill=c)
+    # orijinal emblem: səkkizguşəli ulduz + dalğa
+    c=(n*.60,n*.40); 
+    for r,cl in((150,PEARL),(112,NAVY)):
+        for a0 in(0,np.pi/4): d.polygon([(c[0]+r*np.cos(a0+i*np.pi/2),c[1]+r*np.sin(a0+i*np.pi/2)) for i in range(4)],fill=cl)
+    for j in range(3): d.line([(c[0]-72+i*6,c[1]-26+j*28+10*np.sin(i*.52)) for i in range(25)],fill=(GOLD,PEARL,TEAL)[j],width=11,joint='curve')
+    im.save(T+'fin.webp',quality=92)
+def noise_tex(n,octs,seed,aniso=(1,1)):
+    rng=np.random.default_rng(seed); o=np.zeros((n,n)); 
+    for i,w in octs: q=gaussian_filter(rng.standard_normal((n,n)),(i*aniso[0],i*aniso[1]),mode='wrap'); o+=w*q/q.std()
+    return (o-o.min())/(o.max()-o.min())
+def normal(h,s):
+    gx=(np.roll(h,-1,1)-np.roll(h,1,1))*s; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*s; n=np.stack([-gx,gy,np.ones_like(h)],2); n/=np.linalg.norm(n,axis=2,keepdims=True); return ((n*.5+.5)*255).astype('uint8')
+def surf():
+    n=512
+    a=noise_tex(n,[(.6,1),(3,.5),(24,.8)],1); c=52+a*34; Image.fromarray(np.stack([c,c*1.0,c*1.03],2).astype('uint8')).save(T+'asphalt.webp',quality=88); Image.fromarray(normal(noise_tex(n,[(.8,1),(2,.6)],2),9)).save(T+'asphalt_n.webp',quality=92)
+    c=150+noise_tex(n,[(.6,.7),(8,.6),(40,1)],3)*40; q=Image.fromarray(np.stack([c,c*.985,c*.95],2).astype('uint8')); d=ImageDraw.Draw(q)
+    for i in(0,256): d.line([(i,0),(i,n)],fill=(92,90,86),width=3);d.line([(0,i),(n,i)],fill=(92,90,86),width=3)
+    q.save(T+'concrete.webp',quality=88)
+    # təkrarlanan səth detalı (RGB = 3 miqyas)
+    Image.fromarray((np.stack([noise_tex(n,[(1,1),(4,.8)],4),noise_tex(n,[(2,1),(10,1)],5),noise_tex(n,[(6,1),(30,1.5)],6)],2)*255).astype('uint8')).save(T+'detail.webp',quality=90)
+    # su dalğası normalı
+    h=noise_tex(n,[(2.2,.25),(6,.6),(16,1)],7,(1,1.8)); Image.fromarray(normal(h,14)).save(T+'waves_n.webp',quality=94)
+    # fasad: 8×8 pəncərə; RGB rəng, ayrıca işıq maskası
+    n=512; f=Image.new('RGB',(n,n),(205,198,186)); d=ImageDraw.Draw(f); e=Image.new('RGB',(n,n),0); ed=ImageDraw.Draw(e); rng=np.random.default_rng(9); s=n//8
+    for y in range(8):
+        d.line([(0,y*s),(n,y*s)],fill=(176,168,156),width=4)
+        for x in range(8):
+            b=[x*s+15,y*s+14,x*s+s-15,y*s+s-12]; d.rectangle([b[0]-3,b[1]-3,b[2]+3,b[3]+3],fill=(228,224,216)); v=int(rng.integers(30,70)); d.rectangle(b,fill=(v,v+10,v+20)); d.line([((b[0]+b[2])//2,b[1]),((b[0]+b[2])//2,b[3])],fill=(215,212,205),width=3)
+            if rng.random()<.45: q=rng.random(); c=(255,int(190+40*q),int(110+110*q)); w=.35+.65*rng.random(); ed.rectangle(b,fill=tuple(int(v*w) for v in c))
+    f.save(T+'facade.webp',quality=88); e.save(T+'facade_e.webp',quality=85)
+    g=Image.new('RGB',(256,256),(70,98,116)); d=ImageDraw.Draw(g)
+    for i in range(0,257,64): d.line([(i,0),(i,256)],fill=(196,200,204),width=6); d.line([(0,i),(256,i)],fill=(196,200,204),width=5)
+    g.save(T+'curtain.webp',quality=90)
+    # ağac (orijinal, prosedur): 2 növ, alfa
+    im=Image.new('RGBA',(512,256),(40,58,24,0)); rng=np.random.default_rng(4)
+    for k in(0,1):
+        d=ImageDraw.Draw(im); cx=128+256*k; d.rectangle([cx-6,190,cx+6,254],fill=(66,50,36,255))
+        for i in range(520):
+            if k==0: a=rng.random()*6.28; r=rng.random()**.5; x=cx+r*92*np.cos(a); y=112+r*84*np.sin(a)
+            else: q=rng.random(); y=16+q*200; x=cx+(rng.random()*2-1)*(8+62*q)
+            sh=.55+.55*(1-(y/230))+rng.random()*.22; s=rng.uniform(6,15); d.ellipse([x-s,y-s*.7,x+s,y+s*.7],fill=(int(54*sh),int(82*sh),int(36*sh),255))
+    im.save(T+'trees.webp',quality=88)
+    # yumşaq işıq ləkəsi
+    y,x=np.mgrid[-1:1:64j,-1:1:64j]; r=np.hypot(x,y); q=np.clip(1-r,0,1)**2.2; Image.fromarray(np.stack([q*255]*3,2).astype('uint8')).save(T+'glow.webp',lossless=True)
+def panels():
+    """Kabinə panelləri: rəngli + işıqlanan yazılar"""
+    BG=(74,82,92)
+    def mk(name,w,h,fn,bg=BG):
+        a=Image.new('RGB',(w,h),bg); e=Image.new('RGB',(w,h),0); fn(ImageDraw.Draw(a),ImageDraw.Draw(e),w,h); n=np.asarray(a).astype(float); rng=np.random.default_rng(1); n*=1+.03*(rng.random((h,w,1))-.5); a=Image.fromarray(n.clip(0,255).astype('uint8')); a.save(f'{T}p_{name}.webp',quality=90); e.save(f'{T}p_{name}_e.webp',quality=88)
+    fs=lambda s:font('B612Mono-Bold.ttf',s); WH=(222,226,228)
+    def lab(d,e,x,y,s,z=15,c=WH,a='mm'): d.text((x,y),s,font=fs(z),fill=c,anchor=a); e.text((x,y),s,font=fs(z),fill=tuple(int(v*.7) for v in c),anchor=a)
+    def btn(d,e,x,y,s,on=None,w=52,h=40):
+        d.rounded_rectangle([x-w/2-3,y-h/2-3,x+w/2+3,y+h/2+3],5,fill=(30,33,37)); d.rounded_rectangle([x-w/2,y-h/2,x+w/2,y+h/2],4,fill=(52,56,61)); lab(d,e,x,y-h/2-13,s,12)
+        if on: c={'g':(60,220,110),'w':(230,230,230),'b':(70,170,255),'a':(255,170,40)}[on]; d.rectangle([x-14,y+3,x+14,y+9],fill=c); e.rectangle([x-14,y+3,x+14,y+9],fill=c)
+    def knob(d,e,x,y,s,r=20): d.ellipse([x-r-5,y-r-5,x+r+5,y+r+5],fill=(48,53,59)); d.ellipse([x-r,y-r,x+r,y+r],fill=(26,28,31)); d.line([(x,y),(x+r*.5,y-r*.8)],fill=WH,width=4); lab(d,e,x,y-r-15,s,12)
+    def frame(d,b,t,e): d.rounded_rectangle(b,8,outline=(150,158,166),width=2); lab(d,e,(b[0]+b[2])/2,b[1]+2,' '+t+' ',14)
+    def over(d,e,w,h):
+        cols=[['ADIRS',['IR 1','IR 2','IR 3','ON BAT','ADR 1','ADR 2']],['HYD',['ENG 1','ELEC','ENG 2','PTU','BLUE','YEL']],['FUEL',['L TK 1','L TK 2','CTR 1','CTR 2','R TK 1','R TK 2']],['ELEC',['BAT 1','BAT 2','GEN 1','GEN 2','APU GEN','EXT PWR']],['AIR',['PACK 1','PACK 2','ENG BLD1','ENG BLD2','APU BLD','X BLEED']],['ANTI ICE',['WING','ENG 1','ENG 2','PROBE','WSHLD L','WSHLD R']],['EXT LT',['STROBE','BEACON','NAV','LAND','TAXI','LOGO']],['SIGNS',['BELTS','SMOKE','EMER','COCKPIT','DOME','STBY']],['APU',['MASTER','START','FIRE','CALL','FLT REC','EVAC']]]
+        for i,(t,b) in enumerate(cols):
+            cx,cy=(i%3)*w/3,(i//3)*h/3; frame(d,[cx+10,cy+16,cx+w/3-10,cy+h/3-8],t,e)
+            for j,s in enumerate(b): btn(d,e,cx+w/3*(.2+.3*(j%3)),cy+h/3*(.40+.36*(j//3)),s,'gwbg'[(i+j)%4] if (i*7+j)%3==0 else None)
+    mk('overhead',1024,1024,over)
+    def ped(d,e,w,h):
+        for s in(0,1):
+            x=w*(.25+.5*s); d.rounded_rectangle([x-108,18,x+108,330],8,fill=(40,44,49)); d.rectangle([x-86,36,x+86,170],fill=(6,10,10))
+            for i,t in enumerate(['CDU','RTE  BAKU','LEGS','CRZ  FL','GPS PRIMARY']): lab(d,e,x-80,52+i*26,t,17,(90,235,140) if i else WH,'lm')
+            for r in range(5):
+                for c in range(7): d.rounded_rectangle([x-95+c*28,184+r*28,x-95+c*28+21,184+r*28+20],3,fill=(82,88,94)); lab(d,e,x-84+c*28,194+r*28,'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[r*7+c],11)
+            y0=690
+            for j,t in enumerate(['VHF 1  118.300','NAV    110.30','XPDR   2000']):
+                y=y0+j*105; d.rounded_rectangle([x-112,y,x+112,y+92],6,outline=(140,146,152),width=2); d.rectangle([x-92,y+12,x+30,y+44],fill=(5,8,8)); lab(d,e,x-86,y+28,t[-7:],18,(255,170,60),'lm'); lab(d,e,x+72,y+26,t[:5],15); [d.ellipse([x-92+k*46,y+54,x-62+k*46,y+84],fill=(28,30,33)) for k in range(4)]
+        d.rectangle([14,350,w-14,670],fill=(58,64,72)); 
+        for i,t in enumerate(['TOGA','FLX','CLB','','IDLE','REV']): lab(d,e,w*.5,375+i*52,t,16)
+        for i,t in enumerate(['0','1','2','3','FULL']): lab(d,e,w*.93,390+i*58,t,18)
+        for i,t in enumerate(['RET','1/2','FULL']): lab(d,e,w*.07,400+i*110,t,15)
+        lab(d,e,w*.93,362,'FLAPS',14); lab(d,e,w*.085,362,'SPD BRK',14)
+    mk('pedestal',512,1024,ped)
+    def main(d,e,w,h):
+        frame(d,[w*.545,h*.12,w*.63,h*.90],'LDG GEAR',e); 
+        for i in range(3): d.rectangle([w*(.553+.024*i),h*.2,w*(.572+.024*i),h*.27],fill=(12,14,16))
+        lab(d,e,w*.595,h*.36,'UP',18); lab(d,e,w*.595,h*.86,'DOWN',18); btn(d,e,w*.565,h*.5,'BRK MED','b',40,30); btn(d,e,w*.565,h*.70,'ANTISKID','w',40,30)
+        for x in(.022,.978): knob(d,e,w*x,h*.3,'PFD',14); knob(d,e,w*x,h*.6,'ND',14)
+    mk('main',2048,512,main)
+    def fcu(d,e,w,h):
+        d.rectangle([w*.08,h*.14,w*.92,h*.46],fill=(8,9,8))
+        for x,s in((.16,'SPD'),(.38,'HDG'),(.62,'ALT'),(.84,'V/S')): knob(d,e,w*x,h*.74,'',20); lab(d,e,w*x,h*.07,s,18)
+        for x,s,c in((.27,'LOC',None),(.46,'AP1','g'),(.54,'AP2',None),(.73,'APPR',None)): btn(d,e,w*x,h*.76,'',c,56,38); lab(d,e,w*x,h*.70,s,15)
+    mk('fcu',1024,256,fcu)
+    # material: kabinə plastiki / parça / dəri
+    c=noise_tex(256,[(.7,1),(2,.7)],11); Image.fromarray(normal(c,5)).save(T+'plastic_n.webp',quality=92)
+    y,x=np.mgrid[0:256,0:256]; q=((np.sin(x*np.pi/8)+np.sin(y*np.pi/8+(x//16%2)*np.pi))*.5); c=.5+.2*q+.15*noise_tex(256,[(.6,1),(20,1)],12); Image.fromarray(np.stack([c*62,c*84,c*112],2).clip(0,255).astype('uint8')).save(T+'fabric.webp',quality=88)
+if __name__=='__main__':
+    [livery(k,p) for k,p in S.items()]; fin(); surf(); panels(); os.system(f'du -sh {T}')

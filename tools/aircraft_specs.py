@@ -1,0 +1,8 @@
+"""Real ölçülər (m, kg, N) — istehsalçıların açıq 'airport planning' sənədlərindəki dərc olunmuş rəqəmlərə əsasən yuvarlaqlaşdırılıb."""
+S={
+'a320':dict(name='Airbus A320',L=37.57,span=34.1,fw=3.95,fh=4.14,H=11.76,area=122.6,sweep=27,cr=7.1,ck=3.9,ct=1.6,kink=.37,dih=5.1,wx=.36,nac=(1.18,4.6),eng_y=5.75,base=12.64,track=7.59,wheel=.58,nw=.38,bogie=1,tailspan=12.45,fin=5.87,winglet='shark',oew=42600,mtow=78000,fuel=18700,thrust=120000,cockpit='airbus',seats=6,winh=.0),
+'a321':dict(name='Airbus A321',L=44.51,span=34.1,fw=3.95,fh=4.14,H=11.76,area=126.0,sweep=27,cr=7.2,ck=4.0,ct=1.6,kink=.37,dih=5.1,wx=.375,nac=(1.18,4.6),eng_y=5.75,base=16.9,track=7.59,wheel=.62,nw=.38,bogie=1,tailspan=12.45,fin=5.87,winglet='shark',oew=48500,mtow=93500,fuel=18600,thrust=147000,cockpit='airbus',seats=6),
+'b787':dict(name='Boeing 787-8',L=56.72,span=60.12,fw=5.77,fh=5.94,H=16.92,area=360,sweep=34,cr=12.2,ck=7.0,ct=1.5,kink=.33,dih=7.5,wx=.335,nac=(1.78,6.4),eng_y=9.75,base=22.78,track=9.8,wheel=.68,nw=.51,bogie=2,tailspan=19.8,fin=9.2,winglet='raked',oew=119950,mtow=227930,fuel=101000,thrust=284000,cockpit='boeing',seats=9),
+'b767':dict(name='Boeing 767-300ER',L=54.94,span=47.57,fw=5.03,fh=5.41,H=15.85,area=283.3,sweep=33.5,cr=10.6,ck=6.3,ct=2.2,kink=.35,dih=6,wx=.365,nac=(1.45,5.6),eng_y=7.92,base=22.76,track=9.3,wheel=.58,nw=.47,bogie=2,tailspan=18.62,fin=9.0,winglet='none',oew=90010,mtow=186880,fuel=73300,thrust=276000,cockpit='boeing',seats=7),
+'e190':dict(name='Embraer E190',L=36.24,span=27.6,fw=3.01,fh=3.35,H=10.57,area=92.5,sweep=26,cr=6.0,ck=3.4,ct=1.35,kink=.36,dih=5,wx=.375,nac=(.92,3.9),eng_y=4.7,base=13.83,track=5.94,wheel=.52,nw=.31,bogie=1,tailspan=12.08,fin=5.6,winglet='blend',oew=28080,mtow=51800,fuel=13000,thrust=82000,cockpit='embraer',seats=4),
+}
