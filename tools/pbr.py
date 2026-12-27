@@ -5,7 +5,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 T = sys.argv[1] + '/textures/'
 #            əsas kələ-kötürlük, rəngin təsiri, çuxurun təsiri, AO gücü
-MAT = dict(stone=(.80, .16, .14, 1.), rubble=(.84, .14, .12, 1.), plaster=(.88, .08, .08, .7), planks=(.68, .24, .16, .9), planks_grey=(.78, .18, .14, .9), bark=(.90, .10, .08, 1.), hay=(.86, .14, .08, 1.), roof=(.66, .20, .16, 1.), tin=(.42, .34, .10, .7), grass=(.88, .12, .06, 1.), carpet=(.94, .04, .04, .8), road_dirt=(.88, .14, .10, .9), road_stone=(.70, .20, .20, 1.))
+MAT = dict(road_asfalt=(.80, .15, .10, .6), seki=(.72, .15, .10, .8), aglay=(.80, .15, .10, .9), quru=(.92, .10, .05, .8), beton=(.80, .15, .05, .7), stone=(.80, .16, .14, 1.), rubble=(.84, .14, .12, 1.), plaster=(.88, .08, .08, .7), planks=(.68, .24, .16, .9), planks_grey=(.78, .18, .14, .9), bark=(.90, .10, .08, 1.), hay=(.86, .14, .08, 1.), roof=(.66, .20, .16, 1.), tin=(.42, .34, .10, .7), grass=(.88, .12, .06, 1.), carpet=(.94, .04, .04, .8), road_dirt=(.88, .14, .10, .9), road_stone=(.70, .20, .20, 1.))
 def norm(x): a, b = np.percentile(x, (1, 99)); return np.clip((x - a) / (b - a + 1e-9), 0, 1)
 for n, (r0, kc, kh, ka) in MAT.items():
     N = np.asarray(Image.open(T + n + '_n.png').convert('RGB').resize((512, 512), 1), float) / 127.5 - 1; C = np.asarray(Image.open(T + n + '.png').convert('RGB').resize((512, 512), 1), float) / 255

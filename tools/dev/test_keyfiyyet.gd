@@ -12,7 +12,7 @@ func tris(k: String) -> int:
 		for s in mi.mesh.get_surface_count(): r += mi.mesh.surface_get_array_index_len(s) / 3
 	n.free(); return r
 func _init() -> void:
-	await process_frame; var m: Node = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await w(3); var sv := root.get_node("Save"); sv.sound = false; sv.quality = 2; sv.blur = true; m.apply_quality()
+	await process_frame; var m: Node = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); m.village_end = false; await w(3); var sv := root.get_node("Save"); sv.sound = false; sv.quality = 2; sv.blur = true; m.apply_quality()
 	for q in [["gelin", 40000], ["miris", 30000], ["agsaqqal1", 16000], ["velo1", 13000], ["qoyun", 14000], ["inek", 14000], ["at", 14000], ["toyuq", 10000], ["o_rocks", 9000], ["o_barrel", 2000], ["i_coin", 1200], ["i_star", 800], ["traktor", 14000]]: chk("sıx model %s %d" % [q[0], tris(q[0])], tris(q[0]) >= q[1])
 	chk("ACES filmic", m.world.env.tonemap_mode == Environment.TONE_MAPPER_ACES)
 	var M = load("res://scripts/mats.gd"); for k in ["gold", "gloss", "lak"]: chk("lak qatı " + k, M.named(k).get_shader_parameter("coat") == 1.0)

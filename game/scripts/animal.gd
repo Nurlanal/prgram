@@ -10,6 +10,9 @@ const DEF := {
 	"keci": {hx = 0.26, hz = 0.50, h = 0.92, walk = 1.0, run = 4.6, snd = "keci"},
 	"it": {hx = 0.24, hz = 0.45, h = 0.75, walk = 1.2, run = 7.0, snd = "it"},
 	"toyuq": {hx = 0.18, hz = 0.20, h = 0.45, walk = 0.5, run = 3.6, snd = "toyuq"},
+	"pisik": {hx = 0.16, hz = 0.28, h = 0.42, walk = 0.8, run = 5.0, snd = ""},
+	"piyada1": {hx = 0.30, hz = 0.28, h = 1.75, walk = 1.45, run = 3.0, snd = ""}, # şəhər piyadaları: keçiddə yolu keçir
+	"piyada2": {hx = 0.30, hz = 0.28, h = 1.75, walk = 1.15, run = 3.0, snd = ""},
 	"xoruz": {hx = 0.20, hz = 0.24, h = 0.55, walk = 0.5, run = 4.4, snd = "xoruz"}}
 var kind := ""
 var d: Dictionary
@@ -35,11 +38,11 @@ func play(a: String, sp := 1.0) -> void:
 	cur = a; ap.speed_scale = sp; ap.play(a, 0.2)
 
 func begin(pos: Vector3, target_x: float) -> void:
-	position = pos; tx = target_x; vel = Vector3.ZERO; t = randf_range(0.0, 2.0); called = false; flag = false; bump = 0.0; cur = ""; visible = true; scale = Vector3.ONE * randf_range(0.94, 1.07)
+	position = pos; tx = target_x; vel = Vector3.ZERO; t = randf_range(0.0, 2.0); called = false; flag = false; bump = 0.0; cur = ""; visible = true; scale = Vector3.ONE * (randf_range(0.94, 1.07) if not kind.begins_with("piyada") else randf_range(1.0, 1.06))
 	state = "wait"; yaw = randf_range(-PI, PI)
 	match kind:
 		"qoyun": yaw = [PI / 2, -PI / 2, 0.4, PI - 0.4].pick_random() + randf_range(-0.3, 0.3); play("Eat" if randf() < 0.5 else "Idle")
-		"quzu", "inek", "dana", "at": yaw = -PI / 2 * signf(pos.x); play("Idle" if kind != "at" else "Eat")
+		"quzu", "inek", "dana", "at", "pisik", "piyada1", "piyada2": yaw = -PI / 2 * signf(pos.x); play("Idle" if kind != "at" else "Eat")
 		"essek": yaw = randf_range(-0.35, 0.35); play("Idle")
 		"keci": yaw = 0.0; state = "hop"; play("Idle")
 		"it": yaw = -PI / 2 * signf(pos.x); play("Idle")
@@ -51,7 +54,7 @@ func call_out(vol := -4.0) -> void:
 	called = true; Sfx.play(d.snd, vol, randf_range(0.93, 1.08))
 
 func struck(_from_x: float) -> void:
-	state = "hit"; t = 0.0; called = false; call_out(0.0); play("Call"); vel = Vector3(-4.2, 0, -1.5)
+	state = "hit"; t = 0.0; called = false; call_out(0.0); play("Call"); vel = Vector3(-4.2, 0, -1.5) if not kind.begins_with("piyada") else Vector3(-1.2, 0, 0.6)
 
 func tick(dt: float, pz: float, px: float, pspeed: float) -> void:
 	var dist := pz - position.z   # müsbət – qabaqdadır
@@ -59,6 +62,8 @@ func tick(dt: float, pz: float, px: float, pspeed: float) -> void:
 	ap.active = true; t += dt
 	match kind:
 		"qoyun": _sheep(dt, dist)
+		"pisik": _crosser(dt, dist, pspeed * 1.15 + 3.0, d.run, "Run", 1.25)
+		"piyada1", "piyada2": _crosser(dt, dist, maxf(58.0, pspeed * 3.6), d.walk, "Walk", d.walk / 1.25)
 		"quzu": _crosser(dt, dist, pspeed * 1.35 + 4.0, d.run, "Run", 1.0)
 		"inek": _crosser(dt, dist, maxf(52.0, pspeed * 3.4), d.walk, "Walk", 1.1)
 		"dana": _crosser(dt, dist, maxf(34.0, pspeed * 2.0), d.walk, "Walk", 1.5)
@@ -82,7 +87,7 @@ func _sheep(dt: float, dist: float) -> void:
 func _crosser(_dt: float, dist: float, trig: float, sp: float, a: String, rate: float) -> void:
 	if state == "wait" and dist < trig: state = "go"; vel = Vector3(signf(tx - position.x) * sp, 0, 0); play(a, rate); call_out(-5.0)
 	elif state == "go" and (tx - position.x) * vel.x <= 0.0:
-		state = "done"; vel = Vector3.ZERO; play("Idle"); yaw += randf_range(-0.6, 0.6); called = false
+		state = "done"; vel = Vector3.ZERO; play("Idle"); yaw += randf_range(-0.6, 0.6); called = d.snd == ""
 	elif state == "done" and dist < 14.0 and not called: call_out(-6.0); play("Call")
 
 func _horse(_dt: float, dist: float, pspeed: float) -> void:

@@ -8,7 +8,7 @@ func w(n: int) -> void:
 	for i in n: await process_frame
 func hava(k: int, t: int) -> void: sv.weather = k; sv.time_mode = t; m.apply_weather(); await w(4)
 func _init() -> void:
-	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await w(3); sv = root.get_node("Save"); sv.sound = false; sv.quality = 2; m.apply_quality(); var f: Node3D = m.fx; var M = load("res://scripts/mats.gd")
+	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); m.village_end = false; await w(3); sv = root.get_node("Save"); sv.sound = false; sv.quality = 2; m.apply_quality(); var f: Node3D = m.fx; var M = load("res://scripts/mats.gd")
 	for k in M.TEX + ["road_dirt", "road_stone"]: var x: Texture2D = M.named(k).get_shader_parameter("pbr"); chk("PBR " + k, x != null and x.get_width() == 512)
 	chk("dəmir metaldır, daş yox", M.named("tin").get_shader_parameter("metal") > 0.5 and M.named("stone").get_shader_parameter("metal") == null)
 	m.start_game(); await w(90); m.player.invul = 99.0

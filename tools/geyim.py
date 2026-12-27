@@ -15,4 +15,9 @@ def hesir():
     s.grid('hay', ring([(.110, .012), (.150, .006), (.176, .000), (.194, .003), (.196, .000), (.176, -.006), (.150, .000), (.108, .004)], .30), (14, 1.2), weave)
     s.grid('hay', ring([(.112, .000), (.114, .030), (.110, .070), (.103, .094), (.088, .106), (.060, .108), (.030, .102), (.001, .100)]), (10, 2), weave)
     s.grid('paint', ring([(.1125, .010), (.1165, .012), (.1165, .038), (.1125, .040)]), col=W('4a2015')); return s
-if __name__ == '__main__': papaq().write('h_papaq', 0); hesir().write('h_hesir', .10)
+def slyapa(): # şəhər şlyapası: tünd göy fetr, ipək lent, təpəsində çuxur
+    s = S(); n = 49; a = -np.pi / 2 - 2 * np.pi * np.linspace(0, 1, n); c = W('2c313c') * 1.25
+    def ring(keys, k=0., dent=0.):
+        K_ = np.array(keys, float); r, y = K_[:, :1], K_[:, 1:]; P = np.stack([r * np.cos(a), y + k * np.maximum(0, r - .12) * np.cos(2 * a) - dent * ss(.085, .0, r) * ss(.6, .0, np.abs(np.cos(a))) , r * np.sin(a) * 1.12 + 0 * y], -1) - [0, .014, 0]; P[:, -1] = P[:, 0]; return cc(P)
+    s.grid('paint', ring([(.110, .010), (.135, .004), (.158, .004), (.166, .010), (.164, .013), (.150, .008), (.112, .014)], .35), col=c); s.grid('paint', ring([(.111, .004), (.112, .040), (.108, .085), (.100, .112), (.084, .124), (.050, .118), (.022, .108), (.001, .104)], 0., .012), col=c); s.grid('paint', ring([(.1130, .010), (.1160, .012), (.1158, .040), (.1125, .042)]), col=W('14161b')); return s
+if __name__ == '__main__': papaq().write('h_papaq', 0); hesir().write('h_hesir', .10); slyapa().write('h_slyapa', .10)

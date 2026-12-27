@@ -58,12 +58,12 @@ class S:
         if ao:
             V = []; F = []; o = 0
             for k, (P, N, U, C, f) in M.items():
-                if k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'wire', 'pool'): continue
+                if k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'wire', 'pool', 'palma'): continue
                 V.append(P); F.append(f + o); o += len(P)
             if not V: V = [np.zeros((3, 3))]; F = [np.array([[0, 1, 2]])]
             bvh = BVHTree.FromPolygons(np.vstack(V).tolist(), np.vstack(F).tolist()); g = np.random.default_rng(1); d = g.normal(size=(rays, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); ground = -.02
             for k, (P, N, U, C, f) in M.items():
-                if k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'wire', 'glow', 'pool'): continue
+                if k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'wire', 'glow', 'pool', 'palma', 'cam', 'deniz', 'alov', 'isiq', 'isiq2', 'fara', 'tabela', 'bayraq'): continue
                 a = np.ones(len(P)); key = {}
                 for i in range(len(P)):
                     kk = tuple(np.round(np.r_[P[i], N[i]], 2))
@@ -86,7 +86,7 @@ class S:
         pr = []; mats = []; tr = 0
         for k, (P, N, U, C, f) in M.items():
             c4 = (np.clip(np.c_[C, np.ones(len(C))], 0, 1) * 255).astype(np.uint8); tr += len(f)
-            pr.append(dict(attributes=dict(POSITION=ac(P.astype(np.float32), 5126, 'VEC3', 34962, True), NORMAL=ac(N.astype(np.float32), 5126, 'VEC3', 34962), TEXCOORD_0=ac(U.astype(np.float32), 5126, 'VEC2', 34962), COLOR_0=ac(c4, 5121, 'VEC4', 34962, norm=True)), indices=ac(f.astype(np.uint32).ravel(), 5125, 'SCALAR', 34963), material=len(mats))); mats.append(dict(name=k, doubleSided=k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft')))
+            pr.append(dict(attributes=dict(POSITION=ac(P.astype(np.float32), 5126, 'VEC3', 34962, True), NORMAL=ac(N.astype(np.float32), 5126, 'VEC3', 34962), TEXCOORD_0=ac(U.astype(np.float32), 5126, 'VEC2', 34962), COLOR_0=ac(c4, 5121, 'VEC4', 34962, norm=True)), indices=ac(f.astype(np.uint32).ravel(), 5125, 'SCALAR', 34963), material=len(mats))); mats.append(dict(name=k, doubleSided=k in ('leaf', 'leaf_dark', 'needle', 'flower', 'tuft', 'palma')))
         while len(buf) % 4: buf.append(0)
         g = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name=name, mesh=0)], meshes=[dict(name=name, primitives=pr)], materials=mats, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(buf))]); j = json.dumps(g).encode(); j += b' ' * (-len(j) % 4)
         with open((f'{OUT}/../assets/props/{name}.glb' if name[:2] == 'p_' else f'{OUT}/models/{name}.glb'), 'wb') as fo: fo.write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(buf)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(buf), 0x004E4942) + buf)

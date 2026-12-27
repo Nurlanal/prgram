@@ -8,7 +8,7 @@ func w(n: int) -> void:
 	for i in n: await process_frame
 func clear() -> void: m.spawn.reset(); m.spawn.cursor = -1e9
 func _init() -> void:
-	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await w(3); var sv := root.get_node("Save"); var p = m.player
+	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); m.village_end = false; await w(3); var sv := root.get_node("Save"); var p = m.player
 	# --- traktor, velosipedlilər, getdikcə çətinləşmə ---
 	sv.sound = false; m.start_game(); await w(3); m.set_process(false); m.state = m.S.RUN
 	for k in ["traktor", "qosqu", "velo1", "velo2", "velo3"]:

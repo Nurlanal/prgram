@@ -5,7 +5,10 @@ from lib import *
 CFG = {
  '1': dict(macro=(1.0, -.2, .0), mods={'head/head-oval': .5, 'nose/nose-hump-incr': .7, 'nose/nose-volume-incr': .3, 'eyes/l-eye-bag-incr': .5, 'eyes/r-eye-bag-incr': .5}, skin=(.70, .50, .38), hair=(.90, .89, .86), beard=(.16, .55), hat='papaq', hatc=('17130f', '4a4038'), jacket=('1d1f26', '4c505c'), pants=('24242a', '55565e'), shirt=('d9d3c4', 'f2ede0'), hold='cane'),
  '2': dict(macro=(.85, .1, .45), mods={'head/head-round': .6, 'nose/nose-volume-incr': .7, 'head/head-fat-incr': .4}, skin=(.74, .52, .40), hair=(.72, .71, .69), beard=None, hat='kepka', hatc=('2c241b', '7d6a50'), jacket=('343a33', '7d8574'), pants=('3a3128', '75685a'), shirt=('7f9bb5', 'b4c8da'), hold='tea'),
- '3': dict(macro=(1.0, .0, .2), mods={'head/head-rectangular': .6, 'nose/nose-point-up': .2, 'chin/chin-width-incr': .3, 'eyes/l-eye-bag-incr': .3, 'eyes/r-eye-bag-incr': .3}, skin=(.66, .46, .34), hair=(.84, .83, .80), beard=(.09, .10), hat='papaq', hatc=('6d6558', 'b9b0a0'), jacket=('4a382a', '8f7558'), pants=('2b2d34', '63666f'), shirt=('c9c2b2', 'e9e3d5'), hold='cane2')}
+ '3': dict(macro=(1.0, .0, .2), mods={'head/head-rectangular': .6, 'nose/nose-point-up': .2, 'chin/chin-width-incr': .3, 'eyes/l-eye-bag-incr': .3, 'eyes/r-eye-bag-incr': .3}, skin=(.66, .46, .34), hair=(.84, .83, .80), beard=(.09, .10), hat='papaq', hatc=('6d6558', 'b9b0a0'), jacket=('4a382a', '8f7558'), pants=('2b2d34', '63666f'), shirt=('c9c2b2', 'e9e3d5'), hold='cane2'),
+ # Bakı piyadaları (YERI=1, 2 ilə)
+ '4': dict(macro=(.75, .1, .35), mods={'head/head-oval': .5, 'nose/nose-hump-incr': .5, 'chin/chin-width-incr': .4}, skin=(.74, .54, .42), hair=(.24, .21, .19), beard=None, hat='kepka', hatc=('1d2430', '4d5a6c'), jacket=('3b2a1c', '8a6a48'), pants=('26282e', '5c5f68'), shirt=('b8c4cf', 'e6ecf0'), hold=None),
+ '5': dict(macro=(.95, -.1, .2), mods={'head/head-rectangular': .4, 'nose/nose-volume-incr': .5, 'eyes/l-eye-bag-incr': .4, 'eyes/r-eye-bag-incr': .4}, skin=(.70, .50, .38), hair=(.78, .77, .74), beard=(.07, .08), hat='papaq', hatc=('121214', '3c3c42'), jacket=('23314a', '5a6c8c'), pants=('38332c', '7a7060'), shirt=('d6d0c2', 'f0eade'), hold=None)}
 K = CFG.get(os.environ.get('AGSAQQAL', ''))
 SEAT = .50
 def beard(q, ey, low=0.):

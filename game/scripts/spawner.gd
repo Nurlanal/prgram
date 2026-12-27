@@ -15,7 +15,16 @@ class Obj:
 	var pos: Vector3
 const OBST := {
 	"o_haybale": [0.95, 0.42, 0.0, 0.84], "o_logs": [0.95, 0.5, 0.0, 0.88], "o_hurdle": [0.95, 0.15, 0.0, 0.84], "o_melons": [0.88, 0.42, 0.0, 0.76], "o_barrel": [0.78, 0.38, 0.0, 0.93],
-	"o_rocks": [0.92, 0.5, 0.0, 0.72], "o_cart": [0.92, 1.2, 0.0, 1.95], "o_beam": [3.6, 0.2, 1.02, 1.75], "o_washline": [3.6, 0.1, 1.12, 2.3]}
+	"o_rocks": [0.92, 0.5, 0.0, 0.72], "o_cart": [0.92, 1.2, 0.0, 1.95], "o_beam": [3.6, 0.2, 1.02, 1.75], "o_washline": [3.6, 0.1, 1.12, 2.3],
+	# şəhər
+	"b_konus": [0.88, 0.22, 0.0, 0.74], "b_blok": [0.95, 0.30, 0.0, 0.80], "b_cuxur": [1.00, 0.68, 0.0, 0.62], "b_yesik": [0.92, 0.32, 0.0, 0.84], "b_makara": [0.78, 0.85, 0.0, 1.70],
+	"b_slaqbaum": [3.6, 0.12, 1.10, 1.5], "b_temir": [3.6, 0.14, 1.07, 2.4], "b_banner": [3.6, 0.10, 1.14, 2.5]}
+const LOWC := ["b_konus", "b_blok", "b_cuxur", "b_yesik"]
+const HANG := ["b_slaqbaum", "b_temir", "b_banner"]
+const CARS := ["c_sari", "c_taksi", "c_marsrut"]
+const TOWN := ["b_konus", "b_blok", "b_cuxur", "b_yesik", "b_konus", "b_blok", "b_cuxur", "b_yesik", "b_makara", "b_slaqbaum", "b_temir", "b_banner", "c_sari", "c_taksi", "c_marsrut", "c_avtobus", "c_yuk", "c_moped", "c_sari", "c_taksi", "piyada1", "piyada2", "pisik"]
+var warm: Array = []       # şəhər obyektləri: kadr-kadr hazırlanır
+var town := false          # düzülüşlər artıq şəhərinkidir
 const LOW := ["o_haybale", "o_logs", "o_hurdle", "o_melons", "o_barrel", "o_rocks"]
 var pool := {}
 var live: Array[Obj] = []
@@ -26,24 +35,33 @@ const L := Player.LANE
 
 func reset() -> void:
 	for o in live: _free(o)
-	live.clear(); cursor = -34.0; item_in = 70.0; bag = ["goat", "traktor", "cart", "hens", "velo", "beam", "sheep", "low"] # hər oyunun başlanğıcı (sondan oxunur)
+	town = false; live.clear(); cursor = -34.0; item_in = 70.0; bag = ["goat", "traktor", "cart", "hens", "velo", "beam", "sheep", "low"] # hər oyunun başlanğıcı (sondan oxunur)
 
 func prewarm() -> void:
 	for k in OBST:
+		if k[0] == "b": continue
 		_back(k, _new(k))
 		if not k in ["o_beam", "o_washline"]: _back(k, _new(k))
 	for k in Animal.DEF:
+		if k in TOWN: continue
 		for i in (4 if k in ["qoyun", "toyuq"] else 2): _back(k, _new(k))
-	for k in Vehicle.DEF: _back(k, _new(k))
+	for k in Vehicle.DEF:
+		if k[0] != "c": _back(k, _new(k))
 	_back("traktor", _new("traktor"))
 	for i in 40: _back("i_coin", _new("i_coin"))
 	for k in ["i_heart", "i_magnet", "i_tea", "i_nar", "i_double"]: _back(k, _new(k))
+
+func prewarm_town(now := false) -> void: # şəhərin maneə və maşınları yalnız lazım olanda yaddaşa alınır
+	if warm.is_empty() and not pool.has("b_konus"): warm = TOWN.duplicate()
+	while not warm.is_empty():
+		var k: String = warm.pop_back(); _back(k, _new(k))
+		if not now: return
 
 func _new(k: String) -> Node3D:
 	var n: Node3D
 	if Animal.DEF.has(k): n = Animal.new(); n.setup(k)
 	elif Vehicle.DEF.has(k): n = Vehicle.new(); n.setup(k)
-	else: n = Mats.make(k, k[0] == "o")
+	else: n = Mats.make(k, k[0] in ["o", "b"])
 	add_child(n); return n
 func _back(k: String, n: Node3D) -> void:
 	n.visible = false; n.process_mode = Node.PROCESS_MODE_DISABLED
@@ -60,7 +78,7 @@ func solid(k: String, lane: float, z: float) -> void:
 	var o := _add(k, "solid", Vector3(lane * L, 0, z)); var d: Array = OBST[k]; o.hx = d[0]; o.hz = d[1]; o.y0 = d[2]; o.y1 = d[3]
 	if k in ["o_rocks", "o_melons", "o_haybale"]: o.node.rotation.y = randf_range(-0.12, 0.12)
 func animal(k: String, x: float, z: float, tx := 0.0, along := false) -> void:
-	var es: float = get_parent().world.seat_side(z) # ağsaqqallar oturan tərəf: heyvan oradan çıxmır, ora keçmir
+	var es: float = get_parent().world.seat_side(z) if not town else 0.0 # ağsaqqallar oturan tərəf: heyvan oradan çıxmır, ora keçmir
 	if es != 0.0 and absf(x) > 2.5:
 		var same := signf(x) == signf(tx); x = -es * absf(x)
 		if absf(tx) > 2.5: tx = -es * absf(tx) if same else es * L
@@ -75,6 +93,51 @@ func line(lane: int, z: float, n := 6, arc := false) -> void:
 func item(k: String, lane: int, z: float) -> void:
 	var o := _add(k, "item", Vector3(lane * L, 1.0, z)); o.hx = 0.75; o.hz = 0.5; o.y0 = -0.9; o.y1 = 0.7
 
+func meet(k: String, lane: float, z: float, zig := false) -> void: # şəhər maşını: oyunçu ilə z civarında görüşür
+	vehicle(k, lane, z - Vehicle.DEF[k].v * 3.6 - Vehicle.DEF[k].hz, zig)
+
+var hang_i := 0
+func _hang() -> String: hang_i += 1; return HANG[hang_i % 3] # üç növ növbə ilə çıxır
+
+func _pick_town(m: float) -> String: # hissə artdıqca maşın çoxalır
+	if bag.is_empty():
+		var p := Route.part(m); bag = ["low", "low2", "hang", "tall", "car", "car", "car_low", "ped", "cat", "moped", "velo"]
+		if p >= 1: bag.append_array(["truck", "car2", "hang_low"])
+		if p >= 2: bag.append_array(["bus", "car_low", "low3", "moped_car"]); bag.erase("low")
+		if p >= 3: bag.append_array(["ped2", "bus_car", "car2", "hang_low"]); bag.erase("cat")
+		if p >= 4: bag.append_array(["bus_car", "ped_car", "low3", "truck_low"]); bag.erase("velo")
+		if p >= 5: bag.append_array(["car2", "ped_car", "hang_low", "bus_car"]); bag.erase("tall")
+		bag.shuffle()
+	return bag.pop_back()
+
+func _town(m: float, z: float, a: int, b: int, c: int, side: float, speed: float) -> float: # əlavə ara qaytarır; ən azı bir zolaq həmişə keçilir
+	var lo := func() -> String: return LOWC.pick_random()
+	var car: String = CARS.pick_random(); var ped: String = ["piyada1", "piyada2"].pick_random()
+	match _pick_town(m):
+		"low": solid(lo.call(), a, z); line(a, z + 4.2, 6, true)
+		"low2": solid(lo.call(), a, z); solid(lo.call(), b, z); line(c, z + 5.0, 7)
+		"hang": solid(_hang(), 0, z); line(a, z + 4.0, 5)
+		"tall": solid("b_makara", a, z); solid(lo.call(), b, z - 1.0); line(c, z + 4.0, 6)
+		"car": meet(car, a, z, m > 700.0 and randf() < 0.35); line(b, z + 3.0, 7); return 13.0
+		"truck": meet("c_yuk", a, z); line(c, z + 3.0, 8); return 14.0
+		"bus": meet("c_avtobus", a, z); line(c, z + 3.0, 8); return 15.0
+		"car_low": meet(car, a, z); solid(lo.call(), b, z); line(c, z + 3.0, 6); return 13.0
+		"truck_low": meet("c_yuk", a, z); solid(lo.call(), b, z); line(c, z + 3.0, 6); return 14.0
+		"car2": meet(car, a, z); meet(CARS.pick_random(), b, z - 3.0); line(c, z + 3.0, 8); return 16.0
+		"bus_car": meet("c_avtobus", a, z); meet(car, b, z - 2.0); line(c, z + 3.0, 9); return 17.0
+		"moped": meet("c_moped", a, z, m > 300.0 and randf() < 0.6); line(b, z + 2.0, 6); return 11.0
+		"moped_car": meet(car, a, z); meet("c_moped", b, z - 2.0); line(c, z + 3.0, 7); return 14.0
+		"velo": vehicle(["velo1", "velo2", "velo3"].pick_random(), a, z - 9.0, randf() < 0.4); line(b, z + 2.0, 6); return 9.0
+		"ped": animal(ped, side * 4.6, z, -side * 5.4); line([-1, 1].pick_random(), z - 7.0, 5); return 5.0
+		"ped2": animal("piyada1", side * 4.6, z, -side * 5.4); animal("piyada2", -side * 5.6, z - 7.0, side * 5.4); return 11.0
+		"ped_car": animal(ped, side * 4.6, z, -side * 5.4); meet(car, side, z - 12.0); line(int(-side), z - 12.0, 5); return 22.0
+		"cat": animal("pisik", side * 4.4, z, -side * 5.0); line(a, z - 5.0, 6)
+		"low3":
+			for l in 3: solid(LOWC[(l + a + 1) % 4], l - 1, z)
+			line(a, z + 4.2, 6, true)
+		"hang_low": solid(_hang(), 0, z); solid(lo.call(), a, z - speed * 0.95); solid(lo.call(), b, z - speed * 0.95); line(c, z - speed * 0.5, 6); return speed * 0.9
+	return 0.0
+
 func _pick(dist: float) -> String: # məsafə artdıqca çətin düzülüşlər çoxalır
 	if bag.is_empty():
 		bag = ["low", "low2", "beam", "cart", "sheep", "lamb", "cow", "calf", "horse", "donkey", "goat", "hens", "rooster", "dog", "wash", "velo", "velo", "traktor", "traktor"]
@@ -87,8 +150,15 @@ func _pick(dist: float) -> String: # məsafə artdıqca çətin düzülüşlər 
 static func tempo(dist: float) -> float: return lerpf(1.2, 0.86, clampf(dist / 2200.0, 0.0, 1.0)) # düzülüşlər arası vaxt, san
 
 func generate(pz: float, speed: float, dist: float) -> void:
+	var w: World = get_parent().world
 	while cursor > pz - 125.0:
+		if w.city(cursor - 14.0) and not town: # kənd bitdi: keçiddə yol bir az boşdur
+			town = true; bag = ["car", "cat", "ped", "low", "car", "low2", "hang", "low"]; cursor = minf(cursor, w.gate - 22.0) if w.gate < 1.0e8 else cursor
 		var z := cursor; var ls := [-1, 0, 1]; ls.shuffle(); var a: int = ls[0]; var b: int = ls[1]; var c: int = ls[2]; var gap := speed * tempo(dist) + 6.0; var side: float = [-1.0, 1.0].pick_random()
+		if town:
+			var m := w.route(cursor)
+			if m > Route.LEN - 55.0: return # finişdən əvvəl yol açıqdır
+			gap = speed * lerpf(1.18, 0.92, clampf(m / Route.LEN, 0.0, 1.0)) + 7.0; gap += _town(m, z, a, b, c, side, speed); _bonus(gap, z); cursor -= gap + randf_range(0.0, 5.0); continue
 		match _pick(dist) if dist > 25.0 or cursor < -60.0 else "low":
 			"low": solid(LOW.pick_random(), a, z); line(a, z + 4.2, 6, true)
 			"low2": solid(LOW.pick_random(), a, z); solid(LOW.pick_random(), b, z); line(c, z + 5.0, 7)
@@ -134,9 +204,11 @@ func generate(pz: float, speed: float, dist: float) -> void:
 				line(a, z + 4.2, 6, true)
 			"beam_low": solid("o_beam", 0, z); solid(LOW.pick_random(), a, z - speed * 0.95); solid(LOW.pick_random(), b, z - speed * 0.95); line(c, z - speed * 0.5, 6); gap += speed * 0.9
 			"mix": solid("o_cart", a, z); animal("essek" if randf() < 0.5 else "qoyun", b * L, z - 1.0); line(c, z + 4.0, 6)
-		item_in -= gap
-		if item_in <= 0.0: item(["i_nar", "i_nar", "i_magnet", "i_tea", "i_double", "i_heart"].pick_random(), [-1, 0, 1].pick_random(), z - gap * 0.5); item_in = randf_range(95.0, 150.0)
-		cursor -= gap + randf_range(0.0, 5.0)
+		_bonus(gap, z); cursor -= gap + randf_range(0.0, 5.0)
+
+func _bonus(gap: float, z: float) -> void:
+	item_in -= gap
+	if item_in <= 0.0: item(["i_nar", "i_nar", "i_magnet", "i_tea", "i_double", "i_heart"].pick_random(), [-1, 0, 1].pick_random(), z - gap * 0.5); item_in = randf_range(95.0, 150.0)
 
 func tick(dt: float, p: Player, magnet: bool) -> void:
 	var pz := p.position.z; var tm := Time.get_ticks_msec() * 0.001; var i := live.size() - 1
@@ -154,7 +226,7 @@ func tick(dt: float, p: Player, magnet: bool) -> void:
 func engine(pz: float) -> float: # ən yaxın traktorun səs gücü (mənfi: artıq arxadadır)
 	var g := 0.0
 	for o in live:
-		if o.group == "vehicle" and not (o.node as Vehicle).bike():
+		if o.group == "vehicle" and o.kind in ["traktor", "qosqu"]:
 			var d := pz - o.pos.z; var v := clampf(1.0 - absf(d) / (48.0 if d > 0.0 else 14.0), 0.0, 1.0)
 			if v > absf(g): g = v if d > 0.0 else -v
 	return g

@@ -67,13 +67,20 @@ func tick(dt: float, running: bool) -> void:
 	if throw_t < 0.0:
 		if visible and ap.current_animation != "Run": ap.play("Run", 0.2)
 		ap.speed_scale = clampf(sp / 11.0, 0.9, 1.6)
-		if main.dist >= next and gap < NEAR + 0.6: throw_t = 0.0; next = (floorf(main.dist / EVERY) + 1.0) * EVERY; bouquet.visible = true; ap.speed_scale = 1.0; ap.play("Throw", 0.08); main.hud.pop("Gəlin gül atır! Yayın!", Color("ff9db4"), true)
+		if main.dist >= next and main.state == main.S.RUN and gap < NEAR + 0.6: throw_t = 0.0; next = (floorf(main.dist / EVERY) + 1.0) * EVERY; bouquet.visible = true; ap.speed_scale = 1.0; ap.play("Throw", 0.08); main.hud.pop("Gəlin gül atır! Yayın!", Color("ff9db4"), true)
 	else:
 		throw_t += dt; near_t = maxf(near_t, 1.5)
 		if throw_t > 0.47 and bouquet.visible: _release(p)
 		if throw_t > 0.93: throw_t = -1.0; ap.play("Run", 0.15)
 	if fly_t < 0.0 and throw_t < 0.0 and near_t <= 0.0: bouquet.visible = true # növbəti buket
 	_fly(dt, p)
+
+func farewell() -> void: # finiş: axırıncı buketini Mirişin dalınca atır
+	near_t = 9.0; fly_t = -1.0; mark.visible = false; fly.visible = false; throw_t = 0.0; next = 1e9; visible = true; gap = minf(gap, 3.4); bouquet.visible = true; ap.speed_scale = 1.0; ap.play("Throw", 0.08)
+
+func left(dt: float) -> void: # Miriş metroya girdi: gəlin köşkün qabağında qalır
+	_petals(dt); throw_t = -1.0; fly.visible = false; mark.visible = false; fly_t = -1.0; position.y = 0.0; rotation.y = lerp_angle(rotation.y, 0.0, minf(1.0, dt * 6.0)); ap.speed_scale = 1.0
+	if ap.current_animation != "Stand": ap.play("Stand", 0.25)
 
 func _block(x: float, ahead: float) -> float: # gəlinin yolunda maneə varmı
 	for o in main.spawn.live:

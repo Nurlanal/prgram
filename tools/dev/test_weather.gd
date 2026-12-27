@@ -15,7 +15,7 @@ func press(txt: String) -> bool:
 			var c: Vector2 = b.get_global_rect().get_center(); touch(c, true); await w(2); touch(c, false); await w(3); return true
 	print("  düymə yoxdur: ", txt); return false
 func _init() -> void:
-	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await w(3); var sv := root.get_node("Save"); var W = m.world
+	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); m.village_end = false; await w(3); var sv := root.get_node("Save"); var W = m.world
 	sv.weather = 0; sv.time_mode = 0; sv.sound = false; m.to_menu(); await w(3)
 	chk("baş menyuda Hava düyməsi", await press("Hava")); chk("hava paneli", m.hud.panel != null and not m.hud.menu.visible)
 	var i := 1
@@ -26,7 +26,7 @@ func _init() -> void:
 	await press("Hazırdır"); await w(3); chk("menyuya qayıdır", m.hud.panel == null and m.hud.menu.visible and m.state == m.S.MENU)
 	var f := ConfigFile.new(); f.load("user://miris.cfg"); chk("seçim yadda qalır", f.get_value("miris", "weather", -1) == 6 and f.get_value("miris", "time_mode", -1) == 2)
 	await press("Ayarlar"); await press("Hava və vaxt"); chk("ayarlardan açılır", m.hud.panel.has_meta("wx")); m.hud.close_panel(); await w(3); chk("geri düyməsi ilə bağlanır", m.hud.panel == null and m.hud.menu.visible)
-	await press("OYNA"); await w(120); chk("oyunda seçilmiş hava qalır", W.weather == 6 and W.wx[3] > 0.99)
+	await press("OYNA"); await press("1. Kənd"); await w(120); chk("oyunda seçilmiş hava qalır", W.weather == 6 and W.wx[3] > 0.99)
 	await press(""); chk("pauza", paused); await press("Hava və vaxt"); await press("Yağışlı"); chk("pauzada dəyişir", paused and sv.weather == 4 and W.wx[1] > 0.7 and W.wx[3] < 0.01); await press("Hazırdır"); chk("pauzaya qayıdır", paused and m.hud.panel != null and m.hud.panel.has_meta("pause")); await press("Davam et"); chk("davam", not paused)
 	W.set_weather(5); sv.weather = 5; W.bolt = 0.0; W.light(0.016, m.cam.position); chk("ildırım çaxır", W.flash > 0.5); var th: float = W.thunder; for q in 200: W.light(0.016, m.cam.position)
 	chk("göy guruldayır, parıltı sönür", th > 0.0 and W.thunder <= 0.0 and W.flash < 0.01 and W.bolt > 2.0 and ResourceLoader.exists("res://audio/goy.ogg"))

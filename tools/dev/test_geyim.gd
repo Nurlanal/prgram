@@ -23,7 +23,7 @@ func _init() -> void:
 	await tap(p.cards[4]); chk("pul çatmayanda alınmır", p.act.disabled and p.act.text.contains("çatmır")); p._act(); chk("pul çatmayanda dəyişmir", sv.coins == 80 and sv.worn[0] == 2)
 	await tap(p.tiles[1]); chk("yer dəyişir, alınmamış papaq çıxır", p.slot == 1 and d.hats["h_hesir"].visible); await tap(p.cards[1]); await tap(p.act); chk("pencək 80 ₼", sv.coins == 0 and sv.worn[1] == 1 and d.mat.get_shader_parameter("jac_c").a == 1.0)
 	await tap(p.cards[0]); chk("öz geyimi pulsuz qaytarılır", not p.act.disabled); await tap(p.act); chk("öz pencəyi", sv.worn[1] == 0 and sv.coins == 0 and d.mat.get_shader_parameter("jac_c").a == 0.0)
-	for s in 4: p._open(s); await w(2); for n in 5: p.pick = n; p._show(); chk("geyim %d/%d" % [s, n], p.name_l.text == D.ITEMS[s][n].n and p.act.text != "")
+	for s in 4: p._open(s); await w(2); for n in D.ITEMS[s].size(): p.pick = n; p._show(); chk("geyim %d/%d" % [s, n], p.name_l.text == D.ITEMS[s][n].n and p.act.text != "")
 	chk("çəkmə", d.mat.get_shader_parameter("boots") == 1.0)
 	for z in [Vector2i(720, 1280), Vector2i(720, 1600), Vector2i(1280, 800)]:
 		root.size = z; await w(4); var R: Rect2 = p.get_global_rect(); var all := true
@@ -34,6 +34,6 @@ func _init() -> void:
 	root.size = Vector2i(720, 1280); await w(3); await tap(btn("Hazırdır")); chk("menyuya qayıdır, hava bərpa olunur", m.hud.panel == null and m.hud.menu.visible and not d.visible and not m.dressing and m.world.weather == 4 and m.world.night > 0.5)
 	chk("alınmamış geyim qalmır", d.mat.get_shader_parameter("boots") == 0.0 and d.hats["h_hesir"].visible); m.hud.show_dress(); await w(2); chk("geri düyməsi", m.hud.close_panel() and m.hud.menu.visible and not m.dressing)
 	var f := ConfigFile.new(); f.load("user://miris.cfg"); chk("yadda qalır", f.get_value("miris", "worn", [])[0] == 2 and 1 in f.get_value("miris", "owned", [])[1])
-	await w(3); await tap(btn("OYNA")); await w(60); chk("oyunda papaq qalır", d.hats["h_hesir"].visible and not d.visible and m.state != m.S.MENU)
+	await w(3); await tap(btn("OYNA")); await w(3); await tap(btn("1. Kənd")); await w(60); chk("oyunda papaq qalır", d.hats["h_hesir"].visible and not d.visible and m.state != m.S.MENU)
 	sv.worn = [9, "x", 3]; sv.owned = [5]; sv._fix_dress(); chk("zədəli yaddaş", sv.worn == [0, 0, 0, 0] and sv.owned.size() == 4); sv.worn = [3, 0, 0, 0]; sv._fix_dress(); chk("alınmamış geyim geyilə bilməz", sv.worn[0] == 0)
 	print("TEST keçdi:%d səhv:%d" % [ok, bad]); quit()

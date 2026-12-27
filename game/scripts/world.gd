@@ -60,6 +60,7 @@ func _ready() -> void:
 	var dome := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 380.0; sp.height = 760.0; sp.radial_segments = 32; sp.rings = 16; dome.mesh = sp
 	sky_m = Mats.sh("sky"); sky_m.set_shader_parameter("noise", Mats.t("noise")); sky_m.set_shader_parameter("day_t", Mats.t("sky_day")); sky_m.set_shader_parameter("dusk_t", Mats.t("sky_dusk")); sky_m.render_priority = -100; dome.material_override = sky_m; dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; dome.ignore_occlusion_culling = true; backdrop.add_child(dome)
 	mount = MeshInstance3D.new(); mount.mesh = _mountains(); mnt_m = Mats.sh("mount"); mnt_m.set_shader_parameter("far_t", Mats.t("pano_far")); mnt_m.set_shader_parameter("near_t", Mats.t("pano_near")); mnt_m.render_priority = -90; mount.material_override = mnt_m; mount.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mount.ignore_occlusion_culling = true; backdrop.add_child(mount)
+	ufuq = MeshInstance3D.new(); ufuq.mesh = mount.mesh; ufq_m = Mats.sh("ufuq"); ufq_m.set_shader_parameter("tex", Mats.t("ufuq")); ufq_m.set_shader_parameter("lit", Mats.t("ufuq_g")); ufq_m.render_priority = -89; ufuq.material_override = ufq_m; ufuq.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ufuq.ignore_occlusion_culling = true; ufuq.visible = false; backdrop.add_child(ufuq)
 	rain_node = Node3D.new(); add_child(rain_node); rain_m = Mats.sh("rain")
 	for i in 3:
 		var c := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 2.6 + i * 3.5; cy.bottom_radius = cy.top_radius; cy.height = 13.0; cy.cap_top = false; cy.cap_bottom = false; cy.radial_segments = 20; cy.rings = 0; c.mesh = cy
@@ -81,6 +82,9 @@ func quality(q: int) -> void:
 func _seg(type: int) -> Dictionary:
 	if free.has(type) and not free[type].is_empty(): return free[type].pop_back()
 	var s := {type = type, node = Node3D.new(), oc = []}; add_child(s.node)
+	if type >= Route.T0:
+		for k in Route.HALF[type - Route.T0]: s.node.add_child(Mats.make("b" + k))
+		return s
 	for k in ["l", "r"]: s.node.add_child(Mats.make("s%d_%s" % [type, k]))
 	for h in houses[str(type)]:
 		var o := OccluderInstance3D.new(); var b := BoxOccluder3D.new(); b.size = Vector3(4.2, 2.6, 6.0); o.occluder = b; s.node.add_child(o); s.oc.append([o, Vector3(h[0] * h[1], 1.4, h[2])])
@@ -89,6 +93,17 @@ func _seg(type: int) -> Dictionary:
 ## Ağsaqqalların oturduğu boş yerlər (evlərin qabağı): seqment növü -> [tərəf, z]
 const SPOTS := {0: [[-1, -15.8], [-1, -3.8], [-1, 12.2], [1, -13.2], [1, 0.2], [1, 13.2]], 1: [[-1, -11.8], [-1, 0.2], [-1, 12.2], [1, -3.8], [1, 13.2]], 2: [[-1, -16.2], [-1, 8.4], [1, -3.8], [1, 7.2]], 3: [[1, -7.2]], 4: [[-1, -8.2]], 5: [[-1, 11.4], [1, 13.2]], 6: [[-1, -11.8], [-1, -3.8], [-1, 8.2], [1, 7.2]], 7: [[-1, 12.2], [1, 12.6]]}
 var elders: Array[Elders] = []
+# ---- 2-ci səviyyə: Lökbatan dairəsi → 28 May (bax: Route) ----
+const NO_GATE := -1.0e9
+var gate := NO_GATE          # bu z-dən irəli (kiçik z) şəhər yolu başlayır; 1e9 – hər yer şəhərdir
+var base := 0.0              # marşrutun 0-cı metri bu z-dədir
+var marks := {}              # tanınan yerlər: ad -> Node3D
+var ufq_m: ShaderMaterial
+var ufuq: MeshInstance3D
+var ufuq_k := 0.0            # Bakı üfüqünün görünməsi
+var prep := 0
+func route(z: float) -> float: return base - z
+func city(z: float) -> bool: return z < gate
 var no_eld := 0 # neçə seqmentdir ağsaqqal yoxdur
 
 func _seat(s: Dictionary) -> void:
@@ -106,9 +121,45 @@ func seat_side(z: float) -> float:
 		if e.visible and z + 5.0 > e.global_position.z and z - 14.0 < e.global_position.z: return signf(e.global_position.x)
 	return 0.0
 
-func reset() -> void:
+## m0 >= 0: 2-ci səviyyə marşrutun m0-cı metrindən başlayır (oyunçu z = 0-dadır); m0 < 0: kənd
+func reset(m0 := -1.0) -> void:
 	for s in segs: _release(s)
+	for k in marks: marks[k].queue_free()
+	marks.clear(); gate = 1.0e9 if m0 >= 0.0 else NO_GATE; base = maxf(m0, 0.0); _drop(m0 < 0.0, 0 if m0 < 0.0 else int(m0 / Route.PART)); ufuq_k = 1.0 if m0 >= 0.0 else 0.0
+	if m0 >= 0.0: segs.clear(); next_z = base - floorf(m0 / SEG) * SEG + SEG * 0.5; last = -1; bend_t = 0.0; advance(0.0); return
 	segs.clear(); next_z = SEG * 0.5 + SEG * 0.25; last = -1; bend_t = 0.0; advance(0.0)
+
+func turn() -> void: # kəndin sonu: növbəti seqmentdən şəhər yolu başlayır
+	if gate == NO_GATE: gate = next_z + SEG * 0.5; base = gate
+
+func _drop(town: bool, part := 0) -> void: # yaddaş: lazım olmayan hissələrin hovuzu boşaldılır
+	for ty in free.keys():
+		if (town and ty >= Route.T0) or (not town and ty < Route.T0) or (ty >= Route.T0 and Route.last_part(ty - Route.T0) < part):
+			for s in free[ty]:
+				for e in elders:
+					if e.get_parent() == s.node: s.node.remove_child(e)
+				s.node.queue_free()
+			free.erase(ty)
+
+func _ready_next(pz: float) -> void: # növbəti hissənin modelləri əvvəlcədən, kadr-kadr yüklənir ki, oyun ilişməsin
+	prep += 1
+	if prep % 12 != 0: return
+	var m := route(pz); var p := int(m / Route.PART)
+	for ty in Route.types_ahead(m + 160.0, 320.0):
+		if not free.has(ty + Route.T0) and not segs.any(func(s: Dictionary) -> bool: return s.type == ty + Route.T0): free[ty + Route.T0] = [_seg(ty + Route.T0)]; free[ty + Route.T0][0].node.visible = false; return
+	if prep % 240 == 0: _drop(false, p)
+
+## Tanınan yerlər. Uzaqda olanda miqyası kiçildilib cl məsafəsində göstərilir (perspektiv eynidir, amma dumanda itmir).
+func _landmarks(pz: float) -> void:
+	for l in Route.MARKS:
+		var rel: float = l.m - route(pz); var on: bool = gate != NO_GATE and rel < l.see and rel > -float(l.get("back", 60.0))
+		if on and not marks.has(l.n):
+			var n := Mats.make(l.n); add_child(n); marks[l.n] = n
+			for mi in Mats.meshes(n): mi.extra_cull_margin = 60.0
+		elif not on and marks.has(l.n): marks[l.n].queue_free(); marks.erase(l.n)
+		if not on: continue
+		if l.n == "y_alov": var v := Route.alov(route(pz)); marks[l.n].position = Vector3(v.x, v.y, pz - v.z); marks[l.n].scale = Vector3.ONE * v.w; marks[l.n].rotation.y = 0.35; continue
+		var k := minf(1.0, float(l.cl) / maxf(rel, 1.0)); var n2: Node3D = marks[l.n]; n2.position = Vector3(l.x * k, l.y * k, pz - rel * k); n2.scale = Vector3.ONE * k; n2.rotation.y = deg_to_rad(l.yaw)
 
 func _release(s: Dictionary) -> void:
 	s.node.visible = false; s.road.visible = false
@@ -119,16 +170,21 @@ func _release(s: Dictionary) -> void:
 
 func advance(pz: float) -> void:
 	while next_z > pz - ahead * SEG:
+		if city(next_z):
+			var m := route(next_z); var idx := int(floorf(m / SEG)); if idx > Route.LAST_SEG: break
+			var ct := Route.type_at(idx); var cs := _seg(ct + Route.T0); cs.z = next_z; cs.node.position.z = next_z; cs.node.visible = true; cs.eld = null; cs.road = _road(next_z, "road_zebra" if idx % 4 == 1 and idx >= 38 else "road_asfalt"); segs.append(cs); next_z -= SEG; continue
 		var ty: int = [0, 6, 2][randi() % 3] if last == -1 else randi() % TYPES
 		while ty == last: ty = randi() % TYPES
 		last = ty; var s := _seg(ty); s.z = next_z; s.node.position.z = next_z; s.node.visible = true
-		var r: MeshInstance3D
-		for q in roads:
-			if not q.visible: r = q; break
-		r.visible = true; r.position = Vector3(0, 0.0, next_z); r.material_override = Mats.named("road_stone" if int(floorf(-next_z / 320.0)) % 2 == 1 else "road_dirt"); s.road = r
+		s.road = _road(next_z, "road_stone" if int(floorf(-next_z / 320.0)) % 2 == 1 else "road_dirt")
 		for o in s.oc: o[0].visible = true
 		_seat(s); segs.append(s); next_z -= SEG
 	while segs.size() > 0 and segs[0].z - SEG * 0.5 > pz + 9.0: _release(segs.pop_front())
+
+func _road(z: float, mat: String) -> MeshInstance3D:
+	for r in roads:
+		if not r.visible: r.visible = true; r.position = Vector3(0, 0.0, z); r.material_override = Mats.named(mat); return r
+	return null
 
 func tick(dt: float, pz: float, speed: float) -> void:
 	bend_t -= dt * speed
@@ -136,6 +192,9 @@ func tick(dt: float, pz: float, speed: float) -> void:
 	bend = bend.lerp(bend_to, minf(1.0, dt * 0.35 * speed / 10.0)); mount.rotate_y(bend.x * speed * dt * 0.9)
 	RenderingServer.global_shader_parameter_set("bend", bend); RenderingServer.global_shader_parameter_set("player_z", pz)
 	advance(pz)
+	if gate != NO_GATE: _landmarks(pz); _ready_next(pz)
+	var here := pz < gate; ufuq_k = move_toward(ufuq_k, 1.0 if here else 0.0, dt * 0.5); ufuq.visible = ufuq_k > 0.01; mount.visible = ufuq_k < 0.99; mount.position.y = -90.0 * ufuq_k * ufuq_k
+	if ufuq.visible: ufq_m.set_shader_parameter("a", ufuq_k); ufq_m.set_shader_parameter("k", smoothstep(1100.0, 1750.0, route(pz))); ufuq.rotation.y = lerpf(ufuq.rotation.y, bend.x * 60.0, minf(1.0, dt))
 	for s in segs:
 		if s.eld: s.eld.tick(dt, pz)
 	for s in segs:
@@ -161,9 +220,11 @@ func light(dt: float, cam: Vector3, front := false) -> void:
 	if front: ld = Vector3(-0.38, 0.5, -0.9).normalized()
 	sun.look_at_from_position(ld * 10.0, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se * SUN
 	var al := ac.srgb_to_linear() * ae * AMB * (1.0 + 1.4 * night); var gl := sc.srgb_to_linear() * se * 0.36 * Color(1.0, 0.86, 0.66) + al * 0.60 # yerdən qayıdan işıq
+	var tn: float = ufuq_k * night; gl += Color(0.105, 0.066, 0.030) * tn; al += Color(0.030, 0.026, 0.022) * tn # gecə şəhər işığı
 	RenderingServer.global_shader_parameter_set("amb_sky", al.linear_to_srgb()); RenderingServer.global_shader_parameter_set("amb_gnd", gl.linear_to_srgb())
 	var lo := smoothstep(0.30, 0.42, tod) * (1.0 - smoothstep(0.52, 0.56, tod)) + smoothstep(0.82, 0.90, tod) * (1.0 - smoothstep(0.94, 1.0, tod)); sky_m.set_shader_parameter("duskk", lo); lowsun = lo * (1.0 - cl); sun_dir = dir; sun_rgb = sc
 	env.ambient_light_color = ac; env.ambient_light_energy = ae; env.fog_light_color = hor; env.background_color = hor; env.fog_depth_end = lerpf(lerpf(190.0, 120.0, maxf(cl, snow * 0.8)), 58.0, fogk); env.fog_depth_begin = lerpf(lerpf(35.0, 12.0, cl), 3.0, fogk)
+	ufq_m.set_shader_parameter("hor", hor); ufq_m.set_shader_parameter("light", sc * se * 1.0 + ac * ae * 0.3); ufq_m.set_shader_parameter("haze", maxf(cl * 0.30, fogk * 0.85))
 	for m in [sky_m, mnt_m]: m.set_shader_parameter("hor", hor); m.set_shader_parameter("sun_dir", dir if m == sky_m else ld)
 	sky_m.set_shader_parameter("top", top); sky_m.set_shader_parameter("sun_col", sc * (1.0 - maxf(cl, fogk))); sky_m.set_shader_parameter("nightk", night * (1.0 - maxf(cl, fogk) * 0.8)); sky_m.set_shader_parameter("cover", lerpf(0.24, 1.0, maxf(cl, fogk)))
 	mnt_m.set_shader_parameter("light", sc * se * 1.0 + ac * ae * 0.3); mnt_m.set_shader_parameter("haze", maxf(cl * 0.30, fogk * 0.85)); mnt_m.set_shader_parameter("snowk", snow)

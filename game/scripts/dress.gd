@@ -3,10 +3,10 @@ class_name Dress extends Node3D
 ## Ekran açıq olanda kənd evinin otağı (döşəmə, divar, xalça) Mirişin arxasında qurulur.
 enum { HAT, JACKET, PANTS, SHOES }
 const SLOTS := ["Papaq", "Pencək", "Şalvar", "Ayaqqabı"]
-## n ad, p qiymət, c rəng, k naxış (1 zolaq, 2 dama, 3 velvet), s naxış rəngi, d parça toxuması, g parıltı, m model, b uzunboğaz
+## n ad, p qiymət (-1: alınmır, Bakı səviyyəsinin mükafatıdır), c rəng, k naxış (1 zolaq, 2 dama, 3 velvet), s naxış rəngi, d parça toxuması, g parıltı, m model, b uzunboğaz
 const ITEMS := [
-	[{n = "Boz kepka", p = 0, c = "77787e"}, {n = "Qara kepka", p = 60, c = "24262b", d = 0.75}, {n = "Həsir papaq", p = 120, c = "d9b978", m = "h_hesir"}, {n = "Boz papaq", p = 250, c = "a59c8c", m = "h_papaq", t = "agsaqqal3"}, {n = "Buxara papaq", p = 400, c = "2f2926", m = "h_papaq", t = "agsaqqal1"}],
-	[{n = "Qəhvəyi tvid", p = 0, c = "7a6044"}, {n = "Yaşıl pencək", p = 80, c = "5a6048", d = 0.6}, {n = "Göy pencək", p = 150, c = "3a4a62", d = 0.55}, {n = "Damalı pencək", p = 280, c = "857a68", k = 2, s = "4a3a30", d = 0.6}, {n = "Toy kostyumu", p = 500, c = "30313a", k = 1, s = "8d8f9c", d = 0.45, g = 0.15}],
+	[{n = "Boz kepka", p = 0, c = "77787e"}, {n = "Qara kepka", p = 60, c = "24262b", d = 0.75}, {n = "Həsir papaq", p = 120, c = "d9b978", m = "h_hesir"}, {n = "Boz papaq", p = 250, c = "a59c8c", m = "h_papaq", t = "agsaqqal3"}, {n = "Buxara papaq", p = 400, c = "2f2926", m = "h_papaq", t = "agsaqqal1"}, {n = "Şəhər şlyapası", p = -1, c = "2c313c", m = "h_slyapa"}],
+	[{n = "Qəhvəyi tvid", p = 0, c = "7a6044"}, {n = "Yaşıl pencək", p = 80, c = "5a6048", d = 0.6}, {n = "Göy pencək", p = 150, c = "3a4a62", d = 0.55}, {n = "Damalı pencək", p = 280, c = "857a68", k = 2, s = "4a3a30", d = 0.6}, {n = "Toy kostyumu", p = 500, c = "30313a", k = 1, s = "8d8f9c", d = 0.45, g = 0.15}, {n = "Şəhər kostyumu", p = -1, c = "2f4a7c", d = 0.35, g = 0.12}],
 	[{n = "Boz şalvar", p = 0, c = "6b6c74"}, {n = "Qara şalvar", p = 50, c = "33343a", d = 0.6}, {n = "Xaki şalvar", p = 90, c = "8d7b55", d = 0.45}, {n = "Velvet şalvar", p = 180, c = "5f4028", k = 3, d = 0.4}, {n = "Zolaqlı şalvar", p = 300, c = "33353f", k = 1, s = "8d8f9c", d = 0.45}],
 	[{n = "Qara tufli", p = 0, c = "26211e"}, {n = "Qəhvəyi tufli", p = 60, c = "6d3f20", d = 0.8, g = 0.2}, {n = "Rezin qaloş", p = 90, c = "1b1c20", d = 0.25, g = 0.5}, {n = "Qara çəkmə", p = 220, c = "1d1b1b", d = 0.8, g = 0.4, b = true}, {n = "Sarı çəkmə", p = 350, c = "94602c", d = 0.8, g = 0.3, b = true}]]
 const UN := ["hat", "jac", "pan", "sho"]

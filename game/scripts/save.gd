@@ -4,6 +4,11 @@ const PATH := "user://miris.cfg"
 var record := 0
 var record_m := 0
 var coins := 0
+# 2-ci səviyyə: ayrıca rekord, ən yaxşı ulduz və vaxt
+var record2 := 0
+var record2_m := 0
+var stars2 := 0
+var time2 := 0.0
 var runs := 0
 var music := true
 var sound := true
@@ -22,7 +27,7 @@ var v_fx := 7      # pul, addım, tullanma, zərbə, düymə
 var worn: Array = [0, 0, 0, 0]          # geyilən: papaq, pencək, şalvar, ayaqqabı (Dress.ITEMS)
 var owned: Array = [[0], [0], [0], [0]]  # alınanlar
 const LEVELS := ["v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
-const KEYS := ["record", "record_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
+const KEYS := ["record", "record_m", "record2", "record2_m", "stars2", "time2", "coins", "runs", "music", "sound", "quality", "blur", "safe", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
 
 func _ready() -> void:
 	var c := ConfigFile.new()
@@ -40,6 +45,10 @@ func _fix_dress() -> void: # köhnə və ya zədəli yaddaş oyunu poza bilməz
 		var o: Array = owned[s] if owned[s] is Array else []; o = o.filter(func(i: Variant) -> bool: return i is int and i >= 0 and i < Dress.ITEMS[s].size())
 		if not 0 in o: o.append(0)
 		owned[s] = o; worn[s] = worn[s] if worn[s] is int and worn[s] in o else 0
+
+func give(slot: int, i: int) -> bool: # hədiyyə geyim; təzədirsə true
+	if i in owned[slot]: return false
+	owned[slot].append(i); return true
 
 func store() -> void:
 	var c := ConfigFile.new()

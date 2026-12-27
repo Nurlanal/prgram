@@ -5,7 +5,16 @@ const DEF := {
 	"qosqu": {hx = 0.90, hz = 3.25, h = 2.3, v = 3.0, trig = 62.0, shift = 1.52, snd = "siqnal"},
 	"velo1": {hx = 0.30, hz = 0.75, h = 1.65, v = 3.0, trig = 52.0, shift = 0.0, snd = "zeng"},
 	"velo2": {hx = 0.30, hz = 0.75, h = 1.65, v = 2.6, trig = 52.0, shift = 0.0, snd = "zeng"},
-	"velo3": {hx = 0.32, hz = 0.95, h = 1.7, v = 2.8, trig = 52.0, shift = 0.0, snd = "zeng"}} # yaşlı kişi
+	"velo3": {hx = 0.32, hz = 0.95, h = 1.7, v = 2.8, trig = 52.0, shift = 0.0, snd = "zeng"}, # yaşlı kişi
+	# şəhər maşınları: m model, w təkərlərin yeri, wm təkər modeli, r radius
+	"c_sari": {hx = 0.88, hz = 2.10, h = 1.5, v = 6.5, trig = 60.0, shift = 0.0, snd = "siqnal", wm = "c_teker", r = 0.33, w = [[0.76, 1.32], [0.76, -1.28]]},
+	"c_taksi": {hx = 0.88, hz = 2.10, h = 1.9, v = 6.0, trig = 60.0, shift = 0.0, snd = "siqnal", wm = "c_teker", r = 0.33, w = [[0.76, 1.32], [0.76, -1.28]]},
+	"c_marsrut": {hx = 0.93, hz = 2.45, h = 2.3, v = 6.0, trig = 60.0, shift = 0.0, snd = "siqnal", wm = "c_teker", r = 0.36, w = [[0.80, 1.62], [0.80, -1.50]]},
+	"c_avtobus": {hx = 1.00, hz = 3.70, h = 3.0, v = 5.0, trig = 60.0, shift = 0.0, snd = "siqnal", wm = "c_teker_b", r = 0.46, w = [[0.86, 2.35], [0.86, -2.20]]},
+	"c_yuk": {hx = 0.98, hz = 3.05, h = 2.35, v = 5.0, trig = 60.0, shift = 0.0, snd = "siqnal", wm = "c_teker_b", r = 0.44, w = [[0.84, 2.05], [0.84, -1.75]]},
+	"c_moped": {hx = 0.32, hz = 0.95, h = 1.7, v = 6.0, trig = 56.0, shift = 0.0, snd = "zeng", wm = "c_teker_m", r = 0.29, w = [[0.0, 0.64], [0.0, -0.66]]}}
+func town() -> bool: return kind.begins_with("c_")
+func light() -> bool: return bike() or kind == "c_moped" # yüngül: yana sürüb keçir
 var kind := ""
 var d: Dictionary
 var body: Node3D
@@ -27,17 +36,25 @@ func setup(k: String) -> void:
 		var n: Node3D = (load("res://models/%s.glb" % k) as PackedScene).instantiate(); body.add_child(n); n.scale = Vector3.ONE * (1.28 if k == "velo3" else 1.0)
 		for mi in Mats.meshes(n): mi.material_override = Mats.skin(k); mi.extra_cull_margin = 14.0
 		ap = n.find_child("AnimationPlayer", true, false); ap.get_animation("Ride").loop_mode = Animation.LOOP_LINEAR; return
-	body.position.z = d.shift; var tr := Mats.make("traktor"); body.add_child(tr)
+	body.position.z = d.shift; var tr := Mats.make(k if town() else "traktor"); body.add_child(tr)
 	for mi in Mats.meshes(tr):
 		for i in mi.mesh.get_surface_count():
 			if mi.mesh.surface_get_material(i).resource_name == "paint": mi.set_surface_override_material(i, Mats.named("lak"))
 			elif mi.mesh.surface_get_material(i).resource_name == "glow": mi.set_surface_override_material(i, Mats.named("fara"))
+	if town():
+		for q in d.w:
+			for s in ([-1.0, 1.0] if q[0] > 0.0 else [1.0]): var w := Mats.make(d.wm); body.add_child(w); w.position = Vector3(q[0] * s, d.r, q[1]); w.scale = Vector3.ONE * (float(d.r) / {"c_teker": 0.33, "c_teker_b": 0.46, "c_teker_m": 0.29}[d.wm]); w.set_meta("r", d.r); wheels.append(w)
+		if k == "c_moped": _driver(Vector3(0, 0.30, -0.34), 0.95)
+		return
 	for q in [["teker_a", 0.70, 0.66, -0.72], ["teker_q", 0.68, 0.42, 1.32]]:
 		for s in [-1.0, 1.0]: var w := Mats.make(q[0]); body.add_child(w); w.position = Vector3(q[1] * s, q[2], q[3]); w.set_meta("r", q[2]); wheels.append(w)
-	var dr: Node3D = (load("res://models/agsaqqal3.glb") as PackedScene).instantiate(); body.add_child(dr); dr.position = Vector3(0, 0.74, -0.58); dr.scale = Vector3.ONE * 0.95 # sürücü
+	_driver(Vector3(0, 0.74, -0.58), 0.95)
+	if k == "qosqu": var c := Mats.make("o_cart"); body.add_child(c); c.position.z = -3.72
+
+func _driver(at: Vector3, sc: float) -> void:
+	var dr: Node3D = (load("res://models/agsaqqal3.glb") as PackedScene).instantiate(); body.add_child(dr); dr.position = at; dr.scale = Vector3.ONE * sc # sürücü
 	for mi in Mats.meshes(dr): mi.material_override = Mats.skin("agsaqqal3"); mi.extra_cull_margin = 14.0
 	var da: AnimationPlayer = dr.find_child("AnimationPlayer", true, false); da.play("Sit"); da.advance(0.1); da.active = false
-	if k == "qosqu": var c := Mats.make("o_cart"); body.add_child(c); c.position.z = -3.72
 
 func begin(pos: Vector3, zigzag := false) -> void:
 	position = pos; tx = pos.x; zig = zigzag; vel = Vector3.ZERO; going = false; called = false; hit = false; t = randf() * 3.0; rotation = Vector3.ZERO; scale = Vector3.ONE
@@ -45,7 +62,7 @@ func begin(pos: Vector3, zigzag := false) -> void:
 
 func struck(px: float) -> void: # uşaq yıxılmır: yana sürüb keçir; traktor əyləc verir
 	hit = true; Sfx.play(d.snd, -2.0)
-	if bike(): tx = position.x + (1.0 if position.x >= px else -1.0) * 1.3; vel.z = 1.6
+	if light(): tx = position.x + (1.0 if position.x >= px else -1.0) * 1.3; vel.z = 1.6
 	else: vel.z = 0.0
 
 func shove(px: float) -> void: # çay gücü: yoldan kənara çəkilir
@@ -55,7 +72,7 @@ func tick(dt: float, pz: float, pspeed: float) -> void:
 	var dist := pz - position.z; t += dt
 	if ap: ap.active = dist < 75.0
 	if not going and dist < d.trig + pspeed: going = true; vel.z = d.v
-	if not called and dist > 0.0 and dist < pspeed * 1.6 + 8.0: called = true; Sfx.play(d.snd, -7.0 if bike() else -5.0, randf_range(0.96, 1.05))
+	if not called and dist > 0.0 and dist < pspeed * 1.6 + 8.0: called = true; Sfx.play(d.snd, -7.0 if bike() else -5.0, randf_range(0.96, 1.05) * (1.12 if town() else 1.0))
 	if zig and dist < pspeed * 1.7 + 9.0: zig = false; tx = Player.LANE * [-1, 1].pick_random() if absf(tx) < 0.5 else 0.0
 	var side := 6.0 if hit else 2.6; vel.x = clampf((tx - position.x) * 4.0, -side, side); position += vel * dt
 	rotation.y = lerp_angle(rotation.y, atan2(vel.x, maxf(vel.z, 1.5)) * 0.8, minf(1.0, dt * 7.0))
@@ -63,4 +80,4 @@ func tick(dt: float, pz: float, pspeed: float) -> void:
 		ap.speed_scale = vel.z / (TAU * 0.27 * 2.0) * 1.15; rotation.z = lerpf(rotation.z, -vel.x * 0.09 + sin(t * 3.1) * 0.025, minf(1.0, dt * 7.0))
 	else:
 		for w in wheels: w.rotation.x += vel.z * dt / float(w.get_meta("r"))
-		body.position.y = absf(sin(t * 17.0)) * 0.012; body.rotation.z = sin(t * 5.3) * 0.008 * minf(1.0, vel.z)
+		body.position.y = absf(sin(t * 17.0)) * (0.004 if town() else 0.012); body.rotation.z = sin(t * 5.3) * (0.003 if town() else 0.008) * minf(1.0, vel.z) - (vel.x * 0.06 if light() else 0.0)

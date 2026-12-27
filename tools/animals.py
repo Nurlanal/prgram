@@ -213,6 +213,22 @@ def dog():
               [(0, .53, .28), (0, .75, .42), [(.10, .135), (.095, .125), (.082, .10), (.074, .08)]], (.048, .031, .025), [(.060, .845, .425), (.115, .725, .435), (.036, .013), .012],
               [(0, .59, -.38, .026), (0, .68, -.46, .034), (0, .80, -.48, .038), (0, .88, -.42, .030), (0, .90, -.36, .008)], hoof='c9bba6', extra=nose, eyes=((.044, .793, .532), .0125), speeds=(.75, .36))
 
+def cat(): # şəhər pişiyi: kürən, ağ döşlü
+    b = coat('a8622c', 'd89a58', 1.6); w = coat('e8e0d2', 'fffaf0', 1.4); dk = coat('6e3a18', '8a5226')
+    def c(part, p, n, u, v):
+        q = b(p); st = ss(.35, .8, np.sin(p[..., 2] * 62 + 3 * fbm(p, 12, 2)))
+        if part in ('body', 'tail', 'neck'): q = mix(q, dk(p), .75 * st * ss(-.3, .4, n[..., 1] if part != 'tail' else 1))
+        if part == 'body': q = mix(q, w(p), ss(-.2, -.7, n[..., 1]))
+        elif part == 'neck': q = mix(q, w(p), ss(-.1, .5, n[..., 2]))
+        elif part == 'head': q = mix(q, w(p), ss(.295, .325, p[..., 2]) * ss(.02, -.01, p[..., 1] - .318))
+        elif part == 'leg': q = mix(q, w(p), ss(.09, .05, p[..., 1]))
+        elif part == 'ear': q = dk(p)
+        return belly_shade(q, p, n)
+    def nose(M, *a): M.add(ell((0, .323, .347), (.008, .006, .006), 9, 6), solid('c9706a'), bone('head'), (12, 10))
+    quadruped('pisik', .29, .42, .125, .11, c, [(0, .335, .195, .020, .024), (0, .342, .215, .040, .040), (0, .340, .255, .047, .043), (0, .330, .295, .036, .032), (0, .322, .325, .022, .020), (0, .320, .342, .010, .010)],
+              [(0, .25, .13), (0, .325, .22), [(.045, .058), (.042, .050), (.038, .042), (.034, .034)]], (.021, .014, .012), [(.030, .375, .235), (.040, .425, .238), (.018, .010), .0],
+              [(0, .275, -.18, .013), (0, .32, -.26, .014), (0, .40, -.30, .014), (0, .47, -.28, .013), (0, .50, -.25, .004)], hoof='e8dccb', extra=nose, eyes=((.022, .350, .288), .0085), speeds=(.42, .20))
+
 def bird(name, rooster=False):
     k = 1.18 if rooster else 1.0
     c1 = coat('b5793c', 'e6bd83', 2.2) if not rooster else coat('7a2a10', 'b8501a', 2.2); gold = coat('d08a1e', 'f7c04a', 2.5); grn = coat('0d2b26', '1f5a4a', 2); red = solid('c2201c', .15, 60); yl = solid('d99a2b', .12, 60)
@@ -257,5 +273,5 @@ def bird(name, rooster=False):
         kk = ss(0, .2, t) * ss(1, .85, t); c = sin(2 * pi * t * 12) * kk; z = 26 * ss(.05, .15, t) * ss(.35, .2, t) * abs(sin(t * 60)); return {'body': (-22 * kk, 0, 0), 'legL': (22 * kk, 0, 0), 'legR': (22 * kk, 0, 0), 'neck': (-10 * kk + 2 * c, 0, 0), 'head': (-26 * kk + 3 * c, 0, 0), 'wingL': (0, 0, z), 'wingR': (0, 0, -z), 'tail': (14 * kk, 0, 0)}
     M.anim('Idle', 2.4, idle, 16); M.anim('Eat', 2.4, eat, 20); M.anim('Walk', .6, lambda t: gait(t, 28, 0), 24); M.anim('Run', .30, lambda t: gait(t, 44, 1), 40); M.anim('Call', 1.6, call, 24)
     M.build(f'{OUT}/models/{name}.glb', ao_dist=.10, ns=.6)
-ALL = dict(qoyun=sheep, quzu=lamb, inek=cow, dana=lambda: cow('dana', True), at=horse, essek=lambda: horse('essek', True), keci=goat, it=dog, toyuq=lambda: bird('toyuq'), xoruz=lambda: bird('xoruz', True))
+ALL = dict(pisik=cat, qoyun=sheep, quzu=lamb, inek=cow, dana=lambda: cow('dana', True), at=horse, essek=lambda: horse('essek', True), keci=goat, it=dog, toyuq=lambda: bird('toyuq'), xoruz=lambda: bird('xoruz', True))
 for k in ONLY or ALL: ALL[k]()

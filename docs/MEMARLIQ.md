@@ -71,3 +71,12 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - Rəng korreksiyası: `Fx.DAY/DUSK/NIGHT/RAINY/MIST/FROST` → `post.gdshader`.
 - Yağış: gölməçə halqaları (`road.ripple`), sıçrantı (`splash.gdshader`), ekran kənarında seyrək damcılar (`post`, `drops`).
 - “Aşağı” keyfiyyətdə bunların ağırları sönür. Sınaq: `tools/dev/test_fx.gd`; şəkillər: `tools/dev/hava_fx.gd`.
+
+## 2-ci səviyyə: Bakıya qaçış
+- Marşrut `game/scripts/route.gd` faylındadır: 3000 m, 6 hissə (Lökbatan dairəsi → 28 May küçəsi), seqment növləri, tanınan yerlər, günün vaxtı və sürət. Əsl yoldan qısadır, tikililər sadələşdirilib.
+- Kənd 1500 m-dən sonra bitir: `World.turn()` şəhər yolunun başlanğıcını (`gate`) qoyur, `Main._enter_city()` səviyyəni dəyişir. Menyuda hər iki səviyyə açıqdır.
+- Yaddaş: yalnız indiki və növbəti hissənin seqmentləri saxlanılır (`_ready_next`, `_drop`); şəhər maneələri `prewarm_town` ilə kadr-kadr hazırlanır.
+- Uzaq tikililər (bayraq, məscid, Alov qüllələri) kiçildilib yaxında göstərilir: perspektiv eynidir, duman onları tam örtmür.
+- Yoxlama nöqtəsi hər 500 m-dədir. Finişdə 500 ₼, ulduzlar, şəhər kostyumu və şlyapa verilir.
+- Modellər: `tools/baku.py`; səthlər: `tools/seher_tex.py`; lövhələr, palma və üfüq: `tools/seher_atlas.py`.
+- Sınaq: `tools/dev/test_baki.gd`; şəkillər: `tools/dev/baki.gd`, `tools/dev/baki_menu.gd`.

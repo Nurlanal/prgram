@@ -13,7 +13,7 @@ func run(sec: float, lane := -1) -> void: # maneəsiz qaçış
 		await process_frame
 func to(d: float) -> void: m.dist = d; m.level = int(d / 250.0)
 func _init() -> void:
-	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await w(3); b = m.bride; var sv := root.get_node("Save"); sv.sound = false; sv.time_mode = 1; sv.weather = 1
+	await process_frame; m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); m.village_end = false; await w(3); b = m.bride; var sv := root.get_node("Save"); sv.sound = false; sv.time_mode = 1; sv.weather = 1
 	chk("menyuda görünmür", not b.visible); m.start_game(); await run(3.5); chk("oyunun əvvəlində qovur", b.visible and b.position.z > m.player.position.z + 1.0 and b.gap < 3.0 and b.ap.current_animation == "Run")
 	m.player.lane = 1; await run(1.0); chk("Mirişin qabağını örtmür", absf(b.position.x - m.player.position.x) > 0.7)
 	for l in [0, 2]: m.player.lane = l; await run(1.2); chk("yoldan çıxmır", absf(b.position.x) <= 3.01)

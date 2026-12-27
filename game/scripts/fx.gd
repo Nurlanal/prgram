@@ -2,6 +2,7 @@ class_name Fx extends Node3D
 ## Görüntü effektləri: planar əks (güzgü kamerası), həcmli duman, sıçrantılar, bloom və rəng korreksiyası.
 const LAYER := 2        # yol, yağış bu qatdadır: güzgü kamerası onları görmür
 const SIZE := [0.0, 0.30, 0.5]
+const ROADS := ["road_dirt", "road_stone", "road_asfalt", "road_zebra"]
 const STEPS := [0, 3, 5]
 var world: World
 var cam: Camera3D
@@ -32,7 +33,7 @@ func setup(w: World, c: Camera3D, p: ShaderMaterial) -> void:
 	menv.background_mode = Environment.BG_COLOR; menv.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; menv.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED; menv.tonemap_mode = Environment.TONE_MAPPER_LINEAR; menv.tonemap_exposure = 0.5; menv.fog_enabled = true; menv.fog_mode = Environment.FOG_MODE_DEPTH
 	for r in world.roads: r.layers = LAYER
 	for n in world.rain_node.get_children(): (n as MeshInstance3D).layers = LAYER
-	for k in ["road_dirt", "road_stone"]: (Mats.named(k) as ShaderMaterial).set_shader_parameter("refl", mirror.get_texture())
+	for k in ROADS: (Mats.named(k) as ShaderMaterial).set_shader_parameter("refl", mirror.get_texture())
 	splash = MultiMeshInstance3D.new(); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var sq := QuadMesh.new(); sq.size = Vector2.ONE; mm.mesh = sq; mm.instance_count = 220; splash.multimesh = mm; splash.layers = LAYER; splash.custom_aabb = AABB(Vector3(-9, -9, -1e6), Vector3(18, 18, 2e6)); splash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; splash.ignore_occlusion_culling = true
 	for i in 220: mm.set_instance_transform(i, Transform3D.IDENTITY)
 	spl_m = Mats.sh("splash"); splash.material_override = spl_m; add_child(splash); splash.visible = false
@@ -56,13 +57,13 @@ func tick(dt: float, plain := false) -> void: # plain: geyim otağı, effektsiz
 			var e := w.env; menv.background_color = e.background_color; menv.ambient_light_color = e.ambient_light_color; menv.ambient_light_energy = e.ambient_light_energy; menv.fog_light_color = e.fog_light_color; menv.fog_depth_begin = e.fog_depth_begin; menv.fog_depth_end = e.fog_depth_end; menv.fog_depth_curve = e.fog_depth_curve; menv.fog_density = e.fog_density
 			mirror.render_target_update_mode = SubViewport.UPDATE_ONCE
 	elif mirror.render_target_update_mode != SubViewport.UPDATE_DISABLED: mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	for k in ["road_dirt", "road_stone"]: var rm: ShaderMaterial = Mats.named(k); rm.set_shader_parameter("refl_on", 1.0 if on else 0.0); rm.set_shader_parameter("rain", fall if q > 0 else 0.0)
+	for k in ROADS: var rm: ShaderMaterial = Mats.named(k); rm.set_shader_parameter("refl_on", 1.0 if on else 0.0); rm.set_shader_parameter("rain", fall if q > 0 else 0.0)
 	splash.visible = q > 0 and fall > 0.05 and not plain; spl_m.set_shader_parameter("rain", fall)
 	# həcmli duman: dumanlı havada qalın, yağış, qar, alatoran və gecədə nazik
 	dens = 0.050 * fogk + 0.007 * minf(fall, 1.0) + 0.007 * snow + 0.008 * w.lowsun * (1.0 - fogk) + 0.005 * w.night * (1.0 - fogk); fogging = q > 0 and dens > 0.001 and not plain
 	if fogging:
 		var c: Color = w.env.fog_light_color.srgb_to_linear() * lerpf(0.95, 0.75, w.night); var sc := w.sun_rgb.srgb_to_linear(); g("fog_c", Vector4(c.r, c.g, c.b, 1.0)); g("fog_sc", Vector4(sc.r, sc.g, sc.b, 1.0))
-		g("fog_sun", Vector4(w.sun_dir.x, w.sun_dir.y, w.sun_dir.z, (0.28 * w.lowsun + 0.25 * fogk * (1.0 - w.night)) * (1.0 - 0.8 * fall)))
+	g("fog_sun", Vector4(w.sun_dir.x, w.sun_dir.y, w.sun_dir.z, (0.28 * w.lowsun + 0.25 * fogk * (1.0 - w.night)) * (1.0 - 0.8 * fall)))
 	g("fog_p", Vector4(dens if fogging else 0.0, lerpf(0.42, 0.16, fogk), lerpf(0.9, 0.65, fogk), STEPS[q]))
 	# bloom: gecə pəncərə, fənər və faralar daha geniş işıqlanır
 	w.env.glow_intensity = lerpf(0.45, 2.2, w.night); w.env.glow_strength = lerpf(0.9, 1.25, w.night); w.env.glow_hdr_threshold = lerpf(1.0, 0.60, w.night); w.env.glow_bloom = lerpf(0.04, 0.07, w.night)

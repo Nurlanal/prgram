@@ -42,5 +42,5 @@ func _init() -> void:
 	var f := ConfigFile.new(); f.load("user://miris.cfg"); chk("yadda qalır", f.get_value("miris", "v_animal", -1) == 6)
 	await press("Səslər"); chk("səs bağlı", not sv.sound); await press("Səs səviyyəsi"); await lv("v_animal+"); chk("səviyyə dəyişəndə səs açılır", sv.sound and sv.v_animal == 7)
 	var br: Rect2 = m.hud.panel.find_children("*", "Panel", true, false)[2].get_global_rect(); touch(br.get_center(), true); await w(2); touch(br.get_center(), false); await w(2); chk("zolağa toxunmaq", sv.v_music == 3)
-	m.hud.close_panel(); m.hud.close_panel(); await w(3); await press("OYNA"); await w(100); await press(""); await press("Səs səviyyəsi"); await lv("v_road-"); chk("pauzada dəyişir", paused and sv.v_road == 6); await press("Hazırdır"); chk("pauzaya qayıdır", paused and m.hud.panel.has_meta("pause")); await press("Davam et"); chk("davam", not paused)
+	m.hud.close_panel(); m.hud.close_panel(); await w(3); await press("OYNA"); await press("1. Kənd"); await w(100); await press(""); await press("Səs səviyyəsi"); await lv("v_road-"); chk("pauzada dəyişir", paused and sv.v_road == 6); await press("Hazırdır"); chk("pauzaya qayıdır", paused and m.hud.panel.has_meta("pause")); await press("Davam et"); chk("davam", not paused)
 	print("TEST keçdi:%d səhv:%d" % [ok, bad]); quit()

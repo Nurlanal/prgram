@@ -86,14 +86,14 @@ func _show() -> void:
 	name_l.text = it.n; coin_l.text = hud._fmt(Save.coins)
 	for i in 4: _look(tiles[i], i == slot, false); var p: Pic = tiles[i].get_node("pic"); p.slot = i; p.it = Dress.item(i, w[i]); p.queue_redraw()
 	for n in cards.size():
-		var own: bool = n in Save.owned[slot]; var on: bool = Save.worn[slot] == n; _look(cards[n], n == pick, on); var l: Label = cards[n].get_node("tag"); l.text = "əynində" if on else "səninki" if own else "%d ₼" % Dress.ITEMS[slot][n].p; l.add_theme_color_override("font_color", Color("9be67a") if on else Hud.CREAM if own else GOLD)
-	act.disabled = Save.worn[slot] == pick or (not mine and Save.coins < it.p)
-	act.text = "Əynindədir" if Save.worn[slot] == pick else "Geyin" if mine else "Al və geyin: %d ₼" % it.p if Save.coins >= it.p else "%d ₼ çatmır" % (it.p - Save.coins)
+		var own: bool = n in Save.owned[slot]; var on: bool = Save.worn[slot] == n; _look(cards[n], n == pick, on); var l: Label = cards[n].get_node("tag"); l.text = "əynində" if on else "səninki" if own else "Bakıda" if Dress.ITEMS[slot][n].p < 0 else "%d ₼" % Dress.ITEMS[slot][n].p; l.add_theme_color_override("font_color", Color("9be67a") if on else Hud.CREAM if own else GOLD)
+	act.disabled = Save.worn[slot] == pick or (not mine and (Save.coins < it.p or it.p < 0))
+	act.text = "Əynindədir" if Save.worn[slot] == pick else "Geyin" if mine else "Bakıya çatana hədiyyədir" if it.p < 0 else "Al və geyin: %d ₼" % it.p if Save.coins >= it.p else "%d ₼ çatmır" % (it.p - Save.coins)
 
 func _act() -> void:
 	var it := Dress.item(slot, pick)
 	if not pick in Save.owned[slot]:
-		if Save.coins < it.p: return
+		if Save.coins < it.p or it.p < 0: return
 		Save.coins -= it.p; Save.owned[slot].append(pick); Sfx.play("coin", -2.0)
 	Save.worn[slot] = pick; Save.store(); _show(); hud.main.player.face(2, 1.6)
 
