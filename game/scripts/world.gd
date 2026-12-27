@@ -32,6 +32,9 @@ var flash := 0.0
 var thunder := 0.0
 var bolt := 3.0
 var night := 0.0
+var lowsun := 0.0            # alatoran: günəş üfüqdədir
+var sun_dir := Vector3.UP
+var sun_rgb := Color.WHITE
 var occl: Array = []
 ## Evlərin yeri (tərəf, x, z, en, hündürlük) – occlusion culling üçün
 var houses: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://models/houses.json"))
@@ -159,7 +162,7 @@ func light(dt: float, cam: Vector3, front := false) -> void:
 	sun.look_at_from_position(ld * 10.0, Vector3.ZERO); sun.light_color = sc; sun.light_energy = se * SUN
 	var al := ac.srgb_to_linear() * ae * AMB * (1.0 + 1.4 * night); var gl := sc.srgb_to_linear() * se * 0.36 * Color(1.0, 0.86, 0.66) + al * 0.60 # yerdən qayıdan işıq
 	RenderingServer.global_shader_parameter_set("amb_sky", al.linear_to_srgb()); RenderingServer.global_shader_parameter_set("amb_gnd", gl.linear_to_srgb())
-	var lo := smoothstep(0.30, 0.42, tod) * (1.0 - smoothstep(0.52, 0.56, tod)) + smoothstep(0.82, 0.90, tod) * (1.0 - smoothstep(0.94, 1.0, tod)); sky_m.set_shader_parameter("duskk", lo)
+	var lo := smoothstep(0.30, 0.42, tod) * (1.0 - smoothstep(0.52, 0.56, tod)) + smoothstep(0.82, 0.90, tod) * (1.0 - smoothstep(0.94, 1.0, tod)); sky_m.set_shader_parameter("duskk", lo); lowsun = lo * (1.0 - cl); sun_dir = dir; sun_rgb = sc
 	env.ambient_light_color = ac; env.ambient_light_energy = ae; env.fog_light_color = hor; env.background_color = hor; env.fog_depth_end = lerpf(lerpf(190.0, 120.0, maxf(cl, snow * 0.8)), 58.0, fogk); env.fog_depth_begin = lerpf(lerpf(35.0, 12.0, cl), 3.0, fogk)
 	for m in [sky_m, mnt_m]: m.set_shader_parameter("hor", hor); m.set_shader_parameter("sun_dir", dir if m == sky_m else ld)
 	sky_m.set_shader_parameter("top", top); sky_m.set_shader_parameter("sun_col", sc * (1.0 - maxf(cl, fogk))); sky_m.set_shader_parameter("nightk", night * (1.0 - maxf(cl, fogk) * 0.8)); sky_m.set_shader_parameter("cover", lerpf(0.24, 1.0, maxf(cl, fogk)))

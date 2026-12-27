@@ -22,11 +22,13 @@ void fragment() {
 		ALBEDO = mix(vec3(0.42, 0.38, 0.30) * fold, vec3(0.03, 0.035, 0.04), cur) * (1.0 - 0.5 * night);
 		vec3 refl = mix(sky_refl.rgb * 0.45, sky_refl.rgb * 1.25, smoothstep(0.35, 0.75, cl));
 		float fr = 0.22 + 0.7 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-		EMISSION = refl * fr * (1.0 - 0.55 * night) + ALBEDO * amb_sky.rgb * 0.6 + vec3(1.0, 0.56, 0.20) * night * on * (1.5 + 0.6 * fold) * mix(1.0, 0.75, cur);
+		EMISSION = refl * fr * (1.0 - 0.55 * night) + ALBEDO * amb_sky.rgb * 0.6 + vec3(1.0, 0.56, 0.20) * night * on * (2.4 + 0.8 * fold) * mix(1.0, 0.75, cur);
 		ROUGHNESS = 0.12; SPECULAR = 0.6;
 	} else if (kind == 1) { ALBEDO = texture(tex, UV).rgb; EMISSION = ALBEDO * amb_sky.rgb; }
 	else if (kind == 2) { ALBEDO = pow(COLOR.rgb, vec3(2.2)); BACKLIGHT = ALBEDO * 0.4; EMISSION = ALBEDO * amb_sky.rgb * 0.8; }
 	else if (kind == 3) { ALBEDO = vec3(0.08, 0.20, 0.25); ROUGHNESS = 0.08; SPECULAR = 0.8; EMISSION = sky_refl.rgb * (0.22 + 0.10 * sin(TIME * 6.0 + wp.x * 9.0 + wp.y * 14.0)); }
+	else if (kind == 6) { // traktorun farası: gecə-gündüz işıqlı, bloom ilə parlayır
+		float f = pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5); ALBEDO = vec3(0.9); ROUGHNESS = 0.1; EMISSION = vec3(1.0, 0.86, 0.58) * (0.35 + f) * mix(1.1, 3.2, night); }
 	else { ALBEDO = texture(tex, UV).rgb; ALBEDO *= vec3(0.80, 0.66, 0.42); EMISSION = ALBEDO * (0.12 + amb_sky.rgb * 0.8) + sky_refl.rgb * vec3(1.0, 0.8, 0.4) * 0.35 * pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 2.0); ROUGHNESS = 0.3; SPECULAR = 0.7;
 		if (kind == 5) { CLEARCOAT = 1.0; CLEARCOAT_ROUGHNESS = 0.10; EMISSION += vec3(1.0, 0.86, 0.55) * coat_refl((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz); } }
 }

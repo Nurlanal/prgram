@@ -26,6 +26,7 @@ godot --headless --fixed-fps 60 -s ../tools/dev/test_sound.gd                # s
 godot --headless --fixed-fps 60 -s ../tools/dev/test_geyim.gd                # geyim otağı
 godot --headless --fixed-fps 60 -s ../tools/dev/test_gelin.gd                # gəlin və gül buketi
 godot --headless --fixed-fps 60 -s ../tools/dev/test_keyfiyyet.gd           # sıx modellər, lak, bulanıqlıq, ACES
+godot --headless --fixed-fps 60 -s ../tools/dev/test_fx.gd                  # PBR, əks, duman, bloom, rəng, yağış
 godot --headless --fixed-fps 60 -s ../tools/dev/soak.gd -- --bot 1 300       # bot 300 saniyə oynayır
 ```
 

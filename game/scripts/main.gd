@@ -39,6 +39,7 @@ var dressing := false
 var turn := 0.0        # geyim ekranında barmaqla döndərmə
 var bride: Bride
 var blur_k := 0.0
+var fx: Fx
 var post: CanvasLayer  # görüntünü itiləşdirən son keçid
 
 func _ready() -> void:
@@ -46,7 +47,7 @@ func _ready() -> void:
 	world = World.new(); add_child(world); player = Player.new(); add_child(player); spawn = Spawner.new(); add_child(spawn); spawn.prewarm()
 	cam = Camera3D.new(); cam.far = 420.0; cam.near = 0.15; cam.fov = 66.0; add_child(cam); cam.current = true
 	add_child(player.dress); bride = Bride.new(); add_child(bride); bride.setup(self)
-	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr)
+	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material)
 	hud = Hud.new(); hud.main = self; add_child(hud)
 	bot = "--bot" in OS.get_cmdline_user_args(); apply_quality(); to_menu()
 
@@ -54,7 +55,7 @@ func apply_quality() -> void:
 	q_now = Save.quality if Save.quality >= 0 else (1 if OS.has_feature("mobile") or OS.has_feature("web") else 2)
 	_set_q(q_now)
 func _set_q(q: int) -> void:
-	q_now = q; world.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2][q]
+	q_now = q; world.quality(q); fx.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2][q]
 
 func to_menu() -> void:
 	get_tree().paused = false; state = S.MENU; spawn.reset(); player.reset(); world.reset(); speed = 0.0; player.speed = 0.0; menu_t = 0.0; bride.begin(false)
@@ -147,7 +148,7 @@ func _process(dt: float) -> void:
 	if state != S.MENU: bride.tick(dt, state in [S.RUN, S.INTRO])
 	if state == S.RUN: _salam()
 	_reply(dt); Sfx.motor = spawn.engine(player.position.z) if state in [S.RUN, S.DOWN] else 0.0
-	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _blur(); _weather(dt); world.light(dt, cam.position, state == S.MENU); _perf(dt)
+	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _blur(); _weather(dt); world.light(dt, cam.position, state == S.MENU); fx.tick(dt, dressing); _perf(dt)
 	if dressing: world.sun.light_energy *= 0.80
 
 static func cruise(m: float) -> float: return 9.0 + 14.0 * (1.0 - exp(-m / 1100.0)) # getdikcə sürətlənir: 9 -> 23 m/s

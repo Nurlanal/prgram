@@ -21,6 +21,6 @@ void fragment() {
 	NORMAL = n; ALBEDO = c;
 	float on = step(0.30, fract(sin(dot(floor(wp.xz * 0.45), vec2(12.98, 78.23))) * 43758.5)); // gecə işıqlı evlər
 	float fr = 0.10 + 0.6 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-	EMISSION = c * hemi((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz) * ao + gl * (sky_refl.rgb * fr * (1.0 - 0.6 * night) + vec3(1.0, 0.55, 0.19) * night * on * (0.9 + 0.8 * texture(noise, wp.xy * 0.7 + wp.zz).r));
+	EMISSION = c * hemi((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz) * ao + gl * (sky_refl.rgb * fr * (1.0 - 0.6 * night) + vec3(1.0, 0.55, 0.19) * night * on * (1.8 + 1.1 * texture(noise, wp.xy * 0.7 + wp.zz).r));
 	ROUGHNESS = clamp(rough + 0.12 - t.g * 0.25 - 0.45 * wet, 0.12, 1.0); SPECULAR = (spec + 0.35 * wet) * ao;
 }

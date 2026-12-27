@@ -61,3 +61,12 @@ Qoyun yolda durur və otlayır · quzular qaçıb yolu keçir · inək yavaş ke
 - Sürət bulanıqlığı: `post.gdshader` (`blur`, `ctr`, `hero`, `bride`), hər kadr `main._blur()` verir; Miriş və gəlin aydın qalır. Ayarlar → “Sürət bulanıqlığı” (`Save.blur`). Aşağı keyfiyyətdə son keçid yoxdur, bulanıqlıq da olmur.
 - Tonlama: `world.gd`, ACES filmic (`TONE_MAPPER_ACES`).
 - Veb paketi 24 MB-lıq hissələrdədir (`game_0.bin`…), `tools/web/index.html` onları ardıcıl birləşdirir. Şəkillər: `tools/dev/keyfiyyet.gd`.
+
+## PBR, planar əks, həcmli duman, bloom, rəng korreksiyası, yağış
+- `tools/pbr.py` hər səth üçün `<ad>_p.png` yaradır (R kələ-kötürlük, G AO, B hündürlük). `tex` və `road` şeyderləri istifadə edir; yaşda su əvvəl çuxurlara yığılır, yolda yüngül relyef sürüşməsi var. Heyvan və insanlarda (`skin`) ayrıca PBR xəritəsi yoxdur.
+- `scripts/fx.gd` (`Fx`) hamısını idarə edir. Planar əks: `SubViewport` + yol səthinə görə güzgülənmiş kamera, yalnız yol yaş olanda (`mirrored()`); 2-ci qat (yol, yağış, duman) güzgüdə çəkilmir. `bent()` güzgü kamerasında (y < 0) yolun şaquli əyilməsini tərsinə çevirir ki, əks yerinə düşsün.
+- Həcmli duman: Compatibility rejimində Godot-un hazır volumetric fog-u yoxdur, ona görə `fog.gdshader` dərinlik teksturası üzrə şüa boyu addımlayır (orta 5, yüksək 9 addım). Kölgə almır.
+- Bloom: `Environment.glow`, gecə güclənir; pəncərə, fənər və traktor farası (`special`, kind 6) işıq saçır.
+- Rəng korreksiyası: `Fx.DAY/DUSK/NIGHT/RAINY/MIST/FROST` → `post.gdshader`.
+- Yağış: gölməçə halqaları (`road.ripple`), sıçrantı (`splash.gdshader`), ekran kənarında seyrək damcılar (`post`, `drops`).
+- “Aşağı” keyfiyyətdə bunların ağırları sönür. Sınaq: `tools/dev/test_fx.gd`; şəkillər: `tools/dev/hava_fx.gd`.

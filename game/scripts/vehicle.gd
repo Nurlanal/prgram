@@ -31,6 +31,7 @@ func setup(k: String) -> void:
 	for mi in Mats.meshes(tr):
 		for i in mi.mesh.get_surface_count():
 			if mi.mesh.surface_get_material(i).resource_name == "paint": mi.set_surface_override_material(i, Mats.named("lak"))
+			elif mi.mesh.surface_get_material(i).resource_name == "glow": mi.set_surface_override_material(i, Mats.named("fara"))
 	for q in [["teker_a", 0.70, 0.66, -0.72], ["teker_q", 0.68, 0.42, 1.32]]:
 		for s in [-1.0, 1.0]: var w := Mats.make(q[0]); body.add_child(w); w.position = Vector3(q[1] * s, q[2], q[3]); w.set_meta("r", q[2]); wheels.append(w)
 	var dr: Node3D = (load("res://models/agsaqqal3.glb") as PackedScene).instantiate(); body.add_child(dr); dr.position = Vector3(0, 0.74, -0.58); dr.scale = Vector3.ONE * 0.95 # sürücü

@@ -15,20 +15,21 @@ static func named(n: String) -> Material:
 	if cache.has(n): return cache[n]
 	var m: ShaderMaterial
 	if n in TEX:
-		m = sh("tex"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
-		if n == "tin": m.set_shader_parameter("rough", 0.5); m.set_shader_parameter("spec", 0.6)
+		m = sh("tex"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("pbr", t(n + "_p")); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
+		if n == "tin": m.set_shader_parameter("metal", 0.7); m.set_shader_parameter("spec", 0.6)
 		if n == "stone": m.set_shader_parameter("uvk", 0.5)
 		if n == "rubble": m.set_shader_parameter("uvk", 0.8)
 		if n == "grass": m.set_shader_parameter("macro", 0.6)
 	elif n == "front": # foto qapı-pəncərə atlası
 		m = sh("front"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
 	elif n.begins_with("road"):
-		m = sh("road"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
+		m = sh("road"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("pbr", t(n + "_p")); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
 	elif n in ["leaf", "leaf_dark", "needle", "flower", "tuft"]:
 		m = sh("foliage"); m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("noise", t("noise"))
 	elif n in ["glow", "flag", "cloth", "water", "sign", "coin"]:
 		m = sh("special"); m.set_shader_parameter("kind", {"glow": 0, "flag": 1, "cloth": 2, "water": 3, "sign": 4, "coin": 5}[n]); m.set_shader_parameter("noise", t("noise"))
 		if n in ["flag", "sign", "coin"]: m.set_shader_parameter("tex", t(n))
+	elif n == "fara": m = sh("special"); m.set_shader_parameter("kind", 6)
 	elif n == "pool": m = sh("pool")
 	elif n == "glass": m = sh("glass")
 	elif n == "metal": m = paint(0.45, 0.5, 0.0, Color(0.32, 0.31, 0.30))

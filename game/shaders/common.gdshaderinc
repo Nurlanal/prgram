@@ -6,9 +6,11 @@ global uniform float night;
 global uniform float snow;
 const vec3 SNOW = vec3(0.80, 0.85, 0.93);
 global uniform vec4 sky_refl : source_color;
-vec3 bent(vec3 w) {
+// güzgü kamerası (y < 0) üçün yolun şaquli əyilməsi tərsinədir ki, gölməçədəki əks yerinə düşsün
+#define bent(v) bent_at(v, CAMERA_POSITION_WORLD.y)
+vec3 bent_at(vec3 w, float cy) {
 	float d = max(0.0, player_z - w.z);
-	w.xy += bend * d * d;
+	w.xy += vec2(bend.x, cy < 0.0 ? -bend.y : bend.y) * d * d;
 	return w;
 }
 
