@@ -47,6 +47,8 @@ func setup() -> void:
 func set_weather(w: String, instant := false) -> void:
 	id = w; target = PRE[w].duplicate()
 	if instant: cur = target.duplicate(); wet = clampf(cur.rain*1.6, 0, 1); snowc = clampf(cur.snow*1.2, 0, 1)
+func guard() -> void:      # GfxGuard: şübhəli mühit effektlərini söndür/yandır
+	var s := GfxGuard.is_on("sky"); env.background_mode = Environment.BG_SKY if s else Environment.BG_COLOR; env.background_color = Color(.42, .60, .82); env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if s else Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(.62, .70, .80); env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY if s else Environment.REFLECTION_SOURCE_DISABLED; env.fog_enabled = GfxGuard.is_on("fog")
 func wind_vec() -> Vector3:   # küləyin ESDİYİ istiqamət (dünya)
 	var a := deg_to_rad(wind_dir+180.0); return Vector3(sin(a), 0, -cos(a))*float(cur.wind)
 
@@ -72,7 +74,7 @@ func update(dt: float, cam: Camera3D, vel: Vector3, inside: bool) -> void:
 	var wv := wind_vec(); off += -wv*dt*1.6
 	var P := 11000.0*19.0*13.0; cloud_m.set_shader_parameter("sun_col", suncol.lerp(Color(.6, .7, 1), night)); cloud_m.set_shader_parameter("sun_e", 1.28*smoothstep(-5.0, 10.0, e)+0.025*night); cloud_m.set_shader_parameter("amb_top", hor.lerp(zen, 0.35)*(0.9*day+0.25)); cloud_m.set_shader_parameter("amb_bot", (Color(0.07, 0.065, 0.07).lerp(Color(0.40, 0.46, 0.54), day))*(1.0-0.35*ovc)); cloud_m.set_shader_parameter("fog_col", fogc); cloud_m.set_shader_parameter("density", cur.den); cloud_m.set_shader_parameter("fog_den", cur.fog); cloud_m.set_shader_parameter("fog_top", 170.0 if id == "fog" else 700.0); cloud_m.set_shader_parameter("fog_base", elev_base); cloud_m.set_shader_parameter("flash", flash)
 	var g := RenderingServer; g.global_shader_parameter_set("g_night", clampf(night*1.15, 0, 1)); g.global_shader_parameter_set("g_lights", clampf(maxf(night, maxf(hz*0.8, 0.30)), 0, 1)); g.global_shader_parameter_set("g_vis", clampf(vis, 700.0, 42000.0)); g.global_shader_parameter_set("g_wet", wet); g.global_shader_parameter_set("g_snow", snowc); g.global_shader_parameter_set("g_time", fposmod(t, 3600.0)); g.global_shader_parameter_set("g_sun", ld); g.global_shader_parameter_set("g_cloud_cov", cur.cov); g.global_shader_parameter_set("g_cloud_base", elev_base+cur.base); g.global_shader_parameter_set("g_cloud_top", elev_base+cur.top); g.global_shader_parameter_set("g_cloud_off", Vector3(fposmod(off.x+ox, P), 0, fposmod(off.z+oz, P))); g.global_shader_parameter_set("g_cloud_shadow", (1.0-ovc)*day)
-	cloud_q.visible = cur.cov > 0.02 or cur.fog > 1e-6
+	cloud_q.visible = (cur.cov > 0.02 or cur.fog > 1e-6) and GfxGuard.is_on("cloud")
 	# yağıntı
 	var below: bool = camy < elev_base+cur.base+300.0; var am: float = maxf(cur.rain, cur.snow) if below else 0.0; var rel := Vector3(0, -9.0 if cur.snow < 0.1 else -1.6, 0)+wv*0.5-vel*(0.8 if cur.snow < 0.1 else 0.5)
 	for i in 3:

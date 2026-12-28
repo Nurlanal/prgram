@@ -147,10 +147,10 @@ func apply_quality() -> void:
 	var g: Dictionary = Cfg.g; var vp := get_viewport(); var fp := RenderingServer.get_current_rendering_method() == "forward_plus"
 	# Mobile renderdə MSAA dərinlik teksturasını boşaldır (buludlar kabinin üstünə çıxır) → orada FXAA/SMAA istifadə olunur
 	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][g.aa] if fp else Viewport.MSAA_DISABLED; vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if fp or g.aa == 0 or RenderingServer.get_current_rendering_method() == "gl_compatibility" else (Viewport.SCREEN_SPACE_AA_FXAA if g.aa == 1 else Viewport.SCREEN_SPACE_AA_SMAA)
-	vp.scaling_3d_scale = g.scale*auto_scale; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = GfxGuard.scale(g.scale*auto_scale); vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.texture_mipmap_bias = [1.0, .4, 0.0, -.3][g.tex]; vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_16X][g.tex]
-	terr.detail = g.view; terr.maxl = g.maxl; cells.radius = g.cells; cells.bld_max = g.bld; cells.bshadow = Cfg.d.quality != "low"; cells.tree_n = g.trees; wx.q = g; wx.shadow_on = g.shadow > 0; wx.sun.directional_shadow_max_distance = [0, 140, 240, 420][g.shadow]; RenderingServer.directional_shadow_atlas_set_size([256, 1024, 2048, 4096][g.shadow], true); RenderingServer.directional_soft_shadow_filter_set_quality([0, 1, 2, 3][g.shadow])
-	wx.env.glow_enabled = g.bloom; wx.cloud_m.set_shader_parameter("steps", int(g.cloud*(1.0 if g.fog > 0 else .7))); wx.cloud_m.set_shader_parameter("maxd", 26000.0+g.cloud*900.0); wx.env.sky.radiance_size = [Sky.RADIANCE_SIZE_32, Sky.RADIANCE_SIZE_64, Sky.RADIANCE_SIZE_128, Sky.RADIANCE_SIZE_256][g.refl]
+	terr.detail = g.view; terr.maxl = g.maxl; cells.radius = g.cells; cells.bld_max = g.bld; cells.bshadow = Cfg.d.quality != "low"; cells.tree_n = g.trees; wx.q = g; wx.shadow_on = g.shadow > 0 and GfxGuard.is_on("shadow"); wx.sun.directional_shadow_max_distance = [0, 140, 240, 420][g.shadow]; RenderingServer.directional_shadow_atlas_set_size([256, 1024, 2048, 4096][g.shadow], true); RenderingServer.directional_soft_shadow_filter_set_quality([0, 1, 2, 3][g.shadow])
+	wx.env.glow_enabled = g.bloom and GfxGuard.is_on("glow"); wx.cloud_m.set_shader_parameter("steps", int(g.cloud*(1.0 if g.fog > 0 else .7))); wx.cloud_m.set_shader_parameter("maxd", 26000.0+g.cloud*900.0); wx.env.sky.radiance_size = [Sky.RADIANCE_SIZE_32, Sky.RADIANCE_SIZE_64, Sky.RADIANCE_SIZE_128, Sky.RADIANCE_SIZE_256][g.refl]
 	var plus := RenderingServer.get_current_rendering_method() == "forward_plus"; wx.env.ssr_enabled = plus and g.refl >= 2; wx.env.ssao_enabled = plus and g.shadow >= 2; wx.env.ssao_radius = 1.2; wx.env.ssao_intensity = 1.6; wx.env.volumetric_fog_enabled = plus and g.fog >= 3; wx.env.volumetric_fog_density = .0004; wx.env.volumetric_fog_length = 400
 	var ca := CameraAttributesPractical.new(); ca.dof_blur_far_enabled = false; ca.dof_blur_near_enabled = g.dof and cam_mode >= 5; ca.dof_blur_near_distance = 6.0; ca.dof_blur_near_transition = 4.0; ca.dof_blur_amount = .06; cam.attributes = ca
 	fm.assist = Cfg.d.assist; fm.crash_on = Cfg.d.fail; disp.rate = 30.0 if Cfg.d.quality != "low" else 18.0
@@ -267,7 +267,7 @@ func _adapt(dt: float) -> void:
 		if f < 20 and auto_scale <= .61 and OS.has_feature("web") and Cfg.d.quality == "medium": auto_scale = 1.0; Cfg.set_quality("low"); return      # zəif cihaz
 		var o := auto_scale; if f < 27: auto_scale = maxf(auto_scale-.08, .6)
 		elif f > 45: auto_scale = minf(auto_scale+.04, 1.0)
-		if o != auto_scale: get_viewport().scaling_3d_scale = Cfg.g.scale*auto_scale; wx.cloud_m.set_shader_parameter("steps", maxi(7, int(Cfg.g.cloud*lerpf(.45, 1.0, (auto_scale-.6)/.4)))); cells.radius = Cfg.g.cells*lerpf(.6, 1.0, (auto_scale-.6)/.4)
+		if o != auto_scale: get_viewport().scaling_3d_scale = GfxGuard.scale(Cfg.g.scale*auto_scale); wx.cloud_m.set_shader_parameter("steps", maxi(7, int(Cfg.g.cloud*lerpf(.45, 1.0, (auto_scale-.6)/.4)))); cells.radius = Cfg.g.cells*lerpf(.6, 1.0, (auto_scale-.6)/.4)
 func _near_rwy() -> bool:
 	for r in airports[plan.from].runways: var a := Vector2(r.a[0], r.a[1]); var b := Vector2(r.b[0], r.b[1]); var p := Vector2(fm.px, -fm.pz); if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < 35: return true
 	return false

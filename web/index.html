@@ -23,6 +23,7 @@ button:disabled{opacity:.6;cursor:default}
 small{display:block;font-size:14px;color:#c3d3dc;max-width:78ch;margin-top:10px}
 #turn{position:fixed;inset:auto 0 0;padding:14px 20px;background:#061522ee;text-align:center;display:none}
 @media(orientation:portrait) and (max-width:700px){body.on #turn{display:block}}
+#diag{position:fixed;left:50%;top:34%;transform:translateX(-50%);max-width:min(560px,60vw);padding:8px 12px;border-radius:8px;background:#0c2233e6;font-size:13px;line-height:1.4;overflow-wrap:anywhere;user-select:text;display:none}
 #fs{position:fixed;left:50%;top:8px;transform:translateX(-50%);min-height:34px;padding:0 12px;font-size:13px;background:#0c2233cc;color:#eef5f8;display:none}
 </style>
 </head>
@@ -33,10 +34,11 @@ small{display:block;font-size:14px;color:#c3d3dc;max-width:78ch;margin-top:10px}
 <p>Bakıdan qalxın, real relyefin üzərindən uçun və Qəbələyə enin. Kokpit, fizika, avtopilot və hava şəraiti tam oyundakı kimidir.</p>
 <button id="go">Demonu yüklə və oyna</button>
 <div id="bar" hidden><i></i></div>
-<p id="msg" role="status">Bir dəfəlik yükləmə: təxminən 57 MB. Wi-Fi məsləhətdir.</p>
+<p id="msg" role="status">Bir dəfəlik yükləmə: təxminən 57 MB. Wi-Fi məsləhətdir. Versiya 5.</p>
 <small>Telefonda ekranı üfüqi tutun. Kompüterdə: oxlar – çubuq, PageUp/PageDown – qaz, G – şassi, F/R – flap, P – park əyləci, C – kamera, Z – avtopilot. Brauzer demosu yalnız Bakı–Qəbələ sahəsini əhatə edir və sadə qrafika ilə işləyir. "Səma" və "Xəzər Səma" uydurma adlardır, AZAL ilə bağlı deyil. Xəritə: © OpenStreetMap contributors, Overture Maps; Copernicus Sentinel-2; ESA WorldCover; SRTM. Mühərrik: Godot (MIT).</small>
 </section></div>
 <button id="fs">Tam ekran</button>
+<div id="diag" role="status"></div>
 <div id="turn">Telefonu üfüqi çevirin</div>
 <script src="sema.js"></script>
 <script>
@@ -55,6 +57,15 @@ let got = 0;
   const gl = window.WebGL2RenderingContext?.prototype, orig = gl?.texImage2D;
   if (orig) gl.texImage2D = function (...a) { if (a.length >= 9 && a[6] === 0x84F9 && a[7] === 0x1405) a[7] = 0x84FA; return orig.apply(this, a); };
 }
+// Diaqnostika: qrafik xətaları yığılır; 3D səhnə telefonda qara qalsa, ekranda göstərilir (heç yerə göndərilmir).
+const errs = [];
+for (const k of ['error', 'warn']) { const o = console[k]; console[k] = (...a) => { const t = a.join(' ').replace(/\s+/g, ' ').slice(0, 160); if (errs.length < 4 && /shader|gl|framebuffer|program|error/i.test(t) && !errs.includes(t)) errs.push(t); o.apply(console, a); }; }
+window.semaReport = s => {
+  if (s === 'ok') return;
+  let gpu = '?'; try { const g = $('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); gpu = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) + ', TIU ' + g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS); } catch (e) {}
+  const bad = s === '3D qara', d = $('diag'); d.textContent = (bad ? '3D görüntü bu telefonda açılmadı. Bu yazının şəklini göndərin. ' : 'Bu telefona görə sadələşdirildi. ') + `[v5] ${s} · ${gpu}` + (errs.length ? ' · ' + errs.join(' | ') : '');
+  d.style.display = 'block'; if (!bad) setTimeout(() => { d.style.display = 'none'; }, 12000);
+};
 const real = window.fetch.bind(window);
 const say = t => { $('msg').textContent = t; };
 const tick = n => {

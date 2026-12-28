@@ -13,3 +13,4 @@
 - Region paketləri üçün oxuyucu var (`user://regions/`), yükləmə interfeysi yoxdur; bütün xəritə APK-nın içindədir.
 
 - Brauzer demosu (`tools/build_web.sh`) yalnız Bakı–Qəbələ sahəsidir, WebGL2 və "Aşağı" keyfiyyətlə işləyir; real telefon brauzerində FPS ölçülməyib.
+- Real telefonda (Claude tətbiqi, brauzer demosu) 3D səhnə qara qaldı, səbəbi hələ məlum deyil. `gfx_guard.gd` effektləri cihazda bir-bir yoxlayıb qaraldanı söndürür və nəticəni ekranda yazır; telefonda təsdiqlənməyib.

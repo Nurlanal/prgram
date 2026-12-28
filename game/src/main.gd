@@ -11,11 +11,11 @@ func _clear() -> void:
 	if is_instance_valid(sim): sim.queue_free()
 	menu = null; hud = null; over = null; load_l = null; sim = null; post.visible = false; get_viewport().scaling_3d_scale = 1.0
 func fly() -> void:
-	_clear(); load_l = _loading(); ui.add_child(load_l); await get_tree().process_frame; await get_tree().process_frame
+	_clear(); GfxGuard.boot(); load_l = _loading(); ui.add_child(load_l); await get_tree().process_frame; await get_tree().process_frame
 	sim = Sim.new(); add_child(sim); move_child(sim, 0); sim.event.connect(_event); sim.ready_to_fly.connect(_ready_fly)
 func _ready_fly() -> void:
 	if is_instance_valid(load_l): load_l.queue_free(); load_l = null
-	hud = Hud.new(); hud.sim = sim; ui.add_child(hud); hud.pause_pressed.connect(pause); hud.menu_wx.connect(weather); hud.menu_radio.connect(radio); hud.train_land.connect(func(): Game.tut = "land"; Game.plan.pos = "final"; Game.plan.wx = "sunny"; fly())
+	sim.add_child(GfxGuard.new(sim)); hud = Hud.new(); hud.sim = sim; ui.add_child(hud); hud.pause_pressed.connect(pause); hud.menu_wx.connect(weather); hud.menu_radio.connect(radio); hud.train_land.connect(func(): Game.tut = "land"; Game.plan.pos = "final"; Game.plan.wx = "sunny"; fly())
 	if Game.tut == "" and not Cfg.d.tut and Game.plan.pos == "rwy": Game.tut = "take"      # ilk uçuş
 	if Game.tut != "" and Game.plan.pos == ("rwy" if Game.tut == "take" else "final"): hud.tut = Tutorial.new(hud, Game.tut); hud.layout()
 func _loading() -> Control:
@@ -78,4 +78,4 @@ func _process(dt: float) -> void:
 	if g.rays and sim.wx.sun_dir.y > .0 and not sim.loading:
 		var f := -cam.global_basis.z; var dt_ := f.dot(sim.wx.sun_dir); if dt_ > .35: sp = cam.unproject_position(cam.global_position+sim.wx.sun_dir*1000)/get_viewport().get_visible_rect().size; ry = smoothstep(.35, .8, dt_)*clampf(1.0-sim.wx.cur.cov*1.1, 0, 1)*(.45+.55*clampf(1-sim.wx.sun_elev/25, 0, 1))
 	var r := cam.global_basis.inverse()*prev; prev = cam.global_basis; var k := clampf(.012/maxf(dt, .001), 0, 1); var vel := Vector2(r.z.x, -r.z.y)*k*.9
-	post.visible = not sim.loading and (g.bloom or mb or ry > .01); pm.set_shader_parameter("blur", mb and (vel.length() > .0015 or sim.fm.gs > 40)); pm.set_shader_parameter("vel", vel.limit_length(.035)); pm.set_shader_parameter("zoom", clampf(sim.fm.gs/250, 0, 1)*.02*clampf(1-sim.fm.agl/400, 0, 1) if sim.cam_mode == 6 else 0.0); pm.set_shader_parameter("sun", sp); pm.set_shader_parameter("rays", ry if ry > .01 else 0.0); pm.set_shader_parameter("ray_col", sim.wx.sun.light_color)
+	post.visible = not sim.loading and GfxGuard.is_on("post") and (g.bloom or mb or ry > .01); pm.set_shader_parameter("blur", mb and (vel.length() > .0015 or sim.fm.gs > 40)); pm.set_shader_parameter("vel", vel.limit_length(.035)); pm.set_shader_parameter("zoom", clampf(sim.fm.gs/250, 0, 1)*.02*clampf(1-sim.fm.agl/400, 0, 1) if sim.cam_mode == 6 else 0.0); pm.set_shader_parameter("sun", sp); pm.set_shader_parameter("rays", ry if ry > .01 else 0.0); pm.set_shader_parameter("ray_col", sim.wx.sun.light_color)

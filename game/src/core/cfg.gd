@@ -7,7 +7,7 @@ const Q := {
 	"high": {tex=2, shadow=2, refl=2, fog=2, bloom=true, mblur=true, aa=2, view=1.7, cloud=26, rain=3, scale=0.88, cells=7600.0, bld=5000, trees=2400, roads=1, dof=false, rays=true, maxl=8},
 	"ultra": {tex=3, shadow=3, refl=3, fog=3, bloom=true, mblur=true, aa=2, view=2.2, cloud=42, rain=3, scale=1.0, cells=11000.0, bld=9000, trees=4200, roads=1, dof=true, rays=true, maxl=8},
 }
-var d := {quality="medium", gfx={}, adaptive=true, renderer="mobile", lang="az", vol=0.8, vol_eng=0.8, vol_env=0.8, vol_alert=0.9, tilt=false, sens=1.0, assist=true, turb=true, fail=true, units="ft", hud=true, tut=false, log=[], last={}}
+var d := {quality="medium", gfx={}, adaptive=true, renderer="mobile", lang="az", vol=0.8, vol_eng=0.8, vol_env=0.8, vol_alert=0.9, tilt=false, sens=1.0, assist=true, turb=true, fail=true, units="ft", hud=true, tut=false, guard={}, log=[], last={}}
 var g := {}
 func _ready() -> void:
 	if OS.has_feature("web"): d.quality = "medium"; d.gfx = {bld=1800, cloud=13, scale=0.85}
