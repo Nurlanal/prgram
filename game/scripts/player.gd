@@ -26,6 +26,7 @@ var asphalt := false
 var look: HeadLook
 var board: Node3D          # ayağının altındakı skeyt
 var skating := false
+var pinned := false        # uzanıb nəyinsə altındadır: qalxmaq və tullanmaq olmaz
 const DECK := 0.15         # taxtanın hündürlüyü
 
 func _ready() -> void:
@@ -56,7 +57,7 @@ func anim(n: String, blend := 0.12, sp := 1.0) -> void:
 
 func skate(on: bool) -> void: # skeytə minir və ya düşür; düşəndə taxta qabağa diyirlənib gedir
 	if on == skating: return
-	skating = on; board.visible = on; board.position = Vector3.ZERO; board.rotation = Vector3.ZERO
+	skating = on; pinned = false; board.visible = on; board.position = Vector3.ZERO; board.rotation = Vector3.ZERO
 	if on: dust.burst(position, 6)
 	else:
 		model.position.y = 0.0; var b := board.duplicate() as Node3D; get_parent().add_child(b); b.visible = true; b.global_position = global_position; b.rotation.y = PI * 0.04
@@ -64,7 +65,7 @@ func skate(on: bool) -> void: # skeytə minir və ya düşür; düşəndə taxta
 	if not locked and not air and slide_t <= 0.0: anim("Run", 0.18, run_rate())
 
 func reset() -> void:
-	skating = false; board.visible = false; model.position.y = 0.0; lane = 1; prev_lane = 1; position = Vector3.ZERO; vy = 0.0; air = false; slide_t = 0.0; invul = 0.0; locked = false; stars.visible = false; model.visible = true; model.rotation = Vector3(0, PI, 0); queued = 0; face(0, 0.0); aura.visible = false
+	skating = false; pinned = false; board.visible = false; model.position.y = 0.0; lane = 1; prev_lane = 1; position = Vector3.ZERO; vy = 0.0; air = false; slide_t = 0.0; invul = 0.0; locked = false; stars.visible = false; model.visible = true; model.rotation = Vector3(0, PI, 0); queued = 0; face(0, 0.0); aura.visible = false
 
 func start_run() -> void: locked = false; anim("Run", 0.25, run_rate())
 func run_rate() -> float: return clampf(speed / 10.5, 0.85, 1.55)
@@ -75,7 +76,7 @@ func shift(d: int) -> void:
 	if n != lane: prev_lane = lane; lane = n
 
 func jump() -> void:
-	if locked: return
+	if locked or pinned: return
 	if air: queued = 1; return
 	air = true; vy = JUMP_V; slide_t = 0.0; anim("Jump", 0.06, 1.05); Sfx.play("jump", -6.0)
 	if randf() < 0.45: Sfx.play("m_hop", -5.0, randf_range(0.95, 1.1))
@@ -83,7 +84,7 @@ func jump() -> void:
 func slide() -> void:
 	if locked: return
 	if air: vy = minf(vy, -14.0); queued = 2; return
-	slide_t = 0.75; anim("Slide", 0.07); Sfx.play("slide", -5.0); dust.emitting = true
+	slide_t = 1.0 if skating else 0.75; anim("Slide", 0.07); Sfx.play("slide", -5.0); dust.emitting = true
 
 func bounce_back() -> void: lane = prev_lane; anim("Hit", 0.05); slide_t = 0.0
 func height() -> float: return (0.62 if skating else 0.92) if slide_t > 0.08 else 1.6

@@ -304,7 +304,9 @@ func _collide() -> void:
 			if absf(dz) < o.hz + 0.35 and absf(p.x - o.pos.x) < o.hx + 0.2 and (o.pull or (y1 > ay + o.y0 and p.y < ay + o.y1)): _collect(o)
 			continue
 		if o.has_meta("under"): # skeytdə uzanıb altından keçir
-			if dz < -o.hz - 0.4: o.done = true; o.remove_meta("under"); score += 25.0; hud.pop("Altından keçdi! +25", Color("8ad0ff"))
+			if dz < -o.hz - 0.4:
+				o.done = true; o.remove_meta("under"); score += 25.0; hud.pop("Altından keçdi! +25", Color("8ad0ff"))
+				if o.hx > 2.0: Quest.add("slide")
 			continue
 		var ex := absf(p.x - o.pos.x); var ez: float = o.hz + 0.22 + speed * 0.012
 		if absf(dz) < ez and ex < o.hx + 0.24 and y1 > ay + o.y0 and p.y + 0.12 < ay + o.y1: _hit(o, dz)
@@ -320,8 +322,9 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 		return
 	if tea > 0.0 and o.group == "vehicle": o.done = true; (o.node as Vehicle).shove(player.position.x); shake = 0.2; score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); return
 	if tea > 0.0: o.done = true; Sfx.play("bonk"); shake = 0.25; score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); _knock(o); return
-	if skate > 0.0: # skeytdə yıxılmır: altından keçmək olmayan şey yoldan çıxır
-		o.done = true
+	if skate > 0.0 and player.invul <= 0.0: # skeyt zərbəni özünə götürür: can getmir, skeyt itir
+		o.done = true; combo = 0; skate = 0.0; player.skate(false); player.invul = 1.5; hud.pop("Skeyt getdi! Aşağı sürüşdür – uzan" if under(o) else "Skeyt getdi!", Color("ffd0a0"))
+		if not player.air and player.slide_t <= 0.0: player.anim("Hit", 0.05); player.ap.queue("Run")
 		if o.group == "vehicle": (o.node as Vehicle).shove(player.position.x)
 		elif o.group == "animal": (o.node as Animal).struck(player.position.x)
 		else: _knock(o)
@@ -338,39 +341,27 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	hud.refresh(total(), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop("Ay Allah!", Color("ff8a6a"), true)
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
 
-## Skeyt: Miriş maneəni qabaqda görəndə özü taxtaya uzanıb altından keçir; alçaq şeyin (saman, qoyun) altı yoxdur, onun üstündən hoppanır.
+## Skeyt: oyunçu aşağı sürüşdürəndə Miriş taxtaya uzanır və hündür şeylərin altından keçir. Özü heç nə etmir: vaxtında uzanmasa skeyt itir.
 const TALL := ["o_cart", "inek", "dana", "at", "essek"]
-static func under(o: Spawner.Obj) -> int: # 2 uzan, 1 hoppan, 0 heç biri
-	if o.group == "vehicle": return 0 if (o.node as Vehicle).light() else 2
-	if o.group == "solid" and o.y0 > 0.5 or o.kind in TALL: return 2
-	return 1 if o.y1 < 1.1 and not o.kind in ["toyuq", "xoruz"] else 0
+static func under(o: Spawner.Obj) -> bool: # uzananda altından keçmək olur
+	if o.group == "vehicle": return not (o.node as Vehicle).light()
+	return o.group == "solid" and o.y0 > 0.5 or o.kind in TALL
 
 func _skate(dt: float) -> void:
-	var high := 0.0
+	var high := 0.0; player.pinned = false
 	if skate > 0.0:
-		var lie := false; var hop := false; var wait := false; var p := player.position; var tx := (player.lane - 1) * Player.LANE
+		var p := player.position; var lying: bool = not player.air and player.slide_t > 0.08
 		for o in spawn.live:
-			if o.done or not o.group in ["solid", "animal", "vehicle"]: continue
-			var how := under(o); if how == 0: continue
-			var vz := 0.0; var vx := 0.0
-			if o.group == "animal": vz = (o.node as Animal).vel.z; vx = (o.node as Animal).vel.x
+			if o.done or not under(o): continue
+			var vz := 0.0
+			if o.group == "animal": vz = (o.node as Animal).vel.z
 			elif o.group == "vehicle": vz = (o.node as Vehicle).vel.z
 			var d := p.z - o.pos.z; var tt := (d - o.hz) / maxf(1.0, speed + vz) # neçə saniyəyə çatır; mənfi: altındadır
-			if d < -o.hz - 0.45: continue
-			var x := o.pos.x + vx * clampf(tt, 0.0, 0.6); var on := minf(absf(tx - x), absf(p.x - o.pos.x)) < o.hx + 0.35
-			if not on: continue
-			if how == 2:
-				if tt < 0.55: wait = true
-				if tt < 0.42: lie = true
-				if tt < 0.10 or absf(d) < o.hz + 0.4: o.set_meta("under", true)
-				if o.y1 > 1.5 and o.hx < 2.0 and tt < 0.75: high = maxf(high, o.y1 + 0.75)
-			elif tt < 0.24 and tt > 0.02: hop = true
-		if lie:
-			if player.air: player.vy = minf(player.vy, -14.0)
-			elif player.slide_t <= 0.08: player.anim("Slide", 0.14); Sfx.play("slide", -7.0)
-			player.slide_t = maxf(player.slide_t, 0.22)
-		elif hop and not wait and not player.air and player.slide_t <= 0.0: player.jump()
-		skate = maxf(0.0 if not lie and not player.air else 0.05, skate - dt)
+			if d < -o.hz - 0.45 or absf(p.x - o.pos.x) > o.hx + 0.35: continue
+			if o.y1 > 1.5 and o.hx < 2.0 and tt < 0.75: high = maxf(high, o.y1 + 0.75) # kamera maşının içindən keçməsin
+			if lying and tt < 0.10: o.set_meta("under", true)
+			if o.has_meta("under"): player.pinned = true; player.slide_t = maxf(player.slide_t, 0.22) # altından çıxana qədər qalxmır
+		skate = maxf(0.05 if player.air or player.slide_t > 0.0 else 0.0, skate - dt)
 		if skate <= 0.0: player.skate(false); player.invul = maxf(player.invul, 1.5); hud.pop("Skeyt getdi!", Color("ffe9b0"))
 	over_h = move_toward(over_h, maxf(0.0, high - 2.75), dt * (4.5 if high > 2.75 else 2.5))
 
@@ -400,7 +391,7 @@ func _collect(o: Spawner.Obj) -> void:
 		"i_nar": coins += 25 * m; score += 100.0; hud.pop("Nar! +%d ₼" % (25 * m), Color("ff7a7a")); Sfx.play("power", -4.0)
 		"i_magnet": magnet = 10.0; hud.pop("Maqnit!", Color("8ad0ff")); Sfx.play("power", -4.0)
 		"i_tea": tea = 6.0; hud.pop("Armudu çay! Güc gəldi!", Color("ffb45a"), true); Sfx.play("power", -2.0); Sfx.play("m_wow"); player.face(2, 2.0)
-		"i_skeyt": skate = SKATE; player.skate(true); hud.pop("Skeyt! Miriş uzanıb altından keçir", Color("8ad0ff")); Sfx.play("power", -2.0); player.face(2, 2.0)
+		"i_skeyt": skate = SKATE; player.skate(true); hud.pop("Skeyt! Aşağı sürüşdür – uzan", Color("8ad0ff")); Sfx.play("power", -2.0); player.face(2, 2.0)
 		"i_double": dbl = 12.0; hud.pop("2× xal və pul!", Color("ffd94a")); Sfx.play("power", -4.0)
 		"i_heart":
 			if hearts < 3: hearts += 1; hud.pop("+1 can", Color("ff7a8a"))
@@ -502,8 +493,8 @@ func _bot() -> void:
 				elif o.group == "item": cost[l] -= 6.0
 				elif o.kind in ["toyuq", "xoruz"]: cost[l] += 0.5
 				else:
-					cost[l] += (60.0 if o.y1 > 1.1 and o.y0 < 0.5 else 5.0) * (1.6 - tt)
-					if l == player.lane and tt < 0.30: act = 2 if o.y0 > 0.5 else (1 if o.y1 < 1.1 else 0)
+					cost[l] += (60.0 if o.y1 > 1.1 and o.y0 < 0.5 and not (skate > 0.0 and under(o)) else 5.0) * (1.6 - tt)
+					if l == player.lane and tt < 0.30: act = 2 if o.y0 > 0.5 or skate > 0.0 and under(o) else (1 if o.y1 < 1.1 else 0)
 	if bride.fly_t >= 0.0: cost[clampi(roundi(bride.tx / Player.LANE) + 1, 0, 2)] += 4.0
 	var best := player.lane
 	for l in 3:
