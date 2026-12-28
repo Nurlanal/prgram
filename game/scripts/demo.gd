@@ -3,14 +3,14 @@ class_name Demo
 ## QAYDA: yeni nəsə yazılanda siyahının BAŞINA əlavə olunur; demo həmişə birinci sətri təklif edir.
 ## ad, səviyyə (-1 = Tapşırıqlar, 0 = Geyim səhifəsi, Miriş gülür), metr, (istəyə görə) ilk çıxan düzülüş
 const SPOTS := [
+	["Bulvar: skuter, skeyt, velosiped", 3, 60.0, "minik"],
+	["Şeytan çarxı, qürub", 3, 1600.0],
 	["Miriş skeytdə", 1, 60.0, "skeyt"],
 	["Gündəlik tapşırıqlar", -1, 0.0],
 	["İpdə asılmış köynəklər", 1, 60.0, "wash"],
 	["Ağsaqqalla görüş, 28 Mall", 2, 2970.0],
 	["Gəlin gül buketi atır", 1, 430.0],
-	["Kənddən Bakıya keçid", 1, 1330.0],
-	["Bayıl, Bayraq meydanı", 2, 1500.0],
-	["Neftçilər prospekti, gecə", 2, 2300.0]]
+	["Kənddən Bakıya keçid", 1, 1330.0]]
 static func quests() -> void: # demoda mükafatın necə alındığı görünsün: birinci bitmiş, ikinci yarımçıq
 	var a: Array = Save.q_list
 	if Quest.finished() == 0: a[0][3] = float(a[0][1]); a[1][3] = maxf(a[1][3], floorf(a[1][1] * 0.6))

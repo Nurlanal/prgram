@@ -104,5 +104,17 @@ Veb demo açılanda `demo.gd` siyahısı görünür. Yeni hissə yazılanda siya
 ## Skeyt
 Yoldan götürülən `i_skeyt` 12 saniyə verir (`main.gd: SKATE`). İdarə tam oyunçudadır: aşağı sürüşdürəndə Miriş taxtaya uzanır (`Lie`, 1 saniyə), yuxarı sürüşdürəndə hoppanır. Uzanmış halda hündür və asılı şeylərin (`under()`: tir, ip, araba, iri heyvan, maşın) altından keçir; maneə `under` işarəsi alır, altından çıxana qədər qalxmır (`player.pinned`). Vaxtında uzanmasa və ya hoppanmasa yıxılır: skeyt də, bir can da gedir (vaxtı bitəndə can getmir; yandan toxunma yalnız geri itələyir). Kamera hündür maşının üstündən baxır (`over_h`). `Skate`/`Lie` hərəkətləri `tools/miris.py`-də, taxta `tools/env.py`-də, təkər səsi `tools/skeyt_ses.py`-dədir. Sınaq: `tools/dev/test_skeyt.gd`.
 
+## 3-cü səviyyə: Dənizkənarı Bulvar
+Dövrə: kənd → Bakı → 28 Mallda görüş → Bulvar (2000 m) → kənd (`lap` + 1). Menyudan ayrıca da seçilir, rekordu `record3`-dür. Marşrut cədvəli Bakı ilə birdir: `Route.bul` bulvar rejimini açır, onu yalnız `World.reset(m0, bulvar)` qoyur. Sonunda `_bulvar_end` +300 ₼ verir və ekran qaralanda `_next_lap` işləyir.
+Modellər: `tools/bulvar.py` (8 hissə `b15`–`b22`, tanınan yerlər `y_*`, maneələr `v_*`), lövhələr `tools/bulvar_atlas.py`. Yeni şeyder yoxdur.
+
+### Miniklər (`ride.gd`)
+Hər üçü 12 saniyəlikdir, idarə oyunçudadır. Maneəyə dəyəndə minik də, can da gedir; vaxtı bitəndə can getmir. Skuter və velosiped yalnız bulvarda çıxır.
+- Skeyt: aşağı – uzanıb hündür şeylərin altından keçir.
+- Skuter: sürət +2,5 m/s, xal 2×; aşağı – çömbəlir.
+- Velosiped: yuxarı – 2,7 m hoppanır, dondurma arabasının və bulvar qatarının üstündən keçir; aşağı – sükana yatır.
+
+Miniklərin ölçüləri və Mirişin duruşu bir yerdədir (`tools/surus.py`), ona görə əl sükanda, ayaq pedalda qalır. Sınaq: `tools/dev/test_bulvar.gd`.
+
 ## Gündəlik tapşırıqlar
 `quest.gd`: hər gün üç fərqli tapşırıq (asan 40, orta 80, çətin 150 ₼), tarixdən hesablanır, internet lazım deyil. Oyun hadisələri `Quest.add(növ, n)` ilə sayılır (`main.gd`), bitən tapşırıq ekranda yazılır, mükafat “Tapşırıqlar” səhifəsində alınır (menyu, fasilə, oyun sonu). Üçü də bitəndə +100 ₼, hər ardıcıl gün üçün +20 (ən çoxu 220). Gün yalnız menyuda və qaçış başlayanda dəyişir; alınması unudulan mükafat özü verilir. Yaddaş: `Save.q_*`. Sınaq: `tools/dev/test_tapsiriq.gd`.

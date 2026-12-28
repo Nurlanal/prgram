@@ -7,6 +7,9 @@ var coins := 0
 # 2-ci səviyyə: ayrıca rekord, ən yaxşı ulduz və vaxt
 var record2 := 0
 var record2_m := 0
+# 3-cü səviyyə: Bulvar
+var record3 := 0
+var record3_m := 0
 var runs := 0
 var music := true
 var sound := true
@@ -33,7 +36,7 @@ var q_list: Array = []
 var q_streak := 0      # ardıcıl neçə gün hamısı bitirilib
 var q_last := ""       # hamısı bitirilən axırıncı gün
 const LEVELS := ["v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
-const KEYS := ["record", "record_m", "record2", "record2_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "bad", "lvl", "app", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned", "q_day", "q_list", "q_streak", "q_last"]
+const KEYS := ["record", "record_m", "record2", "record2_m", "record3", "record3_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "bad", "lvl", "app", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned", "q_day", "q_list", "q_streak", "q_last"]
 
 func _ready() -> void:
 	Boot.begin(); var c := ConfigFile.new()

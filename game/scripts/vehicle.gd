@@ -12,13 +12,18 @@ const DEF := {
 	"c_marsrut": {hx = 0.93, hz = 2.45, h = 2.3, v = 6.0, trig = 60.0, shift = 0.0, snd = "siqnal", wm = "c_teker", r = 0.36, w = [[0.80, 1.62], [0.80, -1.50]]},
 	"c_avtobus": {hx = 1.00, hz = 3.70, h = 3.0, v = 5.0, trig = 60.0, shift = 0.0, snd = "siqnal", wm = "c_teker_b", r = 0.46, w = [[0.86, 2.35], [0.86, -2.20]]},
 	"c_yuk": {hx = 0.98, hz = 3.05, h = 2.35, v = 5.0, trig = 60.0, shift = 0.0, snd = "siqnal", wm = "c_teker_b", r = 0.44, w = [[0.84, 2.05], [0.84, -1.75]]},
+	# bulvar: skuter sürən adamlar və gəzinti qatarı
+	"v_samokat": {hx = 0.30, hz = 0.65, h = 1.75, v = 5.0, trig = 56.0, shift = 0.0, snd = "zeng"},
+	"v_samokat2": {hx = 0.30, hz = 0.65, h = 1.75, v = 4.4, trig = 56.0, shift = 0.0, snd = "zeng"},
+	"v_qatar": {hx = 0.90, hz = 3.55, h = 2.25, v = 3.2, trig = 60.0, shift = 0.2, snd = "zeng"},
 	"c_moped": {hx = 0.32, hz = 0.95, h = 1.7, v = 6.0, trig = 56.0, shift = 0.0, snd = "zeng", wm = "c_teker_m", r = 0.29, w = [[0.0, 0.64], [0.0, -0.66]]}}
-func town() -> bool: return kind.begins_with("c_")
-func light() -> bool: return bike() or kind == "c_moped" # yüngül: yana sürüb keçir
+func town() -> bool: return kind[1] == "_"
+func light() -> bool: return bike() or kind == "c_moped" or kind.begins_with("v_samokat") # yüngül: yana sürüb keçir
 var kind := ""
 var d: Dictionary
 var body: Node3D
 var ap: AnimationPlayer
+var ride: Node3D     # skuter: təkərləri fırlanır
 var wheels: Array[Node3D] = []
 var vel := Vector3.ZERO
 var tx := 0.0
@@ -36,13 +41,17 @@ func setup(k: String) -> void:
 		var n: Node3D = (load("res://models/%s.glb" % k) as PackedScene).instantiate(); body.add_child(n); n.scale = Vector3.ONE * (1.28 if k == "velo3" else 1.0)
 		for mi in Mats.meshes(n): mi.material_override = Mats.skin(k); mi.extra_cull_margin = 14.0
 		ap = n.find_child("AnimationPlayer", true, false); ap.get_animation("Ride").loop_mode = Animation.LOOP_LINEAR; return
+	if kind.begins_with("v_samokat"): # ayaq üstə sürən adam: piyada modeli, "Scoot" duruşu
+		ride = Ride.make(Ride.SKUTER); body.add_child(ride); var pn := "piyada1" if k == "v_samokat" else "piyada2"; var pr: Node3D = (load("res://models/%s.glb" % pn) as PackedScene).instantiate(); body.add_child(pr)
+		for mi in Mats.meshes(pr): mi.material_override = Mats.skin(pn); mi.extra_cull_margin = 14.0
+		var pa: AnimationPlayer = pr.find_child("AnimationPlayer", true, false); pa.get_animation("Scoot").loop_mode = Animation.LOOP_LINEAR; pa.play("Scoot"); return
 	body.position.z = d.shift; var tr := Mats.make(k if town() else "traktor"); body.add_child(tr)
 	for mi in Mats.meshes(tr):
 		for i in mi.mesh.get_surface_count():
 			if mi.mesh.surface_get_material(i).resource_name == "paint": mi.set_surface_override_material(i, Mats.named("lak"))
 			elif mi.mesh.surface_get_material(i).resource_name == "glow": mi.set_surface_override_material(i, Mats.named("fara"))
 	if town():
-		for q in d.w:
+		for q in d.get("w", []):
 			for s in ([-1.0, 1.0] if q[0] > 0.0 else [1.0]): var w := Mats.make(d.wm); body.add_child(w); w.position = Vector3(q[0] * s, d.r, q[1]); w.scale = Vector3.ONE * (float(d.r) / {"c_teker": 0.33, "c_teker_b": 0.46, "c_teker_m": 0.29}[d.wm]); w.set_meta("r", d.r); wheels.append(w)
 		if k == "c_moped": _driver(Vector3(0, 0.30, -0.34), 0.95)
 		return
@@ -89,5 +98,6 @@ func tick(dt: float, pz: float, pspeed: float) -> void:
 	if bike():
 		ap.speed_scale = vel.z / (TAU * 0.27 * 2.0) * 1.15; rotation.z = lerpf(rotation.z, -vel.x * 0.09 + sin(t * 3.1) * 0.025, minf(1.0, dt * 7.0))
 	else:
+		if ride: Ride.roll(ride, vel.z * dt)
 		for w in wheels: w.rotation.x += vel.z * dt / float(w.get_meta("r"))
 		_suspend(dt)

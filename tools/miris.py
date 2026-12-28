@@ -1,4 +1,4 @@
-"""Miris: CC0 MakeHuman bedeni + kostyum meshi, referans sekilden foto-uz, 17 sumuklu rig, 13 animasiya."""
+"""Miris: CC0 MakeHuman bedeni + kostyum meshi, referans sekilden foto-uz, 17 sumuklu rig, 17 animasiya."""
 import os, sys, json
 from lib import *
 import mh
@@ -322,6 +322,8 @@ M.anim('Skate', 1.4, skate, 20)
 def lie(t):
     b = sin(2 * pi * t); return ground({'hips': (-84, 0, 1.5 * b), 'spine': (5, 0, 0), 'chest': (9, 0, 0), 'neck': (18, 0, 0), 'head': (22 + 2 * b, 0, 0), 'legL': (-10, 0, 5), 'shinL': (13, 0, 0), 'footL': (12, 0, 0), 'legR': (-14, 0, -5), 'shinR': (18, 0, 0), 'footR': (12, 0, 0), 'armL': (-24, 0, 7), 'foreL': (-30, 0, 0), 'armR': (-24, 0, -7), 'foreR': (-30, 0, 0)})
 M.anim('Lie', .7, lie, 20)
+import surus
+if not K or YERI: surus.anims(M.anim if not K else ANIM, pos, par, BN, None if not K else ('Scoot',)) # velosiped və skuter; piyada yalnız skuter sürür
 if K and not YERI:
     M.anim = ANIM; M.posr = pos_r; M.mouth = met((0, ey - .69, 1.42)) - [0, dy, 0]; hy_ = AG.SEAT - (pos['legL'][1] - .115) if not AG.DURAN else 0.; M.hipoff = [0, hy_ - dy, 0]; cane, G_ = AG.seat_anims(M, B, pos, par); AG.props(M, cane, G_)
 def assemble():

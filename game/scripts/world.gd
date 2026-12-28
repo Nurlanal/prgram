@@ -98,6 +98,7 @@ var elders: Array[Elders] = []
 const NO_GATE := -1.0e9
 var gate := NO_GATE          # bu z-dən irəli (kiçik z) şəhər yolu başlayır; 1e9 – hər yer şəhərdir
 var base := 0.0              # marşrutun 0-cı metri bu z-dədir
+var wheel: Node3D            # Şeytan çarxının fırlanan hissəsi
 var host: Dede               # 28 Mall-ın qabağında Mirişi gözləyən ağsaqqal
 const HOST := Vector3(0.0, 0.0, 9.35) # 28 Mall-a nisbətən (marşrutda 3012.65 m): Mirişlə üz-üzə
 var marks := {}              # tanınan yerlər: ad -> Node3D
@@ -125,15 +126,22 @@ func seat_side(z: float) -> float:
 	return 0.0
 
 ## m0 >= 0: 2-ci səviyyə marşrutun m0-cı metrindən başlayır (oyunçu z = 0-dadır); m0 < 0: kənd
-func reset(m0 := -1.0) -> void:
+func reset(m0 := -1.0, bulvar := false) -> void:
+	Route.bul = bulvar
 	for s in segs: _release(s)
 	for k in marks: marks[k].queue_free()
-	marks.clear(); gate = 1.0e9 if m0 >= 0.0 else NO_GATE; base = maxf(m0, 0.0); _drop(m0 < 0.0, 0 if m0 < 0.0 else int(m0 / Route.PART)); ufuq_k = 1.0 if m0 >= 0.0 else 0.0
+	marks.clear(); gate = 1.0e9 if m0 >= 0.0 else NO_GATE; base = maxf(m0, 0.0); _drop(m0 < 0.0, 0 if m0 < 0.0 else int(m0 / Route.PART)); _drop_map(); ufuq_k = 1.0 if m0 >= 0.0 else 0.0
 	if m0 >= 0.0: segs.clear(); next_z = base - floorf(m0 / SEG) * SEG + SEG * 0.5; last = -1; bend_t = 0.0; advance(0.0); return
 	segs.clear(); next_z = SEG * 0.5 + SEG * 0.25; last = -1; bend_t = 0.0; advance(0.0)
 
 func turn() -> void: # kəndin sonu: növbəti seqmentdən şəhər yolu başlayır
 	if gate == NO_GATE: gate = next_z + SEG * 0.5; base = gate
+
+func _drop_map() -> void: # şəhər və bulvar hissələri eyni vaxtda yaddaşda qalmır
+	for ty in free.keys():
+		if ty >= Route.T0 and (ty >= Route.T0 + 15) != Route.bul:
+			for s in free[ty]: s.node.queue_free()
+			free.erase(ty)
 
 func _drop(town: bool, part := 0) -> void: # yaddaş: lazım olmayan hissələrin hovuzu boşaldılır
 	for ty in free.keys():
@@ -154,18 +162,19 @@ func _ready_next(pz: float) -> void: # növbəti hissənin modelləri əvvəlcə
 
 ## Tanınan yerlər. Uzaqda olanda miqyası kiçildilib cl məsafəsində göstərilir (perspektiv eynidir, amma dumanda itmir).
 func _landmarks(pz: float) -> void:
-	for l in Route.MARKS:
+	for l in Route.marks():
 		var rel: float = l.m - route(pz); var on: bool = gate != NO_GATE and rel < l.see and rel > -float(l.get("back", 60.0))
 		if on and not marks.has(l.n):
 			var n := Mats.make(l.n); add_child(n); marks[l.n] = n
 			if l.n == "y_mall": # sürüşən qapı: iki tay, main.gd açıb-bağlayır
 				for i in 2: var q := Mats.make("y_qapi"); q.name = "qapi%d" % i; q.position = Vector3([-1.0, 1.0][i], 0, -2.55); n.add_child(q)
 				host = Dede.new(); n.add_child(host); host.position = HOST
+			elif l.n == "y_carx": wheel = Mats.make("y_carx_t"); n.add_child(wheel); wheel.position.y = 27.0
 			for mi in Mats.meshes(n): mi.extra_cull_margin = 60.0
 		elif not on and marks.has(l.n): marks[l.n].queue_free(); marks.erase(l.n)
 		if not on: continue
-		if l.n == "y_alov": var v := Route.alov(route(pz)); marks[l.n].position = Vector3(v.x, v.y, pz - v.z); marks[l.n].scale = Vector3.ONE * v.w; marks[l.n].rotation.y = 0.35; continue
-		var k := minf(1.0, float(l.cl) / maxf(rel, 1.0)); var n2: Node3D = marks[l.n]; n2.position = Vector3(l.x * k, l.y * k, pz - rel * k); n2.scale = Vector3.ONE * k; n2.rotation.y = deg_to_rad(l.yaw)
+		if l.n == "y_alov" and not Route.bul: var v := Route.alov(route(pz)); marks[l.n].position = Vector3(v.x, v.y, pz - v.z); marks[l.n].scale = Vector3.ONE * v.w; marks[l.n].rotation.y = 0.35; continue
+		var k := minf(1.0, float(l.cl) / maxf(rel, 1.0)); var n2: Node3D = marks[l.n]; n2.position = Vector3(l.x * k, l.y * k, pz - rel * k); n2.scale = Vector3.ONE * k * float(l.get("k", 1.0)); n2.rotation.y = deg_to_rad(l.yaw)
 
 func _release(s: Dictionary) -> void:
 	s.node.visible = false; s.road.visible = false
@@ -177,8 +186,8 @@ func _release(s: Dictionary) -> void:
 func advance(pz: float) -> void:
 	while next_z > pz - ahead * SEG:
 		if city(next_z):
-			var m := route(next_z); var idx := int(floorf(m / SEG)); if idx > Route.LAST_SEG: break
-			var ct := Route.type_at(idx); var cs := _seg(ct + Route.T0); cs.z = next_z; cs.node.position.z = next_z; cs.node.visible = true; cs.eld = null; cs.road = _road(next_z, "road_zebra" if idx % 4 == 1 and idx >= 38 else "road_asfalt"); segs.append(cs); next_z -= SEG; continue
+			var m := route(next_z); var idx := int(floorf(m / SEG)); if idx > Route.last_seg(): break
+			var ct := Route.type_at(idx); var cs := _seg(ct + Route.T0); cs.z = next_z; cs.node.position.z = next_z; cs.node.visible = true; cs.eld = null; cs.road = _road(next_z, "road_bulvar" if Route.bul else "road_zebra" if idx % 4 == 1 and idx >= 38 else "road_asfalt"); segs.append(cs); next_z -= SEG; continue
 		var ty: int = [0, 6, 2][randi() % 3] if last == -1 else randi() % TYPES
 		while ty == last: ty = randi() % TYPES
 		last = ty; var s := _seg(ty); s.z = next_z; s.node.position.z = next_z; s.node.visible = true
@@ -200,10 +209,11 @@ func tick(dt: float, pz: float, speed: float) -> void:
 	advance(pz)
 	if gate != NO_GATE: _landmarks(pz); _ready_next(pz)
 	var here := pz < gate; ufuq_k = move_toward(ufuq_k, 1.0 if here else 0.0, dt * 0.5); ufuq.visible = ufuq_k > 0.01; mount.visible = ufuq_k < 0.99; mount.position.y = -90.0 * ufuq_k * ufuq_k
-	if ufuq.visible: ufq_m.set_shader_parameter("a", ufuq_k); ufq_m.set_shader_parameter("k", smoothstep(1100.0, 1750.0, route(pz))); ufuq.rotation.y = lerpf(ufuq.rotation.y, bend.x * 60.0, minf(1.0, dt))
+	if ufuq.visible: ufq_m.set_shader_parameter("a", ufuq_k); ufq_m.set_shader_parameter("k", 1.0 if Route.bul else smoothstep(1100.0, 1750.0, route(pz))); ufuq.rotation.y = lerpf(ufuq.rotation.y, bend.x * 60.0, minf(1.0, dt))
 	for s in segs:
 		if s.eld: s.eld.tick(dt, pz)
 	if not is_instance_valid(host) or host.is_queued_for_deletion(): host = null
+	if is_instance_valid(wheel): wheel.rotation.z += dt * 0.12
 	for s in segs:
 		for o in s.oc:
 			var w: Vector3 = o[1]; var d := maxf(0.0, pz - (s.z + w.z)); o[0].position = w + Vector3(bend.x, bend.y, 0) * d * d

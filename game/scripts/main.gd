@@ -5,7 +5,7 @@ const CONT_COST := 100
 const VILLAGE := 1500.0     # kənd səviyyəsinin uzunluğu: sonra yol Bakıya çıxır
 const PRIZE := 500          # hər dəfə 28 Malla çatmağın mükafatı, ₼
 var state := S.MENU
-var stage := 1              # 1 kənd, 2 Bakıya qaçış
+var stage := 1              # 1 kənd, 2 Bakıya qaçış, 3 Bulvar
 var village_end := true     # sınaqlar üçün: false olsa kənd bitmir
 var part := 0               # şəhərdə hansı hissədəyik
 var cp_m := 0.0             # yoxlama nöqtəsi: axırıncı çatılan hissənin başı
@@ -25,7 +25,7 @@ var t := 0.0
 var magnet := 0.0
 var tea := 0.0
 var dbl := 0.0
-var skate := 0.0          # skeytə qalan vaxt
+var skate := 0.0          # minikdə (skeyt, skuter, velosiped) qalan vaxt
 const SKATE := 12.0
 var over_h := 0.0         # üstündən baxmaq üçün kameranın qalxdığı hündürlük
 var rain_at := 420.0
@@ -89,6 +89,7 @@ func jump(i: int) -> void:
 	if Demo.SPOTS[i][1] == 0: hud.show_dress(); player.anim("Laugh", 0.2); player.face(2, 5.0); return
 	start_game(Demo.SPOTS[i][1], Demo.SPOTS[i][2]); spot = i
 	if Demo.SPOTS[i].size() > 3 and Demo.SPOTS[i][3] == "skeyt": spawn.bag = ["beam", "low", "traktor", "wash", "cow", "low", "cart", "beam", "skeyt"]
+	elif Demo.SPOTS[i].size() > 3 and Demo.SPOTS[i][3] == "minik": spawn.town = true; spawn.item_in = 420.0; spawn.bag = ["low2", "kafe", "low3", "kafe2", "minik_velo", "qatar", "kafe", "hang", "skeyt", "low2", "samokat", "hang", "skuter"]
 	elif Demo.SPOTS[i].size() > 3: spawn.bag = [Demo.SPOTS[i][3], "low", Demo.SPOTS[i][3]]
 var clean := 0.0          # axırıncı yıxılmadan bəri qaçılan yol, m
 var qscore := 0.0         # yoxlama nöqtəsindən verilən xal tapşırığa sayılmır
@@ -98,11 +99,12 @@ func start_game(st := -1, from := 0.0, sc := 0.0) -> void: # st: səviyyə (-1 �
 	spot = -1; clean = 0.0; qscore = sc; Quest.roll(); Boot.mark("qaçış"); Boot.settle(8.0)
 	if st > 0: home = st
 	stage = home; lap = 0; odo = 0.0; said = 0; Sfx.duck = 1.0
-	Sfx.start_beds(); spawn.reset(); player.reset(); player.visible = true; world.reset(from if stage == 2 else -1.0); dist = from; score = sc; part = Route.part(from); cp_m = from; cp_score = sc
+	Sfx.start_beds(); spawn.reset(); player.reset(); player.visible = true; world.reset(from if stage >= 2 else -1.0, stage == 3); ending = false; dist = from; score = sc; part = Route.part(from); cp_m = from; cp_score = sc
 	if stage == 2: spawn.prewarm_town(true)
+	elif stage == 3: spawn.prewarm_bulvar(true)
 	coins = 0; hearts = 3; magnet = 0.0; tea = 0.0; dbl = 0.0; skate = 0.0; over_h = 0.0; combo = 0; best_said = false; level = int(dist / 250.0); reply_t = 0.0
 	bride.begin(); bride.next = (floorf(dist / Bride.EVERY) + 1.0) * Bride.EVERY; guard.watch(); apply_weather(); state = S.INTRO; t = 0.0; player.anim("Walk", 0.2, 1.3); player.face(2, 1.3); Sfx.play("m_ey", -2.0); hud.show_game(); Save.runs += 1
-	if stage == 2: hud.pop(Route.NAMES[part], Color("ffe9b0"), true)
+	if stage >= 2: hud.pop(Route.names()[part], Color("ffe9b0"), true)
 
 func resume_run() -> void:
 	state = S.RUN; player.invul = 2.6; player.start_run()
@@ -118,8 +120,27 @@ func _enter_city() -> void: # kənd bitdi: 2-ci səviyyə eyni qaçışın davam
 
 func _city_run() -> void: # hissələr, yoxlama nöqtəsi, sonda 28 Mall
 	dist = maxf(dist, world.route(player.position.z)); var p := Route.part(dist)
-	if p > part: part = p; cp_m = p * Route.PART; cp_score = score; hud.pop(Route.NAMES[p], Color("ffe9b0"), true); hud.pop("Sürət artır!", Color("ffb14a"))
-	if dist >= Route.LEN - 10.0: _meet_begin()
+	if p > part: part = p; cp_m = p * Route.PART; cp_score = score; hud.pop(Route.names()[p], Color("ffe9b0"), true); hud.pop("Sürət artır!", Color("ffb14a"))
+	if Route.bul:
+		if dist >= Route.BUL_LEN - 24.0 and not ending: _bulvar_end()
+	elif dist >= Route.LEN - 10.0: _meet_begin()
+
+## 3-cü səviyyə: 28 Malldakı görüşdən sonra Dənizkənarı Bulvar; sonunda yol yumşaq qaralıb kənddən təzədən başlayır.
+const BUL_PRIZE := 300
+var ending := false       # bulvarın sonu: ekran qaralır, heç nə toxunmur
+func _to_bulvar() -> void: # ekran qaranlıqdadır
+	if state != S.MEET: return
+	_fresh_road(3); spawn.prewarm_bulvar(true)
+	if Save.time_mode == 0: world.tod = Route.tod(0.0)
+	hud.show_route(true); hud.pop("3-cü səviyyə: Bulvar!", Color("8ad0ff"), true)
+
+func _bulvar_end() -> void:
+	ending = true; player.invul = 9.0; Save.coins += coins + BUL_PRIZE; coins = 0; _keep(); Save.store(); hud.pop("+%d ₼" % BUL_PRIZE, Color("ffd94a")); Sfx.play("record", -5.0); hud.cover(_next_lap)
+
+func _fresh_road(st: int) -> void: # yeni yol: xal, can və ümumi məsafə davam edir
+	odo += dist; stage = st; dist = 0.0; part = 0; level = 0; cp_m = 0.0; cp_score = score; reply_t = 0.0; ending = false; Sfx.duck = 1.0; hud.end_talk()
+	spawn.reset(); player.reset(); world.reset(0.0 if st == 3 else -1.0, st == 3); bride.begin(); tea = 0.0; skate = 0.0; over_h = 0.0; magnet = 0.0; dbl = 0.0; rain_end = 0.0; rain_at = randf_range(380.0, 620.0)
+	state = S.INTRO; t = 0.0; player.anim("Walk", 0.0, 1.3); player.rotation.y = 0.0; cam_front = false; cam.position = Vector3(0, 2.8, 5.4); cam.look_at(Vector3(0, 1.45, -5.5))
 
 ## Finiş yoxdur: 28 Mall-ın qabağında Miriş ağsaqqalla üz-üzə görüşüb danışır, sonra yol kənddən yenidən başlayır.
 const MALL := 3022.0 # 28 Mall fasadının yeri (Route.MARKS)
@@ -165,7 +186,7 @@ func _talk() -> void:
 
 func end_talk() -> void: # söhbət bitdi və ya “Keç” basıldı
 	if state != S.MEET or speed > 0.0 or said > TALK.size(): return
-	said = TALK.size() + 1; hud.cover(_next_lap)
+	said = TALK.size() + 1; hud.cover(_to_bulvar)
 
 func _reward() -> void: # hər çatanda: pul; birinci dəfə həm də şəhər geyimi
 	Quest.add("mall"); Save.coins += coins + PRIZE; coins = 0; _keep(); hud.pop("+%d ₼" % PRIZE, Color("ffd94a")); var fresh := Save.give(Dress.JACKET, 5); fresh = Save.give(Dress.HAT, 5) or fresh
@@ -173,18 +194,18 @@ func _reward() -> void: # hər çatanda: pul; birinci dəfə həm də şəhər g
 	Save.store(); hud.refresh(total(), Save.coins, hearts, int(score), 0.0, 0.0, 0.0)
 
 func _keep() -> void: # rekordu yaddaşa yaz
-	if home == 2: Save.record2 = maxi(Save.record2, int(score)); Save.record2_m = maxi(Save.record2_m, total())
+	if home == 3: Save.record3 = maxi(Save.record3, int(score)); Save.record3_m = maxi(Save.record3_m, total())
+	elif home == 2: Save.record2 = maxi(Save.record2, int(score)); Save.record2_m = maxi(Save.record2_m, total())
 	else: Save.record = maxi(Save.record, int(score)); Save.record_m = maxi(Save.record_m, total())
 
 func _next_lap() -> void: # ekran qaranlıqdadır: yol kənddən yenidən başlayır, xal, can və yol davam edir
-	if state != S.MEET: return
-	odo += dist; lap += 1; stage = 1; dist = 0.0; part = 0; level = 0; cp_m = 0.0; reply_t = 0.0; Sfx.duck = 1.0; hud.end_talk()
-	spawn.reset(); player.reset(); world.reset(); bride.begin(); skate = 0.0; magnet = 0.0; dbl = 0.0; rain_end = 0.0; rain_at = randf_range(380.0, 620.0)
+	if not ending: return
+	lap += 1; _fresh_road(1)
 	if Save.time_mode == 0: world.tod = 0.92 # səhər açılır
-	state = S.INTRO; t = 0.0; player.anim("Walk", 0.0, 1.3); player.rotation.y = 0.0; cam_front = false; cam.position = Vector3(0, 2.8, 5.4); cam.look_at(Vector3(0, 1.45, -5.5)); hud.show_route(false); hud.pop("%d-ci dövrə!" % (lap + 1) if not (lap + 1) % 10 in [3, 4, 6, 9, 0] else "Dövrə %d!" % (lap + 1), Color("8ad0ff"), true)
+	hud.show_route(false); hud.pop("%d-ci dövrə!" % (lap + 1) if not (lap + 1) % 10 in [3, 4, 6, 9, 0] else "Dövrə %d!" % (lap + 1), Color("8ad0ff"), true)
 
 func from_checkpoint() -> void:
-	var h := home; var l := lap; var o := odo; start_game(2, cp_m, cp_score); home = h; lap = l; odo = o
+	var h := home; var l := lap; var o := odo; start_game(stage, cp_m, cp_score); home = h; lap = l; odo = o
 
 const SALAM_GAP := [15.0, 34.0] # iki salam arası, san; növbəti ağsaqqallara çatmaqla birlikdə 15–40
 var salam_t := 0.0 # yeni oyun başlayanda sıfırlanmır: tez-tez yıxılanda da söz təkrarlanmasın
@@ -272,8 +293,8 @@ func _process(dt: float) -> void:
 static func cruise(m: float) -> float: return 9.0 + 14.0 * (1.0 - exp(-m / 1100.0)) # getdikcə sürətlənir: 9 -> 23 m/s
 
 func _run(dt: float) -> void:
-	var target := (Route.cruise(dist) if stage == 2 else cruise(dist + lap * LAP_M)) + minf(lap, 5.0) * 0.6 + (4.0 if tea > 0.0 else 0.0); speed = move_toward(speed, target, dt * 4.0); player.speed = speed
-	var dz := speed * dt; player.position.z -= dz; dist += dz; score += dz * (2.0 if dbl > 0.0 else 1.0); clean += dz
+	var target := (Route.cruise(dist) if stage >= 2 else cruise(dist + lap * LAP_M)) + minf(lap, 5.0) * 0.6 + (4.0 if tea > 0.0 else 0.0) + (2.5 if scooter() else 0.0); speed = move_toward(speed, target, dt * 4.0); player.speed = speed
+	var dz := speed * dt; player.position.z -= dz; dist += dz; score += dz * (2.0 if dbl > 0.0 else 1.0) * (2.0 if scooter() else 1.0); clean += dz
 	Quest.add("dist", dz); Quest.add("clean", clean); Quest.add("score", score - qscore)
 	magnet = maxf(0.0, magnet - dt); dbl = maxf(0.0, dbl - dt)
 	if tea > 0.0:
@@ -282,7 +303,7 @@ func _run(dt: float) -> void:
 	if bot: _bot()
 	_skate(dt)
 	player.tick(dt); spawn.generate(player.position.z, speed, dist + lap * LAP_M); spawn.tick(dt, player, magnet > 0.0); _collide()
-	if stage == 2 and state == S.RUN: _city_run()
+	if stage >= 2 and state == S.RUN: _city_run()
 	elif stage == 1 and village_end:
 		if dist > VILLAGE - 400.0: spawn.prewarm_town()
 		if dist > VILLAGE - 160.0: world.turn()
@@ -293,7 +314,9 @@ func _run(dt: float) -> void:
 		if level % 2 == 1 and stage == 1: hud.pop(["Sürət artır!", "Daha sürətli!", "Qaç, Miriş, qaç!"][level % 3], Color("ffb14a"), true)
 	if not best_said and record() > 0 and int(score) > record(): best_said = true; hud.pop("YENİ REKORD!", Color("ffd94a"), true); Sfx.play("record", -3.0); Sfx.play("m_wow"); player.face(2, 2.0)
 
-func record() -> int: return Save.record2 if home == 2 else Save.record
+func record() -> int: return Save.record3 if home == 3 else Save.record2 if home == 2 else Save.record
+func scooter() -> bool: return skate > 0.0 and player.ride == Ride.SKUTER
+func lies() -> bool: return skate > 0.0 and player.ride == Ride.SKEYT # yalnız skeytdə uzanıb altından keçir
 
 func _collide() -> void:
 	var p := player.position; var y1 := p.y + player.height()
@@ -327,7 +350,7 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	var side: bool = player.lane != player.prev_lane and absf(player.position.x - (player.lane - 1) * Player.LANE) > 0.55 and absf(dz) < o.hz and o.hx < 2.0
 	if side and not player.air:
 		o.done = false; player.bounce_back(); player.invul = 0.9; Sfx.play("bonk"); Sfx.play("m_uf"); player.face(3, 1.0); shake = 0.3; score = maxf(0.0, score - 10.0); hud.pop("Ehtiyatlı ol!", Color("ffd0a0")); return
-	if skate > 0.0: skate = 0.0; player.skate(false); hud.pop("Skeyt getdi! Aşağı sürüşdür – uzan" if under(o) else "Skeyt getdi!", Color("ffd0a0")) # skeytlə birgə can da gedir
+	if skate > 0.0: skate = 0.0; player.skate(false); hud.pop("Skeyt getdi! Aşağı sürüşdür – uzan" if under(o) and player.ride == Ride.SKEYT else Ride.NAME[player.ride] + " getdi!", Color("ffd0a0")) # miniklə birgə can da gedir
 	hearts -= 1; clean = 0.0; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
 	if o.group == "animal": (o.node as Animal).struck(player.position.x); cam_side = 1.0
 	elif o.group == "vehicle": (o.node as Vehicle).struck(player.position.x); cam_side = 1.0
@@ -336,7 +359,7 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
 
 ## Skeyt: oyunçu aşağı sürüşdürəndə Miriş taxtaya uzanır və hündür şeylərin altından keçir. Özü heç nə etmir: vaxtında uzanmasa yıxılır, skeyt də, can da gedir.
-const TALL := ["o_cart", "inek", "dana", "at", "essek"]
+const TALL := ["o_cart", "inek", "dana", "at", "essek", "v_kafe", "v_dondurma"]
 static func under(o: Spawner.Obj) -> bool: # uzananda altından keçmək olur
 	if o.group == "vehicle": return not (o.node as Vehicle).light()
 	return o.group == "solid" and o.y0 > 0.5 or o.kind in TALL
@@ -346,7 +369,7 @@ func _skate(dt: float) -> void:
 	if skate > 0.0:
 		var p := player.position; var lying: bool = not player.air and player.slide_t > 0.08
 		for o in spawn.live:
-			if o.done or not under(o): continue
+			if o.done or not under(o) or not lies(): continue
 			var vz := 0.0
 			if o.group == "animal": vz = (o.node as Animal).vel.z
 			elif o.group == "vehicle": vz = (o.node as Vehicle).vel.z
@@ -356,13 +379,13 @@ func _skate(dt: float) -> void:
 			if lying and tt < 0.10: o.set_meta("under", true)
 			if o.has_meta("under"): player.pinned = true; player.slide_t = maxf(player.slide_t, 0.22) # altından çıxana qədər qalxmır
 		skate = maxf(0.05 if player.air or player.slide_t > 0.0 else 0.0, skate - dt)
-		if skate <= 0.0: player.skate(false); player.invul = maxf(player.invul, 1.5); hud.pop("Skeyt getdi!", Color("ffe9b0"))
+		if skate <= 0.0: player.skate(false); player.invul = maxf(player.invul, 1.5); hud.pop(Ride.NAME[player.ride] + " getdi!", Color("ffe9b0"))
 	over_h = move_toward(over_h, maxf(0.0, high - 2.75), dt * (4.5 if high > 2.75 else 2.5))
 
 func bouquet_hit() -> void: # gül buketi dəydi: can getmir, Miriş büdrəyir, gəlin yaxınlaşır
 	if state != S.RUN: return
 	if tea > 0.0: score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); return
-	if skate > 0.0: score += 20.0; hud.pop("Skeyt! Buket çatmadı +20", Color("8ad0ff")); return
+	if skate > 0.0: score += 20.0; hud.pop(Ride.NAME[player.ride] + "! Buket çatmadı +20", Color("8ad0ff")); return
 	speed *= 0.5; player.invul = maxf(player.invul, 1.3); combo = 0; shake = 0.3; Sfx.play("bonk", -5.0); player.face(3, 1.3); bride.near_t = 6.0; hud.pop("Gül buketi dəydi!", Color("ff9db4"))
 	if not player.air and player.slide_t <= 0.0: player.anim("Hit", 0.05); player.ap.queue("Run")
 
@@ -385,7 +408,7 @@ func _collect(o: Spawner.Obj) -> void:
 		"i_nar": coins += 25 * m; score += 100.0; hud.pop("Nar! +%d ₼" % (25 * m), Color("ff7a7a")); Sfx.play("power", -4.0)
 		"i_magnet": magnet = 10.0; hud.pop("Maqnit!", Color("8ad0ff")); Sfx.play("power", -4.0)
 		"i_tea": tea = 6.0; hud.pop("Armudu çay! Güc gəldi!", Color("ffb45a"), true); Sfx.play("power", -2.0); Sfx.play("m_wow"); player.face(2, 2.0)
-		"i_skeyt": skate = SKATE; player.skate(true); hud.pop("Skeyt! Aşağı sürüşdür – uzan", Color("8ad0ff")); Sfx.play("power", -2.0); player.face(2, 2.0)
+		"i_skeyt", "i_skuter", "i_velo": var rk := Ride.ITEM.find(o.kind); skate = SKATE; player.skate(true, rk); hud.pop(Ride.TIP[rk], Color("8ad0ff")); Sfx.play("power", -2.0); player.face(2, 2.0)
 		"i_double": dbl = 12.0; hud.pop("2× xal və pul!", Color("ffd94a")); Sfx.play("power", -4.0)
 		"i_heart":
 			if hearts < 3: hearts += 1; hud.pop("+1 can", Color("ff7a8a"))
@@ -450,7 +473,7 @@ func _camera(dt: float) -> void:
 const TOD := [0.05, 0.1, 0.66, 0.45] # Save.time_mode üzrə günün vaxtı
 func _weather(dt: float) -> void:
 	if Save.time_mode > 0: world.tod = move_toward(world.tod, TOD[Save.time_mode], dt * 0.3)
-	elif stage == 2 and state != S.MENU:
+	elif stage >= 2 and state != S.MENU:
 		if world.tod > 0.75: world.tod = fmod(world.tod + dt * 0.06, 1.0) # kənddən səhər çağı çıxıb
 		else: world.tod = move_toward(world.tod, Route.tod(dist), dt * 0.03)
 	elif state == S.RUN: world.tod = fmod(world.tod + speed * dt / 1700.0, 1.0)
@@ -487,8 +510,8 @@ func _bot() -> void:
 				elif o.group == "item": cost[l] -= 6.0
 				elif o.kind in ["toyuq", "xoruz"]: cost[l] += 0.5
 				else:
-					cost[l] += (60.0 if o.y1 > 1.1 and o.y0 < 0.5 and not (skate > 0.0 and under(o)) else 5.0) * (1.6 - tt)
-					if l == player.lane and tt < 0.30: act = 2 if o.y0 > 0.5 or skate > 0.0 and under(o) else (1 if o.y1 < 1.1 else 0)
+					cost[l] += (60.0 if o.y1 > 1.1 and o.y0 < 0.5 and not (lies() and under(o)) else 5.0) * (1.6 - tt)
+					if l == player.lane and tt < 0.30: act = 2 if o.y0 > 0.5 or lies() and under(o) else (1 if o.y1 < 1.1 else 0)
 	if bride.fly_t >= 0.0: cost[clampi(roundi(bride.tx / Player.LANE) + 1, 0, 2)] += 4.0
 	var best := player.lane
 	for l in 3:

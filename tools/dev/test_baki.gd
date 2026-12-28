@@ -27,7 +27,7 @@ func _init() -> void:
 		if D.SPOTS[i][1] < 0: chk("keçid: tapşırıqlar", m.hud.panel != null and m.hud.panel.has_meta("qst") and root.get_node("Save").q_list[0][3] > 0.0); m.hud.close_panel(); await w(2); continue
 		if D.SPOTS[i][1] == 0: await w(20); chk("keçid: " + D.SPOTS[i][0], m.dressing and m.player.mat.get_shader_parameter("expr") == 2.0); m.hud._dress_done(); await w(2); continue
 		await w(70); chk("keçid: " + D.SPOTS[i][0], m.stage == D.SPOTS[i][1] and m.dist >= D.SPOTS[i][2] and m.dist < D.SPOTS[i][2] + 30.0 and m.state in [m.S.RUN, m.S.MEET] and m.hud.panel == null)
-	m.jump(2)
+	m.jump(4)
 	for i in 300:
 		if m.state == m.S.RUN: break
 		await w(1)
@@ -36,7 +36,7 @@ func _init() -> void:
 		for si in q.mesh.get_surface_count():
 			for v in q.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]: if absf(v.x) < 3.4: low = minf(low, v.y)
 	ip.free(); chk("köynəklərin altından sürüşmək olur", low > 1.12 and low < 1.35)
-	m.jump(2); await w(5); m.restart(); chk("yenidən başla həmin yerdən", m.dist == D.SPOTS[2][2] and m.spot == 2); m.start_game(1); chk("adi oyun əvvəldən", m.dist == 0.0 and m.spot == -1); m.start_game(2)
+	m.jump(4); await w(5); m.restart(); chk("yenidən başla həmin yerdən", m.dist == D.SPOTS[4][2] and m.spot == 4); m.start_game(1); chk("adi oyun əvvəldən", m.dist == 0.0 and m.spot == -1); m.start_game(2)
 	# marşrut cədvəli
 	var good := true; for i in R.LAST_SEG + 1:
 		for h in R.HALF[R.type_at(i)]: good = good and ResourceLoader.exists("res://models/b%s.glb" % h)
@@ -84,8 +84,12 @@ func _init() -> void:
 	await w(3); chk("ağsaqqal cavab verir", W.host.ap.current_animation == "Grown" and m.hud.line.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return "böyük oğlan" in l.text))
 	m.hearts = 2; tot = m.total(); n = 0
 	while m.state == m.S.MEET and n < 900: n += 1; await process_frame
-	print("söhbət ", n, " kadr"); chk("söhbətin sonunda yeni dövrə", m.lap == 1 and m.stage == 1 and m.state == m.S.INTRO and n > 200 and n < 400); chk("nəticə ekranı yoxdur", m.hud.panel == null and m.hud.game.visible)
-	chk("xal, can və yol davam edir", m.score >= 5000.0 and m.hearts == 2 and absi(m.total() - tot) <= 1 and m.dist < 2.0); chk("kənd qayıtdı", not W.city(0.0) and W.segs[0].type < R.T0 and W.marks.is_empty() and not m.hud.route.visible); await w(4); chk("söhbət bağlandı", m.hud.line == null and root.get_node("Sfx").duck == 1.0)
+	print("söhbət ", n, " kadr"); chk("söhbətin sonunda Bulvar", m.lap == 0 and m.stage == 3 and m.state == m.S.INTRO and n > 200 and n < 400); chk("nəticə ekranı yoxdur", m.hud.panel == null and m.hud.game.visible)
+	chk("xal, can və yol davam edir", m.score >= 5000.0 and m.hearts == 2 and absi(m.total() - tot) <= 1 and m.dist < 2.0); chk("bulvar açıldı", R.bul and W.segs[0].type >= R.T0 + 15 and not W.marks.has("y_mall") and m.hud.route.visible); await w(4); chk("söhbət bağlandı", m.hud.line == null and root.get_node("Sfx").duck == 1.0)
+	for i in 420: m.player.invul = 9.0; await process_frame
+	W.base += 1960.0 - W.route(m.player.position.z); n = 0
+	while m.lap == 0 and n < 200: n += 1; m.player.invul = 9.0; await process_frame
+	chk("bulvardan sonra kənd", m.lap == 1 and m.stage == 1 and not R.bul and not W.city(0.0) and W.segs[0].type < R.T0 and W.marks.is_empty() and not m.hud.route.visible)
 	for i in 420: m.player.invul = 9.0; await process_frame
 	chk("ikinci dövrədə qaçış", m.state == m.S.RUN and m.speed > 17.0 and m.total() > tot + 60); chk("ağsaqqal obyekti qalmır", W.host == null)
 	# ikinci dövrə: yenidən Bakı, yenidən söhbət, bu dəfə “Keç”
@@ -95,8 +99,8 @@ func _init() -> void:
 	m.start_game(2, 2960.0); m.lap = 1; m.hearts = 3; n = 0
 	while m.said == 0 and n < 1500: n += 1; m.player.invul = 9.0; await process_frame
 	await w(20); await press("Keç"); n = 0
-	while m.lap == 1 and n < 60: n += 1; await process_frame
-	chk("Keç yeni dövrə açır", m.lap == 2 and n < 60); await w(50); chk("qaranlıq açılır", not is_instance_valid(m.hud.veil))
+	while m.stage == 2 and n < 60: n += 1; await process_frame
+	chk("Keç bulvarı açır", m.stage == 3 and n < 60); await w(50); chk("qaranlıq açılır", not is_instance_valid(m.hud.veil))
 	m.start_game(2, 2960.0); n = 0
 	while m.said == 0 and n < 1500: n += 1; m.player.invul = 9.0; await process_frame
 	m.to_menu(); await w(3); chk("söhbətdən menyuya", m.state == m.S.MENU and m.hud.line == null and W.marks.is_empty()); m.start_game(2)
