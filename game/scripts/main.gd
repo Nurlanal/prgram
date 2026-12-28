@@ -322,18 +322,12 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 		return
 	if tea > 0.0 and o.group == "vehicle": o.done = true; (o.node as Vehicle).shove(player.position.x); shake = 0.2; score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); return
 	if tea > 0.0: o.done = true; Sfx.play("bonk"); shake = 0.25; score += 20.0; hud.pop("Çay gücü! +20", Color("ffb45a")); _knock(o); return
-	if skate > 0.0 and player.invul <= 0.0: # skeyt zərbəni özünə götürür: can getmir, skeyt itir
-		o.done = true; combo = 0; skate = 0.0; player.skate(false); player.invul = 1.5; hud.pop("Skeyt getdi! Aşağı sürüşdür – uzan" if under(o) else "Skeyt getdi!", Color("ffd0a0"))
-		if not player.air and player.slide_t <= 0.0: player.anim("Hit", 0.05); player.ap.queue("Run")
-		if o.group == "vehicle": (o.node as Vehicle).shove(player.position.x)
-		elif o.group == "animal": (o.node as Animal).struck(player.position.x)
-		else: _knock(o)
-		Sfx.play("bonk", -6.0); shake = 0.2; return
 	if player.invul > 0.0: return
 	o.done = true; combo = 0
 	var side: bool = player.lane != player.prev_lane and absf(player.position.x - (player.lane - 1) * Player.LANE) > 0.55 and absf(dz) < o.hz and o.hx < 2.0
 	if side and not player.air:
 		o.done = false; player.bounce_back(); player.invul = 0.9; Sfx.play("bonk"); Sfx.play("m_uf"); player.face(3, 1.0); shake = 0.3; score = maxf(0.0, score - 10.0); hud.pop("Ehtiyatlı ol!", Color("ffd0a0")); return
+	if skate > 0.0: skate = 0.0; player.skate(false); hud.pop("Skeyt getdi! Aşağı sürüşdür – uzan" if under(o) else "Skeyt getdi!", Color("ffd0a0")) # skeytlə birgə can da gedir
 	hearts -= 1; clean = 0.0; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
 	if o.group == "animal": (o.node as Animal).struck(player.position.x); cam_side = 1.0
 	elif o.group == "vehicle": (o.node as Vehicle).struck(player.position.x); cam_side = 1.0
@@ -341,7 +335,7 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	hud.refresh(total(), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop("Ay Allah!", Color("ff8a6a"), true)
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
 
-## Skeyt: oyunçu aşağı sürüşdürəndə Miriş taxtaya uzanır və hündür şeylərin altından keçir. Özü heç nə etmir: vaxtında uzanmasa skeyt itir.
+## Skeyt: oyunçu aşağı sürüşdürəndə Miriş taxtaya uzanır və hündür şeylərin altından keçir. Özü heç nə etmir: vaxtında uzanmasa yıxılır, skeyt də, can da gedir.
 const TALL := ["o_cart", "inek", "dana", "at", "essek"]
 static func under(o: Spawner.Obj) -> bool: # uzananda altından keçmək olur
 	if o.group == "vehicle": return not (o.node as Vehicle).light()
