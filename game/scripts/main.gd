@@ -182,12 +182,16 @@ func _next_lap() -> void: # ekran qaranlıqdadır: yol kənddən yenidən başla
 func from_checkpoint() -> void:
 	var h := home; var l := lap; var o := odo; start_game(2, cp_m, cp_score); home = h; lap = l; odo = o
 
+const SALAM_GAP := [15.0, 34.0] # iki salam arası, san; növbəti ağsaqqallara çatmaqla birlikdə 15–40
+var salam_t := 0.0 # yeni oyun başlayanda sıfırlanmır: tez-tez yıxılanda da söz təkrarlanmasın
 func _salam() -> void: # ağsaqqalların yanına çatanda Miriş salam verir, onlar da əl eləyir
 	for e in world.elders:
 		if not e.is_inside_tree(): continue
 		var d := player.position.z - e.global_position.z
 		if e.visible and not e.said and d > 1.0 and d < speed * 2.1 + 3.0:
-			e.said = true; Quest.add("salam"); reply_t = 1.05; e.salute(0.1); Sfx.play("m_salam", 3.0); player.face(2, 1.4); hud.pop("Salam! Sağ ol!", Color("ffe9b0"))
+			e.said = true; e.salute(0.1) # əl həmişə eləyirlər, söz isə fasilə ilə deyilir
+			if salam_t > 0.0: continue
+			salam_t = randf_range(SALAM_GAP[0], SALAM_GAP[1]); Quest.add("salam"); reply_t = 1.05; Sfx.play("m_salam", 3.0); player.face(2, 1.4); hud.pop("Salam! Sağ ol!", Color("ffe9b0"))
 
 func _reply(dt: float) -> void: # salamdan sonra ağsaqqallar cavab verir
 	if reply_t <= 0.0: return
@@ -254,6 +258,7 @@ func _process(dt: float) -> void:
 		S.OVER: spawn.tick(dt, player, false)
 		S.MEET: _meet(dt)
 	if state != S.MENU and state != S.MEET: bride.tick(dt, state in [S.RUN, S.INTRO])
+	salam_t = maxf(0.0, salam_t - dt)
 	if state == S.RUN: _salam()
 	_reply(dt); Sfx.motor = spawn.engine(player.position.z) if state in [S.RUN, S.DOWN] else 0.0
 	player.asphalt = world.city(player.position.z); _glance(dt); contact.tick(self)

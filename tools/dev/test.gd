@@ -61,8 +61,10 @@ func _init() -> void:
 		chk("salamlaşma", e.el.all(func(x: Dictionary) -> bool: return x.ap.assigned_animation == "Greet"))
 		var sx := root.get_node("Sfx"); var snd: bool = sv.sound; sv.sound = true; for x in sx.pool: x.stop(); x.stream = null
 		e.said = false; print("testdə sürət: ", m.speed); m.speed = 9.0; m.player.position.z = ez + 40.0; m._salam(); chk("uzaqdan salam yoxdur", not e.said)
+		m.salam_t = 5.0; m.player.position.z = ez + 9.0; m._salam(); chk("fasilə bitməyib: söz deyilmir, əl eləyirlər", e.said and e.greeted and m.reply_t <= 0.0 and m.salam_t == 5.0); e.said = false; m.salam_t = 0.0
 		m.player.position.z = ez + 9.0; m._salam(); var hits: int = sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["m_salam"]).size(); m._salam()
 		chk("Miriş salam verir (bir dəfə)", e.said and sx.streams["m_salam"] != null and hits == 1 and sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["m_salam"]).size() == 1)
+		chk("növbəti salam 15–34 san sonra", m.salam_t >= 15.0 and m.salam_t <= 34.0)
 		var ax := func() -> int: return sx.pool.filter(func(x: AudioStreamPlayer) -> bool: return x.stream == sx.streams["a_xeyir"]).size()
 		m.state = m.S.RUN; m._reply(0.5); chk("cavab salamdan əvvəl gəlmir", ax.call() == 0)
 		m._reply(0.6); m._reply(2.0); chk("ağsaqqallar cavab verir (bir dəfə)", sx.streams["a_xeyir"] != null and ax.call() == 1)
