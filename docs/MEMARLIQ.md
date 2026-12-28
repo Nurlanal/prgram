@@ -114,6 +114,10 @@ Hər üçü 12 saniyəlikdir, idarə oyunçudadır. Maneəyə dəyəndə minik d
 - Skuter: sürət +2,5 m/s, xal 2×; aşağı – çömbəlir.
 - Velosiped: yuxarı – 2,7 m hoppanır, dondurma arabasının və bulvar qatarının üstündən keçir; aşağı – sükana yatır.
 
+### Tarazlıq və fəndlər (`stunt.gd`)
+Velosipeddə “Önü qaldır” düyməsi: basanda ön qalxır, buraxanda enir. Yaşıl zonada 5 saniyə toplayana +1000 ₼ (hər velosipedə bir dəfə). Ön enəndə yenidən cəhd etmək olur; 76°-dən çox qalxanda Miriş arxası üstə yıxılır, velosiped də, can da gedir. Tarazlıq vaxtı minikin vaxtı dayanır, velosipeddən sonra 290 m yolu tam kəsən maneə çıxmır.
+Skuterdə üç düymə: 360°, Fırfıra (göyərtə fırlanır), Salto. Yerə düşəndə +100 ₼, yarımçıq fəndə pul verilmir. Düymələr `main._unhandled_input`-da barmaq nömrəsi ilə tutulur, ona görə o biri barmaqla zolaq dəyişmək olur. Sınaq: `tools/dev/test_fend.gd`.
+
 Miniklərin ölçüləri və Mirişin duruşu bir yerdədir (`tools/surus.py`), ona görə əl sükanda, ayaq pedalda qalır. Sınaq: `tools/dev/test_bulvar.gd`.
 
 ## Gündəlik tapşırıqlar

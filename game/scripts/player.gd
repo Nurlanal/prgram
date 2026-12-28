@@ -29,6 +29,12 @@ var rides: Array[Node3D] = []
 var ride := 0              # Ride.SKEYT, SKUTER, VELO
 var skating := false
 var pinned := false        # uzanıb nəyinsə altındadır: qalxmaq və tullanmaq olmaz
+var tilt := 0.0            # velosipedin önü qalxıb, radian (Stunt)
+var trick := -1            # skuterdə fənd: 0 tam dönmə, 1 göyərtə fırlanır, 2 salto
+var trick_t := 0.0
+var trick_last := 0
+var trick_out := 0         # yerə düşəndə: 1 alındı, 2 yarımçıq (Stunt oxuyur)
+const TRICK_T := 0.66
 const DECK := 0.15         # taxtanın hündürlüyü
 
 func _ready() -> void:
@@ -60,6 +66,7 @@ func anim(n: String, blend := 0.12, sp := 1.0) -> void:
 
 func skate(on: bool, kind := 0) -> void: # miniyə minir və ya düşür; düşəndə minik qabağa diyirlənib gedir
 	if on == skating and (not on or kind == ride): return
+	_plain(); trick_out = 0
 	if on: board.visible = false; ride = kind; board = rides[ride]; model.position.y = 0.0
 	skating = on; pinned = false; board.visible = on; board.position = Vector3.ZERO; board.rotation = Vector3.ZERO
 	if on: dust.burst(position, 6)
@@ -68,7 +75,32 @@ func skate(on: bool, kind := 0) -> void: # miniyə minir və ya düşür; düş�
 		var tw := b.create_tween().set_parallel(); tw.tween_property(b, "position", position + Vector3(2.4 if position.x >= 0.0 else -2.4, 0, -speed * 1.5 - 4.0), 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(b, "rotation:y", b.rotation.y + 1.2, 1.1); tw.tween_property(b, "rotation:z", 1.35 if ride > 0 else 0.0, 0.7); tw.chain().tween_property(b, "scale", Vector3.ONE * 0.01, 0.25); tw.chain().tween_callback(b.queue_free)
 	if not locked and not air and slide_t <= 0.0: anim("Run", 0.18, run_rate())
 
+func _plain() -> void: # fənd və qalxmış ön təkər ləğv olunur
+	trick = -1; tilt = 0.0; model.position = Vector3.ZERO; model.rotation.x = 0.0; board.position = Vector3.ZERO; Ride.whip(rides[Ride.SKUTER], 0.0)
+
+func trick_go(k: int) -> bool:
+	if locked or air or not skating or ride != Ride.SKUTER: return false
+	trick = k; trick_last = k; trick_t = 0.0; slide_t = 0.0; air = true; vy = 9.4; Sfx.play("jump", -5.0); Sfx.play("m_hop", -5.0)
+	if k == 1: ap.play("Whip", 0.10)
+	return true
+
+func _stunt(dt: float) -> void: # tick-in qoyduğu dönmənin üstünə fəndi və ya qalxmış önü əlavə edir
+	if trick >= 0:
+		trick_t += dt; var k := smoothstep(0.0, 1.0, clampf(trick_t / TRICK_T, 0.0, 1.0)); model.rotation.x = 0.0
+		match trick:
+			0: model.rotation.y += TAU * k
+			2: model.rotation.x = -TAU * k
+		board.rotation = model.rotation
+		if trick == 1: Ride.whip(board, TAU * k)
+		_pivot(Vector3(0, 0.95, 0) if trick == 2 else Vector3.ZERO)
+	elif tilt > 0.0:
+		model.rotation.x = -tilt; board.rotation = model.rotation; _pivot(Vector3(0, 0, -0.50)); tilt = move_toward(tilt, 0.0, dt * 3.0) # Stunt hər kadrda təzələyir, buraxanda enir
+		if tilt <= 0.0: _plain()
+func _pivot(c: Vector3) -> void: # c nöqtəsi yerində qalır
+	var o := Basis.from_euler(Vector3(0, model.rotation.y, model.rotation.z)) * c - model.basis * c; model.position = o; board.position = o
+
 func reset() -> void:
+	_plain(); trick_out = 0
 	skating = false; pinned = false; board.visible = false; model.position.y = 0.0; lane = 1; prev_lane = 1; position = Vector3.ZERO; vy = 0.0; air = false; slide_t = 0.0; invul = 0.0; locked = false; stars.visible = false; model.visible = true; model.rotation = Vector3(0, PI, 0); queued = 0; face(0, 0.0); aura.visible = false
 
 func start_run() -> void: locked = false; anim("Run", 0.25, run_rate())
@@ -106,6 +138,7 @@ func tick(dt: float) -> void:
 		vy -= GRAV * dt; position.y += vy * dt
 		if position.y <= 0.0:
 			position.y = 0.0; air = false; vy = 0.0; dust.burst(position, 5)
+			if trick >= 0: trick_out = 1 if trick_t >= TRICK_T else 2; _plain()
 			if not locked:
 				Sfx.play("step0", -3.0, 0.8); landed.emit()
 				var q := queued; queued = 0
@@ -114,7 +147,7 @@ func tick(dt: float) -> void:
 				else: anim("Run", 0.1, run_rate())
 	if skating and ride != Ride.SKEYT: # skuter və velosiped Mirişlə bir yerdə dönür, əyilir; pedal ayağa uyğun fırlanır
 		model.rotation.x = lerpf(model.rotation.x, -clampf(vy, -6.0, 9.0) * 0.035 if air else 0.0, minf(1.0, dt * 10.0)); board.rotation = model.rotation; var ca := ap.current_animation
-		Ride.roll(board, speed * dt, TAU * ap.current_animation_position / 0.8 if ca == "Bike" else PI * 0.5 if ca == "BikeLow" else -1.0)
+		Ride.roll(board, speed * dt, TAU * ap.current_animation_position / 0.8 if ca == "Bike" else PI * 0.5 if ca == "BikeLow" else -1.0); _stunt(dt)
 	elif skating: # taxta Mirişin altındadır: tullananda burnu qalxır, dönəndə yana əyilir
 		model.position.y = lerpf(model.position.y, DECK, minf(1.0, dt * 14.0)); board.rotation = Vector3(lerpf(board.rotation.x, clampf(vy, -5.0, 8.0) * 0.05 if air else 0.0, minf(1.0, dt * 12.0)), clampf(dx, -1.2, 1.2) * -0.45, clampf(dx, -1.0, 1.0) * -0.16)
 	if slide_t > 0.0:

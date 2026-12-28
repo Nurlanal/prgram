@@ -32,6 +32,8 @@ var rain_at := 420.0
 var rain_end := 0.0
 var touch0 := Vector2.ZERO
 var touching := false
+var swipe_i := -1          # hansı barmaq sürüşdürür; başqa barmaq Stunt düyməsində ola bilər
+var stunt: Stunt           # velosipeddə tarazlıq, skuterdə fəndlər
 var shake := 0.0
 var combo := 0
 var best_said := false
@@ -63,7 +65,7 @@ func build() -> void:
 	cam = Camera3D.new(); cam.far = 420.0; cam.near = 0.15; cam.fov = 66.0; add_child(cam); cam.current = true
 	add_child(player.dress); bride = Bride.new(); add_child(bride); bride.setup(self)
 	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material); guard = Guard.new(); guard.main = self; add_child(guard)
-	Boot.mark("düymələr"); hud = Hud.new(); hud.main = self; add_child(hud)
+	Boot.mark("düymələr"); hud = Hud.new(); hud.main = self; add_child(hud); stunt = Stunt.new(); stunt.main = self; hud.game.add_child(stunt)
 	contact = Contact.new(); add_child(contact); bot = "--bot" in OS.get_cmdline_user_args(); Boot.mark("keyfiyyət"); apply_quality(); Boot.mark("menyu qurulur"); to_menu()
 	if Demo.on() and not bot: hud.show_spots()
 
@@ -89,6 +91,7 @@ func jump(i: int) -> void:
 	if Demo.SPOTS[i][1] == 0: hud.show_dress(); player.anim("Laugh", 0.2); player.face(2, 5.0); return
 	start_game(Demo.SPOTS[i][1], Demo.SPOTS[i][2]); spot = i
 	if Demo.SPOTS[i].size() > 3 and Demo.SPOTS[i][3] == "skeyt": spawn.bag = ["beam", "low", "traktor", "wash", "cow", "low", "cart", "beam", "skeyt"]
+	elif Demo.SPOTS[i].size() > 3 and Demo.SPOTS[i][3] == "fend": spawn.town = true; spawn.item_in = 700.0; spawn.bag = ["low2", "kafe", "samokat", "low", "kafe", "low", "skuter", "low2", "kafe2", "ped", "low2", "samokat", "kafe", "low", "minik_velo"]
 	elif Demo.SPOTS[i].size() > 3 and Demo.SPOTS[i][3] == "minik": spawn.town = true; spawn.item_in = 420.0; spawn.bag = ["low2", "kafe", "low3", "kafe2", "minik_velo", "qatar", "kafe", "hang", "skeyt", "low2", "samokat", "hang", "skuter"]
 	elif Demo.SPOTS[i].size() > 3: spawn.bag = [Demo.SPOTS[i][3], "low", Demo.SPOTS[i][3]]
 var clean := 0.0          # axırıncı yıxılmadan bəri qaçılan yol, m
@@ -98,7 +101,7 @@ func restart() -> void: jump(spot) if spot >= 0 else start_game()
 func start_game(st := -1, from := 0.0, sc := 0.0) -> void: # st: səviyyə (-1 – indiki), from: şəhərdə başlanğıc metr
 	spot = -1; clean = 0.0; qscore = sc; Quest.roll(); Boot.mark("qaçış"); Boot.settle(8.0)
 	if st > 0: home = st
-	stage = home; lap = 0; odo = 0.0; said = 0; Sfx.duck = 1.0
+	stage = home; stunt.clear(); lap = 0; odo = 0.0; said = 0; Sfx.duck = 1.0
 	Sfx.start_beds(); spawn.reset(); player.reset(); player.visible = true; world.reset(from if stage >= 2 else -1.0, stage == 3); ending = false; dist = from; score = sc; part = Route.part(from); cp_m = from; cp_score = sc
 	if stage == 2: spawn.prewarm_town(true)
 	elif stage == 3: spawn.prewarm_bulvar(true)
@@ -135,7 +138,7 @@ func _to_bulvar() -> void: # ekran qaranlıqdadır
 	hud.show_route(true); hud.pop("3-cü səviyyə: Bulvar!", Color("8ad0ff"), true)
 
 func _bulvar_end() -> void:
-	ending = true; player.invul = 9.0; Save.coins += coins + BUL_PRIZE; coins = 0; _keep(); Save.store(); hud.pop("+%d ₼" % BUL_PRIZE, Color("ffd94a")); Sfx.play("record", -5.0); hud.cover(_next_lap)
+	ending = true; stunt.stop(); player.invul = 9.0; Save.coins += coins + BUL_PRIZE; coins = 0; _keep(); Save.store(); hud.pop("+%d ₼" % BUL_PRIZE, Color("ffd94a")); Sfx.play("record", -5.0); hud.cover(_next_lap)
 
 func _fresh_road(st: int) -> void: # yeni yol: xal, can və ümumi məsafə davam edir
 	odo += dist; stage = st; dist = 0.0; part = 0; level = 0; cp_m = 0.0; cp_score = score; reply_t = 0.0; ending = false; Sfx.duck = 1.0; hud.end_talk()
@@ -156,7 +159,7 @@ const TALK := [[0.9, "m_dede", "Miriş", "Mənəm e, ay dədə, Miriş!", "Mine"
 func total() -> int: return int(odo + dist)
 
 func _meet_begin() -> void:
-	state = S.MEET; t = 0.0; tea = 0.0; skate = 0.0; player.skate(false); player.aura.visible = false; player.invul = 0.0; player.model.visible = true; player.lane = 1; said = 0; reply_t = 0.0
+	state = S.MEET; stunt.stop(); t = 0.0; tea = 0.0; skate = 0.0; player.skate(false); player.aura.visible = false; player.invul = 0.0; player.model.visible = true; player.lane = 1; said = 0; reply_t = 0.0
 
 func _doors(dt: float, open: bool) -> void: # mağazanın sürüşən qapısı
 	if not world.marks.has("y_mall"): return
@@ -229,7 +232,7 @@ func _clear_near() -> void:
 		if o.group in ["solid", "animal"] and player.position.z - o.pos.z < 24.0: spawn.remove(o)
 
 func toggle_pause() -> void:
-	if state in [S.RUN, S.DOWN, S.INTRO, S.MEET]: get_tree().paused = not get_tree().paused; hud.show_pause(get_tree().paused); Sfx.duck = 0.4 if get_tree().paused else 1.0
+	if state in [S.RUN, S.DOWN, S.INTRO, S.MEET]: stunt.release(stunt.finger); stunt.hold = false; get_tree().paused = not get_tree().paused; hud.show_pause(get_tree().paused); Sfx.duck = 0.4 if get_tree().paused else 1.0
 
 func _notification(w: int) -> void:
 	if w == NOTIFICATION_APPLICATION_PAUSED or w == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -245,9 +248,15 @@ func _notification(w: int) -> void:
 	elif w == NOTIFICATION_WM_CLOSE_REQUEST: Save.store(); get_tree().quit()
 
 func _unhandled_input(e: InputEvent) -> void:
+	if hud == null: return
+	if e is InputEventScreenTouch and not e.pressed:
+		stunt.release(e.index)
+		if e.index == swipe_i: touching = false; swipe_i = -1
+	elif e is InputEventKey and e.keycode == KEY_E and not e.pressed: stunt.hold = false
 	if state != S.RUN and state != S.INTRO: return
-	if e is InputEventScreenTouch and e.index == 0: touching = e.pressed; touch0 = e.position
-	elif e is InputEventScreenDrag and touching and e.index == 0:
+	if e is InputEventScreenTouch and e.pressed:
+		if not stunt.press(e.index, e.position): swipe_i = e.index; touching = true; touch0 = e.position
+	elif e is InputEventScreenDrag and touching and e.index == swipe_i:
 		var d: Vector2 = e.position - touch0
 		if d.length() > 42.0: touching = false; _swipe(d)
 	elif e is InputEventKey and e.pressed and not e.echo:
@@ -256,6 +265,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_RIGHT, KEY_D: player.shift(1)
 			KEY_UP, KEY_W, KEY_SPACE: player.jump()
 			KEY_DOWN, KEY_S: player.slide()
+			KEY_1, KEY_2, KEY_3: stunt.trick(e.keycode - KEY_1)
+			KEY_E: if stunt.mode() == 2: stunt.lift()
 			KEY_ESCAPE, KEY_P: toggle_pause()
 
 func _swipe(d: Vector2) -> void:
@@ -303,6 +314,8 @@ func _run(dt: float) -> void:
 	if bot: _bot()
 	_skate(dt)
 	player.tick(dt); spawn.generate(player.position.z, speed, dist + lap * LAP_M); spawn.tick(dt, player, magnet > 0.0); _collide()
+	if state == S.RUN: stunt.tick(dt)
+	else: stunt.stop()
 	if stage >= 2 and state == S.RUN: _city_run()
 	elif stage == 1 and village_end:
 		if dist > VILLAGE - 400.0: spawn.prewarm_town()
@@ -351,10 +364,13 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	if side and not player.air:
 		o.done = false; player.bounce_back(); player.invul = 0.9; Sfx.play("bonk"); Sfx.play("m_uf"); player.face(3, 1.0); shake = 0.3; score = maxf(0.0, score - 10.0); hud.pop("Ehtiyatlı ol!", Color("ffd0a0")); return
 	if skate > 0.0: skate = 0.0; player.skate(false); hud.pop("Skeyt getdi! Aşağı sürüşdür – uzan" if under(o) and player.ride == Ride.SKEYT else Ride.NAME[player.ride] + " getdi!", Color("ffd0a0")) # miniklə birgə can da gedir
-	hearts -= 1; clean = 0.0; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
-	if o.group == "animal": (o.node as Animal).struck(player.position.x); cam_side = 1.0
-	elif o.group == "vehicle": (o.node as Vehicle).struck(player.position.x); cam_side = 1.0
-	else: _knock(o); cam_side = 1.0
+	_tumble()
+	if o.group == "animal": (o.node as Animal).struck(player.position.x)
+	elif o.group == "vehicle": (o.node as Vehicle).struck(player.position.x)
+	else: _knock(o)
+
+func _tumble() -> void: # yıxıldı: can gedir
+	hearts -= 1; clean = 0.0; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false; cam_side = 1.0; stunt.stop()
 	hud.refresh(total(), Save.coins + coins, hearts, int(score), magnet, 0.0, dbl); hud.pop("Ay Allah!", Color("ff8a6a"), true)
 	if hearts <= 0: get_tree().create_timer(2.4, false).timeout.connect(_game_over)
 
@@ -378,9 +394,16 @@ func _skate(dt: float) -> void:
 			if o.y1 > 1.5 and o.hx < 2.0 and tt < 0.75: high = maxf(high, o.y1 + 0.75) # kamera maşının içindən keçməsin
 			if lying and tt < 0.10: o.set_meta("under", true)
 			if o.has_meta("under"): player.pinned = true; player.slide_t = maxf(player.slide_t, 0.22) # altından çıxana qədər qalxmır
-		skate = maxf(0.05 if player.air or player.slide_t > 0.0 else 0.0, skate - dt)
+		skate = maxf(0.05 if player.air or player.slide_t > 0.0 else 0.0, skate - (0.0 if stunt.on else dt))
 		if skate <= 0.0: player.skate(false); player.invul = maxf(player.invul, 1.5); hud.pop(Ride.NAME[player.ride] + " getdi!", Color("ffe9b0"))
 	over_h = move_toward(over_h, maxf(0.0, high - 2.75), dt * (4.5 if high > 2.75 else 2.5))
+
+func flip() -> void: # önü çox qaldırdı: arxası üstə yıxılır; velosiped də, can da gedir
+	skate = 0.0; player.skate(false); hud.pop("Çox qaldırdın! Velosiped getdi", Color("ffd0a0")); _tumble()
+
+func gift(n: int, txt: String, big: bool) -> void: # fəndin mükafatı
+	coins += n; score += n * 0.5; hud.pop(txt, Color("ffd94a"), big); Sfx.play("record" if big else "power", -4.0); player.face(2, 2.0)
+	if big: Sfx.play("m_wow")
 
 func bouquet_hit() -> void: # gül buketi dəydi: can getmir, Miriş büdrəyir, gəlin yaxınlaşır
 	if state != S.RUN: return
@@ -408,7 +431,7 @@ func _collect(o: Spawner.Obj) -> void:
 		"i_nar": coins += 25 * m; score += 100.0; hud.pop("Nar! +%d ₼" % (25 * m), Color("ff7a7a")); Sfx.play("power", -4.0)
 		"i_magnet": magnet = 10.0; hud.pop("Maqnit!", Color("8ad0ff")); Sfx.play("power", -4.0)
 		"i_tea": tea = 6.0; hud.pop("Armudu çay! Güc gəldi!", Color("ffb45a"), true); Sfx.play("power", -2.0); Sfx.play("m_wow"); player.face(2, 2.0)
-		"i_skeyt", "i_skuter", "i_velo": var rk := Ride.ITEM.find(o.kind); skate = SKATE; player.skate(true, rk); hud.pop(Ride.TIP[rk], Color("8ad0ff")); Sfx.play("power", -2.0); player.face(2, 2.0)
+		"i_skeyt", "i_skuter", "i_velo": var rk := Ride.ITEM.find(o.kind); skate = SKATE; player.skate(true, rk); stunt.mount(); hud.pop(Ride.TIP[rk], Color("8ad0ff")); Sfx.play("power", -2.0); player.face(2, 2.0)
 		"i_double": dbl = 12.0; hud.pop("2× xal və pul!", Color("ffd94a")); Sfx.play("power", -4.0)
 		"i_heart":
 			if hearts < 3: hearts += 1; hud.pop("+1 can", Color("ff7a8a"))
@@ -456,7 +479,7 @@ func _camera(dt: float) -> void:
 			var k := smoothstep(0.0, 1.3, t) if said == 0 or t < 1.3 else 1.0; to = Vector3(0.0, 2.2, p.z + 4.2).lerp(Vector3(2.75, 1.5, zs + 1.05), k) + Vector3(0.5 * sin(k * PI), 0, 0); aim = Vector3(0, 1.35, zs - 1.0).lerp(Vector3(0, 1.12, zs - 0.62), k); cam.position = to; cam.look_at(aim); cam.fov = lerpf(62.0, 56.0, k); player.rotation.y = lerp_angle(player.rotation.y, 0.0, minf(1.0, dt * 8.0)); return
 		cam.position = Vector3(lerpf(cam.position.x, to.x, minf(1.0, dt * 6.0)), lerpf(cam.position.y, to.y, minf(1.0, dt * 6.0)), minf(to.z, lerpf(cam.position.z - speed * dt, to.z, minf(1.0, dt * 6.0))) if near < 1.0 else lerpf(cam.position.z, to.z, minf(1.0, dt * 4.0))); cam.look_at(aim); cam.fov = lerpf(cam.fov, 62.0, minf(1.0, dt * 2.0))
 		player.rotation.y = lerp_angle(player.rotation.y, 0.0, minf(1.0, dt * 5.0)); return
-	player.rotation.y = lerpf(player.rotation.y, 0.0, minf(1.0, dt * 6.0)); var back := 4.5 if state != S.OVER and state != S.DOWN else 4.4; var goal := Vector3(p.x * 0.74, 2.75 + p.y * 0.25, p.z + back + 1.5 * bride.near_k); goal.y += 0.30 * bride.near_k + over_h
+	player.rotation.y = lerpf(player.rotation.y, 0.0, minf(1.0, dt * 6.0)); var back := 4.5 if state != S.OVER and state != S.DOWN else 4.4; var goal := Vector3(p.x * 0.74, 2.75 + p.y * 0.25, p.z + back + 1.5 * bride.near_k); goal.y += 0.30 * bride.near_k + over_h; goal.x += 0.9 * clampf(player.tilt / 0.7, 0.0, 1.0) # yandan baxanda qalxmış ön görünür
 	if state == S.DOWN or state == S.OVER: goal = Vector3(p.x + 2.5 * cam_side, 1.7, p.z - 2.3) if t > 0.45 or state == S.OVER else goal
 	var front := (state == S.DOWN and t > 0.45) or state == S.OVER
 	if front != cam_front: # kino kəsimi: kamera Mirişin içindən keçməsin

@@ -34,12 +34,13 @@ def pedal():
     s = S(); s.tube('metal', circ((.04, 0, 0), .085, 20), .008, 4, ref=(1, 0, 0), cap0=False, cap1=False); s.tube('metal', [(-.06, 0, 0), (.06, 0, 0)], .016, 6, ref=(0, 1, 0))
     for sg in (-1, 1): s.tube('metal', [(sg * .06, 0, 0), (sg * .06, sg * U.CR, 0)], .011, 6, ref=(1, 0, 0)); s.box('paint', (sg * .125, sg * U.CR - .008, 0), (.11, .022, .08), col=DK, sub=99); s.tube('metal', [(sg * .055, sg * U.CR, 0), (sg * .13, sg * U.CR, 0)], .008, 5, ref=(0, 1, 0))
     return s
-def skuter(): # elektrik skuteri
-    s = S(); c = W('16a06a'); B2 = U.SB; T = lambda p, r, m='gloss', col=DK, n=10, ref=(1, 0, 0): s.tube(m, p, r, n, col=col, ref=ref)
-    s.box('gloss', (0, U.SD - .045, -.06), (.19, .055, .78), col=DK, sub=99); s.box('paint', (0, U.SD - .012, -.08), (.17, .014, .70), col=W('3c3e44'), sub=99); s.box('gloss', (0, U.SD - .045, -.06), (.20, .018, .74), col=c, sub=99); T([(0, U.SD - .05, .30), (0, .21, .40), (0, .30, .455)], .034, col=c)
+def skuter(sukan=False): # elektrik skuteri: göyərtə; sukan=True – sükan və ön çəngəl ("fırfıra" fəndində yalnız göyərtə fırlanır)
+    s = S(); c = W('16a06a'); B2 = U.SB; T = lambda p, r, m='gloss', col=DK, n=10, ref=(1, 0, 0): s.tube(m, p, r, n, col=col, ref=ref); q = np.radians(np.linspace(40, 175, 11)); qanad = lambda ce: s.grid('gloss', np.array([[ce + [x, .135 * math.sin(t), .135 * math.cos(t)] for t in q] for x in (.035, -.035)]), col=DK)
+    if not sukan:
+        s.box('gloss', (0, U.SD - .045, -.06), (.19, .055, .78), col=DK, sub=99); s.box('paint', (0, U.SD - .012, -.08), (.17, .014, .70), col=W('3c3e44'), sub=99); s.box('gloss', (0, U.SD - .045, -.06), (.20, .018, .74), col=c, sub=99); T([(0, U.SD - .05, .30), (0, .21, .40), (0, .30, .455)], .034, col=c)
+        s.grid('gloss', ell((0, .20, -.60), (.03, .018, .014), 8, 5), col=W('ff2a1c')); qanad(U.SRR); return s
     T([(0, .22, .475), B2 + [0, -.02, .01]], [.030, .024], col=DK); T([(0, .24, .47), (0, .42, .445)], .036, col=c); T([B2 + [-U.SG - .06, 0, -.02], B2 + [-.05, 0, 0], B2 + [.05, 0, 0], B2 + [U.SG + .06, 0, -.02]], .015, 'metal', ref=(0, 1, 0)); [T([B2 + [sg * (U.SG + .07), 0, -.022], B2 + [sg * (U.SG - .06), 0, -.006]], .021, 'paint', W('1b1b1d'), ref=(0, 1, 0)) for sg in (-1, 1)]
-    s.box('gloss', B2 + [0, .02, -.005], (.09, .03, .07), col=W('0c0d10'), sub=99); s.grid('fara', ell(tuple(B2 + [0, -.09, .045]), (.035, .035, .025), 10, 6)); s.grid('gloss', ell((0, .20, -.60), (.03, .018, .014), 8, 5), col=W('ff2a1c'))
-    [T([(x, .27, .47), U.SF + [x, 0, 0]], .012, col=c) for x in (-.045, .045)]; q = np.radians(np.linspace(40, 175, 11)); [s.grid('gloss', np.array([[ce + [x, .135 * math.sin(t), .135 * math.cos(t)] for t in q] for x in (.035, -.035)]), col=DK) for ce in (U.SF, U.SRR)]; return s
+    s.box('gloss', B2 + [0, .02, -.005], (.09, .03, .07), col=W('0c0d10'), sub=99); s.grid('fara', ell(tuple(B2 + [0, -.09, .045]), (.035, .035, .025), 10, 6)); [T([(x, .27, .47), U.SF + [x, 0, 0]], .012, col=c) for x in (-.045, .045)]; qanad(U.SF); return s
 def kicik_teker():
     s = S(); disk(s, 'paint', (0, 0, 0), [(-.022, .06), (-.025, U.SR - .01), (-.012, U.SR), (.012, U.SR), (.025, U.SR - .01), (.022, .06)], 20, '1a1a1c'); disk(s, 'gloss', (0, 0, 0), [(-.020, .001), (-.022, .062), (.022, .062), (.020, .001)], 14, 'b9bdc4'); [s.box('paint', (sg * .021, .035 * math.sin(a), .035 * math.cos(a)), (.004, .016, .016), col=DK, sub=99) for sg in (-1, 1) for a in np.arange(0, 6.2, 1.26)]; return s
 def qatar(): # bulvarın gəzinti qatarı: lokomotiv və vaqon, üzü +Z
@@ -122,7 +123,7 @@ def kosk(c='1f7a9a'): # sahil köşkü
 def icare(): # velosiped icarəsi
     s = S(); B(s, 'gloss', (0, 1.25, 0), (2.4, 2.5, 1.5), col=W('1f7a5a'), sub=99); cam(s, (-.95, 1.0, .77), (.95, 1.0, .77), (.95, 2.0, .77), (-.95, 2.0, .77), .5, 2, 1, .9); B(s, 'paint', (0, 2.58, .2), (2.8, .14, 2.2), col=AG, sub=99); lov(s, 'icare', (0, 2.92, .9), 2.7, .46, 0)
     for i in range(3): a = 2.3 + .8 * i; s.add(velo(), (a, 0, .1)); [s.add(teker(), (a, h[1], .1 + h[2])) for h in (U.RH, U.FH)]; s.add(pedal(), (a, U.BB[1], .1 + U.BB[2]))
-    [(s.add(skuter(), (-2.0 - .6 * i, 0, .1)), [s.add(kicik_teker(), (-2.0 - .6 * i, U.SR, .1 + h[2])) for h in (U.SF, U.SRR)]) for i in range(3)]; return s
+    [(s.add(skuter(), (-2.0 - .6 * i, 0, .1)), s.add(skuter(True), (-2.0 - .6 * i, 0, .1)), [s.add(kicik_teker(), (-2.0 - .6 * i, U.SR, .1 + h[2])) for h in (U.SF, U.SRR)]) for i in range(3)]; return s
 def fevvare(): s = S(); lathe(s, 'aglay', (0, 0, 0), [(3.4, 0), (3.4, .55), (3.1, .55), (3.1, .32), (.05, .32)], 28); lathe(s, 'water', (0, .42, 0), [(3.1, 0), (.05, .02)], 28); lathe(s, 'aglay', (0, .3, 0), [(.6, 0), (.3, 1.2), (1.5, 1.6), (1.4, 1.66), (.25, 1.55), (.18, 2.5), (.8, 2.75), (.05, 2.7)], 18); [s.tube('water', [(1.4 * math.cos(a), 1.95, 1.4 * math.sin(a)), (1.75 * math.cos(a), 2.1, 1.75 * math.sin(a)), (2.3 * math.cos(a), .5, 2.3 * math.sin(a))], [.02, .035, .05], 5) for a in np.arange(0, 6.2, .523)]; return s
 def dosem(s, side, x1): seki(s, side, x1, 'aglay'); x = sorted((side * (K.R0 + .35), side * (x1 - .35))); flat(s, 'aglay', x[0], x[1], -20, 20, HP + .04, 3.) # kənardan aralı ikinci qat: bardürün kölgəsi bütün səkini qaraltmasın
 def sahil(s, i): # sol: dəniz tərəfi
@@ -171,7 +172,7 @@ if __name__ == '__main__':
     what, rest = sys.argv[2], sys.argv[3:]; ok = lambda n: not rest or n in rest
     if what == 'seg': [hisse(int(k)) for k in rest]
     elif what == 'minik':
-        for n, f, a in (('i_velo', velo, 0), ('i_velo_t', teker, 0), ('i_velo_p', pedal, 0), ('i_skuter', skuter, 0), ('i_skuter_t', kicik_teker, 0), ('v_qatar', qatar, .7)): f().write(n, a) if ok(n) else None
+        for n, f, a in (('i_velo', velo, 0), ('i_velo_t', teker, 0), ('i_velo_p', pedal, 0), ('i_skuter', skuter, 0), ('i_skuter_g', lambda: skuter(True), 0), ('i_skuter_t', kicik_teker, 0), ('v_qatar', qatar, .7)): f().write(n, a) if ok(n) else None
     elif what == 'mane':
         for n, f, a in (('v_skamya', skamya2, .4), ('v_gul', gul, .4), ('v_kafe', kafe, .5), ('v_dondurma', dondurma, 0), ('v_lent', lent, 0), ('v_isiqlar', isiqlar, 0)): f().write(n, a) if ok(n) else None
     elif what == 'yer':

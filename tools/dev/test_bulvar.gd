@@ -24,7 +24,7 @@ func past(o: Variant, act := "", at := 0.0) -> void: # maneənin üstünə get, 
 		if act != "" and not did and m.player.position.z - o.pos.z < at: did = true; m.player.call(act)
 		await process_frame
 func _init() -> void:
-	await process_frame; seed(7); m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await process_frame; sv = root.get_node("Save"); sv.sound = false; sv.music = false; sv.quality = 1; sv.time_mode = 0; sv.weather = 1; sv.coins = 0; sv.record3 = 0; sv.record3_m = 0; sv.record2 = 0
+	await process_frame; seed(int(OS.get_environment("SEED")) + 7); m = (load("res://main.tscn") as PackedScene).instantiate(); root.add_child(m); await process_frame; sv = root.get_node("Save"); sv.sound = false; sv.music = false; sv.quality = 1; sv.time_mode = 0; sv.weather = 1; sv.coins = 0; sv.record3 = 0; sv.record3_m = 0; sv.record2 = 0
 	var R: GDScript = load("res://scripts/route.gd"); var RD: GDScript = load("res://scripts/ride.gd"); var W: Node = m.world; var SP: Node = m.spawn; var p: Node3D = m.player
 	await press("OYNA"); await press("3. Bulvar"); chk("3-cü səviyyə", m.stage == 3 and m.home == 3 and R.bul and m.hud.route.visible and W.segs[0].type >= R.T0 + 15); await w(70); chk("qaçış başlayır", m.state == m.S.RUN)
 	for i in R.last_seg() + 1:

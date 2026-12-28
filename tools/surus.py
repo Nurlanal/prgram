@@ -38,5 +38,6 @@ def anims(M, J, PAR, BN, only=None):
             w = 2 * pi * t; b = .006 * s(w)
             return P(v(0, .975 + b, -.10), (4, -6, 1.2 * s(w)), (8, -4, 0), (8, 0, 0), (2, 2, 0), (0, 4 * s(w), 0), ft, h2(SB, SG)) if not low else P(v(0, .50 + b, -.22), (40, 0, 0), (50, 0, 0), (50, 0, 0), (24, 0, 0), (6, 0, 1.5 * s(w)), ft, h2(SB, SG), (0, 0), .45)
         return f
-    for n, dur, f, fps in (('Bike', .8, bike(False), 24), ('BikeLow', .8, bike(True), 10), ('Scoot', 1.6, scoot(False), 12), ('ScootLow', .8, scoot(True), 10)):
+    def whip(t): w = 2 * pi * t; return P(v(0, 1.05, -.16), (14, 0, 0), (22, 0, 0), (20, 0, 0), (8, 0, 0), (4, 0, 0), [v(sg * .10, .60 + .02 * s(w), -.02) for sg in (1, -1)], h2(SB, SG), (18, 18), .35) # ayaqlar yığılıb, göyərtə altında fırlanır
+    for n, dur, f, fps in (('Bike', .8, bike(False), 24), ('BikeLow', .8, bike(True), 10), ('Scoot', 1.6, scoot(False), 12), ('ScootLow', .8, scoot(True), 10), ('Whip', .8, whip, 8)):
         if only is None or n in only: P.__dict__.pop('far', None); A(n, dur, f, fps); print(n, 'uzanma %.2f' % P.far)

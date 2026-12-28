@@ -39,7 +39,7 @@ const L := Player.LANE
 
 func reset() -> void:
 	for o in live: _free(o)
-	town = false; live.clear(); cursor = -34.0; item_in = 70.0; bag = ["goat", "traktor", "cart", "hens", "velo", "beam", "sheep", "low"] # hər oyunun başlanğıcı (sondan oxunur)
+	town = false; easy_z = 1.0e9; live.clear(); cursor = -34.0; item_in = 70.0; bag = ["goat", "traktor", "cart", "hens", "velo", "beam", "sheep", "low"] # hər oyunun başlanğıcı (sondan oxunur)
 
 func prewarm() -> void:
 	for k in OBST:
@@ -102,12 +102,14 @@ func coin(lane: float, z: float, y := 0.75) -> void:
 func line(lane: int, z: float, n := 6, arc := false) -> void:
 	for i in n: coin(lane, z - i * 1.7, 0.75 + (sin(float(i) / (n - 1) * PI) * 1.35 if arc else 0.0))
 func item(k: String, lane: int, z: float) -> void:
+	if k == "i_velo": easy_z = z - 290.0
 	var o := _add(k, "item", Vector3(lane * L, 1.0, z)); o.hx = 0.75; o.hz = 0.5; o.y0 = -0.9; o.y1 = 0.7
 
 func meet(k: String, lane: float, z: float, zig := false) -> void: # şəhər maşını: oyunçu ilə z civarında görüşür
 	vehicle(k, lane, z - Vehicle.DEF[k].v * 3.6 - Vehicle.DEF[k].hz, zig)
 
 var hang_i := 0
+var easy_z := 1.0e9 # velosipeddən sonra yolu tam kəsən maneə çıxmır ki, tarazlıq saxlamaq mümkün olsun
 var ride_i := 1 # bulvarda növbəti minik
 func _hang() -> String: hang_i += 1; return HANG[hang_i % 3] # üç növ növbə ilə çıxır
 
@@ -152,7 +154,7 @@ func _town(m: float, z: float, a: int, b: int, c: int, side: float, speed: float
 
 func _pick_bulvar(m: float) -> String:
 	if bag.is_empty():
-		bag = ["low", "low2", "hang", "kafe", "samokat", "samokat", "velo", "ped", "cat", "qatar"]
+		bag = ["low", "low2", "hang", "hang", "kafe", "samokat", "samokat", "velo", "ped", "cat", "qatar"]
 		if m > 500.0: bag.append_array(["samokat2", "hang_low", "kafe2", "qatar_low"]); bag.erase("cat")
 		if m > 1000.0: bag.append_array(["low3", "samokat_velo", "ped2", "kafe2"]); bag.erase("low")
 		if m > 1500.0: bag.append_array(["samokat2", "hang_low", "qatar_low", "samokat_velo"]); bag.erase("velo")
@@ -161,8 +163,11 @@ func _pick_bulvar(m: float) -> String:
 
 func _bulvar(m: float, z: float, a: int, b: int, c: int, side: float, speed: float) -> float: # ən azı bir zolaq həmişə keçilir
 	var lo := func() -> String: return LOWV.pick_random()
-	var tall: String = ["v_kafe", "v_dondurma"].pick_random(); var sam: String = ["v_samokat", "v_samokat2"].pick_random(); var ped: String = ["piyada1", "piyada2"].pick_random(); hang_i += 1; var hng: String = ["v_lent", "v_isiqlar"][hang_i % 2]
-	match _pick_bulvar(m):
+	var tall: String = ["v_kafe", "v_dondurma"].pick_random(); var sam: String = ["v_samokat", "v_samokat2"].pick_random(); var ped: String = ["piyada1", "piyada2"].pick_random(); var hng: String = ["v_lent", "v_isiqlar"][hang_i % 2]
+	var pat := _pick_bulvar(m)
+	if z > easy_z and easy_z < 1.0e8: pat = {"hang": "low2", "low3": "kafe2", "hang_low": "samokat"}.get(pat, pat)
+	if pat in ["hang", "hang_low"]: hang_i += 1
+	match pat:
 		"low": solid(lo.call(), a, z); line(a, z + 4.2, 6, true)
 		"low2": solid(lo.call(), a, z); solid(lo.call(), b, z); line(c, z + 5.0, 7)
 		"hang": solid(hng, 0, z); line(a, z + 4.0, 5)

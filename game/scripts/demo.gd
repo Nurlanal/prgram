@@ -3,8 +3,8 @@ class_name Demo
 ## QAYDA: yeni nəsə yazılanda siyahının BAŞINA əlavə olunur; demo həmişə birinci sətri təklif edir.
 ## ad, səviyyə (-1 = Tapşırıqlar, 0 = Geyim səhifəsi, Miriş gülür), metr, (istəyə görə) ilk çıxan düzülüş
 const SPOTS := [
+	["Tarazlıq +1000, fəndlər +100", 3, 60.0, "fend"],
 	["Bulvar: skuter, skeyt, velosiped", 3, 60.0, "minik"],
-	["Şeytan çarxı, qürub", 3, 1600.0],
 	["Miriş skeytdə", 1, 60.0, "skeyt"],
 	["Gündəlik tapşırıqlar", -1, 0.0],
 	["İpdə asılmış köynəklər", 1, 60.0, "wash"],
