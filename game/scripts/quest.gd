@@ -1,7 +1,7 @@
 class_name Quest
 ## Gündəlik tapşırıqlar: hər gün üç yeni (asan, orta, çətin). Hamısı cihazda hesablanır, internet lazım deyil.
 ## Tapşırıq: [növ, hədəf, mükafat ₼, gedişat, 0 davam edir / 1 mükafat alınıb]. Yaddaşı Save.q_* saxlayır.
-const TXT := {"coin": "%s pul yığ", "dist": "Cəmi %s m qaç", "clean": "Bir dəfə də yıxılmadan %s m qaç", "near": "%s dəfə təhlükədən ucuz qurtar", "jump": "%s maneənin üstündən tullan", "slide": "%s dəfə tir, ip və ya lövhənin altından sürüş", "item": "%s hədiyyə götür: nar, çay, maqnit, ürək", "salam": "%s dəfə ağsaqqallara salam ver", "bouquet": "Gəlinin buketindən %s dəfə yayın", "score": "Bir qaçışda %s xal topla", "city": "Kənddən qaçıb Bakıya çat", "mall": "28 Malla çat, ağsaqqalla görüş"}
+const TXT := {"coin": "%s pul yığ", "dist": "Cəmi %s m qaç", "clean": "Bir dəfə də yıxılmadan %s m qaç", "near": "%s dəfə təhlükədən ucuz qurtar", "jump": "%s maneənin üstündən tullan", "slide": "%s dəfə tir, ip və ya lövhənin altından sürüş", "item": "%s hədiyyə götür: nar, çay, skeyt, maqnit", "salam": "%s dəfə ağsaqqallara salam ver", "bouquet": "Gəlinin buketindən %s dəfə yayın", "score": "Bir qaçışda %s xal topla", "city": "Kənddən qaçıb Bakıya çat", "mall": "28 Malla çat, ağsaqqalla görüş"}
 const POOL := [
 	[["coin", 80], ["coin", 120], ["dist", 600], ["dist", 900], ["jump", 8], ["salam", 2], ["item", 2], ["slide", 2]],
 	[["coin", 300], ["dist", 2000], ["near", 8], ["slide", 6], ["bouquet", 2], ["clean", 500], ["jump", 20], ["item", 5], ["salam", 4], ["score", 1500]],

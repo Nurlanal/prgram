@@ -49,7 +49,7 @@ func prewarm() -> void:
 		if k[0] != "c": _back(k, _new(k))
 	_back("traktor", _new("traktor"))
 	for i in 40: _back("i_coin", _new("i_coin"))
-	for k in ["i_heart", "i_magnet", "i_tea", "i_nar", "i_double"]: _back(k, _new(k))
+	for k in ["i_heart", "i_magnet", "i_tea", "i_nar", "i_double", "i_skeyt"]: _back(k, _new(k))
 
 func prewarm_town(now := false) -> void: # şəhərin maneə və maşınları yalnız lazım olanda yaddaşa alınır
 	if warm.is_empty() and not pool.has("b_konus"): warm = TOWN.duplicate()
@@ -162,6 +162,7 @@ func generate(pz: float, speed: float, dist: float) -> void:
 		match _pick(dist) if dist > 25.0 or cursor < -60.0 else "low":
 			"low": solid(LOW.pick_random(), a, z); line(a, z + 4.2, 6, true)
 			"low2": solid(LOW.pick_random(), a, z); solid(LOW.pick_random(), b, z); line(c, z + 5.0, 7)
+			"skeyt": item("i_skeyt", 0, z + 6.0); line(0, z + 2.0, 5) # demo
 			"beam": solid("o_beam", 0, z); line(a, z + 4.0, 5)
 			"wash": solid("o_washline", 0, z); line(b, z + 4.0, 5)
 			"cart": solid("o_cart", a, z); solid(LOW.pick_random(), b, z - 1.0); line(c, z + 4.0, 6)
@@ -208,7 +209,7 @@ func generate(pz: float, speed: float, dist: float) -> void:
 
 func _bonus(gap: float, z: float) -> void:
 	item_in -= gap
-	if item_in <= 0.0: item(["i_nar", "i_nar", "i_magnet", "i_tea", "i_double", "i_heart"].pick_random(), [-1, 0, 1].pick_random(), z - gap * 0.5); item_in = randf_range(95.0, 150.0)
+	if item_in <= 0.0: item(["i_nar", "i_nar", "i_skeyt", "i_skeyt", "i_magnet", "i_tea", "i_double", "i_heart"].pick_random(), [-1, 0, 1].pick_random(), z - gap * 0.5); item_in = randf_range(95.0, 150.0)
 
 func tick(dt: float, p: Player, magnet: bool) -> void:
 	var pz := p.position.z; var tm := Time.get_ticks_msec() * 0.001; var i := live.size() - 1
@@ -220,6 +221,7 @@ func tick(dt: float, p: Player, magnet: bool) -> void:
 			if magnet and o.group == "coin" and pz - o.pos.z < 13.0 and pz - o.pos.z > -2.0: o.pull = true
 			if o.pull: o.pos = o.pos.move_toward(p.position + Vector3(0, 1.0, 0), dt * (p.speed + 14.0))
 			o.node.position = o.pos if o.group == "coin" else o.pos + Vector3(0, sin(tm * 3.0) * 0.12, 0); o.node.rotation.y = tm * 3.2 + o.base_y + o.pos.z * 0.2
+			if o.kind == "i_skeyt": o.node.scale = Vector3.ONE * 1.45; o.node.rotation.x = -0.55
 		if o.pos.z > pz + (16.0 if o.kind == "it" else 8.0) or o.node.position.z < pz - 170.0: _free(o); live.remove_at(i)
 		i -= 1
 

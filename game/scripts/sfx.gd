@@ -11,6 +11,8 @@ var day: AudioStreamPlayer
 var nightp: AudioStreamPlayer
 var rain: AudioStreamPlayer
 var engine: AudioStreamPlayer
+var wheels: AudioStreamPlayer # skeyt təkərləri
+var roll := 0.0      # 0..1: skeytin sürəti, havada 0
 var motor := 0.0 # traktorun yaxınlığı: >0 qarşıda, <0 arxada
 var night := 0.0
 var wet := 0.0
@@ -47,14 +49,14 @@ func setup() -> void:
 		var p := AudioStreamPlayer.new(); add_child(p); pool.append(p)
 	for i in 8:
 		var q := AudioStreamPlayer3D.new(); q.unit_size = 26.0; q.attenuation_filter_cutoff_hz = 20500.0; q.panning_strength = 0.8; add_child(q); pool3.append(q); src.append(null)
-	music = _loop("music"); day = _loop("amb_day"); nightp = _loop("amb_night"); rain = _loop("rain"); engine = _loop("traktor")
+	music = _loop("music"); day = _loop("amb_day"); nightp = _loop("amb_night"); rain = _loop("rain"); engine = _loop("traktor"); wheels = _loop("skeyt")
 
 func _loop(n: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new(); var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % n)
 	s.loop = true; p.stream = s; p.volume_db = -80.0; add_child(p); return p
 
 func start_beds() -> void:
-	for p in [music, day, nightp, rain, engine]:
+	for p in [music, day, nightp, rain, engine, wheels]:
 		if not p.playing: p.play()
 
 func play_at(n: String, at: Node3D, vol := 0.0, pitch := 1.0) -> void:
@@ -79,7 +81,7 @@ func _process(dt: float) -> void:
 		if o and o.is_inside_tree(): pool3[i].global_position = o.global_position
 	var on := 1.0 if Save.sound else 0.0; var nat := on * gain(Save.v_nature)
 	_fade(music, (0.30 * gain(Save.v_music) if Save.music else 0.0) * duck, dt); _fade(day, 0.50 * (1.0 - night) * (1.0 - wet * 0.8) * nat, dt)
-	_fade(nightp, 0.45 * night * (1.0 - wet * 0.7) * nat, dt); _fade(rain, 0.55 * wet * nat, dt); _motor(dt, on * gain(Save.v_road))
+	_fade(nightp, 0.45 * night * (1.0 - wet * 0.7) * nat, dt); _fade(rain, 0.55 * wet * nat, dt); _motor(dt, on * gain(Save.v_road)); _fade(wheels, roll * 0.5 * on * gain(Save.v_fx) * (0.0 if get_tree().paused else 1.0), dt * 3.0); wheels.pitch_scale = 0.85 + 0.4 * roll
 
 func _motor(dt: float, on: float) -> void:
 	_fade(engine, absf(motor) * absf(motor) * 0.9 * on * (0.0 if get_tree().paused else 1.0), dt * 2.0); engine.pitch_scale = lerpf(engine.pitch_scale, 1.06 if motor >= 0.0 else 0.92, minf(1.0, dt * 5.0))

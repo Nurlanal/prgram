@@ -24,6 +24,9 @@ var queued := 0
 var dress: Dress
 var asphalt := false
 var look: HeadLook
+var board: Node3D          # ayağının altındakı skeyt
+var skating := false
+const DECK := 0.15         # taxtanın hündürlüyü
 
 func _ready() -> void:
 	model = (load("res://models/miris.glb") as PackedScene).instantiate(); add_child(model); model.rotation.y = PI
@@ -32,12 +35,13 @@ func _ready() -> void:
 	mat.set_shader_parameter("face_rect", Vector4(r[0], r[1], r[2], r[3]))
 	for mi in Mats.meshes(model): mi.material_override = mat; mi.extra_cull_margin = 4.0
 	ap = model.find_child("AnimationPlayer", true, false)
-	for a in ["Run", "Walk", "Idle", "Laugh", "Angry"]: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+	for a in ["Run", "Walk", "Idle", "Laugh", "Angry", "Skate", "Lie"]: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	look = HeadLook.new(); (model.find_child("Skeleton3D", true, false) as Skeleton3D).add_child(look)
 	stars = Node3D.new(); add_child(stars); stars.visible = false
 	for i in 5:
 		var s := Mats.make("i_star", false); stars.add_child(s); s.position = Vector3(cos(i * TAU / 5), 0, sin(i * TAU / 5)) * 0.42; s.scale = Vector3.ONE * 0.8
 	dust = Dust.new(); add_child(dust)
+	board = Node3D.new(); add_child(board); var bm := Mats.make("i_skeyt"); board.add_child(bm); bm.scale = Vector3(1.35, 1.12, 1.25); board.visible = false
 	dress = Dress.new(); dress.setup(model, mat)
 	aura = MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = 1.0; sm.height = 2.1; aura.mesh = sm; var am := ShaderMaterial.new(); am.shader = Shader.new()
 	am.shader.code = "shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, shadows_disabled; void fragment(){ float r = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.5); ALBEDO = vec3(1.0, 0.62, 0.15) * r * (0.7 + 0.3 * sin(TIME * 9.0 + UV.y * 20.0)); }"
@@ -46,10 +50,21 @@ func _ready() -> void:
 func face(e: int, t := 1.2) -> void:
 	mat.set_shader_parameter("expr", float(e)); face_t = t
 
-func anim(n: String, blend := 0.12, sp := 1.0) -> void: ap.play(n, blend, sp)
+func anim(n: String, blend := 0.12, sp := 1.0) -> void:
+	if skating and n in ["Run", "Slide", "Jump"]: n = "Lie" if n == "Slide" else "Skate"; sp = 1.0; blend = maxf(blend, 0.14)
+	ap.play(n, blend, sp)
+
+func skate(on: bool) -> void: # skeytə minir və ya düşür; düşəndə taxta qabağa diyirlənib gedir
+	if on == skating: return
+	skating = on; board.visible = on; board.position = Vector3.ZERO; board.rotation = Vector3.ZERO
+	if on: dust.burst(position, 6)
+	else:
+		model.position.y = 0.0; var b := board.duplicate() as Node3D; get_parent().add_child(b); b.visible = true; b.global_position = global_position; b.rotation.y = PI * 0.04
+		var tw := b.create_tween().set_parallel(); tw.tween_property(b, "position", position + Vector3(2.4 if position.x >= 0.0 else -2.4, 0, -speed * 1.5 - 4.0), 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(b, "rotation:y", 1.4, 1.1); tw.chain().tween_property(b, "scale", Vector3.ONE * 0.01, 0.25); tw.chain().tween_callback(b.queue_free)
+	if not locked and not air and slide_t <= 0.0: anim("Run", 0.18, run_rate())
 
 func reset() -> void:
-	lane = 1; prev_lane = 1; position = Vector3.ZERO; vy = 0.0; air = false; slide_t = 0.0; invul = 0.0; locked = false; stars.visible = false; model.visible = true; model.rotation = Vector3(0, PI, 0); queued = 0; face(0, 0.0); aura.visible = false
+	skating = false; board.visible = false; model.position.y = 0.0; lane = 1; prev_lane = 1; position = Vector3.ZERO; vy = 0.0; air = false; slide_t = 0.0; invul = 0.0; locked = false; stars.visible = false; model.visible = true; model.rotation = Vector3(0, PI, 0); queued = 0; face(0, 0.0); aura.visible = false
 
 func start_run() -> void: locked = false; anim("Run", 0.25, run_rate())
 func run_rate() -> float: return clampf(speed / 10.5, 0.85, 1.55)
@@ -71,7 +86,7 @@ func slide() -> void:
 	slide_t = 0.75; anim("Slide", 0.07); Sfx.play("slide", -5.0); dust.emitting = true
 
 func bounce_back() -> void: lane = prev_lane; anim("Hit", 0.05); slide_t = 0.0
-func height() -> float: return 0.92 if slide_t > 0.08 else 1.6
+func height() -> float: return (0.62 if skating else 0.92) if slide_t > 0.08 else 1.6
 
 func fall() -> void:
 	locked = true; air = false; vy = 0.0; slide_t = 0.0; anim("Fall", 0.06); face(3, 9.0); dust.emitting = true
@@ -92,19 +107,22 @@ func tick(dt: float) -> void:
 				if q == 1: jump()
 				elif q == 2: slide()
 				else: anim("Run", 0.1, run_rate())
+	if skating: # taxta Mirişin altındadır: tullananda burnu qalxır, dönəndə yana əyilir
+		model.position.y = lerpf(model.position.y, DECK, minf(1.0, dt * 14.0)); board.rotation = Vector3(lerpf(board.rotation.x, clampf(vy, -5.0, 8.0) * 0.05 if air else 0.0, minf(1.0, dt * 12.0)), clampf(dx, -1.2, 1.2) * -0.45, clampf(dx, -1.0, 1.0) * -0.16)
 	if slide_t > 0.0:
 		slide_t -= dt
 		if slide_t <= 0.0 and not locked and not air: anim("Run", 0.12, run_rate())
 	if not locked and not air and slide_t <= 0.0:
+		if skating and ap.current_animation == "Run": anim("Run", 0.1) # Hit-dən sonra növbədə qalan qaçış
 		if ap.current_animation == "" or (ap.current_animation == "Run"): 
 			if ap.current_animation == "": anim("Run", 0.1, run_rate())
 			ap.speed_scale = 1.0
 		var ph := ap.current_animation_position / 0.6 if ap.current_animation == "Run" else 0.0; var st := 1 if ph > 0.40 and ph < 0.90 else 0 # ayaq yerə dəyən an
-		if st != step_i:
+		if st != step_i and not skating:
 			step_i = st
 			if not asphalt: dust.burst(position, 1, 0.12)
 			Sfx.play("step%d" % step_i, -13.0, randf_range(0.93, 1.07) * (1.12 if asphalt else 0.98))
-	dust.emitting = speed > 6.0 and not air and (slide_t > 0.0 or locked)
+	dust.emitting = speed > 6.0 and not air and (slide_t > 0.0 or locked or (skating and not asphalt))
 	dust.tint = Color(0.50, 0.49, 0.48) if asphalt else Dust.EARTH; dust.tick(dt, position); invul = maxf(0.0, invul - dt)
 
 func _process(dt: float) -> void:

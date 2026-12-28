@@ -1,4 +1,4 @@
-"""Miris: CC0 MakeHuman bedeni + kostyum meshi, referans sekilden foto-uz, 17 sumuklu rig, 10 animasiya."""
+"""Miris: CC0 MakeHuman bedeni + kostyum meshi, referans sekilden foto-uz, 17 sumuklu rig, 13 animasiya."""
 import os, sys, json
 from lib import *
 import mh
@@ -314,6 +314,14 @@ def mine(t): # "mənəm e, ay dədə, Miriş": əlini sinəsinə qoyur, başın�
     k = float(ss(0, .16, t) * ss(1, .84, t)); s = sin(2 * pi * t * 5) * k; b = sin(2 * pi * t); return ground({'spine': (2 + 5 * k, 0, 0), 'chest': (2 + 1.5 * s, 0, 0), 'neck': (2, 0, 0), 'head': (-6 * k + 4 * s, 0, 5 * k), 'armR': (-3 - 32 * k - 2 * s, 0, -5 - 9 * k), 'foreR': (-16 - 92 * k, 62 * k, 0), 'armL': (-3 - 14 * k, 0, 6 + 8 * k), 'foreL': (-16 - 34 * k - 4 * s, 0, 0),
                    'legL': (0, 0, 3), 'legR': (0, 0, -3), 'footL': (0, 8, -3), 'footR': (0, -8, 3)})
 M.anim('Mine', 2.5, mine, 20, False)
+# skeyt: yan duruş (dizlər bükülü, qollar açıq, baş yola baxır) və taxtanın üstündə arxası üstə uzanmaq (ayaqlar qabaqda)
+def skate(t):
+    b = sin(2 * pi * t); c = cos(2 * pi * t); return ground({'hips': (8, -80, 2 * b), 'spine': (12, 20, 2 * c), 'chest': (6, 20, 0), 'neck': (-4, 18, 0), 'head': (-12, 18, 0), 'legL': (-38 - 3 * c, 0, 15), 'shinL': (52 + 6 * c, 0, 0), 'footL': (-20 - 3 * c, 0, -9), 'legR': (-38 - 3 * c, 0, -15), 'shinR': (52 + 6 * c, 0, 0), 'footR': (-20 - 3 * c, 0, 9),
+                   'armL': (-14 + 5 * b, 0, 62 + 6 * c), 'foreL': (-24, 0, 0), 'armR': (-10 - 5 * b, 0, -58 - 6 * c), 'foreR': (-28, 0, 0)})
+M.anim('Skate', 1.4, skate, 20)
+def lie(t):
+    b = sin(2 * pi * t); return ground({'hips': (-84, 0, 1.5 * b), 'spine': (5, 0, 0), 'chest': (9, 0, 0), 'neck': (18, 0, 0), 'head': (22 + 2 * b, 0, 0), 'legL': (-10, 0, 5), 'shinL': (13, 0, 0), 'footL': (12, 0, 0), 'legR': (-14, 0, -5), 'shinR': (18, 0, 0), 'footR': (12, 0, 0), 'armL': (-24, 0, 7), 'foreL': (-30, 0, 0), 'armR': (-24, 0, -7), 'foreR': (-30, 0, 0)})
+M.anim('Lie', .7, lie, 20)
 if K and not YERI:
     M.anim = ANIM; M.posr = pos_r; M.mouth = met((0, ey - .69, 1.42)) - [0, dy, 0]; hy_ = AG.SEAT - (pos['legL'][1] - .115) if not AG.DURAN else 0.; M.hipoff = [0, hy_ - dy, 0]; cane, G_ = AG.seat_anims(M, B, pos, par); AG.props(M, cane, G_)
 def assemble():

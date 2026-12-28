@@ -27,7 +27,7 @@ func _init() -> void:
 		if D.SPOTS[i][1] < 0: chk("keçid: tapşırıqlar", m.hud.panel != null and m.hud.panel.has_meta("qst") and root.get_node("Save").q_list[0][3] > 0.0); m.hud.close_panel(); await w(2); continue
 		if D.SPOTS[i][1] == 0: await w(20); chk("keçid: " + D.SPOTS[i][0], m.dressing and m.player.mat.get_shader_parameter("expr") == 2.0); m.hud._dress_done(); await w(2); continue
 		await w(70); chk("keçid: " + D.SPOTS[i][0], m.stage == D.SPOTS[i][1] and m.dist >= D.SPOTS[i][2] and m.dist < D.SPOTS[i][2] + 30.0 and m.state in [m.S.RUN, m.S.MEET] and m.hud.panel == null)
-	m.jump(1)
+	m.jump(2)
 	for i in 300:
 		if m.state == m.S.RUN: break
 		await w(1)
@@ -36,7 +36,7 @@ func _init() -> void:
 		for si in q.mesh.get_surface_count():
 			for v in q.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]: if absf(v.x) < 3.4: low = minf(low, v.y)
 	ip.free(); chk("köynəklərin altından sürüşmək olur", low > 1.12 and low < 1.35)
-	m.jump(3); await w(5); m.restart(); chk("yenidən başla həmin yerdən", m.dist == D.SPOTS[3][2] and m.spot == 3); m.start_game(1); chk("adi oyun əvvəldən", m.dist == 0.0 and m.spot == -1); m.start_game(2)
+	m.jump(2); await w(5); m.restart(); chk("yenidən başla həmin yerdən", m.dist == D.SPOTS[2][2] and m.spot == 2); m.start_game(1); chk("adi oyun əvvəldən", m.dist == 0.0 and m.spot == -1); m.start_game(2)
 	# marşrut cədvəli
 	var good := true; for i in R.LAST_SEG + 1:
 		for h in R.HALF[R.type_at(i)]: good = good and ResourceLoader.exists("res://models/b%s.glb" % h)

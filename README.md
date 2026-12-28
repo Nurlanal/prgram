@@ -8,7 +8,7 @@ Azərbaycan kəndində keçən, tam oflayn 3D qaçış oyunu (Android, portret, 
 | `tools/` | Modelləri, animasiyaları, teksturaları və səsləri yaradan Python kodu, sınaq skriptləri |
 | `docs/` | [Memarlıq](docs/MEMARLIQ.md) |
 
-**Vəziyyət:** APK 1.0.4 yığılıb. Quraşdırma: [docs/QURASDIRMA.md](docs/QURASDIRMA.md).
+**Vəziyyət:** APK 1.0.5 yığılıb. Quraşdırma: [docs/QURASDIRMA.md](docs/QURASDIRMA.md).
 
 ## Açmaq və işlətmək
 1. [Godot 4.5.1](https://godotengine.org/download/archive/4.5.1-stable/) (standart versiya) yükləyin.
@@ -42,11 +42,12 @@ Python 3 və `pip install bpy numpy pillow scipy fonttools`, səslər üçün `f
 ```
 cd tools
 ./fetch.sh                         # açıq mənbə bədən, foto-tekstura və yarpaq faylları (npm)
-python miris.py ../game            # Miriş + 10 animasiya
+python miris.py ../game            # Miriş + 13 animasiya
 python animals.py ../game          # 10 heyvan
 python textures.py ../game/textures # hesablanan teksturalar (səs-küy, dəmir hissələr, saman)
 python photo.py ../game stone road_stone road_dirt grass roof planks planks_grey bark plaster tin leaf leaf_dark needle flower tuft carpet sky_day sky_dusk && python foto.py ../game && python env.py ../game elders && for i in 1 2 3; do AGSAQQAL=$i python miris.py ../game; done && AGSAQQAL=1 DURAN=1 python miris.py ../game  # foto-materiallar, textures.py-dən SONRA
 python env.py ../game items        # maneələr, bonuslar;  0..7 – kənd seqmentləri;  sonda: houses
+python skeyt_ses.py ../game/audio/skeyt.ogg  # skeyt təkərləri
 python audio.py ../game/audio miris|animals|fx|beds|music
 ./voices.sh                        # real heyvan səsləri (tools/ref/voices), audio.py-dən SONRA
 ```

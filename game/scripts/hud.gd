@@ -95,16 +95,16 @@ func _build_game() -> void:
 	route = RouteBar.new(); route.set_anchors_preset(Control.PRESET_TOP_WIDE); route.offset_top = 118; route.offset_bottom = 176; route.offset_left = 236; route.offset_right = -250; game.add_child(route); route.visible = false
 	pops = VBoxContainer.new(); pops.set_anchors_preset(Control.PRESET_TOP_WIDE); pops.offset_top = 268; pops.mouse_filter = Control.MOUSE_FILTER_IGNORE; game.add_child(pops)
 	bars = VBoxContainer.new(); bars.position = Vector2(26, 146); bars.mouse_filter = Control.MOUSE_FILTER_IGNORE; game.add_child(bars)
-	for q in [["magnet", "Maqnit", Color("e2404a"), 10.0], ["tea", "Çay gücü", Color("f0912c"), 6.0], ["dbl", "2×", Color("ffcf45"), 12.0]]:
+	for q in [["magnet", "Maqnit", Color("e2404a"), 10.0], ["tea", "Çay gücü", Color("f0912c"), 6.0], ["dbl", "2×", Color("ffcf45"), 12.0], ["skate", "Skeyt", Color("3f9fd8"), 12.0]]:
 		var p := ProgressBar.new(); p.custom_minimum_size = Vector2(190, 36); p.max_value = q[3]; p.show_percentage = false; p.add_theme_stylebox_override("background", box(DARK, 18)); p.add_theme_stylebox_override("fill", box(q[2], 18)); p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var l := label(q[1], 23, Color.WHITE, 6); l.set_anchors_preset(Control.PRESET_FULL_RECT); p.add_child(l); bars.add_child(p); p.visible = false; bar[q[0]] = p
 
-func refresh(m: int, c: int, h: int, s: int, mg: float, te: float, db: float) -> void:
+func refresh(m: int, c: int, h: int, s: int, mg: float, te: float, db: float, sk := 0.0) -> void:
 	if route.visible: route.k = clampf(main.dist / Route.LEN, 0.0, 1.0); route.queue_redraw()
 	l_coin.text = _fmt(c); l_dist.text = "%s m" % _fmt(m); l_score.text = _fmt(s)
 	for i in 3:
 		if hearts[i].on != (i < h): hearts[i].on = i < h; hearts[i].queue_redraw()
-	for q in [["magnet", mg], ["tea", te], ["dbl", db]]: bar[q[0]].visible = q[1] > 0.0; bar[q[0]].value = q[1]
+	for q in [["magnet", mg], ["tea", te], ["dbl", db], ["skate", sk]]: bar[q[0]].visible = q[1] > 0.0; bar[q[0]].value = q[1]
 func show_route(on: bool) -> void: route.visible = on
 func _fmt(n: int) -> String: return str(n) if n < 1000 else "%d.%03d" % [n / 1000, n % 1000]
 
@@ -324,7 +324,7 @@ func _sound_done() -> void:
 func show_credits() -> void:
 	var v := _panel("Foto müəllifləri"); var l := label("Dağ, ev, daş, kirəmit, qapı və pəncərə fotoları:\n\n" + CREDITS + "\n\nGoogle Open Images / Flickr. Lisenziya: CC BY 2.0\ncreativecommons.org/licenses/by/2.0\nFotolar oyun üçün kəsilib və dəyişdirilib.\n\nBitki toxumaları: ez-tree, Daniel Greenheck (MIT)", 24); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 560; v.add_child(l); v.add_child(button("Geri", show_settings))
 func show_help() -> void:
-	var v := _panel("Necə oynanır"); var l := label("Barmağını ekranda sürüşdür:\n\nSola / sağa – zolağı dəyiş\nYuxarı – tullan\nAşağı – sürüş\n\nTirin, paltar ipinin, şlaqbaumun altından sürüş,\nsamanın, qoyunun, yol konusunun üstündən tullan.\nİnək, at, araba və maşın hündürdür – yan keç!\n\nKənddə 1500 m qaç – yol Bakıya çıxır!\n28 Mallda ağsaqqal gözləyir, sonra yeni dövrə.\nYolun sonu yoxdur!\n\nNar: +25 ₼    Maqnit: pulları çəkir\nArmudu çay: toxunulmazlıq və sürət\nÜrək: +1 can    2×: ikiqat xal", 29); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(540, 0); v.add_child(l); v.add_child(button("Aydındır", func() -> void: close_panel()))
+	var v := _panel("Necə oynanır"); var l := label("Barmağını ekranda sürüşdür:\n\nSola / sağa – zolağı dəyiş\nYuxarı – tullan\nAşağı – sürüş\n\nTirin, paltar ipinin, şlaqbaumun altından sürüş,\nsamanın, qoyunun, yol konusunun üstündən tullan.\nİnək, at, araba və maşın hündürdür – yan keç!\n\nKənddə 1500 m qaç – yol Bakıya çıxır!\n28 Mallda ağsaqqal gözləyir, sonra yeni dövrə.\nYolun sonu yoxdur!\n\nNar: +25 ₼    Maqnit: pulları çəkir\nArmudu çay: toxunulmazlıq və sürət\nSkeyt: Miriş uzanıb maneənin altından keçir\nÜrək: +1 can    2×: ikiqat xal", 29); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(540, 0); v.add_child(l); v.add_child(button("Aydındır", func() -> void: close_panel()))
 func show_over(s: int, m: int, c: int, nr: bool) -> void:
 	over = [s, m, c, nr]; game.visible = false; var v := _panel("YENİ REKORD!" if nr else "Oyun bitdi"); v.add_child(label(_fmt(s), 104, Color.WHITE, 18, title_f)); v.add_child(label("Məsafə: %s m     Yığılan: %s ₼\nRekord: %s xal" % [_fmt(m), _fmt(c), _fmt(main.record())], 32))
 	if main.lap > 0: v.add_child(label("Tam dövrə: %d" % main.lap, 30, Color("8ad0ff")))

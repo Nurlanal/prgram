@@ -376,6 +376,14 @@ def nar():
     return s
 def double():
     s = S(); s.add(coin(), (-.14, -.08, 0)); s.add(coin(), (.14, .10, .06)); return s
+def skeyt(): # skeytbord: ucları qalxan taxta, zımpara üzlük, iki ox, dörd təkər; uzunluğu z boyu, təkərlər y = 0-da
+    s = S(); z = np.linspace(-.46, .46, 25); w = .118 * np.sqrt(np.clip(1 - np.clip((np.abs(z) - .34) / .125, 0, 1) ** 2, .0004, 1)); y = .125 + .055 * np.clip((np.abs(z) - .29) / .17, 0, 1) ** 1.6; x = np.linspace(-1, 1, 9)
+    top = np.array([[(a * b, c + .008 * a * a, d) for a in x] for b, c, d in zip(w, y, z)]); bot = top - [0, .016, 0]; ring = np.concatenate([top, bot[:, ::-1], top[:, :1]], 1)
+    s.grid('paint', top[:, ::-1] + [0, .0015, 0], col=lambda p: np.where((np.abs(p[..., 2:3]) < .035), W('ffb52e'), W('26262b')) * (.85 + .3 * fbm(p, 60, 2))[..., None]); s.grid('gloss', bot, col=lambda p: np.where(((p[..., 2:3] * 9 + p[..., 0:1] * 4) % 1) < .5, W('d8322c'), W('f3c13a'))); s.grid('planks', ring[:, 8:11]); s.grid('planks', ring[:, 17:])
+    for q in (-.27, .27):
+        s.box('metal', (0, .100, q), (.07, .02, .09)); s.tube('metal', [(-.10, .040, q), (.10, .040, q)], .011, 8); s.box('metal', (0, .068, q), (.05, .05, .04))
+        for g in (-1, 1): s.tube('gloss', [(g * .078, .036, q), (g * .084, .036, q), (g * .112, .036, q), (g * .118, .036, q)], [.028, .036, .036, .028], 16, col=W('f1ead6'))
+    return s
 def star(): # yumru kənarlı, qabarıq ulduz
     s = S(); t = np.linspace(0, 2 * np.pi, 61) + np.pi / 2; r = np.interp(np.abs(((t - np.pi / 2) / (2 * np.pi / 5) + .5) % 1 - .5) * 2, [0, .12, 1], [.114, .104, .052]); R_ = []
     for k, z in ((.001, .040), (.35, .032), (.72, .020), (.94, .011), (1., 0), (.94, -.011), (.72, -.020), (.35, -.032), (.001, -.040)): R_.append(np.stack([r * k * np.cos(t), r * k * np.sin(t), 0 * t + z], -1))
@@ -483,7 +491,9 @@ if __name__ == '__main__':
     elif what == 'elders': elders().write('skamya', .6)
     elif what == 'items':
         HD_ = dict(o_melons=(1, 1), o_rocks=(1, 1), o_haybale=(3, 2), o_cart=(2, 2), i_coin=(3, 2), i_double=(3, 2), i_nar=(3, 2), i_heart=(3, 2)); BV_ = dict(o_hurdle=.02, o_cart=.014, o_beam=.025)
-        for n, f, a in (('o_haybale', haybale, .6), ('o_logs', logs, .5), ('o_hurdle', hurdle, .5), ('o_melons', melons, .4), ('o_barrel', barrel, .5), ('o_rocks', rocks, .5), ('o_cart', cart, .8), ('o_beam', beam, .5), ('o_washline', washline, 0), ('i_coin', coin, 0), ('i_heart', heart, 0), ('i_magnet', magnet, 0), ('i_tea', tea, 0), ('i_nar', nar, 0), ('i_double', double, 0), ('i_star', star, 0)): S.HD = HD_.get(n, (3, 2)); S.BV = BV_.get(n, 0.); f().write(n, a)
+        for n, f, a in (('o_haybale', haybale, .6), ('o_logs', logs, .5), ('o_hurdle', hurdle, .5), ('o_melons', melons, .4), ('o_barrel', barrel, .5), ('o_rocks', rocks, .5), ('o_cart', cart, .8), ('o_beam', beam, .5), ('o_washline', washline, 0), ('i_coin', coin, 0), ('i_heart', heart, 0), ('i_magnet', magnet, 0), ('i_tea', tea, 0), ('i_nar', nar, 0), ('i_double', double, 0), ('i_star', star, 0), ('i_skeyt', skeyt, 0)):
+            if len(sys.argv) > 3 and n != sys.argv[3]: continue
+            S.HD = HD_.get(n, (3, 2)); S.BV = BV_.get(n, 0.); f().write(n, a)
     else:
         KINDS = [('house', 'balcony'), ('balcony', 'house'), ('shop', 'big'), ('farm', 'meadow'), ('meadow', 'farm'), ('spring', 'orchard'), ('big', 'shop'), ('orchard', 'spring')]
         i = int(what); a, b = KINDS[i]; half(a, -1, 100 + i).write(f's{i}_l', 1.3, 14); half(b, 1, 200 + i).write(f's{i}_r', 1.3, 14); json.dump(HS, open(f'{OUT}/../build/houses_{i}.json', 'w'))
