@@ -35,4 +35,11 @@ func _go() -> void:
 			await RenderingServer.frame_post_draw
 			get_tree().root.get_texture().get_image().save_webp("%s_%s_%s.webp" % [A.out, sc, c], true, .85); var fm := sim.fm
 			print("SHOT ", sc, " ", c, " ms/f=", (Time.get_ticks_msec()-tf)/int(A.fr), " draw=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prim=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " cpu_ms=%.1f" % (Performance.get_monitor(Performance.TIME_PROCESS)*1000), " vram=", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)/1048576, " alt=", int(fm.alt_ft()), " kt=", int(fm.cas/.5144), " ms=", Time.get_ticks_msec()-t0)
+	if A.has("eye"):       # eye=ad:lon,lat,hündürlük,hədəf_lon,hədəf_lat,hədəf_h;…  — sərbəst kamera (metr, dəniz səviyyəsindən)
+		sim.set_process(false); sim.view.visible = false; sim.cock.visible = false
+		for q in A.eye.split(";"):
+			var n: PackedStringArray = q.split(":"); var v: PackedStringArray = n[1].split(","); var a := Geo.fwd(float(v[1]), float(v[0])); var b := Geo.fwd(float(v[4]), float(v[3]))
+			sim.cam.look_at_from_position(Vector3(a[0]-sim.ox, float(v[2]), -a[1]-sim.oz), Vector3(b[0]-sim.ox, float(v[5]), -b[1]-sim.oz)); sim.cam.fov = 50; sim.wx.update(0, sim.cam, Vector3.ZERO, false); sim.cells.update(sim.cam.position)
+			for i in 3: await get_tree().process_frame
+			await RenderingServer.frame_post_draw; get_tree().root.get_texture().get_image().save_webp("%s_%s.webp" % [A.out, n[0]], true, .85); print("EYE ", n[0])
 	sim.queue_free(); await get_tree().process_frame; await get_tree().process_frame; get_tree().quit()

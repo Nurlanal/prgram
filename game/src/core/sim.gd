@@ -3,7 +3,7 @@ extends Node3D
 ## Uçuş səhnəsi: bütün sistemləri birləşdirir, üzən başlanğıc, kameralar, idarə girişləri.
 signal ready_to_fly
 signal event(kind: String, data: Dictionary)
-var radio: RadioCom; var fm: FlightModel; var ap := Autopilot.new(); var wx: Weather; var store: TileStore; var terr: Terrain; var cells: Cells; var view: AircraftView; var disp: Displays; var au: SimAudio; var cam := Camera3D.new(); var cock: Node3D; var cabin: Node3D; var info: Dictionary; var cinfo: Dictionary
+var radio: RadioCom; var fm: FlightModel; var ap := Autopilot.new(); var wx: Weather; var store: TileStore; var terr: Terrain; var cells: Cells; var marks: Landmarks; var view: AircraftView; var disp: Displays; var au: SimAudio; var cam := Camera3D.new(); var cock: Node3D; var cabin: Node3D; var info: Dictionary; var cinfo: Dictionary
 var airports: Dictionary; var places: Array; var plan: Dictionary; var apt_nodes := {}; var ox := 0.0; var oz := 0.0
 var cam_mode := 0; var look := Vector2.ZERO; var orbit := Vector2(2.6, .16); var zoom := 1.0; var chase_q := Quaternion.IDENTITY; var shake := Vector3.ZERO
 var L := {nav=true, strobe=false, beacon=false, land=false, dome=false}; var wiper := 0      # 0 bağlı 1 yavaş 2 sürətli 3 avto
@@ -14,7 +14,7 @@ func _ready() -> void:
 	airports = Game.airports; places = Game.places; plan = Game.plan
 	store = TileStore.new(); store.open_all(); wx = Weather.new(); add_child(wx); wx.q = Cfg.g; wx.setup()
 	terr = Terrain.new(); add_child(terr); terr.setup(store, {detail=load("res://assets/tex/detail.webp"), waves=load("res://assets/tex/waves_n.webp"), cnoise=wx.cloud3d})
-	cells = Cells.new(); add_child(cells); cells.airport_zone = in_airport; cells.setup(store); light_base = Cells._mat("light", {glow="glow"})
+	cells = Cells.new(); add_child(cells); cells.airport_zone = in_airport; cells.setup(store); marks = Landmarks.new(); add_child(marks); marks.setup(store); light_base = Cells._mat("light", {glow="glow"})
 	view = AircraftView.new(); add_child(view); view.setup(plan.ac); info = view.info; fm = FlightModel.new(); fm.setup(plan.ac, info); fm.ground_fn = ground; fm.assist = Cfg.d.assist; ap.fm = fm; au = SimAudio.new(); add_child(au)
 	fm.touchdown.connect(_on_td); fm.crashed.connect(_on_crash); fm.gear_moved.connect(func(_d): au.one("gear", -3)); fm.flaps_moved.connect(func(_i): au.one("flaps", -8)); ap.disengaged.connect(func(_r): au.one("apoff"); ap.athr = false); wx.thunder.connect(func(d): get_tree().create_timer(d).timeout.connect(func(): au.one("thunder", -2-d*2, randf_range(.8, 1.1))))
 	add_child(cam); cam.near = .06; cam.far = 200000; cam.make_current(); radio = RadioCom.new(self); disp = Displays.new(); add_child(disp); disp.setup(self); _cockpit(); apply_quality(); Cfg.changed.connect(apply_quality); place_from_plan()
@@ -185,7 +185,7 @@ func _input_axes(dt: float) -> void:
 	if not (ap.on and ap.vert == "ROLL"): hd.yaw = move_toward(hd.yaw, clampf(y+(s.x*.55 if fm.on_ground and absf(rud_in) < .02 and fm.gs < 20 else 0.0), -1, 1), dt*3); fm.in_yaw = hd.yaw
 func _shift(force: bool) -> void:
 	if force or absf(fm.px-ox) > 4000 or absf(fm.pz-oz) > 4000:
-		var dx := fm.px-ox; var dz := fm.pz-oz; ox = roundf(fm.px); oz = roundf(fm.pz); dx = ox-(fm.px-dx); dz = oz-(fm.pz-dz); cam.position -= Vector3(dx, 0, dz); terr.set_origin(ox, oz); cells.set_origin(ox, oz); for k in apt_nodes: apt_nodes[k].position = Vector3(apt_nodes[k].cx-ox, 0, apt_nodes[k].cz-oz)
+		var dx := fm.px-ox; var dz := fm.pz-oz; ox = roundf(fm.px); oz = roundf(fm.pz); dx = ox-(fm.px-dx); dz = oz-(fm.pz-dz); cam.position -= Vector3(dx, 0, dz); terr.set_origin(ox, oz); cells.set_origin(ox, oz); marks.set_origin(ox, oz); for k in apt_nodes: apt_nodes[k].position = Vector3(apt_nodes[k].cx-ox, 0, apt_nodes[k].cz-oz)
 		RenderingServer.global_shader_parameter_set("g_origin", Vector2(fposmod(ox, 46720), fposmod(oz, 46720)))
 var _fl_n := 0
 func _airports() -> void:

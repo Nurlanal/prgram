@@ -14,10 +14,21 @@ for r,c,dev,base,sz in S:
         for _ in range(1500): F[M]=nd.convolve(F,k)[M]
         H[r0:r+P+1,c0:c+P+1]=F; touched.append((r0,r+P,c0,c+P))
 if DRY: sys.exit()
+# dəniz: DEM-də qaldırılmış su ləkələri (açıq dənizə bağlı su, hündürlük < 5 m) dəniz səviyyəsinə endirilir
+X0=int((100000+327680)/40); sea=np.load('/root/geo/prep_sea.npy',mmap_mode='r')[:,X0:16384]; wat=np.load('/root/geo/prep_aux.npy',mmap_mode='r')[:,X0:16384,0]; q=np.asarray(H[:16384,X0:16384]); n=min(sea.shape[0],16384)
+sv=np.asarray(sea[:n]); cand=sv|((np.asarray(wat[:n])>250)&(q[:n]<5)); lb,_=nd.label(cand); ids=np.unique(lb[sv]); keep=np.zeros(lb.max()+1,bool); keep[ids]=True; keep[0]=False; new=keep[lb]&~sv&(np.abs(q[:n]+28)>.05)
+print('dəniz düzəlişi, xana:',int(new.sum())); rr,cc=np.nonzero(new)
+if len(rr):
+    q[:n][new]=-28.0; H[:16384,X0:16384]=q
+    for a_,b_ in {(int(a)//64,int(b)//64) for a,b in zip(rr,cc+X0)}: touched.append((a_*64,a_*64+63,b_*64,b_*64+63))
 def height(l,c,r):
     s=1<<(8-l); n=64*s; rr=np.clip(np.arange(-1,66)*s+r*n,0,16384); cc=np.clip(np.arange(-1,66)*s+c*n,0,16384); v=np.clip(np.round((np.asarray(H[rr][:,cc])+100)*10),0,65535).astype('uint16')
     b=io.BytesIO(); Image.fromarray(np.stack([v>>8,v&255,np.zeros_like(v)],2).astype('uint8')).save(b,'WEBP',lossless=True,quality=100,method=6,exact=True); return b.getvalue()
 def hit(l,c,r): n=16384>>l; return any(a<=(r+1)*n+n//64 and b>=r*n-n//64 and p<=(c+1)*n+n//64 and q>=c*n-n//64 for a,b,p,q in touched)
+_h={}
+def hit(l,c,r):
+    if l not in _h: _h[l]={(cc>>(14-l),rr>>(14-l)) for a,b,p,q in touched for rr in(max(a-3,0),b+3) for cc in(max(p-3,0),q+3)}
+    return (c,r) in _h[l]
 nt=nc=0
 for fn in sorted(glob.glob(OUT+'*.jet')):
     D=open(fn,'rb').read(); n,=struct.unpack_from('<I',D,4); o=[]; ch=False

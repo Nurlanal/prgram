@@ -97,17 +97,49 @@ def surf():
     g=Image.new('RGB',(256,256),(70,98,116)); d=ImageDraw.Draw(g)
     for i in range(0,257,64): d.line([(i,0),(i,256)],fill=(196,200,204),width=6); d.line([(0,i),(256,i)],fill=(196,200,204),width=5)
     g.save(T+'curtain.webp',quality=90)
-    # ağac (orijinal, prosedur): 2 növ, alfa
-    im=Image.new('RGBA',(512,256),(40,58,24,0)); rng=np.random.default_rng(4)
-    for k in(0,1):
-        d=ImageDraw.Draw(im); cx=128+256*k; d.rectangle([cx-6,190,cx+6,254],fill=(66,50,36,255))
-        for i in range(520):
-            if k==0: a=rng.random()*6.28; r=rng.random()**.5; x=cx+r*92*np.cos(a); y=112+r*84*np.sin(a)
-            else: q=rng.random(); y=16+q*200; x=cx+(rng.random()*2-1)*(8+62*q)
-            sh=.55+.55*(1-(y/230))+rng.random()*.22; s=rng.uniform(6,15); d.ellipse([x-s,y-s*.7,x+s,y+s*.7],fill=(int(54*sh),int(82*sh),int(36*sh),255))
-    im.save(T+'trees.webp',quality=88)
+    trees()
     # yumşaq işıq ləkəsi
     y,x=np.mgrid[-1:1:64j,-1:1:64j]; r=np.hypot(x,y); q=np.clip(1-r,0,1)**2.2; Image.fromarray(np.stack([q*255]*3,2).astype('uint8')).save(T+'glow.webp',lossless=True)
+def trees():
+    """Ağac atlası 1024² (alfa): yuxarı sıra enliyarpaq, qovaq, Eldar şamı, küknar; aşağı sıra iki meşə topası. Tam prosedur."""
+    im=Image.new('RGBA',(2048,2048),(46,62,28,0)); rng=np.random.default_rng(4)
+    def leaves(d,pts,s,hue,cx,cy,rx,ry):
+        # arxadan önə; işıq sol-yuxarıdan, içəridə kölgə
+        o=np.argsort(rng.random(len(pts))+pts[:,2]*1.2)
+        for x,y,z in pts[o]:
+            l=.34+.40*z+.34*np.clip((cy-y)/ry,-1,1)+.12*np.clip((cx-x)/rx,-1,1)+rng.normal(0,.09); l=np.clip(l,.12,1.25); q=s*rng.uniform(.5,1.15); a=rng.random()*3.14; c=tuple(int(np.clip(v*l*rng.uniform(.93,1.07),0,255)) for v in hue)
+            ca,sa=np.cos(a),np.sin(a); d.polygon([(x+ca*q*u-sa*q*.55*v,y+sa*q*u+ca*q*.55*v) for u,v in((-1,0),(-.3,.9),(.6,.7),(1,0),(.5,-.8),(-.4,-.8))],fill=c+(255,))
+    def blobs(cx,cy,rx,ry,n,m,r):
+        p=[]
+        for _ in range(n):
+            a=rng.random()*6.283; k=rng.random()**.5*.80; bx,by=cx+k*rx*np.cos(a),cy+k*ry*np.sin(a); bz=rng.random(); q=r*rng.uniform(.65,1.2)
+            t=rng.random(m)*6.283; u=rng.random(m)**.5; p.append(np.stack([bx+q*u*np.cos(t),by+q*.8*u*np.sin(t),np.clip(bz*.7+.3*(1-u)-.25*np.sin(t)*u,0,1)],1))
+        return np.concatenate(p)
+    def trunk(d,x,y0,y1,w,c=(74,60,46)):
+        d.polygon([(x-w,y0),(x-w*.45,y1),(x+w*.45,y1),(x+w,y0)],fill=c+(255,)); d.polygon([(x,y0),(x+w*.1,y1),(x+w*.45,y1),(x+w,y0)],fill=tuple(int(v*.6) for v in c)+(255,))
+    def broad(d,x,y,s,hue):
+        trunk(d,x,y,y-210*s,13*s)
+        for k in(-1,1,-.5,.6): d.line([(x,y-150*s),(x+k*110*s,y-270*s)],fill=(62,50,38,255),width=max(int(7*s),1))
+        leaves(d,blobs(x,y-300*s,185*s,165*s,30,110,62*s),9*s+2,hue,x,y-300*s,185*s,165*s)
+    def poplar(d,x,y,s): trunk(d,x,y,y-150*s,9*s,(120,112,98)); leaves(d,blobs(x,y-265*s,62*s,215*s,30,100,40*s),8*s+2,(98,128,56),x,y-265*s,70*s,215*s)
+    def pine(d,x,y,s):
+        trunk(d,x,y,y-260*s,11*s,(104,74,54))
+        for k in range(7): b=y-(150+k*46)*s; w=(165-k*17)*s; leaves(d,blobs(x+rng.normal(0,14)*s,b,w,30*s,9,70,40*s),7*s+2,(74,98,52),x,y-280*s,w,180*s)
+    def spruce(d,x,y,s):
+        trunk(d,x,y,y-120*s,10*s,(70,54,42))
+        for k in range(13):
+            b=y-(60+k*33)*s; w=(150-k*11.2)*s; m=int(260*(1-k/16)); u=rng.uniform(-1,1,m); p=np.stack([x+u*w,b+np.abs(u)*26*s-rng.random(m)*36*s,.25+.6*rng.random(m)],1); leaves(d,p,8*s+2,(52,80,50),x,y-260*s,w,240*s)
+    d=ImageDraw.Draw(im)
+    broad(d,256,1016,1.0,(92,116,50)); poplar(d,768,1016,1.0); pine(d,1280,1016,1.0); spruce(d,1792,1016,1.0)
+    for x0,mix in((0,0),(1024,1)):
+        L=Image.new('RGBA',(1024,1024),(46,62,28,0)); dl=ImageDraw.Draw(L)
+        for row in range(3):
+            for k in range(7+row):
+                x=90+(k+.5*(row%2)+rng.uniform(-.2,.2))*850/(6.5+row); s=rng.uniform(.52,.66)*(1.12-.20*row)*(1.25 if row==0 else 1.15); x=np.clip(x,130,894); y=1010-(2-row)*38
+                (spruce if mix else broad)(dl,x,y,s*(1.25 if mix else 1.2),*(() if mix else ((int(80+rng.uniform(-12,22)),int(106+rng.uniform(-10,14)),int(44+rng.uniform(-6,10))),)))
+        im.paste(L,(x0,1024),L)
+    im=im.resize((1024,1024),Image.LANCZOS); a=np.asarray(im).copy(); m=a[...,3]<8; f=np.stack([gaussian_filter(a[...,c].astype(float)*(a[...,3]/255.),6) for c in range(3)],2)/(gaussian_filter(a[...,3]/255.,6)[...,None]+1e-3); a[m,:3]=np.clip(f,20,140)[m]      # kənarda tünd haşiyə qalmasın
+    Image.fromarray(a).save(T+'trees.webp',quality=90,exact=True)
 def panels():
     """Kabinə panelləri: rəngli + işıqlanan yazılar"""
     BG=(74,82,92)

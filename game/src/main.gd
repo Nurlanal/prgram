@@ -3,7 +3,9 @@ extends Node
 var menu: Menu; var sim: Sim; var hud: Hud; var ui := CanvasLayer.new(); var over: Control; var post_l := CanvasLayer.new(); var post := ColorRect.new(); var pm := ShaderMaterial.new(); var prev := Basis.IDENTITY; var load_l: Control; var bar: ProgressBar
 func _ready() -> void:
 	get_tree().quit_on_go_back = false; post_l.layer = 1; add_child(post_l); post.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); post.mouse_filter = Control.MOUSE_FILTER_IGNORE; pm.shader = load("res://shaders/post.gdshader"); post.material = pm; post_l.add_child(post); post.visible = false; ui.layer = 5; add_child(ui); to_menu()
-func to_menu() -> void: _clear(); menu = Menu.new(); ui.add_child(menu); menu.start.connect(fly)
+func to_menu() -> void:
+	if Game.tut == "land": Game.plan.pos = "rwy"
+	Game.tut = ""; _clear(); menu = Menu.new(); ui.add_child(menu); menu.start.connect(fly)
 func _clear() -> void:
 	for n in [menu, hud, over, load_l]: if is_instance_valid(n): n.queue_free()
 	if is_instance_valid(sim): sim.queue_free()
@@ -13,7 +15,9 @@ func fly() -> void:
 	sim = Sim.new(); add_child(sim); move_child(sim, 0); sim.event.connect(_event); sim.ready_to_fly.connect(_ready_fly)
 func _ready_fly() -> void:
 	if is_instance_valid(load_l): load_l.queue_free(); load_l = null
-	hud = Hud.new(); hud.sim = sim; ui.add_child(hud); hud.pause_pressed.connect(pause); hud.menu_wx.connect(weather); hud.menu_radio.connect(radio)
+	hud = Hud.new(); hud.sim = sim; ui.add_child(hud); hud.pause_pressed.connect(pause); hud.menu_wx.connect(weather); hud.menu_radio.connect(radio); hud.train_land.connect(func(): Game.tut = "land"; Game.plan.pos = "final"; Game.plan.wx = "sunny"; fly())
+	if Game.tut == "" and not Cfg.d.tut and Game.plan.pos == "rwy": Game.tut = "take"      # ilk uçuş
+	if Game.tut != "" and Game.plan.pos == ("rwy" if Game.tut == "take" else "final"): hud.tut = Tutorial.new(hud, Game.tut); hud.layout()
 func _loading() -> Control:
 	var c := ColorRect.new(); c.color = UI.BG; c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); var cc := CenterContainer.new(); cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.add_child(cc); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); cc.add_child(v); var p: Dictionary = Game.plan
 	var t := UI.label("%s  →  %s" % [Game.airports[p.from].city, Game.airports[p.to].city if Game.airports.has(p.to) else "…"], 40, UI.TXT, 800); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t); var s := UI.label(Tr.t("loading"), 20, UI.DIM); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)

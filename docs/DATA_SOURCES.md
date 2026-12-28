@@ -21,3 +21,6 @@
 - Zolaqların koordinat və uzunluğu Overture/OSM həndəsəsindəndir. Zaqatala: OSM 2219 m, OurAirports 9843 ft (~3000 m) yazır; 2219 m götürülüb.
 - Laçın üçün açıq datada perron, taksi yolu, terminal və qüllə yoxdur, bunlar təxminidir. Digər limanlarda da qüllələrin çoxunun yeri təxminidir.
 - Bina hündürlüyü yalnız ~4,8% bina üçün məlumdur; qalanı növ və sahəyə görə təxmin edilib.
+- Tanınan tikililər (`game/src/world/landmarks.gd`): yer və kontur Overture-dən, forma proqramla qurulub. Hündürlüklər: Alov Qüllələri 182/165/161 m (Overture), Heydər Əliyev Mərkəzi 74 m, Teleqüllə 310 m, Qız Qalası 29,5 m (Wikipedia), Olimpiya Stadionu ~60 m (Structurae).
+- Ağac teksturası (`trees.webp`) `tools/build_textures.py` ilə yaradılıb.
+- Dəniz: DEM-də Xəzərdə qaldırılmış su ləkələri `tools/fix_dem_spikes.py` ilə −28 m-ə gətirilib.

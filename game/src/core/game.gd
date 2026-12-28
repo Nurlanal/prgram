@@ -2,6 +2,7 @@ extends Node
 ## Uçuş planı və səhnə keçidi üçün qlobal vəziyyət
 var airports := {}; var places: Array = []; var border: Array = []
 var plan := {ac="a320", from="UBBB", rwy=0, to="UBBG", rwy_to=-1, pos="rwy", wx="sunny", hour=13.0, intensity=1.0, fuel=0.45}
+var tut := ""      # təlim: "" | "take" | "land"
 var ROUTES := [["UBBB", "UBBG"], ["UBBB", "UBBN"], ["UBBB", "UBBQ"], ["UBBB", "UBBL"], ["UBBB", "UBBY"], ["UBBB", "UBBF"], ["UBBB", "UBBZ"]]
 var ORDER := ["UBBB", "UBBG", "UBBQ", "UBBL", "UBBN", "UBBY", "UBBF", "UBBZ", "UBLC"]
 func _ready() -> void:

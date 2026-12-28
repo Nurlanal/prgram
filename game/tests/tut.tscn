@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/tut.gd" id="1"]
+[node name="SceneFlight" type="Node"]
+script = ExtResource("1")

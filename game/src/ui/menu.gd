@@ -52,7 +52,10 @@ func setp(k: String, v: Variant) -> void:
 	if k == "ac": _model()
 	re()
 
+func _train(k: String) -> void: Game.plan.merge({ac="a320", from="UBBB", to="UBBQ", rwy=0, rwy_to=-1, wx="sunny", hour=13.0, pos="rwy" if k == "take" else "final"}, true); Game.tut = k; _start()
 func _p_play() -> void:
+	var th := HBoxContainer.new(); th.add_theme_constant_override("separation", 10); body.add_child(th)
+	for q in [["take", Tr.t("tut_take")], ["land", Tr.t("tut_land")]]: var b := UI.btn(q[1], _train.bind(q[0]), 20, q[0] == "take" and not Cfg.d.tut); b.size_flags_horizontal = SIZE_EXPAND_FILL; b.custom_minimum_size.y = 58; th.add_child(b)
 	note(Tr.t("routes"), 18); var g := grid(2); var P: Dictionary = Game.plan
 	for r in Game.ROUTES:
 		var km := Game.dist_km(r[0], r[1]); var b := UI.btn("%s  →  %s      %d km  ·  ~%d min" % [city(r[0]), city(r[1]), int(km), int(km/11.5+9)], func(): P.from = r[0]; P.to = r[1]; P.rwy = 0; P.rwy_to = -1; re(), 19, P.from == r[0] and P.to == r[1]); b.size_flags_horizontal = SIZE_EXPAND_FILL; b.custom_minimum_size.y = 58; g.add_child(b)

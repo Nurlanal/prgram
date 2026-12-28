@@ -31,10 +31,11 @@ void fragment(){
 	if (nr > 0.0) { d0 = texture(detail, wp/2.0).rgb; vec3 dq = texture(detail, wp/16.0).rgb; m *= mix(1.0, (0.42+0.80*d0.r)*(0.62+0.56*d0.g), nr); a = mix(a, a*mix(vec3(1.02,0.95,0.84), vec3(0.80,0.90,0.66), smoothstep(0.42,0.60,dq.g)), nr*0.7); }      // ot topaları və çılpaq torpaq
 	a = mix(a, vec3(0.235,0.222,0.190)*(0.75+0.5*d2.b), smoothstep(0.12,0.45,x.g)*(1.0-smoothstep(1500.0,7000.0,dist))*(1.0-w)*0.55);      // şəhər torpağı: peyk şəklinin yaxında bulanıq ləkələrini zəiflədir
 	a *= m; a = mix(a, a*vec3(0.80,0.92,0.72), x.b*0.55);
+	if (x.b > 0.3 && near > 0.0) { vec3 k1 = texture(detail, wp/64.0).rgb; vec3 k2 = texture(detail, wp/20.48).rgb; float cr = clamp((k1.r*0.55+k2.g*0.45-0.30)*2.4,0.0,1.0); a = mix(a, vec3(0.078,0.108,0.036)*(0.22+1.35*cr)*(0.85+0.3*d3.b), smoothstep(0.35,0.75,x.b)*near*0.8); }      // meşə çətiri
 	float slope = 1.0-normalize(wn).y; a = mix(a, vec3(0.21,0.19,0.165)*(0.6+0.8*d2.r), smoothstep(0.30,0.55,slope)*near*0.7);
 	float sn = g_snow*smoothstep(0.55,0.25,slope+0.25*(d3.g-0.5)); sn = max(sn, smoothstep(3300.0,3900.0,wpos.y+500.0*(d3.g-0.5)-900.0*slope)*0.9);
 	a = mix(a, vec3(0.80,0.83,0.88), sn*(1.0-w));
-	a = mix(vec3(dot(a,vec3(0.3,0.59,0.11))), a, 1.15)*0.50; a *= 1.0-0.35*g_wet*(1.0-w);
+	a = mix(vec3(dot(a,vec3(0.3,0.59,0.11))), a, 1.02)*0.50; a *= 1.0-0.35*g_wet*(1.0-w);
 	float rough = mix(0.95, 0.62, g_wet); vec3 nm = normalize(NORMAL + (VIEW_MATRIX*vec4((d1.r-0.5)*0.5*near+(d0.r-0.5)*nr*0.9, 0.0, (d1.g-0.5)*0.5*near+(d0.g-0.5)*nr*0.9, 0.0)).xyz);
 	// su
 	if (w > 0.01) {

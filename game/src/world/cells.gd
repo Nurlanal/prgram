@@ -36,8 +36,8 @@ func _box(gable: bool) -> ArrayMesh:
 	st.index(); return st.commit()
 func _tree() -> ArrayMesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for q in 2:
-		var R := Basis(Vector3.UP, q*PI/2); var p := [R*Vector3(-.5, 0, 0), R*Vector3(-.5, 1, 0), R*Vector3(.5, 1, 0), R*Vector3(.5, 0, 0)]; var u := [Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)]
+	for q in 3:
+		var R := Basis(Vector3.UP, q*PI/3); var p := [R*Vector3(-.5, 0, 0), R*Vector3(-.5, 1, 0), R*Vector3(.5, 1, 0), R*Vector3(.5, 0, 0)]; var u := [Vector2(0, 1), Vector2(0, 0), Vector2(1, 0), Vector2(1, 1)]
 		for i in [0, 1, 2, 0, 2, 3]: st.set_normal(R*Vector3(0, 0, 1)); st.set_uv(u[i]); st.add_vertex(p[i])
 	st.index(); return st.commit()
 func set_origin(x: float, z: float) -> void:
@@ -76,10 +76,12 @@ func _build(k: Vector2i) -> void:
 	var b := store.unzip(store.read(3, 8, k.x, k.y))
 	if b.size() > 4:
 		var n := b.decode_u32(0); var m := mini(n, bld_max); var fb := PackedFloat32Array(); var fh := PackedFloat32Array(); var o := 4
-		var st := 1.0/65535.0*S
+		var st := 1.0/65535.0*S; var city := hx > 168000.0 and hx < 182000.0 and hy > 15000.0 and hy < 30000.0
 		for i in m:
 			var L := b.decode_u16(o+(3*n+i)*2)*0.25; var Wd := b.decode_u16(o+(4*n+i)*2)*0.25; var a := b.decode_u16(o+(5*n+i)*2)*PI/256.0; var h := b.decode_u16(o+(6*n+i)*2)*0.5
 			var x := b.decode_u16(o+i*2)*st; var z := b.decode_u16(o+(n+i)*2)*st; var y := b.decode_u16(o+(2*n+i)*2)*0.1-100.0; var c := cos(a); var s := sin(a); var r1 := fposmod(x*0.731+z*0.217, 1.0); var r2 := fposmod(x*0.377+z*0.913, 1.0)
+			if city and Landmarks.blocked(hx+x, hy-z): continue
+			if city and Vector2(hx+x-172810.0, hy-z-20450.0).length() < 330.0: h = minf(h, 7.0+r1*5.0)      # İçərişəhər: 2–4 mərtəbə
 			var g := L*Wd < 420.0 and h < 8.0; var row := PackedFloat32Array([c*L, 0, s*Wd, x, 0, h*(1.35 if g else 1.0), 0, y, -s*L, 0, c*Wd, z, r1, r2, 0, 0])
 			if g: fh.append_array(row)
 			else: fb.append_array(row)
@@ -121,12 +123,19 @@ func _trees(k: Vector2i, R: Dictionary, rng: RandomNumberGenerator, hx: float, h
 	var l := 8 if store.has(2, 8, k.x, k.y) else 7; var sh := 8-l; var im := store.image(2, l, k.x >> sh, k.y >> sh)
 	if im == null: return
 	var s := S*(1 << sh); var fx := (k.x-((k.x >> sh) << sh))*S; var fz := (k.y-((k.y >> sh) << sh))*S; var f := PackedFloat32Array(); var tries := 0
-	while tries < tree_n*2 and f.size() < tree_n*16:
+	var fs := 0.0; for q in 64: var fc := im.get_pixel(clampi(int(((q%8+.5)/8*S+fx)/s*128), 0, 127), clampi(int(((q/8+.5)/8*S+fz)/s*128), 0, 127)); fs += fc.b/64.0
+	var tn := int(tree_n*(1.0+1.6*fs))      # sıx meşəli xanada daha çox
+	while tries < tn*2 and f.size() < tn*16:
 		tries += 1; var x := rng.randf()*S; var z := rng.randf()*S; var c := im.get_pixel(clampi(int((x+fx)/s*128), 0, 127), clampi(int((z+fz)/s*128), 0, 127))
 		var pr := c.b+(0.04 if c.r < 0.3 else 0.0)+(c.g*0.24)
 		if rng.randf() > pr or c.r > 0.4: continue
 		if airport_zone.is_valid() and airport_zone.call(hx+x, hy-z): continue
-		var h := rng.randf_range(6.0, 15.0); var w := h*rng.randf_range(.65, .95); var a := rng.randf()*PI; f.append_array([cos(a)*w, 0, sin(a)*w, x, 0, h, 0, store.height(hx+x, hy-z)-0.4, -sin(a)*w, 0, cos(a)*w, z, rng.randf(), rng.randf(), 0, 0])
+		var alt := store.height(hx+x, hy-z); var fst := c.b; var v := 0; var h := rng.randf_range(7.0, 14.0); var w := h*rng.randf_range(.75, 1.0)
+		if fst > .55 and rng.randf() < .8: v = 4 if alt < 1500.0+rng.randf()*500.0 else 5; h = rng.randf_range(12.0, 19.0); w = h*1.6      # sıx meşə: bir lövhədə ağac topası
+		elif alt > 1500.0: v = 3
+		elif alt < 260.0 and hx > 100000.0: v = 2 if rng.randf() < .55 else rng.randi() % 2; h *= .75; w *= .75      # Abşeron: Eldar şamı
+		else: v = rng.randi() % 2
+		var a := rng.randf()*PI; f.append_array([cos(a)*w, 0, sin(a)*w, x, 0, h, 0, alt-0.4, -sin(a)*w, 0, cos(a)*w, z, float(v), rng.randf(), 0, 0])
 	R.t = _mm(tree, f)
 func _shade(n: Node3D, mm: MultiMesh, bb: AABB) -> void:
 	if not bshadow: return

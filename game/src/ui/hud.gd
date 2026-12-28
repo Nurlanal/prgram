@@ -4,7 +4,8 @@ extends Control
 signal pause_pressed
 signal menu_radio
 signal menu_wx
-var sim: Sim; var W: Array = []; var cap := {}; var cam_t := {}; var show_ap := false; var show_map := false; var show_lt := false; var thr := 0.0; var joy := Vector2.ZERO; var map: MapView; var rep := {}; var F: Font; var FB: Font; var t := 0.0; var toast := ""; var toast_t := 0.0; var fps := 0; var brake_on := false; var minimal := false
+signal train_land
+var sim: Sim; var W: Array = []; var cap := {}; var cam_t := {}; var show_ap := false; var show_map := false; var show_lt := false; var thr := 0.0; var joy := Vector2.ZERO; var map: MapView; var rep := {}; var F: Font; var FB: Font; var t := 0.0; var toast := ""; var toast_t := 0.0; var fps := 0; var brake_on := false; var minimal := false; var tut: Tutorial
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; F = UI.font(500); FB = UI.font(700); map = MapView.new(); map.sim = sim; map.follow = true; map.ppm = .0035; map.visible = false; add_child(map); resized.connect(layout); layout()
 	sim.fm.gear_moved.connect(func(d): note(Tr.t("gear")+(" ▼" if d else " ▲"))); sim.ap.missed.connect(func(): note(Tr.t("t_miss"))); sim.ap.disengaged.connect(func(_r): sim.au.say("apd", 1)); sim.ap.disengaged.connect(func(_r): note("AP "+Tr.t("off")))
@@ -30,6 +31,7 @@ func layout() -> void:
 	if show_lt: var lx := x1-68-3*76.0-90; var j := 0; for n in ["nav_l", "beacon", "strobe", "land", "dome"]: _add(n, Rect2(lx+j*82-80, y0+66, 78, 54)); j += 1
 	if show_map: var r := Rect2(x0+310, y0+124, minf(size.x-760, 760), y1-y0-150); map.position = r.position; map.size = r.size; _add("mapx", Rect2(r.end.x-64, r.position.y+8, 56, 50)); _add("map+", Rect2(r.end.x-64, r.end.y-126, 56, 54)); _add("map-", Rect2(r.end.x-64, r.end.y-64, 56, 54))
 	if sim.cam_mode in [0, 1]: _add("nd_r", Rect2(x0+198, y1-330, 96, b))
+	if tut and tut.active: tut._build(); _add("tut_card", tut.card, "panel"); for q in tut.buttons(): _add(q[0], q[1])
 	map.visible = show_map; queue_redraw()
 func w(id: String) -> Dictionary:
 	for q in W: if q.id == id: return q
@@ -75,6 +77,7 @@ func _down(q: Dictionary, p: Vector2, first: bool) -> void:
 			if not first: return
 			Input.vibrate_handheld(12); sim.au.one("click", -12); _act(q.id); if q.rpt: rep[q.id] = .45
 func _act(id: String) -> void:
+	if id.begins_with("tut_"): tut.press(id); return
 	var fm := sim.fm; var ap := sim.ap; var L := sim.L
 	match id:
 		"pause": pause_pressed.emit()
@@ -129,6 +132,7 @@ func _process(dt: float) -> void:
 	if not is_instance_valid(sim): return
 	t += dt; toast_t -= dt; for k in rep.keys(): rep[k] -= dt; if rep[k] <= 0: rep[k] = .11; _act(k)
 	if not sim.paused: _keys(dt)
+	if tut and tut.active: tut.tick(dt)
 	queue_redraw()
 func _keys(dt: float) -> void:
 	if Input.is_physical_key_pressed(KEY_PAGEUP): sim.fm.throttle = minf(sim.fm.throttle+dt*.4, 1)
@@ -184,8 +188,11 @@ func _draw() -> void:
 			"nd_r": _b(q, "ND", false, "%d NM" % int(sim.nd_range))
 			"mapx": _b(q, "✕")
 			"map+", "map-": _b(q, "+" if q.id == "map+" else "−")
+			"tut_card": tut.draw()
+			"tut_x", "tut_next", "tut_do", "tut_land": _b(q, tut.label(q.id), q.id in ["tut_next", "tut_land"] or tut.auto and q.id == "tut_do")
 			_: if q.id.ends_with("+") or q.id.ends_with("-"): _b(q, "+" if q.id.ends_with("+") else "−")
-	if toast_t > 0 and toast != "": var a := clampf(toast_t*2, 0, 1); var tw := FB.get_string_size(toast, 0, -1, 24).x+48; _bx(Rect2(size.x/2-tw/2, size.y*.30, tw, 50), Color(.02, .07, .12, .8), UI.TEAL, 25); _tx(Vector2(size.x/2, size.y*.30+25), toast, 24, Color(UI.TXT, a))
+	var ty := size.y*(.30 if not (tut and tut.active) else .52)
+	if toast_t > 0 and toast != "": var a := clampf(toast_t*2, 0, 1); var tw := FB.get_string_size(toast, 0, -1, 24).x+48; _bx(Rect2(size.x/2-tw/2, ty, tw, 50), Color(.02, .07, .12, .8), UI.TEAL, 25); _tx(Vector2(size.x/2, ty+25), toast, 24, Color(UI.TXT, a))
 	var h := _hint(); if h != "" and toast_t <= 0: var tw := F.get_string_size(h, 0, -1, 20).x+44; _bx(Rect2(size.x/2-tw/2-60, size.y-58-(size.y-s.end.y), tw, 44), Color(.02, .07, .12, .72), UI.GOLD, 22); _tx(Vector2(size.x/2-60, size.y-36-(size.y-s.end.y)), h, 20, UI.TXT, F)
 	if sim.cam_mode >= 5 or sim.cam_mode == 4: _ils(fm, ap)
 func _readouts(fm: FlightModel, s: Rect2) -> void:
@@ -195,11 +202,11 @@ func _readouts(fm: FlightModel, s: Rect2) -> void:
 	x = s.position.x; y += 64; _bx(Rect2(x, y, 514, 50), Color(.02, .07, .12, .55), UI.LINE); var c := [["N1", "%d|%d%%" % [int(fm.n1[0]*100), int(fm.n1[1]*100)]], [Tr.t("flaps"), fm.s.fname[fm.flap_idx]], [Tr.t("gear"), "▼" if fm.gear_pos > .98 else ("▲" if fm.gear_pos < .02 else "···")], [Tr.t("fuel"), "%.1f t" % (fm.fuel/1000)], [d.icao if not d.is_empty() else Tr.t("distance"), "%.0f km" % ((Vector2(d.x-fm.px, d.z-fm.pz).length() if not d.is_empty() else fm.dist)/1000)], ["GPS", "%.3f %.3f" % g]]; var ws := [84, 74, 62, 78, 86, 124]; var i := 0
 	for q in c: _tx(Vector2(x+ws[i]/2.0+3, y+14), q[0], 11, UI.DIM, F); _tx(Vector2(x+ws[i]/2.0+3, y+34), q[1], 16 if i < 5 else 14, UI.TXT); x += ws[i]; i += 1
 func _ils(fm: FlightModel, ap: Autopilot) -> void:
-	if not ap.appr_armed or fm.on_ground: return
+	if not ap.appr_armed or fm.on_ground or tut and tut.active: return
 	var v := ap.ils_dev(); if v[0] < 0 or v[0] > 40000: return
 	var c := Vector2(size.x/2, 150); _bx(Rect2(c-Vector2(110, 26), Vector2(220, 52)), Color(.02, .07, .12, .6), UI.LINE); var lx := clampf(-v[1]/maxf(v[0]+3000, 500)/.044, -1, 1); draw_line(c-Vector2(90, 0), c+Vector2(90, 0), UI.DIM, 1); draw_line(c-Vector2(0, 8), c+Vector2(0, 8), UI.DIM, 2); draw_circle(c+Vector2(lx*88, 0), 7, Color(1, .4, 1)); _tx(c+Vector2(0, 17), "ILS %.1f km   GS %+d m" % [v[0]/1000, int(v[2])], 13, UI.DIM, F)
 func _hint() -> String:
-	if not Cfg.d.hud: return ""
+	if not Cfg.d.hud or tut and tut.active: return ""
 	var fm := sim.fm; var ap := sim.ap; if sim.td.has("v"): return ""
 	if fm.on_ground:
 		if fm.eng_state[0] == 0: return Tr.t("t_engine")
