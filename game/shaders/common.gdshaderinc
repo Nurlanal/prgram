@@ -9,6 +9,7 @@ global uniform vec4 sky_refl : source_color;
 // güzgü kamerası (y < 0) üçün yolun şaquli əyilməsi tərsinədir ki, gölməçədəki əks yerinə düşsün
 #define bent(v) bent_at(v, CAMERA_POSITION_WORLD.y)
 vec3 bent_at(vec3 w, float cy) {
+	if (cy < 0.0) w.y = max(w.y, -0.02); // güzgüdə yerin altındakı hissə (sahil divarı, bordür) əksin qabağını kəsməsin
 	float d = max(0.0, player_z - w.z);
 	w.xy += vec2(bend.x, cy < 0.0 ? -bend.y : bend.y) * d * d;
 	return w;

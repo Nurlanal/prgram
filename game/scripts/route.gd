@@ -59,7 +59,7 @@ static func types_ahead(m: float, span: float) -> Array:
 	return r
 ## günün vaxtı yolla dəyişir: Lökbatanda günorta, Bayılda qürub, 28 Mayda gecə (World.KEYS)
 static func tod(m: float) -> float:
-	if bul: return lerpf(0.10, 0.34, m / 1200.0) if m < 1200.0 else lerpf(0.34, 0.47, clampf((m - 1200.0) / 750.0, 0.0, 1.0)) # səhər → dəniz üstündə qürub
+	if bul: return lerpf(0.10, 0.34, m / 1200.0) if m < 1200.0 else lerpf(0.34, 0.505, clampf((m - 1200.0) / 750.0, 0.0, 1.0)) # səhər → qürub → fənərlər yanır
 	var k := [[0.0, 0.08], [1100.0, 0.30], [1700.0, 0.43], [2050.0, 0.47], [2500.0, 0.55], [3000.0, 0.62]]
 	for i in k.size() - 1:
 		if m <= k[i + 1][0]: return lerpf(k[i][1], k[i + 1][1], clampf((m - k[i][0]) / (k[i + 1][0] - k[i][0]), 0.0, 1.0))

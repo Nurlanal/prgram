@@ -52,6 +52,7 @@ var turn := 0.0        # geyim ekranında barmaqla döndərmə
 var bride: Bride
 var blur_k := 0.0
 var fx: Fx
+var canli: Canli       # ot, gül, quşlar, gəzişənlər, işıq hüzmələri
 var guard: Guard
 var post: CanvasLayer  # görüntünü itiləşdirən son keçid
 
@@ -64,7 +65,7 @@ func build() -> void:
 	Boot.mark("kənd"); world = World.new(); add_child(world); Boot.mark("Miriş"); player = Player.new(); add_child(player); Boot.mark("maneələr"); spawn = Spawner.new(); add_child(spawn); spawn.prewarm(); Boot.mark("kamera, gəlin")
 	cam = Camera3D.new(); cam.far = 420.0; cam.near = 0.15; cam.fov = 66.0; add_child(cam); cam.current = true
 	add_child(player.dress); bride = Bride.new(); add_child(bride); bride.setup(self)
-	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material); guard = Guard.new(); guard.main = self; add_child(guard)
+	post = CanvasLayer.new(); post.layer = -1; add_child(post); var pr := ColorRect.new(); pr.set_anchors_preset(Control.PRESET_FULL_RECT); pr.mouse_filter = Control.MOUSE_FILTER_IGNORE; pr.material = Mats.sh("post"); post.add_child(pr); fx = Fx.new(); add_child(fx); fx.setup(world, cam, pr.material); canli = Canli.new(); add_child(canli); canli.setup(world, fx); guard = Guard.new(); guard.main = self; add_child(guard)
 	Boot.mark("düymələr"); hud = Hud.new(); hud.main = self; add_child(hud); stunt = Stunt.new(); stunt.main = self; hud.game.add_child(stunt)
 	contact = Contact.new(); add_child(contact); bot = "--bot" in OS.get_cmdline_user_args(); Boot.mark("keyfiyyət"); apply_quality(); Boot.mark("menyu qurulur"); to_menu()
 	if Demo.on() and not bot: hud.show_spots()
@@ -74,7 +75,7 @@ func apply_quality() -> void:
 	q_now = Save.quality if Save.quality >= 0 else (1 if OS.has_feature("mobile") or OS.has_feature("web") else 2)
 	_set_q(q_now)
 func _set_q(q: int) -> void:
-	q_now = q; world.quality(q); fx.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0, 1.25][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2, 0.7][q]; guard.apply()
+	q_now = q; world.quality(q); fx.quality(q); canli.quality(q); var v := get_viewport(); v.scaling_3d_scale = [0.72, 1.0, 1.0, 1.25][q]; post.visible = q > 0; v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][q]; v.mesh_lod_threshold = [4.0, 2.0, 1.2, 0.7][q]; guard.apply()
 
 func to_menu() -> void:
 	get_tree().paused = false; state = S.MENU; stage = 1; player.visible = true; spawn.reset(); player.reset(); world.reset(); speed = 0.0; player.speed = 0.0; menu_t = 0.0; bride.begin(false)
@@ -298,7 +299,7 @@ func _process(dt: float) -> void:
 	if state == S.RUN: _salam()
 	_reply(dt); Sfx.motor = spawn.engine(player.position.z) if state in [S.RUN, S.DOWN] else 0.0; Sfx.roll = clampf(speed / 20.0, 0.3, 1.0) if player.skating and not player.air and state == S.RUN else 0.0
 	player.asphalt = world.city(player.position.z); _glance(dt); contact.tick(self)
-	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _blur(); _weather(dt); world.light(dt, cam.position, state == S.MENU); fx.tick(dt, dressing); _perf(dt)
+	world.tick(dt, player.position.z, maxf(speed, 0.0)); _camera(dt); _blur(); _weather(dt); world.light(dt, cam.position, state == S.MENU); fx.tick(dt, dressing); canli.tick(dt, player.position.z, dressing); _perf(dt)
 	if dressing: world.sun.light_energy *= 0.80
 
 static func cruise(m: float) -> float: return 9.0 + 14.0 * (1.0 - exp(-m / 1100.0)) # getdikcə sürətlənir: 9 -> 23 m/s

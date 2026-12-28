@@ -45,7 +45,7 @@ func apply() -> void: # main._set_q-dən sonra: pillənin qadağaları
 	if k >= 1: v.msaa_3d = Viewport.MSAA_DISABLED
 	if k >= 2: main.world.env.glow_enabled = false
 	if k >= 3: main.post.visible = false
-	if k >= 4: v.scaling_3d_scale = 1.0; main.world.sun.shadow_enabled = false; main.fx.quality(0)
+	if k >= 4: v.scaling_3d_scale = 1.0; main.world.sun.shadow_enabled = false; main.fx.quality(0); main.canli.quality(0)
 
 static func gpu() -> String:
 	if OS.has_feature("web"):

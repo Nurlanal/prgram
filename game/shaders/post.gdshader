@@ -12,6 +12,8 @@ uniform vec3 shadow_t = vec3(1.0);
 uniform vec3 light_t = vec3(1.0);
 uniform float satur = 1.0;
 uniform float contr = 0.24;
+uniform vec3 ray = vec3(0.5, -0.2, 0.0); // həcmli günəş işığı: günəşin ekrandakı yeri və güc
+uniform vec3 ray_c : source_color = vec3(1.0);
 uniform float drops = 0.0;        // yağışda obyektivin kənarındakı damcılar
 float away(vec2 u, vec4 e) { return smoothstep(0.85, 1.5, length((u - e.xy) / max(e.zw, vec2(0.001)))); }
 void fragment() {
@@ -33,8 +35,13 @@ void fragment() {
 			c = mix(c, m / 8.0, smoothstep(0.01, 0.12, w));
 		}
 	}
+	if (ray.z > 0.01) { // günəşə tərəf addımlar: parlaq səma şüa verir, qarşısındakı ağac, bina kəsir
+		vec2 dv = ray.xy - SCREEN_UV; vec2 st = dv * min(1.0, 0.55 / max(length(dv), 0.001)) / 9.0; float j = fract(52.9829 * fract(dot(FRAGCOORD.xy, vec2(0.06711, 0.00584)))), acc = 0.0, wt = 1.0, sm = 0.0;
+		for (int i = 0; i < 9; i++) { vec2 p = SCREEN_UV + st * (float(i) + j); if (p.y > 0.0) { vec3 q = textureLod(scr, p, 0.0).rgb; acc += smoothstep(0.50, 0.95, dot(q, vec3(0.3, 0.59, 0.11))) * wt; } sm += wt; wt *= 0.90; }
+		c += ray_c * (acc / sm) * ray.z * 0.42 * smoothstep(1.5, 0.15, length(dv)) * (1.0 - 0.6 * dot(c, vec3(0.3, 0.59, 0.11)));
+	}
 	float l = dot(c, vec3(0.3, 0.59, 0.11)); float s = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
-	c = max(mix(vec3(l), c, (1.0 + 0.16 * (1.0 - s)) * satur), 0.0); c = mix(c, c * c * (3.0 - 2.0 * c), contr); c *= mix(shadow_t, light_t, smoothstep(0.05, 0.75, l));
+	c = max(mix(vec3(l), c, (1.0 + 0.24 * (1.0 - s)) * satur), 0.0); c = mix(c, c * c * (3.0 - 2.0 * c), contr); c *= mix(shadow_t, light_t, smoothstep(0.05, 0.75, l));
 	vec2 q = (SCREEN_UV - 0.5) * vec2(0.9, 1.0); c *= 1.0 - 0.26 * smoothstep(0.36, 0.85, length(q));
 	COLOR = vec4(c, 1.0);
 }

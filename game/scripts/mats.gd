@@ -7,7 +7,7 @@ static func t(n: String) -> Texture2D: return load("res://textures/%s.png" % n)
 
 ## İşıqlanan şeyderlər. Telefonda Save.lvl-ə görə: 1 yüngül mətn, 2 işığı şeyder özü hesablayır (mühərrikin işıq kodu yoxdur), 3 sadə örtük.
 const LIT := ["road", "tex", "front", "paint", "foliage", "special", "skin", "deniz", "duvaq", "glass", "dust"]
-const SEFFAF := ["dust", "duvaq", "glass", "contact", "rain", "splash", "pool"]
+const SEFFAF := ["dust", "duvaq", "glass", "contact", "rain", "splash", "pool", "huzme", "qus", "ucan"]
 const TAIL := "vec4 vf = VFOG; ALBEDO *= 1.0 - vf.a; SPECULAR *= 1.0 - vf.a; EMISSION = EMISSION * (1.0 - vf.a) + vf.rgb * vf.a;"
 static var made := {}
 static func lvl() -> int: return Save.lvl
@@ -53,7 +53,7 @@ static func named(n: String) -> Material:
 	elif n.begins_with("road"):
 		m = sh("road")
 		if n == "road_zebra": n = "road_asfalt"; m.set_shader_parameter("zebra", 1.0)
-		if n == "road_bulvar": n = "seki" # bulvarın daş döşəməsi
+		if n == "road_bulvar": n = "seki"; m.set_shader_parameter("cila", 0.55) # bulvarın cilalı daş döşəməsi
 		if n == "road_asfalt": m.set_shader_parameter("line", 1.0)
 		m.set_shader_parameter("tex", t(n)); m.set_shader_parameter("pbr", t(n + "_p")); m.set_shader_parameter("nrm", t(n + "_n")); m.set_shader_parameter("noise", t("noise"))
 	elif n in ["leaf", "leaf_dark", "needle", "flower", "tuft", "palma"]:

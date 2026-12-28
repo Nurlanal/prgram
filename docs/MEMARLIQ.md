@@ -122,3 +122,10 @@ Miniklərin ölçüləri və Mirişin duruşu bir yerdədir (`tools/surus.py`), 
 
 ## Gündəlik tapşırıqlar
 `quest.gd`: hər gün üç fərqli tapşırıq (asan 40, orta 80, çətin 150 ₼), tarixdən hesablanır, internet lazım deyil. Oyun hadisələri `Quest.add(növ, n)` ilə sayılır (`main.gd`), bitən tapşırıq ekranda yazılır, mükafat “Tapşırıqlar” səhifəsində alınır (menyu, fasilə, oyun sonu). Üçü də bitəndə +100 ₼, hər ardıcıl gün üçün +20 (ən çoxu 220). Gün yalnız menyuda və qaçış başlayanda dəyişir; alınması unudulan mükafat özü verilir. Yaddaş: `Save.q_*`. Sınaq: `tools/dev/test_tapsiriq.gd`.
+
+## Canlılıq (canli.gd)
+- Prosedur instansinq: ot, gül, uçan ləçək və kəpənək, quşlar, fənər hüzmələri – beş `MultiMesh`, hər biri bir çəkiliş. Ot və güllər 5 m-lik xanalara düzülür, yerləri xananın nömrəsindən hesablanır; qaçdıqca yalnız keçilən xana təzələnir. Quş və ləçəkləri şeyder özü hərəkət etdirir (`qus`, `ucan`).
+- Həcmli işıq: `huzme.gdshader` (fənərin altındakı hüzmə, yerləri `tools/lampalar.py` → `models/lampalar.json`; bulvar və ya şəhər modelləri dəyişəndə onu yenidən işlədin) və `post.gdshader` `ray` (günəş şüaları, gücü `Fx._rays`).
+- Planar əks: bulvarda quru havada da işləyir (`cila` – cilalı daş, `Canli.sea` – dəniz), yalnız `Save.lvl == 0`. Quru havada güzgü 2–3 kadrdan bir çəkilir. `bent_at` güzgüdə y < 0 hissəni yastılayır ki, sahil divarı əksin qabağını kəsməsin.
+- Rəng: `Fx.SAHIL` bulvarın gündüz korreksiyasıdır. Bulvar qaranlıqda bitir, fənərlər yanır.
+- Sınaq: `tools/dev/test_canli.gd`.
