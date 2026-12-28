@@ -82,13 +82,16 @@ func dress_room(on: bool) -> void: # geyim otağı: hava və vaxt müvəqqəti a
 
 var spot := -1            # demoda seçilmiş yer: “Yenidən başla” ora qaytarır
 func jump(i: int) -> void:
+	if Demo.SPOTS[i][1] < 0: Demo.quests(); hud.show_quests(); return
 	if Demo.SPOTS[i][1] == 0: hud.show_dress(); player.anim("Laugh", 0.2); player.face(2, 5.0); return
 	start_game(Demo.SPOTS[i][1], Demo.SPOTS[i][2]); spot = i
 	if Demo.SPOTS[i].size() > 3: spawn.bag = [Demo.SPOTS[i][3], "low", Demo.SPOTS[i][3]]
+var clean := 0.0          # axırıncı yıxılmadan bəri qaçılan yol, m
+var qscore := 0.0         # yoxlama nöqtəsindən verilən xal tapşırığa sayılmır
 func restart() -> void: jump(spot) if spot >= 0 else start_game()
 
 func start_game(st := -1, from := 0.0, sc := 0.0) -> void: # st: səviyyə (-1 – indiki), from: şəhərdə başlanğıc metr
-	spot = -1; Boot.mark("qaçış"); Boot.settle(8.0)
+	spot = -1; clean = 0.0; qscore = sc; Quest.roll(); Boot.mark("qaçış"); Boot.settle(8.0)
 	if st > 0: home = st
 	stage = home; lap = 0; odo = 0.0; said = 0; Sfx.duck = 1.0
 	Sfx.start_beds(); spawn.reset(); player.reset(); player.visible = true; world.reset(from if stage == 2 else -1.0); dist = from; score = sc; part = Route.part(from); cp_m = from; cp_score = sc
@@ -106,7 +109,7 @@ func do_continue() -> void:
 
 func _enter_city() -> void: # kənd bitdi: 2-ci səviyyə eyni qaçışın davamıdır
 	Save.coins += coins + 100; coins = 0; _keep(); Save.store()
-	odo += dist; stage = 2; dist = world.route(player.position.z); odo -= dist; hearts = 3; part = 0; cp_m = 0.0; cp_score = score; level = 0; bride.next = Bride.EVERY
+	Quest.add("city"); odo += dist; stage = 2; dist = world.route(player.position.z); odo -= dist; hearts = 3; part = 0; cp_m = 0.0; cp_score = score; level = 0; bride.next = Bride.EVERY
 	rain_at = dist + randf_range(380.0, 620.0); rain_end = 160.0 if rain_end > 0.0 else 0.0; hud.show_route(true); hud.pop("Kənd arxada qaldı! +100 ₼", Color("ffd94a")); hud.pop("2-ci səviyyə: Bakı!", Color("8ad0ff"), true); Sfx.play("record", -5.0)
 
 func _city_run() -> void: # hissələr, yoxlama nöqtəsi, sonda 28 Mall
@@ -161,7 +164,7 @@ func end_talk() -> void: # söhbət bitdi və ya “Keç” basıldı
 	said = TALK.size() + 1; hud.cover(_next_lap)
 
 func _reward() -> void: # hər çatanda: pul; birinci dəfə həm də şəhər geyimi
-	Save.coins += coins + PRIZE; coins = 0; _keep(); hud.pop("+%d ₼" % PRIZE, Color("ffd94a")); var fresh := Save.give(Dress.JACKET, 5); fresh = Save.give(Dress.HAT, 5) or fresh
+	Quest.add("mall"); Save.coins += coins + PRIZE; coins = 0; _keep(); hud.pop("+%d ₼" % PRIZE, Color("ffd94a")); var fresh := Save.give(Dress.JACKET, 5); fresh = Save.give(Dress.HAT, 5) or fresh
 	if fresh: hud.pop("Hədiyyə: şəhər geyimi!", Color("9be67a"))
 	Save.store(); hud.refresh(total(), Save.coins, hearts, int(score), 0.0, 0.0, 0.0)
 
@@ -184,7 +187,7 @@ func _salam() -> void: # ağsaqqalların yanına çatanda Miriş salam verir, on
 		if not e.is_inside_tree(): continue
 		var d := player.position.z - e.global_position.z
 		if e.visible and not e.said and d > 1.0 and d < speed * 2.1 + 3.0:
-			e.said = true; reply_t = 1.05; e.salute(0.1); Sfx.play("m_salam", 3.0); player.face(2, 1.4); hud.pop("Salam! Sağ ol!", Color("ffe9b0"))
+			e.said = true; Quest.add("salam"); reply_t = 1.05; e.salute(0.1); Sfx.play("m_salam", 3.0); player.face(2, 1.4); hud.pop("Salam! Sağ ol!", Color("ffe9b0"))
 
 func _reply(dt: float) -> void: # salamdan sonra ağsaqqallar cavab verir
 	if reply_t <= 0.0: return
@@ -205,6 +208,7 @@ func _notification(w: int) -> void:
 		Save.store(); Boot.clear() # arxa planda bağlanmaq qəza sayılmır
 	elif w == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if hud == null: return
+		if state == S.OVER and is_instance_valid(hud.panel) and hud.panel.has_meta("over"): to_menu(); return
 		if hud.close_panel(): return
 		if state == S.MENU: Save.store(); get_tree().quit()
 		elif state == S.OVER: to_menu()
@@ -260,7 +264,8 @@ static func cruise(m: float) -> float: return 9.0 + 14.0 * (1.0 - exp(-m / 1100.
 
 func _run(dt: float) -> void:
 	var target := (Route.cruise(dist) if stage == 2 else cruise(dist + lap * LAP_M)) + minf(lap, 5.0) * 0.6 + (4.0 if tea > 0.0 else 0.0); speed = move_toward(speed, target, dt * 4.0); player.speed = speed
-	var dz := speed * dt; player.position.z -= dz; dist += dz; score += dz * (2.0 if dbl > 0.0 else 1.0)
+	var dz := speed * dt; player.position.z -= dz; dist += dz; score += dz * (2.0 if dbl > 0.0 else 1.0); clean += dz
+	Quest.add("dist", dz); Quest.add("clean", clean); Quest.add("score", score - qscore)
 	magnet = maxf(0.0, magnet - dt); dbl = maxf(0.0, dbl - dt)
 	if tea > 0.0:
 		tea = maxf(0.0, tea - dt); player.invul = maxf(player.invul, 0.6 if tea > 0.0 else 1.5)
@@ -272,7 +277,7 @@ func _run(dt: float) -> void:
 		if dist > VILLAGE - 400.0: spawn.prewarm_town()
 		if dist > VILLAGE - 160.0: world.turn()
 		if player.position.z < world.gate: _enter_city()
-	hud.refresh(total(), Save.coins + coins, hearts, int(score), magnet, tea, dbl)
+	hud.refresh(total(), Save.coins + coins, hearts, int(score), magnet, tea, dbl); _quest_done()
 	if int(dist / 250.0) > level:
 		level = int(dist / 250.0)
 		if level % 2 == 1 and stage == 1: hud.pop(["Sürət artır!", "Daha sürətli!", "Qaç, Miriş, qaç!"][level % 3], Color("ffb14a"), true)
@@ -291,8 +296,9 @@ func _collide() -> void:
 		var ex := absf(p.x - o.pos.x); var ez: float = o.hz + 0.22 + speed * 0.012
 		if absf(dz) < ez and ex < o.hx + 0.24 and y1 > ay + o.y0 and p.y + 0.12 < ay + o.y1: _hit(o, dz)
 		elif dz < -0.2 and dz > -1.4 and not o.near and o.group in ["animal", "vehicle"] and ex < 1.5 and not (o.kind in ["toyuq", "xoruz", "it"]):
-			o.near = true; combo += 1; score += 15.0; hud.pop(["Az qaldı! +15", "Ucuz qurtardı! +15", "Afərin, Miriş! +15"].pick_random(), Color("9be86a"))
+			o.near = true; Quest.add("near"); combo += 1; score += 15.0; hud.pop(["Az qaldı! +15", "Ucuz qurtardı! +15", "Afərin, Miriş! +15"].pick_random(), Color("9be86a"))
 			if combo % 3 == 0: Sfx.play("m_hehe", -3.0); player.face(2, 1.2)
+		elif dz < -0.2 and dz > -1.6 and not o.near and o.group == "solid" and ex < o.hx and player.invul <= 0.0: o.near = true; Quest.add("slide" if o.hx > 2.0 else "jump") # maneə keçildi
 
 func _hit(o: Spawner.Obj, dz: float) -> void:
 	if o.kind in ["toyuq", "xoruz"]:
@@ -306,7 +312,7 @@ func _hit(o: Spawner.Obj, dz: float) -> void:
 	var side: bool = player.lane != player.prev_lane and absf(player.position.x - (player.lane - 1) * Player.LANE) > 0.55 and absf(dz) < o.hz and o.hx < 2.0
 	if side and not player.air:
 		o.done = false; player.bounce_back(); player.invul = 0.9; Sfx.play("bonk"); Sfx.play("m_uf"); player.face(3, 1.0); shake = 0.3; score = maxf(0.0, score - 10.0); hud.pop("Ehtiyatlı ol!", Color("ffd0a0")); return
-	hearts -= 1; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
+	hearts -= 1; clean = 0.0; shake = 0.6; Sfx.play("crash", -4.0); get_tree().create_timer(0.18, false).timeout.connect(_cry); Sfx.play("stars", -9.0); player.fall(); speed = -3.0; state = S.DOWN; t = 0.0; rising = false
 	if o.group == "animal": (o.node as Animal).struck(player.position.x); cam_side = 1.0
 	elif o.group == "vehicle": (o.node as Vehicle).struck(player.position.x); cam_side = 1.0
 	else: _knock(o); cam_side = 1.0
@@ -319,7 +325,10 @@ func bouquet_hit() -> void: # gül buketi dəydi: can getmir, Miriş büdrəyir,
 	speed *= 0.5; player.invul = maxf(player.invul, 1.3); combo = 0; shake = 0.3; Sfx.play("bonk", -5.0); player.face(3, 1.3); bride.near_t = 6.0; hud.pop("Gül buketi dəydi!", Color("ff9db4"))
 	if not player.air and player.slide_t <= 0.0: player.anim("Hit", 0.05); player.ap.queue("Run")
 
-func bouquet_dodged() -> void: score += 50.0; hud.pop("Buketdən yayındın! +50", Color("9be86a"))
+func _quest_done() -> void: # tapşırıq bitən an xəbər verir; mükafat “Tapşırıqlar”da alınır
+	while not Quest.fresh.is_empty(): Quest.fresh.pop_front(); hud.pop("Tapşırıq tamam!", Color("9be67a"), true); Sfx.play("record", -6.0)
+
+func bouquet_dodged() -> void: Quest.add("bouquet"); score += 50.0; hud.pop("Buketdən yayındın! +50", Color("9be86a"))
 
 func _cry() -> void: # yıxılanda "Ay Allah"; sahibin səsi
 	Sfx.play("m_allah", 3.0)
@@ -329,7 +338,7 @@ func _knock(o: Spawner.Obj) -> void:
 	var tw := create_tween().set_parallel(); tw.tween_property(o.node, "position", o.node.position + Vector3([-2.5, 2.5].pick_random(), 2.2, -3.0), 0.5); tw.tween_property(o.node, "rotation", Vector3(2.0, 1.0, 1.5), 0.5); tw.chain().tween_callback(func() -> void: o.node.visible = false)
 
 func _collect(o: Spawner.Obj) -> void:
-	o.done = true; var m := 2 if dbl > 0.0 else 1
+	o.done = true; var m := 2 if dbl > 0.0 else 1; var c0 := coins
 	match o.kind:
 		"i_coin": coins += m; score += 10.0 * m; Sfx.play("coin", -9.0, 1.0 + 0.03 * (coins % 8))
 		"i_nar": coins += 25 * m; score += 100.0; hud.pop("Nar! +%d ₼" % (25 * m), Color("ff7a7a")); Sfx.play("power", -4.0)
@@ -340,6 +349,8 @@ func _collect(o: Spawner.Obj) -> void:
 			if hearts < 3: hearts += 1; hud.pop("+1 can", Color("ff7a8a"))
 			else: coins += 10; hud.pop("+10 ₼", Color("ffd94a"))
 			Sfx.play("power", -4.0); Sfx.play("m_hehe", -3.0); player.face(2, 1.5)
+	if coins > c0: Quest.add("coin", coins - c0)
+	if o.group == "item": Quest.add("item")
 	spawn.remove(o)
 
 func _game_over() -> void:

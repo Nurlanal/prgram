@@ -142,14 +142,14 @@ func _wipe() -> void:
 	if is_instance_valid(menu): menu.queue_free()
 	menu = null; close_panel()
 func show_menu() -> void:
-	_wipe(); game.visible = false; menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); menu.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(menu)
+	Quest.roll(); _wipe(); game.visible = false; menu = Control.new(); menu.set_anchors_preset(Control.PRESET_FULL_RECT); menu.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(menu)
 	var art := ResourceLoader.exists("res://ui/giris.jpg")
 	if art: _menu_art()
 	var g := TextureRect.new(); var gt := GradientTexture2D.new(); gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(0, 1); gt.gradient = Gradient.new(); gt.gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0]); gt.gradient.colors = PackedColorArray([Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0), Color(0.06, 0.04, 0.02, 0.78)]); g.texture = gt; g.set_anchors_preset(Control.PRESET_FULL_RECT); g.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(g)
 	if not art: # şəkil olmayanda: 3D səhnə üstündə loqo
 		var lg := TextureRect.new(); lg.texture = load("res://ui/logo.png"); lg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; lg.set_anchors_preset(Control.PRESET_TOP_WIDE); lg.offset_top = 26; lg.offset_bottom = 350; lg.offset_left = 50; lg.offset_right = -50; lg.mouse_filter = Control.MOUSE_FILTER_IGNORE; menu.add_child(lg)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 16); v.anchor_left = 0.5; v.anchor_right = 0.5; v.anchor_top = 1; v.anchor_bottom = 1; v.offset_left = -270; v.offset_right = 270; v.offset_top = -420; v.offset_bottom = -40; v.grow_vertical = Control.GROW_DIRECTION_BEGIN; menu.add_child(v)
-	v.add_child(label("Rekord: %s xal   |   %s ₼" % [_fmt(Save.record), _fmt(Save.coins)], 32, CREAM, 10)); v.add_child(button("OYNA", show_levels, Color("3f9a34"), 62, 126))
+	v.add_child(label("Rekord: %s xal   |   %s ₼" % [_fmt(Save.record), _fmt(Save.coins)], 32, CREAM, 10)); v.add_child(button("OYNA", show_levels, Color("3f9a34"), 62, 126)); v.add_child(_quest_btn())
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); v.add_child(h)
 	var h0 := HBoxContainer.new(); h0.add_theme_constant_override("separation", 16); v.add_child(h0); v.move_child(h0, h.get_index())
 	for q in [["Geyim", show_dress, Color("8a4fa0")], ["Hava: " + WNAME[Save.weather], show_weather, Color("2f6f9f")]]: var b := button(q[0], q[1], q[2], 34 if q[0] == "Geyim" else 28, 80); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.size_flags_stretch_ratio = 1.0; b.custom_minimum_size.x = 262; h0.add_child(b)
@@ -191,6 +191,7 @@ func close_panel() -> bool:
 		if panel.has_meta("wx"): _weather_done(); return true
 		if panel.has_meta("snd"): _sound_done(); return true
 		if panel.has_meta("dress"): _dress_done(); return true
+		if panel.has_meta("qst"): _quests_done(); return true
 		if main and main.get_tree().paused and panel.has_meta("pause"): main.toggle_pause(); return true
 		panel.queue_free(); panel = null; return true
 	return false
@@ -199,7 +200,7 @@ func show_pause(on: bool) -> void:
 	if is_instance_valid(panel): panel.queue_free(); panel = null
 	if not on: return
 	var v := _panel("Fasilə"); panel.set_meta("pause", true); v.add_child(button("Davam et", func() -> void: main.toggle_pause())); v.add_child(button("Yenidən başla", func() -> void: main.toggle_pause(); main.restart(), Color("c8791e")))
-	_toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Səs səviyyəsi", show_sound, Color("2f6f9f"), 34, 80)); v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(button("Baş menyu", func() -> void: main.toggle_pause(); main.to_menu(), Color("7a3b2c")))
+	_toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Səs səviyyəsi", show_sound, Color("2f6f9f"), 34, 80)); v.add_child(button("Hava və vaxt", show_weather, Color("2f6f9f"), 34, 80)); v.add_child(_quest_btn()); v.add_child(button("Baş menyu", func() -> void: main.toggle_pause(); main.to_menu(), Color("7a3b2c")))
 
 func _toggle(v: VBoxContainer, txt: String, key: String) -> void:
 	var b: Button = button("", func() -> void: pass, Color("6b4a2a"), 34, 80); var upd := func() -> void: b.text = "%s: %s" % [txt, "açıq" if Save.get(key) else "bağlı"]
@@ -210,6 +211,47 @@ func _cycle(v: VBoxContainer, txt: String, key: String, names: Array, from: int,
 		Save.set(key, (Save.get(key) - from + 1) % names.size() + from); Save.store(); upd.call()
 		if cb.is_valid(): cb.call())
 	upd.call(); v.add_child(b)
+
+var over: Array = []
+func _quest_btn() -> Button: # mükafat gözləyirsə qızılı, yoxsa sakit rəngdə
+	var n := Quest.waiting(); return button("Tapşırıqlar: mükafatın hazırdır!" if n > 0 else "Tapşırıqlar  %d/3" % Quest.finished(), show_quests, Color("d08a12") if n > 0 else Color("2f7f78"), 30 if n > 0 else 34, 80)
+
+func show_quests() -> void:
+	var from := "menu"
+	if is_instance_valid(panel):
+		for k in ["pause", "over"]: if panel.has_meta(k): from = k
+		if panel.has_meta("qst"): from = panel.get_meta("qst")
+		for k in ["pause", "over", "qst"]: panel.remove_meta(k) # pauza davam edir
+	var v := _panel("Tapşırıqlar"); panel.set_meta("qst", from); v.add_child(label("Yeni tapşırıqlara: %s" % Quest.left(), 26, Color("e8c98a")))
+	for i in Save.q_list.size(): _quest_card(v, i)
+	var paid: bool = Save.q_last == Save.q_day; var t := "Bu günlük hamısı bitdi! Sabah yenisi gələcək." if paid else "Üçünü də bitir: əlavə +%d ₼" % Quest.bonus()
+	if Save.q_streak > 0: t += "\nArdıcıl gün: %d" % Save.q_streak
+	v.add_child(label(t, 28, Color("9be67a") if paid else CREAM)); v.add_child(button("Bağla", func() -> void: close_panel(), Color("7a3b2c"), 34, 80))
+
+func _quest_card(v: VBoxContainer, i: int) -> void:
+	var q: Array = Save.q_list[i]; var done: bool = q[3] >= q[1]; var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", box(Color("54391f") if not done else Color("3f5a26"), 24, 3, Color("8ec45a") if done else Color("7d5a35"))); v.add_child(p)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); p.add_child(h); var c := VBoxContainer.new(); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; c.alignment = BoxContainer.ALIGNMENT_CENTER; c.add_theme_constant_override("separation", 8); h.add_child(c)
+	var l := label(Quest.text(q), 28); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 340; c.add_child(l)
+	var b := ProgressBar.new(); b.custom_minimum_size.y = 34; b.max_value = q[1]; b.value = q[3]; b.show_percentage = false; b.add_theme_stylebox_override("background", box(Color(0, 0, 0, 0.45), 17)); b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if q[3] > 0.0: var f := box(Color("8ec45a") if done else Color("ffb52e"), 17); f.content_margin_left = 17; f.content_margin_right = 17; b.add_theme_stylebox_override("fill", f)
+	else: b.add_theme_stylebox_override("fill", StyleBoxEmpty.new())
+	var n := label("%s / %s" % [Quest.num(int(q[3])), Quest.num(int(q[1]))], 22, Color.WHITE, 6); n.set_anchors_preset(Control.PRESET_FULL_RECT); b.add_child(n); c.add_child(b)
+	if done and q[4] == 0:
+		var a := button("Al\n+%d ₼" % int(q[2]), func() -> void: _quest_take(i), Color("d08a12"), 28, 96); a.custom_minimum_size.x = 140; a.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(a)
+	else: var s := label("Alındı" if done else "+%d ₼" % int(q[2]), 28, Color("9be67a") if done else Color("ffd94a"), 6, title_f); s.custom_minimum_size.x = 140; h.add_child(s)
+
+func _quest_take(i: int) -> void:
+	var got := Quest.claim(i)
+	if got == 0: return
+	Sfx.play("power", -3.0); show_quests()
+	var l := label("+%d ₼" % got, 84, Color("ffd94a"), 20, title_f); l.set_anchors_preset(Control.PRESET_CENTER_TOP); l.offset_left = -300; l.offset_right = 300; l.offset_top = 90; l.offset_bottom = 200; panel.add_child(l)
+	var tw := l.create_tween(); tw.tween_interval(0.6); tw.tween_property(l, "position:y", 10.0, 0.7); tw.parallel().tween_property(l, "modulate:a", 0.0, 0.7); tw.tween_callback(l.queue_free)
+
+func _quests_done() -> void:
+	var from: String = panel.get_meta("qst"); panel.queue_free(); panel = null
+	if from == "pause": show_pause(true)
+	elif from == "over": show_over(over[0], over[1], over[2], over[3])
+	elif main.state == main.S.MENU: show_menu()
 
 func show_settings() -> void:
 	var v := _panel("Ayarlar"); _toggle(v, "Musiqi", "music"); _toggle(v, "Səslər", "sound"); v.add_child(button("Səs səviyyəsi", show_sound, Color("2f6f9f"), 34, 80)); _cycle(v, "Qrafika", "quality", ["Avto", "Aşağı", "Orta", "Yüksək", "Ultra"], -1, main.pick_quality); _toggle(v, "Sürət bulanıqlığı", "blur")
@@ -284,8 +326,8 @@ func show_credits() -> void:
 func show_help() -> void:
 	var v := _panel("Necə oynanır"); var l := label("Barmağını ekranda sürüşdür:\n\nSola / sağa – zolağı dəyiş\nYuxarı – tullan\nAşağı – sürüş\n\nTirin, paltar ipinin, şlaqbaumun altından sürüş,\nsamanın, qoyunun, yol konusunun üstündən tullan.\nİnək, at, araba və maşın hündürdür – yan keç!\n\nKənddə 1500 m qaç – yol Bakıya çıxır!\n28 Mallda ağsaqqal gözləyir, sonra yeni dövrə.\nYolun sonu yoxdur!\n\nNar: +25 ₼    Maqnit: pulları çəkir\nArmudu çay: toxunulmazlıq və sürət\nÜrək: +1 can    2×: ikiqat xal", 29); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(540, 0); v.add_child(l); v.add_child(button("Aydındır", func() -> void: close_panel()))
 func show_over(s: int, m: int, c: int, nr: bool) -> void:
-	game.visible = false; var v := _panel("YENİ REKORD!" if nr else "Oyun bitdi"); v.add_child(label(_fmt(s), 104, Color.WHITE, 18, title_f)); v.add_child(label("Məsafə: %s m     Yığılan: %s ₼\nRekord: %s xal" % [_fmt(m), _fmt(c), _fmt(main.record())], 32))
+	over = [s, m, c, nr]; game.visible = false; var v := _panel("YENİ REKORD!" if nr else "Oyun bitdi"); v.add_child(label(_fmt(s), 104, Color.WHITE, 18, title_f)); v.add_child(label("Məsafə: %s m     Yığılan: %s ₼\nRekord: %s xal" % [_fmt(m), _fmt(c), _fmt(main.record())], 32))
 	if main.lap > 0: v.add_child(label("Tam dövrə: %d" % main.lap, 30, Color("8ad0ff")))
 	var b := button("Davam et (%d ₼)" % main.CONT_COST, func() -> void: main.do_continue(), Color("c8791e")); b.disabled = Save.coins < main.CONT_COST; v.add_child(b)
 	if main.stage == 2 and main.cp_m > 0.0: v.add_child(button("%s – oradan başla" % Route.NAMES[Route.part(main.cp_m)], func() -> void: main.from_checkpoint(), Color("2f6f9f"), 28, 84))
-	v.add_child(button("Yenidən başla", func() -> void: main.restart())); v.add_child(button("Baş menyu", func() -> void: main.to_menu(), Color("7a3b2c")))
+	v.add_child(button("Yenidən başla", func() -> void: main.restart())); v.add_child(_quest_btn()); v.add_child(button("Baş menyu", func() -> void: main.to_menu(), Color("7a3b2c"))); panel.set_meta("over", true)

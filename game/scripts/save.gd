@@ -27,8 +27,13 @@ var v_nature := 7  # quşlar, gecə, yağış, göy gurultusu
 var v_fx := 7      # pul, addım, tullanma, zərbə, düymə
 var worn: Array = [0, 0, 0, 0]          # geyilən: papaq, pencək, şalvar, ayaqqabı (Dress.ITEMS)
 var owned: Array = [[0], [0], [0], [0]]  # alınanlar
+# gündəlik tapşırıqlar (Quest)
+var q_day := ""
+var q_list: Array = []
+var q_streak := 0      # ardıcıl neçə gün hamısı bitirilib
+var q_last := ""       # hamısı bitirilən axırıncı gün
 const LEVELS := ["v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx"]
-const KEYS := ["record", "record_m", "record2", "record2_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "bad", "lvl", "app", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned"]
+const KEYS := ["record", "record_m", "record2", "record2_m", "coins", "runs", "music", "sound", "quality", "blur", "safe", "bad", "lvl", "app", "time_mode", "weather", "v_music", "v_voice", "v_animal", "v_road", "v_nature", "v_fx", "worn", "owned", "q_day", "q_list", "q_streak", "q_last"]
 
 func _ready() -> void:
 	Boot.begin(); var c := ConfigFile.new()
@@ -39,7 +44,9 @@ func _ready() -> void:
 		if not bad is Array: bad = []
 		for k in LEVELS: set(k, clampi(int(get(k)), 0, 10))
 		lvl = clampi(int(lvl), 0, 3); _fix_dress()
-	Boot.fresh()
+		q_day = str(q_day); q_last = str(q_last); q_streak = maxi(int(q_streak), 0) if q_streak is int else 0
+		if not Quest.valid(q_list): q_list = []
+	Boot.fresh(); Quest.roll()
 
 func _fix_dress() -> void: # köhnə və ya zədəli yaddaş oyunu poza bilməz
 	if worn.size() != 4: worn = [0, 0, 0, 0]

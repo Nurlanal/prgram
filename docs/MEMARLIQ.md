@@ -100,3 +100,6 @@ Veb demo açılanda `demo.gd` siyahısı görünür. Yeni hissə yazılanda siya
 
 ### Telefon üçün şeyder səviyyələri
 `Mats.src` işıqlanan şeyderləri `Save.lvl`-ə görə verir: 0 tam (kompüter, veb), 1 yüngül mətn (`YUNGUL`: dumanda döngü yoxdur, yol qısadır), 2 `unshaded` – günəş işığını `common.gdshaderinc`-dəki `SON` özü hesablayır, gerçək kölgə yoxdur, 3 `sade.gdshader`. Android 1-dən, Adreno 8xx 2-dən başlayır: Adreno 830-da mühərrikin işıq kodu olan ilk şeyderdə (yol) proses yaddaş çatışmazlığı ilə bağlanırdı (dəqiq səbəb drayverdə təsdiqlənməyib). Şeyderdə çöküş səviyyəni bir pillə qaldırır; yeni versiya köhnə çöküş izini sıfırlayır (`Boot.fresh`).
+
+## Gündəlik tapşırıqlar
+`quest.gd`: hər gün üç fərqli tapşırıq (asan 40, orta 80, çətin 150 ₼), tarixdən hesablanır, internet lazım deyil. Oyun hadisələri `Quest.add(növ, n)` ilə sayılır (`main.gd`), bitən tapşırıq ekranda yazılır, mükafat “Tapşırıqlar” səhifəsində alınır (menyu, fasilə, oyun sonu). Üçü də bitəndə +100 ₼, hər ardıcıl gün üçün +20 (ən çoxu 220). Gün yalnız menyuda və qaçış başlayanda dəyişir; alınması unudulan mükafat özü verilir. Yaddaş: `Save.q_*`. Sınaq: `tools/dev/test_tapsiriq.gd`.
