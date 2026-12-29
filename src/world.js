@@ -67,7 +67,7 @@ function ormFrom(S,h,rough,metal){const R=Math.max(2,S>>7),n=2*R+1,t=new Float32
 const pbr=(orm,o)=>new THREE.MeshStandardMaterial({roughness:1,roughnessMap:orm,aoMap:orm,vertexColors:true,...o});
 // ambientCG foto-skanları (CC0): səki daşı və ofis fasadı
 const PHO={};
-async function loadPhotos(){await Promise.all(['zaz-c','zaz-n','zaz-o','rust-c','rust-n','rust-o','vw-c','vw-n','vw-o','amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o'].filter(k=>$('d-'+k)).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
+async function loadPhotos(){await Promise.all(['zaz-c','zaz-n','zaz-o','rust-c','rust-n','rust-o','vw-c','vw-n','vw-o','amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o','flare'].filter(k=>$('d-'+k)).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
 const phoS=()=>Q.tex<=256?512:1024; // telefonda normal/ORM xəritələri kiçik saxlanır
 function photoTex(k,data){let im=PHO[k];if(data&&phoS()<1024){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;if(!data)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
 // tam dəst: rəng + normal + AO/pürüzlülük, eyni təkrar miqyası ilə
@@ -276,6 +276,7 @@ function buildWorld(){
   signAt(14,2.1,2.1,4.17,2.2,0,false);rbox('metal',-2.2,1.35,4.24,.28,.4,.12,.02,{col:0x8a2020});
   cyl('metal',-.6,2.75,8.4,.18,.14,{r1:.05,col:0x444444});cyl('emWarm',-.6,2.66,8.4,.07,.06);light(-.6,2.4,8.4,0xffb468,16,10,{halo:.7,fl:.12});
   rbox('metal',3.2,1.03,7.1,.42,.26,.2,.03,{col:0x3f463c});cyl('metal',3.36,1.4,7.1,.005,.6,{s:4});decal('blood',-1,6,1.6,1.6,1);litter(-5,3,5,12,10);
+  lantern(-3.9,.475,8.35,.5);lantern(3.02,.90,7.55,2.4);
   // === 2. Küçə ===
   for(let z=-92;z<4;z+=8)box('road',0,-.05,z+4,14,.1,8,{uv:.22,skip:['0+','0-','1-','2+','2-']});
   for(const s of[-1,1]){for(let z=-92;z<4;z+=8)box('pave',s*9.55,.02,z+4,4.9,.2,8,{uv:.5,col:0xd8d2c8,skip:['1-','2+','2-']});for(let z=-92;z<4;z+=2)box('con',s*7.02,.035,z+1,.2,.21,1.96,{col:0xa6a298})}

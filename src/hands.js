@@ -18,7 +18,7 @@ function sleeveGeo(s){ // z: 0 bilək → 1 dirsək (uzunluğa görə dartılır
   for(let i=0;i<=L;i++){const z=i<2?0:(i-2)/(L-2);for(let a=0;a<=A;a++){const t=a/A*6.2832,[r0,d]=R(t,z);let r=r0;if(i===0)r=.030;else if(i===1)r=.0395;else if(z>.075&&z<.10)r-=.0022;const zz=i===0?.03:z*.30;p.push(Math.cos(t)*r*.94,Math.sin(t)*r*1.04,zz);u.push(a/A,i===0?0:z);const k=(i===0?.12:1)*(1-.5*clamp(d))*(z>.078&&z<.097?.55:1);c.push(.074*k,.082*k,.044*k)}}
   for(let i=0;i<L;i++)for(let a=0;a<A;a++){const q=i*(A+1)+a;ix.push(q,q+1,q+A+1,q+1,q+A+2,q+A+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();const n=g.attributes.normal;for(let i=0;i<=L;i++){const a=i*(A+1),b=a+A;const x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z);n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g}
-function buildHands(j){HD.J=j.J.map(q=>V3(...q));HD.T=j.T.map(q=>V3(...q));HD.ad=V3(...j.ad).negate();HD.ax=j.ax.map(q=>V3(...q));
+function buildHands(j){if(VMD.arms)return buildArms(j);HD.J=j.J.map(q=>V3(...q));HD.T=j.T.map(q=>V3(...q));HD.ad=V3(...j.ad).negate();HD.ax=j.ax.map(q=>V3(...q));
   const S=256,nf=noiseField(S,48,3,71),wr=noiseField(S,9,4,72),h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=nf[i]*.5-Math.pow(1-Math.abs(wr[i]-.5)*2,9)*.35;const ln=normalFrom(S,h,2.2);
   // parça qatları: köndələn dartılmış, əyilmiş küy → iti qırışlar (həm relyef, həm kölgə)
   const T_=512,r1=noiseField(T_,5,3,73),r2=noiseField(T_,11,3,74),wv=noiseField(T_,128,2,75),fh=new Float32Array(T_*T_),at=(f,x,y)=>f[((y%T_+T_)%T_)*T_+((x%T_+T_)%T_)],rg=v=>Math.pow(1-Math.min(1,Math.abs(v-.5)*5.2),2);
@@ -33,19 +33,19 @@ function setCurl(H,c){for(let i=1;i<16;i++){const a=HD.ax[i];hv.set(a.x,H.left?-
 // silah səthindən nöqtələr (sıxlıq ≈4 mm)
 function gunPts(sets){const o=[],a=V3(),b=V3(),c=V3(),e=V3();for(const s of sets)for(const[,g]of s){const P=g.attributes.position,I=g.index?g.index.array:null,n=I?I.length:P.count;for(let i=0;i<n;i+=3){a.fromBufferAttribute(P,I?I[i]:i);b.fromBufferAttribute(P,I?I[i+1]:i+1);c.fromBufferAttribute(P,I?I[i+2]:i+2);const ar=e.crossVectors(hv.copy(b).sub(a),hv2.copy(c).sub(a)).length()/2,k=Math.min(900,Math.ceil(ar/2.2e-5));for(let q=0;q<k;q++){let u=(q*.7548776662+.37)%1,v=(q*.5698402910+.61)%1;if(u+v>1){u=1-u;v=1-v}o.push([a.x+(b.x-a.x)*u+(c.x-a.x)*v,a.y+(b.y-a.y)*u+(c.y-a.y)*v,a.z+(b.z-a.z)*u+(c.z-a.z)*v])}}}return o}
 const FR=q=>q===0?.0115:.0092;
-function fingerPts(c,q,out){const R=hq.identity();let p=hv.copy(HD.J[1+q*3]);for(let k=0;k<3;k++){const i=1+q*3+k;R.multiply(hq2.setFromAxisAngle(HD.ax[i],c[i]));hv2.copy(HD.T[i]).sub(HD.J[i]).applyQuaternion(R);for(let e=1;e<=4;e++){const t=e/4,x=out[k*4+e-1];x[0]=p.x+hv2.x*t;x[1]=p.y+hv2.y*t;x[2]=p.z+hv2.z*t}p.add(hv2)}return out}
+const OPX=V3(-1,0,0);function fingerPts(c,q,out){const R=q?hq.identity():hq.setFromAxisAngle(OPX,c[0]);let p=hv.copy(HD.J[1+q*3]);for(let k=0;k<3;k++){const i=1+q*3+k;R.multiply(hq2.setFromAxisAngle(HD.ax[i],c[i]));hv2.copy(HD.T[i]).sub(HD.J[i]).applyQuaternion(R);for(let e=1;e<=4;e++){const t=e/4,x=out[k*4+e-1];x[0]=p.x+hv2.x*t;x[1]=p.y+hv2.y*t;x[2]=p.z+hv2.z*t}p.add(hv2)}return out}
 const _fp=Array.from({length:12},()=>[0,0,0]);
 // ovuc səthə yaxınlaşır, sonra hər barmaq oynaq-oynaq bükülür
 function fitHand(A,pts,left,o={}){hm.compose(A.p,A.q,hv.set(1,1,1)).invert();const m=hm.elements,s=left?-1:1,Q_=[],seen=new Set();for(const p of pts){const x=(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])*s,y=m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],z=m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14];if(Math.abs(x)>.12||Math.abs(y)>.16||z<-.17||z>.09)continue;const k=(x*220+99|0)*1e6+(y*220+99|0)*1e3+(z*220+99|0);if(seen.has(k))continue;seen.add(k);Q_.push([x,y,z])}
   let sh=0;if(!o.fix){let top=-9;for(const q of Q_)if(Math.abs(q[0])<.030&&q[2]>-.036&&q[2]<.030){const y=q[1]+(Math.abs(q[0])<.012?.002:0);if(y>top)top=y}if(top>-9){sh=top+.0165;for(const q of Q_)q[1]-=sh;A.p.add(hv.set(0,sh,0).applyQuaternion(A.q))}}
   const c=new Float32Array(16),D=Math.PI/180,hit=(q,k0)=>{fingerPts(c,q,_fp);const r=FR(q),r2=r*r;for(let i=k0*4;i<12;i++){const f=_fp[i];for(const p of Q_){const x=f[0]-p[0],y=f[1]-p[1],z=f[2]-p[2];if(x*x+y*y+z*z<r2)return true}}return false};
-  for(let q=0;q<5;q++){const mx=q===0?(o.th||[34,40,48]):(o.mx||[84,98,62]),st=q===0?[-6,0,4]:[4,14,8];for(let k=0;k<3;k++)c[1+q*3+k]=st[k]*D;if(o.set&&o.set[q]){for(let k=0;k<3;k++)c[1+q*3+k]=o.set[q][k]*D;continue}
+  c[0]=(o.op||0)*D;for(let q=0;q<5;q++){const mx=q===0?(o.th||[34,40,48]):(o.mx||[84,98,62]),st=q===0?[-6,0,4]:[4,14,8];for(let k=0;k<3;k++)c[1+q*3+k]=st[k]*D;if(o.set&&o.set[q]){for(let k=0;k<3;k++)c[1+q*3+k]=o.set[q][k]*D;continue}
     for(let k=0;k<3;k++){const i=1+q*3+k;while(c[i]<mx[k]*D){c[i]+=4*D;if(hit(q,k)){c[i]-=3*D;break}}}}
   return c}
 // sağ əlin barmaqları sol əl üçün maneədir (tapança)
 function handObst(A,c,left){const o=[];hm.compose(A.p,A.q,hv.set(1,1,1));const M_=hm.clone(),e=V3();for(let q=0;q<5;q++){fingerPts(c,q,_fp);const F=_fp.map(f=>[...f]);for(const f of F)for(let a=0;a<8;a++){e.set((f[0]+Math.cos(a*.785)*.009)*(left?-1:1),f[1]+Math.sin(a*.785)*.009,f[2]).applyMatrix4(M_);o.push([e.x,e.y,e.z])}}return o}
 const HP_={open:new Float32Array([0,0,.1,.1,.15,.25,.15,.12,.22,.15,.14,.25,.15,.2,.28,.2]),fist:new Float32Array([0,.45,.6,.7,1.3,1.6,.9,1.35,1.6,.9,1.35,1.6,.9,1.35,1.6,.9])};
-function gripsFor(k,d){const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs]),mg=gunPts([d.gm]),o={};
+function gripsFor(k,d){if(HD.arm)return gripsArm(k,d);const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs]),mg=gunPts([d.gm]),o={};
   if(k==='axe'){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0])}
   else if(k==='molotov')o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);
   else if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0])}
@@ -61,7 +61,7 @@ function gripsFor(k,d){const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs]),mg=gunPt
   return o}
 // əl və qolu silaha bağlayır; dirsək kameraya nisbətən yerində qalır, ona görə silah tərpəndikcə qol bükülür
 const HEL={L:V3(-.235,-.40,.02),R:V3(.235,-.43,.12)};
-function placeHand(H,A,g,c,on){H.g.visible=on;if(!on)return;hm.copy(g.matrix).multiply(A.matrix);H.m.position.setFromMatrixPosition(hm);H.m.quaternion.setFromRotationMatrix(hm);setCurl(H,c);
+function placeHand(H,A,g,c,on){if(H.arm)return placeArm(H,A,g,c,on);H.g.visible=on;if(!on)return;hm.copy(g.matrix).multiply(A.matrix);H.m.position.setFromMatrixPosition(hm);H.m.quaternion.setFromRotationMatrix(hm);setCurl(H,c);
   const E=HEL[H.left?'L':'R'],w=hv.copy(HD.J[0]);if(H.left)w.x*=-1;w.applyQuaternion(H.m.quaternion).add(H.m.position);H.el.copy(E);H.el.x+=w.x*.35;H.el.y+=(w.y+.12)*.45;H.el.z+=(w.z+.42)*.45;const d=hv2.copy(H.el).sub(w),L=d.length();d.divideScalar(L);
   H.B[16].quaternion.setFromUnitVectors(_a.set(HD.ad.x*(H.left?-1:1),HD.ad.y,HD.ad.z),_b.copy(d).applyQuaternion(hq.copy(H.m.quaternion).invert()));
   H.sl.position.copy(w).addScaledVector(d,.050);const x=_a.set(1,0,0).applyQuaternion(H.m.quaternion),y=_b.crossVectors(d,x).normalize();x.crossVectors(y,d);H.sl.quaternion.setFromRotationMatrix(hm.makeBasis(x,y,d));H.sl.scale.set(1,1,Math.max(.8,L/.30*1.15))}

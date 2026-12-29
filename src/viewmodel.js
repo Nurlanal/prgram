@@ -1,0 +1,94 @@
+// =====================================================================
+//  VIEWMODEL: hazır GLB silah və qollar (skeletli), ayrıca kamera və keçid
+// =====================================================================
+const VMD={gun:null,lod:null,arms:null,cam:new THREE.PerspectiveCamera(60,1.7,.012,12),L:3};
+// GLB daxilindəki şəkillər data-URI-yə çevrilir ki, heç bir şəbəkə/blob sorğusu olmasın (tam oflayn)
+function glbData(buf){const d=new DataView(buf),n=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,n))),b0=20+n+8,bin=new Uint8Array(buf,b0,d.getUint32(20+n,true));
+  for(const i of j.images||[])if(i.bufferView!==undefined){const v=j.bufferViews[i.bufferView],a=bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength);let s='';for(let k=0;k<a.length;k+=8192)s+=String.fromCharCode.apply(null,a.subarray(k,k+8192));i.uri='data:'+i.mimeType+';base64,'+btoa(s);delete i.bufferView}
+  let t=new TextEncoder().encode(JSON.stringify(j));const m=Math.ceil(t.length/4)*4,o=new Uint8Array(28+m+bin.length),w=new DataView(o.buffer);o.fill(32,20,20+m);o.set(t,20);o.set(bin,28+m);w.setUint32(0,0x46546c67,true);w.setUint32(4,2,true);w.setUint32(8,o.length,true);w.setUint32(12,m,true);w.setUint32(16,0x4e4f534a,true);w.setUint32(20+m,bin.length,true);w.setUint32(24+m,0x4e4942,true);return o.buffer}
+async function loadGLB(id){const e=$('d-'+id);if(!e)return null;const b=b64buf(e.textContent.trim());e.remove();const l=new THREE.GLTFLoader();l.register(p=>{p.textureLoader=new THREE.TextureLoader();return{name:'SM_img'}});const g=await l.parseAsync(glbData(b),'');g.scene.updateMatrixWorld(true);return g}
+// telefonda yaddaş: "Aşağı" keyfiyyətdə teksturalar yarıya endirilir
+function vmTex(m){for(const k of['map','normalMap','roughnessMap','metalnessMap','aoMap']){const t=m[k];if(!t||t.userData.ok)continue;t.userData.ok=1;t.anisotropy=TOUCH?2:8;if(Q.post<1&&t.image&&t.image.width>256){const c=document.createElement('canvas');c.width=t.image.width/2;c.height=t.image.height/2;c.getContext('2d').drawImage(t.image,0,0,c.width,c.height);t.image=c;t.needsUpdate=true}}}
+function bakeGeo(m){const s=m.geometry,g=new THREE.BufferGeometry();for(const k of['position','normal','uv']){const a=s.attributes[k];if(!a)continue;const n=a.itemSize,f=new Float32Array(a.count*n);for(let i=0;i<a.count;i++)for(let c=0;c<n;c++)f[i*n+c]=a.getComponent(i,c);g.setAttribute(k,new THREE.BufferAttribute(f,n))}g.setIndex(s.index);g.applyMatrix4(m.matrixWorld);return g}
+// fırtına fənəri (Whale Development Studios): əl fənəri modeli, içində titrək alov
+async function loadLan(){const g=await loadGLB('lan').catch(()=>null);if(!g)return;VMD.lan=[];g.scene.traverse(o=>{if(!o.isMesh)return;const m=o.material;vmTex(m);if(m.name==='lan_glass'){m.color.set(0xffb866);m.emissive.set(0xff8a30);m.emissiveIntensity=.55;m.opacity=.30;m.depthWrite=false}else{m.metalness=.45;m.emissive.set(0x8a4a1c);m.emissiveMap=m.map;m.emissiveIntensity=.55}const q=bakeGeo(o);q.computeBoundingBox();q.translate(0,q.boundingBox.min.y<-.1?.371:m.name==='lan'?.214:.089,0);VMD.lan.push([q,m])})}
+function lantern(x,y,z,ry=0,s=1){if(!VMD.lan)return false;const r=new THREE.Group();for(const[g,m]of VMD.lan){const q=new THREE.Mesh(g,m);q.castShadow=m.name==='lan'&&Q.shadow>1;q.receiveShadow=m.name==='lan';r.add(q)}const f=new THREE.Mesh(new THREE.SphereGeometry(.0085,8,6),MAT.emWarm);f.position.y=.135;f.scale.y=2.3;r.add(f);r.position.set(x,y,z);r.rotation.y=ry;r.scale.setScalar(s);scene.add(r);return r}
+async function loadVM(){await loadLan();[VMD.gun,VMD.lod,VMD.arms]=await Promise.all(['m4','m4l','arms'].map(k=>loadGLB(k).catch(e=>{console.warn(k,e);return null})));
+  if(VMD.gun){VMD.m4={};VMD.gun.scene.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;if(!GM[k]){vmTex(o.material);o.material.aoMapIntensity=.8;GM[k]=o.material}VMD.m4[o.name]=[k,bakeGeo(o)]})}
+  if(VMD.lod){VMD.m4l={};VMD.lod.scene.traverse(o=>{if(o.isMesh)VMD.m4l[o.name]=[o.material.name,bakeGeo(o)]})}
+  await loadCarb();if(!VMD.m4)return;
+  const set=(P,...n)=>{const o={};for(const k of n)if(P[k])(o[P[k][0]]??=[]).push(P[k][1]);return o};
+  GUNS.rifle=()=>{const p=VMD.m4,l=VMD.m4l||p;const fd=new THREE.SphereGeometry(.0011,8,6);fd.translate(0,.1292,-.352);return{body:{...set(p,'Body_main','Body_furn','Body_sight','Dust'),dot:[fd]},slide:set(p,'Bolt'),mag:set(p,'Mag'),charge:set(p,'Charge'),trig:set(p,'Trigger'),low:set(l,'Body_main','Body_furn','Body_sight','Bolt','Charge','Mag'),
+    muzzle:V3(0,.0675,-.555),eject:V3(.028,.066,-.062),grip:V3(0,-.030,.030),fore:V3(0,.0666,-.250),magP:V3(0,-.010,-.103),trigP:V3(0,.0265,-.030),sight:.1294,slideD:.062,hip:V3(.092,-.150,-.300),adsZ:-.215,lh:'fore',bolt:[-.022,.086,.036],m4:1}}}
+
+// ---------- animasiyalı karabin (DJMaesen): öz qolları, öz skeleti, müəllifin öz klipləri ----------
+// klip daxilində vaxtlar (s): atəş 0–0,25 · boş maqazin 0,25–2,25 · yarımçıq maqazin 2,25–4,46 · dayanma 5,92 · silahı çıxarma 6,92–7,4
+async function loadCarb(){const c=VMD.carb=await loadGLB('carb').catch(e=>{console.warn(e);return null});if(!c){delete WP.carb;WORDER.splice(WORDER.indexOf('carb'),1);return}
+  const sc=c.scene,mx=new THREE.AnimationMixer(sc),ac=mx.clipAction(c.animations[0]);ac.play();c.at=t=>{ac.time=t;mx.update(0)};c.at(5.92);
+  const W=c.wrap=new THREE.Group();W.add(sc);W.rotation.y=Math.PI;W.updateMatrixWorld(true);W.scale.setScalar(.86/new THREE.Box3().setFromObject(sc.getObjectByName('base'),true).getSize(V3()).z);W.updateMatrixWorld(true);const bx=n=>new THREE.Box3().setFromObject(sc.getObjectByName(n),true),v=V3();bx('trigger').getCenter(v);W.position.set(-v.x,.0265-v.y,-.030-v.z);W.updateMatrixWorld(true);
+  const P={},hid=[];sc.traverse(o=>{if(!o.isMesh)return;const m=o.material;vmTex(m);if(m.name==='cb_lens'){m.emissiveMap=m.map;m.emissiveIntensity=3;m.depthWrite=false}else m.aoMapIntensity=.8;o.frustumCulled=false;if(o.isSkinnedMesh)return;GM[m.name]??=m;(P[m.name]??=[]).push(o)});
+  const at=(n)=>{const b=bx(n);return b.getCenter(V3())},B=bx('base');c.lens=at('lens');
+  GUNS.carb=()=>{const body={};for(const k in P)body[k]=P[k].map(bakeGeo);return{body,slide:{},mag:{},muzzle:V3(0,.0675,B.min.z-.015),eject:at('bolt').add(V3(.025,0,0)),grip:V3(0,-.030,.030),fore:V3(0,.0666,-.250),magP:V3(0,-.01,-.1),sight:c.lens.y,slideD:0,hip:V3(.088,-.150,-.235),adsZ:-.20-c.lens.z,lh:'none',anim:c}}}
+function carbAnim(){const c=VMD.carb,t=P.rl>=0?(P.rlE?lerp(.25,2.25,P.rl):lerp(2.25,4.46,P.rl)):P.dr<1?6.92+P.dr*.46:VM.fT<.13?VM.fT/.13*.25:5.92+(P.t*.35%.9);c.at(t)}
+
+// ---------- skeletli qollar ----------
+// GLB skeleti düzləşdirilir: hər sümüyün yeri birbaşa hesablanır (iki oynaqlı qol IK + barmaq bükülməsi)
+const FNG=[['1_2','1_3','1_4'],['2_1','2_2','2_3'],['3_1','3_2','3_3'],['4_1','4_2','4_3'],['5_1','5_2','5_3']];
+function buildArms(old){const sc=VMD.arms.scene,B={},me=[];sc.traverse(o=>{if(o.isSkinnedMesh)me.push(o);if(o.isBone)B[o.name.replace(/[.\s]/g,'')]=o});const wp=n=>V3().setFromMatrixPosition(B[n].matrixWorld),A=HD.arm={B,root:new THREE.Group(),R:{},L:{}};
+  // ovuc oxları: x göstəricidən çeçələyə, y əlin üstü, z biləyə
+  const fr=s=>{const W=wp('Hand_1'+s),m=wp('Finger_3_1'+s).add(wp('Finger_4_1'+s)).multiplyScalar(.5),z=W.clone().sub(m).normalize(),x=wp('Finger_5_1'+s).sub(wp('Finger_2_1'+s)).multiplyScalar(s==='L'?-1:1);x.addScaledVector(z,-x.dot(z)).normalize();const y=V3().crossVectors(z,x);return{W,m,q:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))}};
+  const f=fr('R'),oJ=old.J,k=HD.k=.98*Math.hypot(oJ[7][0]-oJ[0][0],oJ[7][1]-oJ[0][1],oJ[7][2]-oJ[0][2])/f.W.distanceTo(wp('Finger_3_1R'));
+  // ovuc dərisinin səviyyəsi meşdən ölçülür
+  const iq=f.q.clone().invert(),mid=f.W.clone().lerp(f.m,.5);let lo=0;const v=V3();for(const m of me){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).sub(mid).applyQuaternion(iq).multiplyScalar(k);if(Math.abs(v.x)<.022&&Math.abs(v.z)<.022&&v.y<lo&&v.y>-.06)lo=v.y}}
+  for(const s of['R','L']){const F=fr(s),H=A[s];H.iq=F.q.clone().invert();H.o=F.W.clone().lerp(F.m,.5).addScaledVector(V3(0,1,0).applyQuaternion(F.q),(lo+.0165)/k);H.rel=(n)=>({p:wp(n).sub(H.o).applyQuaternion(H.iq).multiplyScalar(k),q:H.iq.clone().multiply(new THREE.Quaternion().setFromRotationMatrix(B[n].matrixWorld))})}
+  const R=A.R,J=HD.J=[R.rel('Hand_1R').p],T=HD.T=[R.rel('Finger_3_1R').p],X=HD.ax=[V3(1,0,0)],up=V3(0,-1,0);
+  const chain=(s,q)=>{const H=A[s],r=FNG[q].map(n=>H.rel('Finger_'+n+s)),P=r.map(o=>o.p);P.push(H.rel('Finger_'+(q?q+1+'_4':'1_5')+s).p);return{r,P}};
+  for(let q=0;q<5;q++){const{P}=chain('R',q),d=P[1].clone().sub(P[0]).normalize(),dir=q?V3(d.x,d.y*.25,d.z).normalize():d,ax=q?V3().crossVectors(dir,up).normalize():V3().crossVectors(P[1].clone().sub(P[0]),P[3].clone().sub(P[2])).normalize();let p=P[0].clone();for(let i=0;i<3;i++){J.push(p.clone());p.addScaledVector(dir,P[i].distanceTo(P[i+1]));T.push(p.clone());X.push(ax.clone())}}
+  HD.ad=V3();
+  for(const s of['R','L']){const H=A[s],sg=s==='L'?-1:1;H.st=['Hand_1','Hand_2','Finger_1_1'].map(n=>[B[n+s],H.rel(n+s)]);H.f=[];
+    for(let q=0;q<5;q++){const{r,P}=chain(s,q),i0=1+q*3,z=HD.T[i0].clone().sub(HD.J[i0]).normalize();z.x*=sg;for(let i=0;i<3;i++){const d=P[i+1].clone().sub(P[i]).normalize();H.f.push([B['Finger_'+FNG[q][i]+s],new THREE.Quaternion().setFromUnitVectors(d,z).multiply(r[i].q)])}}
+    const up=wp('Arm_1'+s),el=wp('Arm_2'+s),w=wp('Hand_1'+s),q=n=>new THREE.Quaternion().setFromRotationMatrix(B[n+s].matrixWorld);H.l1=up.distanceTo(el)*k;H.l2=el.distanceTo(w)*k;
+    const u=el.clone().sub(up).normalize(),d=w.clone().sub(el).normalize(),n=V3().crossVectors(u,d).normalize(),bs=(a,b)=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3().crossVectors(a,b),a,b)).invert();
+    H.fd=d.clone().applyQuaternion(H.iq);H.fq=H.iq.clone().multiply(q('Arm_2'));H.eu=bs(u,n).multiply(q('Arm_1'));H.ef=bs(d,n).multiply(q('Arm_2'));H.n1=B['Arm_1'+s];H.n2=B['Arm_2'+s];H.t1=B['Twist_1'+s];H.t2=B['Twist_2'+s];H.all=Object.keys(B).filter(n=>n.endsWith(s)).map(n=>B[n])}
+  for(const n in B){const b=B[n];b.removeFromParent();b.scale.setScalar(k);A.root.add(b)}
+  // GLB-nin materialları (rəng, relyef, kələ-kötürlük) olduğu kimi qalır
+  const root=new THREE.Group();for(const m of me){vmTex(m.material);m.material.userData.skin=1;m.material.envMapIntensity=.6;m.removeFromParent();m.position.set(0,0,0);m.quaternion.identity();m.scale.setScalar(1);m.frustumCulled=false;m.updateMatrixWorld(true);m.bindMatrix.identity();m.bindMatrixInverse.identity();A.root.add(m)}
+  VM.root.add(A.root);for(const s of['R','L'])HD[s]={g:{visible:true},left:s==='L',c:new Float32Array(16),el:V3(),arm:A[s]}}
+const aq=new THREE.Quaternion(),aq2=new THREE.Quaternion(),aq3=new THREE.Quaternion(),aw=V3(),ae=V3(),ad_=V3(),au_=V3(),an_=V3(),am_=new THREE.Matrix4(),ax_=V3();
+const HOFF={L:V3(-.20,-.36,.12),R:V3(.22,-.36,.16)},HEB={L:V3(-.25,-.36,-.06),R:V3(.27,-.40,.06)};
+const abas=(a,b,o)=>o.setFromRotationMatrix(am_.makeBasis(ax_.crossVectors(a,b),a,b));
+function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.visible=on;if(!on){for(const b of a.all){b.scale.setScalar(1e-5);b.position.set(0,-9,0)}return}
+  hm.copy(g.matrix).multiply(A.matrix);const hp=aw.setFromMatrixPosition(hm).clone();aq.setFromRotationMatrix(hm);
+  for(const[b,r]of a.st){b.position.copy(r.p).applyQuaternion(aq).add(hp);b.quaternion.copy(aq).multiply(r.q);b.scale.setScalar(k)}
+  // barmaqlar: ovuc fəzasında ardıcıl bükülmə
+  for(let q=0;q<5;q++){if(q)hq.identity();else hq.setFromAxisAngle(OPX,c[0]);hv.copy(HD.J[1+q*3]);hv.x*=sg;for(let i=0;i<3;i++){const j=1+q*3+i,X=HD.ax[j],[b,z]=a.f[q*3+i];hq.multiply(hq2.setFromAxisAngle(hv2.set(X.x,X.y*sg,X.z*sg),c[j]));b.position.copy(hv).applyQuaternion(aq).add(hp);b.quaternion.copy(aq).multiply(hq).multiply(z);b.scale.setScalar(k);hv2.copy(HD.T[j]).sub(HD.J[j]);hv2.x*=sg;hv.add(hv2.applyQuaternion(hq))}}
+  // bilək → dirsək → çiyin
+  const w=hv.copy(HD.J[0]);w.x*=sg;w.applyQuaternion(aq).add(hp);const E=HEB[H.left?'L':'R'],S_=HOFF[H.left?'L':'R'];ae.copy(E);ae.x+=w.x*.30;ae.y+=(w.y+.12)*.45;ae.z+=(w.z+.42)*.55;const d=ad_.copy(w).sub(ae).normalize();
+  // bilək anatomik həddən çox bükülməsin
+  hv2.copy(a.fd).applyQuaternion(aq);const cs=hv2.dot(d);if(cs<.42){aq2.setFromUnitVectors(hv2,d);aq3.identity().slerp(aq2,1-1.13/Math.acos(clamp(cs,-1,1)));d.copy(hv2).applyQuaternion(aq3)}
+  ae.copy(w).addScaledVector(d,-a.l2);const u=au_.copy(ae).sub(S_).normalize(),n=an_.crossVectors(u,d);if(n.lengthSq()<1e-4)n.set(0,0,1);n.normalize();
+  aq2.setFromUnitVectors(hv2,d).multiply(aq).multiply(a.fq); // bilək ucunun dönməsi
+  abas(d,n,aq3).multiply(a.ef);                              // dirsək ucunun dönməsi
+  a.n2.position.copy(ae);a.n2.quaternion.copy(aq3).slerp(aq2,.3);a.t2.position.copy(ae).addScaledVector(d,a.l2*.9);a.t2.quaternion.copy(aq2);a.t1.position.copy(ae).addScaledVector(d,a.l2*.5);a.t1.quaternion.copy(aq3).slerp(aq2,.65);
+  a.n1.position.copy(ae).addScaledVector(u,-a.l1);abas(u,n,a.n1.quaternion).multiply(a.eu);for(const b of[a.n1,a.n2,a.t1,a.t2])b.scale.setScalar(k)}
+
+// hər silah üçün tutuş: ovuc yeri və istiqaməti verilir, barmaqlar modelin səthinə dəyənə qədər bükülür
+function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!['axe','molotov','med'].includes(k),TH={op:75,set:{1:[20,42,30],0:[10,-35,-35]}};
+  if(k==='axe'){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{op:55});o.Lc=fitHand(o.L,all,true,{op:55});return o}
+  if(k==='molotov'){o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:45});return o}
+  if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{});o.Lc=fitHand(o.L,all,true,{});return o}
+  o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.010:.006),G_.z+.030],[.2,-.28,-1],[-1,0,-.2]);o.Rc=fitHand(o.R,all,false,TH);
+  if(d.lh==='cup'){o.L=hAnch([G_.x-.010,G_.y-.022,G_.z+.020],[.35,-.10,-.93],[.93,.10,.35]);o.Lc=fitHand(o.L,all.concat(handObst(o.R,o.Rc)),true,{op:30,th:[6,-10,-10]})}
+  else{o.L=d.lh==='pump'?hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.30,.95,.1]):hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.34,.93,.1]);o.Lc=fitHand(o.L,all,true,{op:12,th:[16,14,12]})}
+  if(mg.length&&k!=='shotgun'&&k!=='ray'){const M_=d.magP;o.M=k==='pistol'?hAnch([M_.x,M_.y-.02,M_.z],[.35,.1,-1],[.25,1,0]):hAnch([M_.x,M_.y-(d.m4?.045:.03),M_.z+.012],[.15,.30,-1],[1,.1,.1]);o.Mc=fitHand(o.M,mg,true,{op:25})}
+  if(k==='shotgun'){o.M=hAnch([-.012,-.045,-.06],[.55,.25,-.8],[.2,1,0]);o.Mc=new Float32Array([.5,.2,.3,.3,.7,.8,.5,.75,.85,.5,.8,.9,.5,.9,1,.6])}
+  if(d.bolt){o.B=d.m4?hAnch([-.050,.085,.062],[.62,.42,-.66],[.72,-.62,.28]):hAnch(d.bolt,[.35,.15,-1],[.75,-.6,.1]);o.Bc=new Float32Array([.5,.2,.2,.3,.9,1.1,.6,1,1.15,.6,1.05,1.2,.6,1.1,1.2,.6])}
+  return o}
+// atəş hərəkəti: göndərilmiş "M4A1 Animated" faylındakı Fire klipindən götürülmüş əyri (0,167 s)
+const FIRE=[0,.161,.521,.895,1.071,.924,.618,.33,.141,.037,0],fireCv=t=>{const x=t/.1667*10,i=x|0;return i>=10?0:lerp(FIRE[i],FIRE[i+1],x-i)};
+
+// ---------- ayrıca keçid: öz kamerası, öz baxış bucağı, dərinlik zolağı 0–1% → divara heç vaxt girmir ----------
+function vmLayer(o,on=true){o.traverse(q=>q.layers.set(on?VMD.L:0))}
+function vmLights(){scene.traverse(o=>{if(o.isLight)o.layers.enable(VMD.L)})}
+function drawVM(){if(!cam.visible)return;const v=VMD.cam,gl=renderer.getContext(),F=lensFov(lerp(68,52,VM.ads));v.fov=F;v.aspect=cam.aspect;v.updateProjectionMatrix();v.matrixAutoUpdate=false;v.matrix.copy(cam.matrixWorld);v.matrixWorld.copy(cam.matrixWorld);v.matrixWorldInverse.copy(cam.matrixWorldInverse);v.matrixWorldAutoUpdate=false;v.layers.set(VMD.L);
+  const bg=scene.background,ac=renderer.autoClear;scene.background=null;renderer.autoClear=false;scene.matrixWorldAutoUpdate=false;const nu=renderer.shadowMap.needsUpdate;renderer.shadowMap.needsUpdate=false;gl.depthRange(0,.01);renderer.render(scene,v);gl.depthRange(0,1);scene.matrixWorldAutoUpdate=true;renderer.autoClear=ac;scene.background=bg;renderer.shadowMap.needsUpdate=nu}

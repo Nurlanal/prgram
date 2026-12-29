@@ -14,7 +14,7 @@ function initAudio(){
   AU.ctx=new C();const c=AU.ctx;AU.master=c.createGain();AU.comp=c.createDynamicsCompressor();AU.comp.threshold.value=-14;AU.comp.ratio.value=5;AU.comp.release.value=.18;AU.lim=c.createDynamicsCompressor();AU.lim.threshold.value=-3;AU.lim.knee.value=2;AU.lim.ratio.value=20;AU.lim.attack.value=.002;AU.lim.release.value=.12;AU.lim.connect(c.destination);AU.bed=c.createGain();AU.master.connect(AU.comp).connect(AU.bed).connect(AU.lim);
   AU.vox=c.createGain();AU.vc=c.createDynamicsCompressor();AU.vc.threshold.value=-22;AU.vc.ratio.value=4;AU.vc.attack.value=.004;AU.vc.release.value=.15;AU.vc.connect(AU.vox).connect(AU.lim);
   AU.sfx=c.createGain();AU.sfx.gain.value=SET.sfx;AU.sfx.connect(AU.master);AU.amb=c.createGain();AU.amb.connect(AU.master);AU.music=c.createGain();AU.music.connect(AU.master);
-  AU.rev=c.createConvolver();const ir=c.createBuffer(2,c.sampleRate*1.8,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k),l=new LP(3000,c.sampleRate);for(let i=0;i<d.length;i++)d[i]=l.p(nz())*Math.pow(1-i/d.length,3.2)}AU.rev.buffer=ir;AU.wet=c.createGain();AU.wet.gain.value=.22;AU.wet.connect(AU.rev).connect(AU.master);setVol();loadHelp();loadVoices();
+  AU.rev=c.createConvolver();const ir=c.createBuffer(2,c.sampleRate*1.8,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k),l=new LP(3000,c.sampleRate);for(let i=0;i<d.length;i++)d[i]=l.p(nz())*Math.pow(1-i/d.length,3.2)}AU.rev.buffer=ir;AU.wet=c.createGain();AU.wet.gain.value=.22;AU.wet.connect(AU.rev).connect(AU.master);setVol();loadHelp();loadZs();loadVoices();
   const B=AU.b;
   B.pistol=gunBuf({d:.5,lp:6500,c:60,b:26,t:9,s:170,sub:.8});B.smg=gunBuf({d:.32,lp:8000,c:85,b:38,t:14,s:200,sub:.5});B.rifle=gunBuf({d:.75,lp:7000,c:48,b:20,t:6,s:140,sub:1.1});B.shotgun=gunBuf({d:1.1,lp:4500,c:26,b:11,t:4.5,s:110,sub:1.7});
   B.ray=synth(44100,.55,(a,n,sr)=>{const l=new LP(2600,sr);let p=0,p2=0;for(let i=0;i<n;i++){const t=i/sr,f=180+1500*Math.exp(-t*17);p+=2*Math.PI*f/sr;p2+=2*Math.PI*(f*1.507+30*Math.sin(t*190))/sr;a[i]=(Math.sin(p+1.8*Math.sin(p2))*Math.exp(-t*9)+Math.sin(2*Math.PI*58*t)*Math.exp(-t*12)*.9+l.p(nz())*Math.exp(-t*22)*1.4)*Math.min(1,t*600)}});
@@ -78,6 +78,8 @@ function sound(name,pos,g=1,o={}){const c=AU.ctx;if(!c||c.state!=='running'||AU.
   out.connect(o.vo?AU.vc:AU.sfx);if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;s.start();return{s,q,p:out}}
 // oyunçu yıxılanda kömək çağırışı (hazır səs yazısı; fayl yoxdursa, sintez olunmuş qışqırıq)
 function loadHelp(){const e=$('d-help');if(!e)return;const b=b64buf(e.textContent);e.remove();AU.ctx.decodeAudioData(b).then(x=>{AU.b.help=x}).catch(()=>{})}
+// zombi səsləri: istifadəçinin göndərdiyi yazılar sintez olunmuş səsləri əvəz edir
+function loadZs(){const e=$('d-zs');if(!e)return;const d=JSON.parse(e.textContent),N={};e.remove();for(const k in d){const n=k.replace(/\d+$/,'');AU.ctx.decodeAudioData(b64buf(d[k])).then(x=>{(N[n]??=[]).push(x);AU.b[n]=N[n]}).catch(()=>{})}}
 let helpS=null;
 function callHelp(){helpOff();const h=sound('help',null,1.1,{rate:1,vo:1});if(!h){sound('hurt',null,.9);return}helpS=h;duck(1,.2);h.s.playbackRate.value=1;h.s.addEventListener('ended',()=>{if(helpS===h){helpS=null;duck(0)}})}
 function helpOff(){if(!helpS)return;const h=helpS,t=AU.ctx.currentTime;helpS=null;duck(0);h.q.gain.setTargetAtTime(0,t,.08);try{h.s.stop(t+.5)}catch(e){}}

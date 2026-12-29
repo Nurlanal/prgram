@@ -149,7 +149,8 @@ function buildTower(){towMats();const wc=0x9aa08c,G0=x=>x;
   for(const[x0,x1,z0,z1,h]of[[12.3,30,-88,-58,15.4],[12.3,24,-58,-26,24],[12.3,24,-21,4,21]]){box('con',(x0+x1)/2,h,(z0+z1)/2,x1-x0,.3,z1-z0,{col:0x5c5852,skip:['1-']});for(let i=0;i<4;i++)rbox('metal',x0+3+i*2.4,h+.6,z0+4+(i*37%17),.9,1,.9,.05,{col:0x6a6e70})}}
 // sığınacaq mənzilinin əlavə əşyaları: şamlar, fənər, ehtiyat qutuları
 function buildShelterFlat(){const y=TB[8],Z=v=>-47.75+v;const candle=(x,h,z,i)=>{cyl('plain',x,y+h+.05,z,.022,.10,{s:8,col:0xe8dcc0});addGeo('emWarm',new THREE.SphereGeometry(.012,6,5),TR(x,y+h+.125,z,0,0,0,V3(1,2.1,1)));if(i){const l=tlight(8,x,y+h+.45,z,0xff9c4a,i,6.5,{fire:1});l.cd=1}};
-  candle(-13.62,.77,Z(7.35),4.6);candle(-13.9,.77,Z(8.12),0);candle(-21.75,.5,Z(8.95),2.6);candle(-21.0,.77,Z(1.05),2.8);candle(-12.9,2.04,Z(1.9),0);
+  const lan=(x,h,z,i,r)=>{if(!lantern(x,y+h,z,r))return candle(x,h,z,i);const l=tlight(8,x,y+h+.42,z,0xff9c4a,i,7,{fire:1});l.cd=1};
+  lan(-13.62,.77,Z(7.35),5.2,.6);candle(-13.9,.77,Z(8.12),0);candle(-21.75,.5,Z(8.95),2.6);lan(-21.0,.77,Z(1.05),3.2,2.1);candle(-12.9,2.04,Z(1.9),0);
   cyl('metal',-13.55,y+.80,Z(7.95),.022,.18,{rz:HP,ry:.5,col:0x33383a});cyl('metal',-13.45,y+.80,Z(7.9),.032,.06,{rz:HP,ry:.5,col:0x33383a});cyl('emCool',-13.42,y+.80,Z(7.885),.026,.01,{rz:HP,ry:.5});
   // ehtiyat: qutular, su, ilk yardım
   FN.box1(-17.0,Z(2.0),.1,y,.5);FN.box1(-16.4,Z(1.95),-.12,y,.42);for(let i=0;i<4;i++)addGeo('prod',pgeo('bigf',3,lathe([[.055,0],[.057,.22],[.022,.30],[.022,.335],[0,.337]],10,1)),TR(-17.12+i*.12,y+.40,Z(2.0)+(i%2)*.1,i));

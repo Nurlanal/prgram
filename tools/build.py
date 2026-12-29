@@ -20,8 +20,10 @@ for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c
             data += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()}</script>\n'
 J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n'
 data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
+B = lambda i, p: f'<script type="text/plain" id="d-{i}">{base64.b64encode((R / p).read_bytes()).decode()}</script>\n'
+data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb')
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details market props light audio fx gore tower actors motion hands weapons voice game meta shelter minimap'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details market props light audio fx gore tower actors motion hands weapons viewmodel voice game meta shelter minimap'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode((R / 'assets/ui/load.webp').read_bytes()).decode()).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     for n in 'lma lmb lva lvb'.split():
@@ -37,6 +39,11 @@ if (P / 'city.json').exists():
     vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
     if vo:
         x += f'<script type="text/plain" id="d-vo">{json.dumps(vo)}</script>\n'
+    x += ''.join(B(i, f'assets/private/{f}') for i, f in (('lan', 'lantern.glb'),) if (P / f).exists())
+    if (P / 'flare.webp').exists():
+        x += f'<script type="text/plain" id="d-flare">data:image/webp;base64,{base64.b64encode((P / "flare.webp").read_bytes()).decode()}</script>\n'
+    if (P / 'zsnd').exists():
+        x += '<script type="text/plain" id="d-zs">' + json.dumps({f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'zsnd').glob('*.mp3'))}) + '</script>\n'
     if (P / 'help.mp3').exists():
         x += f'<script type="text/plain" id="d-help">{base64.b64encode((P / "help.mp3").read_bytes()).decode()}</script>\n'
     write('son-muqavimet.html', x, P / 'light' if (P / 'light/lmeta.json').exists() else R / 'assets/light')

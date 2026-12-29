@@ -6,13 +6,14 @@ const WP={
   rifle:{n:'Qartal-556',tp:'Avtomat',slot:2,mag:30,res:120,max:240,dmg:36,head:2.6,rof:.105,auto:true,spread:.018,ads:.004,rec:[.017,.007],rl:2.2,range:120,noise:40,snd:'rifle',d:'Orta və uzaq məsafədə güclü hücum tüfəngi. Marketdə tapılır.',st:[70,75,80,60]},
   shotgun:{n:'Xəzri-12',tp:'Pompalı ov tüfəngi',slot:3,mag:8,res:32,max:64,dmg:17,pel:9,head:1.6,rof:.85,auto:false,spread:.052,ads:.04,rec:[.062,.016],rl:.52,range:32,noise:42,snd:'shotgun',shell:true,d:'Yaxın məsafədə dağıdıcı. Patronlar bir-bir doldurulur.',st:[95,25,35,30]},
   smg:{n:'Gilavar-45',tp:'Pistolet-pulemyot',slot:4,mag:32,res:128,max:256,dmg:21,head:2.3,rof:.072,auto:true,spread:.026,ads:.010,rec:[.0095,.006],rl:1.8,range:55,noise:30,snd:'smg',d:'Yüksək atəş sürəti, zəif geri təpmə.',st:[45,95,50,80]},
+  carb:{n:'Şahin-15',tp:'Optik karabin',slot:9,mag:30,res:90,max:210,dmg:34,head:2.6,rof:.13,auto:true,spread:.015,ads:.002,rec:[.013,.005],rl:2.2,range:120,noise:36,snd:'rifle',d:'Qırmızı nöqtəli optikası olan dəqiq karabin. Təhlükəsiz otaqda, çarpayının üstündədir.',st:[62,72,85,75]},
   axe:{n:'Yanğın baltası',tp:'Yaxın döyüş',slot:5,melee:true,dmg:85,rof:.72,d:'Səssizdir, sursat tələb etmir. Bir zərbə bir neçə hədəfə dəyir.',st:[85,40,5,100]},
   molotov:{n:'Molotov',tp:'Yandırıcı',slot:6,throw:true,mag:1,res:0,d:'Yeri alova bürüyür və dəstəni dayandırır.',st:[100,10,40,20]},
   med:{n:'İlk yardım dəsti',tp:'Müalicə',slot:7,use:true,mag:1,res:0,d:'3 saniyəyə 70 sağlamlıq bərpa edir. Atəş düyməsini basıb saxla.',st:[0,0,0,0]}};
 // seriya mükafatı: adi silahla ard-arda RAYN qırğın → RAYT saniyə bu silah, bir vuruş = kül
 WP.ray={n:'Yanar-10',tp:'Enerji silahı (seriya mükafatı)',slot:8,mag:Infinity,res:0,max:0,dmg:1e6,head:1,rof:.24,auto:true,spread:.006,ads:.001,rec:[.013,.005],rl:1,range:140,noise:30,snd:'ray',d:'Adi silahla ard-arda 10 yoluxmuş öldürəndə 1 dəqiqəlik əlinə keçir. Bir vuruş hədəfi külə çevirir.',st:[100,60,95,75]};
 const RAYN=10,RAYT=60,RAYGAP=15;
-const WORDER=['pistol','rifle','shotgun','smg','axe','molotov','med','ray'];
+const WORDER=['pistol','rifle','carb','shotgun','smg','axe','molotov','med','ray'];
 const GM={};
 function gunMats(){const S=Q.tex,a=noiseField(S,64,3,61),b=noiseField(S,8,5,62),h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=a[i]*.5+b[i]*.2;const n=normalFrom(S,h,.9),r=mkTex(S,i=>{const v=clamp(.35+b[i]*.5+(a[i]-.5)*.4)*255;return[v,v,v]},true);for(const t of[n,r])t.repeat.set(3,3);
   if(PHO['gun-c']){const o=photoTex('gun-o',1);GM.gunT=new THREE.MeshStandardMaterial({map:photoTex('gun-c'),normalMap:photoTex('gun-n',1),roughnessMap:o,metalnessMap:o,roughness:1,metalness:1})}
@@ -72,16 +73,16 @@ GUNS.ray=()=>{const b={},src=PROP.g['xtra:Ray']?.[0][1];
 const disc=(x,y,z,r)=>{const g=new THREE.CircleGeometry(r,20);g.translate(x,y,z);return g};
 const cylShell=(x,y,z,r,l)=>{const g=new THREE.CylinderGeometry(r,r,l,24,1,true);g.rotateX(Math.PI/2);g.translate(x,y,z);return g};
 const GC={};
-function mergeSet(set){const out=[];for(const m in set){if(!set[m].length)continue;const gs=set[m].map(g=>{const n=g.index?g.toNonIndexed():g;for(const a of Object.keys(n.attributes))if(!['position','normal','uv'].includes(a))n.deleteAttribute(a);return n});out.push([m,THREE.mergeGeometries(gs)])}return out}
-function gunDef(k){if(GC[k])return GC[k];const d=GUNS[k]();d.gb=mergeSet(d.body);d.gs=mergeSet(d.slide);d.gm=mergeSet(d.mag);return GC[k]=d}
-function worldGun(k){const d=gunDef(k),g=new THREE.Group();for(const s of[d.gb,d.gs,d.gm])for(const[m,geo]of s){const q=new THREE.Mesh(geo,GM[m]);q.castShadow=Q.shadow>1&&m!=='lens';g.add(q)}return{group:g,muzzle:d.muzzle,grip:d.grip,fore:d.fore,mag:d.magP}}
+function mergeSet(set){const out=[];for(const m in set){if(!set[m].length)continue;const gs=set[m].map(g=>{if(set[m].length===1&&g.index)return g;const n=g.index?g.toNonIndexed():g;for(const a of Object.keys(n.attributes))if(!['position','normal','uv'].includes(a))n.deleteAttribute(a);return n});out.push([m,gs.length>1?THREE.mergeGeometries(gs):gs[0]])}return out}
+function gunDef(k){if(GC[k])return GC[k];const d=GUNS[k]();d.gb=mergeSet(d.body);d.gs=mergeSet(d.slide);d.gm=mergeSet(d.mag);d.gc=mergeSet(d.charge||{});d.gt=mergeSet(d.trig||{});d.gl=d.low&&mergeSet(d.low);return GC[k]=d}
+function worldGun(k,hi){const d=gunDef(k),g=new THREE.Group();for(const s of d.gl&&!hi?[d.gl]:[d.gb,d.gs,d.gm,d.gc,d.gt])for(const[m,geo]of s){const q=new THREE.Mesh(geo,GM[m]);q.castShadow=Q.shadow>1&&m!=='lens';g.add(q)}return{group:g,muzzle:d.muzzle,grip:d.grip,fore:d.fore,mag:d.magP}}
 
 // ---------- birinci şəxs görünüşü ----------
 const VM={root:new THREE.Group(),guns:{},hands:{},cur:null,bobT:0,sway:new THREE.Vector2(),kick:0,kickR:0,land:0,sp:0,ads:0,flash:null,wall:0,lp:V3(),ry:0};
-function buildVM(){for(const k of WORDER){const d=gunDef(k),g=new THREE.Group(),sl=new THREE.Group(),mg=new THREE.Group();for(const[set,to]of[[d.gb,g],[d.gs,sl],[d.gm,mg]])for(const[m,geo]of set){const q=new THREE.Mesh(geo,GM[m]);q.frustumCulled=false;to.add(q)}g.add(sl,mg);
+function buildVM(){for(const k of WORDER){const d=gunDef(k),g=new THREE.Group(),sl=new THREE.Group(),mg=new THREE.Group(),ch=new THREE.Group(),tg=new THREE.Group();for(const[set,to]of[[d.gb,g],[d.gs,sl],[d.gm,mg],[d.gc,ch],[d.gt,tg]])for(const[m,geo]of set){const q=new THREE.Mesh(geo,GM[m]);q.frustumCulled=false;to.add(q)}g.add(sl,mg,ch,tg);if(d.trigP)for(const c of tg.children)c.position.copy(d.trigP).negate(),tg.position.copy(d.trigP);
     const R=new THREE.Group(),L=new THREE.Group(),o=gripsFor(k,d);g.add(R,L);R.position.copy(o.R.p);R.quaternion.copy(o.R.q);if(o.L){L.position.copy(o.L.p);L.quaternion.copy(o.L.q)}
     d.h=o;d.L0=L.position.clone();d.Lq=L.quaternion.clone();
-    g.visible=false;VM.root.add(g);VM.guns[k]={g,sl,mg,R,L,d,mp:mg.position.clone()}}
+    if(d.anim){g.clear();g.add(sl,mg,ch,tg,R,L,d.anim.wrap)}g.visible=false;VM.root.add(g);VM.guns[k]={g,sl,mg,ch,tg,R,L,d,mp:mg.position.clone()}}
   VM.flash=new THREE.Sprite(FX.flashMat);VM.flash.visible=false;VM.root.add(VM.flash);VM.flash2=new THREE.Mesh(new THREE.PlaneGeometry(1,1),FX.flashMat3);VM.root.add(VM.flash2);VM.flash2.visible=false;cam.add(VM.root);VM.root.scale.setScalar(1)}
 const K=(t,a)=>{for(let i=1;i<a.length;i++)if(t<=a[i][0]){const u=clamp((t-a[i-1][0])/(a[i][0]-a[i-1][0]));return lerp(a[i-1][1],a[i][1],u*u*(3-2*u))}return a[a.length-1][1]};
 function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w];if(VM.cur!==w){if(VM.cur)VM.guns[VM.cur].g.visible=false;v.g.visible=true;VM.cur=w}
@@ -91,25 +92,25 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w];if(VM.cur!==w){if(VM.cur)VM.
   const a=VM.ads,s=VM.sp,bt=VM.bobT,bx=Math.sin(bt)*.011*mv*(1-a*.85),by=-Math.abs(Math.cos(bt))*.011*mv*(1-a*.85)+Math.sin(P.t*1.5)*.0022*(1-a*.8);
   // divara yaxınlaşanda silahı geri çək
   cam.getWorldDirection(_a);const wr=raycast(cam.position,_a,.95,false);VM.wall+=((wr?clamp((.95-wr.t)/.6):0)-VM.wall)*Math.min(1,dt*10);
-  const g=v.g,h=d.hip;g.position.set(lerp(h.x,0,a)+bx+VM.sway.x*.5,lerp(h.y,-d.sight,a)+by+VM.sway.y*.5-VM.land*.05,lerp(h.z,d.adsZ,a)+VM.kick*lerp(.045,.028,a)+VM.wall*.14*(1-a*.5));
-  g.rotation.set(VM.kick*lerp(.11,.018,a)+VM.sway.y*1.2+VM.wall*.35,VM.sway.x*1.5+.035*(1-a)+VM.kickR*.03,-VM.sway.x*1.1+bx*1.4+(1-a)*(W.mag&&d.sight?.085:.02),'YXZ');
+  VM.fT=(VM.fT??9)+dt;const fc=d.m4?fireCv(VM.fT):0,kk=d.m4?fc*.62+VM.kick*.25:VM.kick;const g=v.g,h=d.hip;g.position.set(lerp(h.x,0,a)+bx+VM.sway.x*.5,lerp(h.y,-d.sight,a)+by+VM.sway.y*.5-VM.land*.05,lerp(h.z,d.adsZ,a)+kk*lerp(.045,.030,a)+VM.wall*.14*(1-a*.5));
+  g.rotation.set(kk*lerp(.085,.016,a)+VM.sway.y*1.2+VM.wall*.35,VM.sway.x*1.5+.035*(1-a)+VM.kickR*.03,-VM.sway.x*1.1+bx*1.4+(1-a)*(W.mag&&d.sight?.085:.02),'YXZ');
   g.position.x+=s*-.03;g.position.y+=s*-.045+s*Math.abs(Math.sin(bt))*.014;g.rotation.y+=s*.55;g.rotation.x+=s*-.22;g.rotation.z+=s*.12+s*Math.sin(bt)*.05;
   // çıxarma/gizlətmə
-  let dr=0;if(P.sw>=0){dr=P.sw<.18?P.sw/.18:0}else if(P.dr<1)dr=1-P.dr;g.position.y-=dr*dr*.32;g.rotation.x-=dr*.7;const lo=P.low||0;g.position.y-=lo*lo*.55;g.rotation.x-=lo*.8;
+  let dr=0;if(P.sw>=0){dr=P.sw<.18?P.sw/.18:0}else if(P.dr<1&&!d.anim)dr=1-P.dr;g.position.y-=dr*dr*.32;g.rotation.x-=dr*.7;const lo=P.low||0;g.position.y-=lo*lo*.55;g.rotation.x-=lo*.8;
   // animasiyalar
-  const L=v.L,R=v.R;L.position.copy(d.L0);L.quaternion.copy(d.Lq);const H_=d.h,cL=HD.L.c;if(H_.Lc)cL.set(H_.Lc);const to=(A,c,t)=>{if(!A||t<=0)return;L.position.lerp(A.p,t);L.quaternion.slerp(A.q,t);for(let i=1;i<16;i++)cL[i]+=(c[i]-cL[i])*t};v.mg.position.copy(v.mp);v.mg.rotation.set(0,0,0);v.mg.visible=w!=='shotgun';v.sl.position.set(0,0,0);
+  const L=v.L,R=v.R;L.position.copy(d.L0);L.quaternion.copy(d.Lq);const H_=d.h,cL=HD.L.c;if(H_.Lc)cL.set(H_.Lc);const to=(A,c,t)=>{if(!A||t<=0)return;L.position.lerp(A.p,t);L.quaternion.slerp(A.q,t);for(let i=0;i<16;i++)cL[i]+=(c[i]-cL[i])*t};v.mg.position.copy(v.mp);v.mg.rotation.set(0,0,0);v.mg.visible=w!=='shotgun';v.sl.position.set(0,0,0);v.ch.position.z=0;
   if(P.cyc<1&&!W.melee&&d.slideD){const c=P.cyc;if(w==='shotgun'){const q=K(c,[[0,0],[.28,0],[.5,1],[.78,0],[1,0]]);v.sl.position.z=q*d.slideD;L.position.z+=q*d.slideD;g.rotation.x+=q*.06;g.rotation.z-=q*.05}else v.sl.position.z=Math.sin(clamp(c*3)*Math.PI)*d.slideD}
   if(w==='pistol'&&P.ammo.pistol.m===0&&P.rl<0)v.sl.position.z=d.slideD*.9;
-  if(P.rl>=0){const t=P.rl;if(w==='shotgun'){const u=P.rlU;const c=u;g.rotation.z+=P.rlIn*.42;g.rotation.x+=P.rlIn*.12;g.position.x-=P.rlIn*.05;g.position.y+=P.rlIn*.035;if(P.rlS===1){v.mg.visible=c>.12&&c<.72;const x=K(c,[[0,0],[.18,0],[.62,1],[1,0]]);to(H_.M,H_.Mc,1);L.position.x+=lerp(-.02,0,x);L.position.y+=lerp(-.16,0,x);L.position.z+=lerp(.09,0,x);v.mg.position.set(lerp(-.02,0,x),lerp(-.15,.0,x),lerp(.06,-.03,x))}else{L.position.lerp(_b.set(-.03,-.18,.0),P.rlIn)}}
-    else{const tilt=K(t,[[0,0],[.14,1],[.72,1],[.92,0],[1,0]]),off=K(t,[[0,0],[.13,0],[.20,.35],[.30,1],[.48,1],[.60,.10],[.655,0],[1,0]]),toMag=K(t,[[0,0],[.12,1],[.70,1],[.80,0],[1,0]]);g.rotation.z+=tilt*(w==='pistol'?-.18:.34);g.rotation.x+=tilt*(w==='pistol'?.32:.20)+K(t,[[0,0],[.60,0],[.645,.07],[.70,0],[1,0]]);g.position.y+=tilt*.03;g.position.x-=tilt*.03;g.rotation.y+=tilt*.12;
+  if(d.anim)carbAnim();else if(P.rl>=0){const t=P.rl;if(w==='shotgun'){const u=P.rlU;const c=u;g.rotation.z+=P.rlIn*.42;g.rotation.x+=P.rlIn*.12;g.position.x-=P.rlIn*.05;g.position.y+=P.rlIn*.035;if(P.rlS===1){v.mg.visible=c>.12&&c<.72;const x=K(c,[[0,0],[.18,0],[.62,1],[1,0]]);to(H_.M,H_.Mc,1);L.position.x+=lerp(-.02,0,x);L.position.y+=lerp(-.16,0,x);L.position.z+=lerp(.09,0,x);v.mg.position.set(lerp(-.02,0,x),lerp(-.15,.0,x),lerp(.06,-.03,x))}else{L.position.lerp(_b.set(-.03,-.18,.0),P.rlIn)}}
+    else{const tilt=K(t,[[0,0],[.14,1],[.72,1],[.92,0],[1,0]]),off=K(t,[[0,0],[.13,0],[.20,.35],[.30,1],[.48,1],[.60,.10],[.655,0],[1,0]]),toMag=K(t,[[0,0],[.12,1],[.70,1],[.80,0],[1,0]]);g.rotation.z+=tilt*(w==='pistol'?-.18:.34);g.rotation.x+=tilt*(w==='pistol'?.32:.20)+K(t,[[0,0],[.60,0],[.645,.07],[.70,0],[1,0]]);g.position.y+=tilt*.03;g.position.x-=tilt*.03;g.rotation.y+=tilt*.12;if(HD.arm){g.position.y+=tilt*.05;g.position.z-=tilt*.07;g.rotation.z+=tilt*(w==='pistol'?0:.16);if(d.m4){const q=K(t,[[0,0],[.70,0],[.78,1],[.89,1],[.96,0],[1,0]]);g.position.z-=q*.13;g.position.y+=q*.02;g.position.x+=q*.02}}
       v.mg.position.y=-off*.34;v.mg.position.z=off*.10;v.mg.position.x=-off*.06;v.mg.rotation.x=off*.4;v.mg.visible=!(t>.33&&t<.42);
       to(H_.M,H_.Mc,toMag);L.position.x-=off*.06*toMag;L.position.y-=off*.34*toMag;L.position.z+=off*.10*toMag;
-      const bo=K(t,[[0,0],[.76,0],[.84,1],[.88,1],[.91,0],[1,0]]);v.sl.position.z=w==='pistol'?(P.rlE&&t<.86?d.slideD*.9:0):bo*d.slideD;if(w!=='pistol'){const q=K(t,[[0,0],[.70,0],[.78,1],[.89,1],[.96,0],[1,0]]);to(H_.B,H_.Bc,q);L.position.z+=bo*d.slideD*q}}}
+      const bo=K(t,[[0,0],[.76,0],[.84,1],[.88,1],[.91,0],[1,0]]);v.sl.position.z=w==='pistol'?(P.rlE&&t<.86?d.slideD*.9:0):bo*d.slideD;if(d.m4)v.ch.position.z=bo*d.slideD;if(w!=='pistol'){const q=K(t,[[0,0],[.70,0],[.78,1],[.89,1],[.96,0],[1,0]]);to(H_.B,H_.Bc,q);L.position.z+=bo*d.slideD*q}}}
   if(w==='axe'){const t=P.cyc;g.rotation.x+=-.30;g.rotation.z+=.10;g.rotation.y+=.35;if(t<1){const a1=K(t,[[0,0],[.25,1],[.45,-1],[.7,-.8],[1,0]]);g.rotation.x+=a1>0?a1*.55:a1*1.25;g.rotation.z+=P.swL?-a1*.55:a1*.75;g.position.x+=(P.swL?1:-1)*(a1<0?-a1*.26:-a1*.10)+(P.swL?-.16:0);g.position.y+=a1>0?a1*.14:a1*.05;g.position.z-=a1<0?-a1*.18:0}}
   if(w==='molotov'){g.rotation.x-=.1;if(P.thr>=0){const t=P.thr;g.position.z+=K(t,[[0,0],[.45,.18],[.62,-.35],[1,-.3]]);g.position.y+=K(t,[[0,0],[.45,.16],[.62,.12],[1,-.4]]);g.rotation.x+=K(t,[[0,0],[.45,.7],[.62,-1],[1,-1]]);for(const c of g.children)if(c!==R)c.visible=t<.55;v.L.visible=false}else{for(const c of g.children)c.visible=c!==L;v.g.localToWorld(_b.set(0,.19,0));if(Math.random()<dt*40)FX.fire(_b.x,_b.y,_b.z,.05)}}
   if(w==='med'){g.rotation.x+=.5;const u=P.use>0?1:0;P.usA=(P.usA||0)+(u-(P.usA||0))*Math.min(1,dt*7);g.position.z+=P.usA*.08;g.position.y+=P.usA*.05+P.usA*Math.sin(P.t*9)*.01;g.rotation.z+=P.usA*Math.sin(P.t*6)*.09}
   // əllər və qollar
-  g.updateMatrix();R.updateMatrix();L.updateMatrix();const cR=HD.R.c;cR.set(H_.Rc);if(d.sight){const tr=P.flT>0||P.ft>0&&P.cyc<.35?1:0;HD.tr=(HD.tr||0)+(tr-(HD.tr||0))*Math.min(1,dt*30);cR[5]+=HD.tr*.28;cR[6]+=HD.tr*.15}placeHand(HD.R,R,g,cR,lo<.97);placeHand(HD.L,L,g,cL,!!H_.L&&lo<.97);
+  g.updateMatrix();R.updateMatrix();L.updateMatrix();const cR=HD.R.c;cR.set(H_.Rc);if(d.sight){const tr=P.flT>0||P.ft>0&&P.cyc<.35?1:0;HD.tr=(HD.tr||0)+(tr-(HD.tr||0))*Math.min(1,dt*30);cR[5]+=HD.tr*.28;cR[6]+=HD.tr*.15;if(d.trigP)v.tg.rotation.x=HD.tr*.32}placeHand(HD.R,R,g,cR,lo<.97&&!d.anim);placeHand(HD.L,L,g,cL,!!H_.L&&lo<.97&&!d.anim);
   // odluq parıltısı
   const f=P.flT>0;VM.flash.visible=VM.flash2.visible=f;if(f){VM.root.updateMatrixWorld();_b.copy(d.muzzle).applyMatrix4(g.matrix.compose(g.position,g.quaternion,g.scale));VM.flash.position.copy(_b);VM.flash2.position.copy(_b);VM.flash2.position.z-=.12}
 }
