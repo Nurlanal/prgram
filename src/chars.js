@@ -10,6 +10,7 @@ async function loadChar(j){
   const A={p:new THREE.BufferAttribute(p,3),uv:new THREE.BufferAttribute(uv,2,true),n:new THREE.BufferAttribute(nr,3,true),i:new THREE.BufferAttribute(si,4),w:new THREE.BufferAttribute(sw,4,true)};
   const [map,nm]=await Promise.all([loadTex(j.tex,true),loadTex(j.nrm,false)]);
   const mat=new THREE.MeshStandardMaterial({map,normalMap:nm,roughness:.72,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
+  if(j.orm){mat.roughnessMap=mat.metalnessMap=mat.aoMap=await loadTex(j.orm,false);mat.roughness=mat.metalness=1}
   return {name:j.name,lods:[mk(i0),mk(i1)],mat,J:j.J,tail:j.tail,par:j.par,bones:j.bones,h:j.hi[1]};
 }
 function makeChar(k,lod=0){
