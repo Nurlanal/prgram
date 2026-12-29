@@ -9,7 +9,9 @@ B=build; rm -rf $B/obj $B/assets $B/*.apk; mkdir -p $B/obj $B/assets; cp "$GAME"
 [[ "$GAME" == *son-muqavimet.html && -f ../assets/private/loadmus.ogg ]] && cp ../assets/private/loadmus.ogg $B/assets/load.ogg
 javac -nowarn --release 8 -cp "$JAR" -d $B/obj $(find src -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
 dalvik-exchange --dex --output=$B/classes.dex $B/obj 2>&1 | grep -v ^Picked || true
-aapt package -f -M AndroidManifest.xml -S res -A $B/assets -I "$JAR" -0 arsc -F $B/raw.apk
+# ikon: tam versiyada assets/private/icon/res açıq ikonu əvəz edir
+rm -rf $B/res; cp -r res $B/res; if [[ "$GAME" == *son-muqavimet.html && -d ../assets/private/icon/res ]]; then cp -r ../assets/private/icon/res/. $B/res/; fi
+aapt package -f -M AndroidManifest.xml -S $B/res -A $B/assets -I "$JAR" -0 arsc -F $B/raw.apk
 (cd $B && aapt add raw.apk classes.dex >/dev/null)
 zipalign -f -p 4 $B/raw.apk $B/aligned.apk
 # imza açarı yalnız bu kompüterdə qalır (git-ə düşmür); yeniləmə üçün eyni açarı saxla
