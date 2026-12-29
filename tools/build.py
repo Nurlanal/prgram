@@ -21,7 +21,7 @@ for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c
 J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n'
 data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
 B = lambda i, p: f'<script type="text/plain" id="d-{i}">{base64.b64encode((R / p).read_bytes()).decode()}</script>\n'
-data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb')
+data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/pump.glb')
 P = R / 'assets/private'
 game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details market props light audio fx gore tower actors motion hands weapons viewmodel voice game meta shelter minimap'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode((R / 'assets/ui/load.webp').read_bytes()).decode()).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))

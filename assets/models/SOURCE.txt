@@ -14,3 +14,11 @@ Lisenziya: CC BY 4.0. Dəyişikliklər: ölçü və teksturalar kiçildilib, yaz
 zaz.json, zaz-c/n/o.webp: "Car Scene" — toivo (https://sketchfab.com/toivo)
 Mənbə: https://sketchfab.com/3d-models/car-scene-b7b32eaca80d460c9338197e2c9d1408
 Lisenziya: CC BY 4.0. Dəyişikliklər: sadələşdirilib, atlasda birləşdirilib, fənər çıxarılıb, nömrə və rənglər dəyişdirilib.
+
+pistol.glb: "Service Pistol" — Mateusz Sadek (Poly Haven)
+Mənbə: https://polyhaven.com/a/service_pistol
+Lisenziya: CC0. Dəyişikliklər: maqazin sadələşdirilib, uzaq görünüş üçün LOD əlavə olunub, teksturalar 1024 px WebP.
+
+pump.glb: "Lightning pump action rifle" — LonesomeDucky (OpenGameArt)
+Mənbə: https://opengameart.org/content/lightning-pump-action-rifle
+Lisenziya: CC0. Dəyişikliklər: ölçü, hissələrə bölünmə, LOD, teksturalar 1024 px WebP.
