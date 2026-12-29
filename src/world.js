@@ -52,6 +52,10 @@ function enhance(m,o={}){const rf=o.puddle||o.refl;
         vec2 o=mix(bmp*.32,rip*.10,pud)*min(vl,9.);vec2 al=normalize(vd.xz+1e-4)*min(vl,14.)*.05*(1.-pud);float ld=mix(${o.puddle?'1.3':'1.0'}+roughnessFactor*1.4,.0,pud);vec3 r=vec3(0.);
         for(int k=0;k<3;k++){vec2 pw=vW.xz+o+al*(float(k)-1.);vec4 q=uReflM*vec4(pw.x,uReflY,pw.y,1.);r+=textureLod(uRefl,clamp(q.xy/q.w,.002,.998),ld).rgb;}r/=3.;
         totalEmissiveRadiance+=min(r,vec3(1.8))*mix(${o.puddle&&!o.still?'.13+.45*fr':o.still?'.02+.16*fr':'.09+.60*fr'},.20+.75*fr,pud);}`);
+    if(o.mix){const[c,s_,k,x,y]=o.mix.map(v=>v.toFixed(4));
+      f=f.replace('float pud=0.;','float pud=0.,mxK=0.;vec2 mxU=vec2(0.);')
+        .replace('#include <map_fragment>',`mxU=mat2(${c},${s_},-${s_},${c})*vMapUv*${k}+vec2(${x},${y});mxK=smoothstep(.46,.54,texture2D(uNoise,vMapUv*.17+.4).r);diffuseColor*=mix(texture2D(map,vMapUv),texture2D(map,mxU),mxK);`)
+        .replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace(/(vec3 mapN = texture2D\( normalMap, vNormalMapUv \)\.xyz \* 2\.0 - 1\.0;)/,`$1{vec3 n2=texture2D(normalMap,mxU).xyz*2.-1.;n2.xy=mat2(${c},-${s_},${s_},${c})*n2.xy;mapN=mix(mapN,n2,mxK);}`))}
     s.fragmentShader=f};
   m.customProgramCacheKey=()=>JSON.stringify(o);return m}
 
@@ -63,44 +67,37 @@ function ormFrom(S,h,rough,metal){const R=Math.max(2,S>>7),n=2*R+1,t=new Float32
 const pbr=(orm,o)=>new THREE.MeshStandardMaterial({roughness:1,roughnessMap:orm,aoMap:orm,vertexColors:true,...o});
 // ambientCG foto-skanları (CC0): səki daşı və ofis fasadı
 const PHO={};
-async function loadPhotos(){await Promise.all(['pave-c','pave-n','pave-o','office-c','office-e','office-o'].map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
-function photoTex(k,data){const t=new THREE.Texture(PHO[k]);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;if(!data)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
+async function loadPhotos(){await Promise.all(['asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o'].map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
+const phoS=()=>Q.tex<=256?512:1024; // telefonda normal/ORM xəritələri kiçik saxlanır
+function photoTex(k,data){let im=PHO[k];if(data&&phoS()<im.width){const c=document.createElement('canvas');c.width=c.height=phoS();c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;if(!data)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
+// tam dəst: rəng + normal + AO/pürüzlülük, eyni təkrar miqyası ilə
+function photoSet(k,rep,o={}){const orm=photoORM(k+'-o'),m={map:photoTex(k+'-c'),normalMap:photoTex(k+'-n',1),...o};for(const t of[orm,m.map,m.normalMap])t.repeat.set(rep,rep);return pbr(orm,m)}
 function photoPix(im,S,sy=0,sh=im.height){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,sy,im.width,sh,0,0,S,S);return g.getImageData(0,0,S,S).data}
-function photoORM(k,S=1024){const[a,r,m]=[0,1,2].map(i=>photoPix(PHO[k],S,i*1024,1024)),c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),im=g.createImageData(S,S);for(let i=0;i<S*S*4;i+=4){im.data[i]=a[i];im.data[i+1]=r[i];im.data[i+2]=m[i];im.data[i+3]=255}g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;return t}
+function photoORM(k,S=phoS()){const[a,r,m]=[0,1,2].map(i=>photoPix(PHO[k],S,i*1024,1024)),c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),im=g.createImageData(S,S);for(let i=0;i<S*S*4;i+=4){im.data[i]=a[i];im.data[i+1]=r[i];im.data[i+2]=m[i];im.data[i+3]=255}g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;return t}
 function buildMaterials(){
   const S=Q.tex,NK=S/512>1?S/512:1;
   const n1=noiseField(256,4,6,3),n2=noiseField(256,8,5,9),n3=noiseField(256,64,2,5);
   U.noise.value=mkTex(256,i=>[clamp((n1[i]-.5)*1.7+.5)*255,clamp((n2[i]-.5)*1.7+.5)*255,n3[i]*255],true);
   const fine=noiseField(S,S>>2,2,11,.8),mid=noiseField(S,16,5,21),big=noiseField(S,4,6,31);
   const crack=noiseField(S,6,5,41),cr=i=>1-sstep(0,.018,Math.abs(crack[i]-.5));
-  // asfalt
-  let h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=fine[i]*.7+mid[i]*.5-cr(i)*.6;
-  const asphN=normalFrom(S,h,2.6*NK),asph=mkTex(S,i=>{const v=38+fine[i]*46+(mid[i]-.5)*30-cr(i)*24;return[v,v*.99,v*.97]});
-  const asphR=ormFrom(S,h,i=>.93-fine[i]*.3+cr(i)*.08+(mid[i]-.5)*.22);
-  MAT.road=enhance(pbr(asphR,{map:asph,normalMap:asphN}),{puddle:1,macro:.55});
-  MAT.roadDry=enhance(pbr(asphR,{map:asph,normalMap:asphN,roughness:.8}),{macro:.9,puddle:1,still:1,pl:.56});
+  // asfalt (foto-skan)
+  let h;MAT.road=enhance(photoSet('asph',1.3),{puddle:1,macro:.6,mix:[.7986,.6018,.83,.31,.17]});
+  MAT.roadDry=enhance(photoSet('asph',1.3,{roughness:.9}),{macro:.9,puddle:1,still:1,pl:.56,mix:[.7986,.6018,.83,.31,.17]});
   // beton
   h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=mid[i]*.6+fine[i]*.18-cr(i)*.35-Math.pow(clamp((fine[i]-.78)*5),2)*.7;
   const conN=normalFrom(S,h,2.6*NK),con=mkTex(S,i=>{const v=112+(big[i]-.5)*70+(fine[i]-.5)*26-cr(i)*55;return[v,v*.975,v*.93]});
   const conR=ormFrom(S,h,i=>.88+(big[i]-.5)*.3-(fine[i]-.5)*.12+cr(i)*.1);
   MAT.con=enhance(pbr(conR,{map:con,normalMap:conN}),{grime:1,wet:1});
   MAT.conIn=enhance(pbr(conR,{map:con,normalMap:conN,roughness:.94}),{macro:.9});
-  // suvaq (soyulmuş, altından kərpic görünür)
-  h=new Float32Array(S*S);const pe=new Float32Array(S*S),bh=8,bw=4,PB=photoPix(PHO['pave-c'],S>>1),PA=photoPix(PHO['pave-o'],S>>1,0,1024),pi_=(x,y)=>((y%(S>>1))*(S>>1)+x%(S>>1))*4;
-  const br=(x,y)=>{const r=(y/S*bh*2)|0,fy=y/S*bh*2-r;let u=x/S*bw+(r&1)*.5;const c=Math.floor(u),fx=u-c;const m=Math.min(fx,1-fx)*2.2<.09||Math.min(fy,1-fy)<.085;return[m,((c%bw+bw)%bw*7+r*13)%11/11]};
-  for(let y=0,i=0;y<S;y++)for(let x=0;x<S;x++,i++){pe[i]=sstep(.63,.645,big[i]*.75+mid[i]*.25);h[i]=pe[i]?(PA[pi_(x,y)]/255-1)*.8+fine[i]*.12:.55+mid[i]*.22+fine[i]*.12-cr(i)*.25}
-  const plN=normalFrom(S,h,2.8*NK),pl=mkTex(S,(i,x,y)=>{if(pe[i]>.5){const k=pi_(x,y);return[PB[k]*1.02,PB[k+1]*.92,PB[k+2]*.88]}const v=150+(big[i]-.5)*60+(fine[i]-.5)*18-cr(i)*60;return[v,v*.97,v*.9]});
-  const plR=ormFrom(S,h,i=>pe[i]>.5?.96:.80+(mid[i]-.5)*.3+cr(i)*.12);
-  MAT.plaster=enhance(pbr(plR,{map:pl,normalMap:plN}),{grime:1,wet:1});
-  MAT.plasterIn=enhance(pbr(plR,{map:pl,normalMap:plN,roughness:.95}),{macro:.9});
+  // suvaq (foto-skan: soyulmuş, altından kərpic görünür)
+  MAT.plaster=enhance(photoSet('plast',1.08),{grime:1,wet:1,mix:[1,0,1,.43,.5]});
+  MAT.plasterIn=enhance(photoSet('plast',1.08,{roughness:1}),{macro:.9,mix:[1,0,1,.43,.5]});
   const paveO=photoORM('pave-o');MAT.pave=enhance(pbr(paveO,{map:photoTex('pave-c'),normalMap:photoTex('pave-n',1)}),{puddle:1,pl:.50,macro:.55});
   MAT.office=new THREE.MeshStandardMaterial({map:photoTex('office-c'),emissiveMap:photoTex('office-e'),emissive:0xffffff,emissiveIntensity:.34,vertexColors:true});{const o=photoORM('office-o');MAT.office.roughnessMap=MAT.office.metalnessMap=MAT.office.aoMap=o;MAT.office.roughness=1;MAT.office.metalness=.8;MAT.office.envMapIntensity=1.6}
   // işıqlı pəncərələr seyrəkdir: şəhər qaralıb
   MAT.office.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec2 id=floor(vEmissiveMapUv*vec2(8.,8.));float r=fract(sin(dot(id,vec2(12.7,78.2)))*43758.5);totalEmissiveRadiance*=step(.80,r)*(.5+.8*fract(r*37.))*mix(vec3(1.),vec3(1.25,.92,.6),step(.9,r));}')};
-  // kafel
-  h=new Float32Array(S*S);const tl=(x,y)=>{const u=x/S*4%1,v=y/S*4%1;return Math.min(u,1-u,v,1-v)<.018};
-  for(let y=0,i=0;y<S;y++)for(let x=0;x<S;x++,i++)h[i]=tl(x,y)?0:.4+mid[i]*.05-cr(i)*.4;
-  MAT.tile=enhance(pbr(ormFrom(S,h,(i,x,y)=>tl(x,y)?.9:.16+sstep(.42,.68,big[i]*.6+mid[i]*.4)*.5+cr(i)*.4),{map:mkTex(S,(i,x,y)=>{const q=((x/S*4|0)*3+(y/S*4|0)*5)%7;const v=tl(x,y)?52:138+q*4+(mid[i]-.5)*50-cr(i)*70;return[v,v*.98,v*.92]}),normalMap:normalFrom(S,h,2*NK),}),{macro:1,refl:1});
+  // kafel (foto-skan)
+  MAT.tile=enhance(photoSet('floor',1.5,{roughness:.8}),{macro:1,refl:1});
   // metal, taxta
   h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=mid[i]*.4+fine[i]*.15;const rustN=normalFrom(S,h,1.6*NK);
   const rs=i=>sstep(.52,.62,big[i]*.6+mid[i]*.4),metR=ormFrom(S,h,i=>lerp(.36+fine[i]*.18,.93,rs(i)),i=>lerp(.85,.06,rs(i)));

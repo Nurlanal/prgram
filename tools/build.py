@@ -11,7 +11,7 @@ for w in (500, 700):
         faces += f"@font-face{{font-family:SMFont;font-weight:{w};src:url(data:font/woff2;base64,{d}) format('woff2');unicode-range:{r}}}\n"
 names = 'z0 z1 z2 z3 scr crw bru murad elvin aysel arms'.split()
 data = ''.join(f'<script type="application/json" id="d-{n}">{rd(f"assets/characters/{n}.json")}</script>\n' for n in names)
-for d, ns in (('textures', 'pave-c pave-n pave-o office-c office-e office-o'), ('light', 'lma lmb lva lvb')):
+for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c floor-n floor-o pave-c pave-n pave-o office-c office-e office-o'), ('light', 'lma lmb lva lvb')):
     for n in ns.split():
         f = R / f'assets/{d}/{n}.webp'
         if f.exists():
