@@ -4,6 +4,7 @@ import base64
 import gzip
 import json
 import re
+import sys
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding='utf8')
@@ -68,10 +69,13 @@ def write(name, extra, light):
             + "<script>(()=>{let k=0;try{k=+localStorage.getItem('sm-sl')||0;localStorage.setItem('sm-sl',(k+3)%%%d)}catch(e){}document.querySelectorAll('#load .sl').forEach((e,i)=>e.style.animationDelay=((i-k+%d)%%%d*1.6-.5)+'s')})()</script>" % (n, n, n))
         if (P / 'loadmus.mp3').exists():
             h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + rd('src/loadmus.js') + '</script>', 1)
+    if name.endswith('yoxla.html'):
+        h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/demo.js')).replace('<title>Son Müqavimət', '<title>Son Müqavimət – yoxlama')
     h = h.replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
-write('index.html', MATE('characters'), R / 'assets/light')
+if 'yoxla' not in sys.argv:
+    write('index.html', MATE('characters'), R / 'assets/light')
 if (P / 'city.json').exists():
     x = MATE('private') + J('city', 'assets/private/city.json') + (J('xtra', 'assets/private/xtra.json') if (P / 'xtra.json').exists() else '') + ''.join(f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((P / f"{n}.webp").read_bytes()).decode()}</script>\n' for n in ('city-c', 'city-n', 'flora', 'atm-c', 'gun-c', 'gun-n', 'gun-o', 'rust-c', 'rust-n', 'rust-o', 'vw-c', 'vw-n', 'vw-o') if (P / f'{n}.webp').exists())
     x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'z9', 'za', 'zb', 'zc', 'zd', 'ze', 'zf', 'rust', 'vw') if (P / f'{n}.json').exists())
@@ -87,4 +91,5 @@ if (P / 'city.json').exists():
         x += '<script type="text/plain" id="d-zs">' + json.dumps({f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'zsnd').glob('*.mp3'))}) + '</script>\n'
     if (P / 'help.mp3').exists():
         x += f'<script type="text/plain" id="d-help">{base64.b64encode((P / "help.mp3").read_bytes()).decode()}</script>\n'
-    write('son-muqavimet.html', x, P / 'light' if (P / 'light/lmeta.json').exists() else R / 'assets/light')
+    # `build.py yoxla`: zombisiz yoxlama demosu
+    write('son-muqavimet-yoxla.html' if 'yoxla' in sys.argv else 'son-muqavimet.html', x, P / 'light' if (P / 'light/lmeta.json').exists() else R / 'assets/light')

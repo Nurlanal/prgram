@@ -1,7 +1,7 @@
 *.png
 .bake/
 assets/private/
-son-muqavimet.html
+son-muqavimet*.html
 android/build/
 android/*.jks
 !android/res/**

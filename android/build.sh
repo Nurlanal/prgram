@@ -6,12 +6,14 @@ D=$(cd "$(dirname "$0")" && pwd); GAME=$(realpath "${1:-$D/../index.html}"); cd 
 JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 B=build; rm -rf $B/obj $B/assets $B/*.apk; mkdir -p $B/obj $B/assets; cp "$GAME" $B/assets/index.html
 # yükləmə musiqisi (yalnız tam versiyada)
-[[ "$GAME" == *son-muqavimet.html && -f ../assets/private/loadmus.ogg ]] && cp ../assets/private/loadmus.ogg $B/assets/load.ogg
+[[ "$GAME" == *son-muqavimet*.html && -f ../assets/private/loadmus.ogg ]] && cp ../assets/private/loadmus.ogg $B/assets/load.ogg
 javac -nowarn --release 8 -cp "$JAR" -d $B/obj $(find src -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
 dalvik-exchange --dex --output=$B/classes.dex $B/obj 2>&1 | grep -v ^Picked || true
 # ikon: tam versiyada assets/private/icon/res açıq ikonu əvəz edir
-rm -rf $B/res; cp -r res $B/res; if [[ "$GAME" == *son-muqavimet.html && -d ../assets/private/icon/res ]]; then cp -r ../assets/private/icon/res/. $B/res/; fi
-aapt package -f -M AndroidManifest.xml -S $B/res -A $B/assets -I "$JAR" -0 arsc -F $B/raw.apk
+rm -rf $B/res; cp -r res $B/res; if [[ "$GAME" == *son-muqavimet*.html && -d ../assets/private/icon/res ]]; then cp -r ../assets/private/icon/res/. $B/res/; fi
+# yoxlama demosu ayrıca tətbiq kimi quraşdırılır (oyunun və irəliləyişin üstünə yazmır)
+X=(); [[ "$GAME" == *-yoxla.html ]] && { X=(--rename-manifest-package az.prgram.sonmuqavimet.yoxla); sed -i 's/>Son Müqavimət</>SM Yoxlama</' $B/res/values/values.xml; }
+aapt package -f "${X[@]}" -M AndroidManifest.xml -S $B/res -A $B/assets -I "$JAR" -0 arsc -F $B/raw.apk
 (cd $B && aapt add raw.apk classes.dex >/dev/null)
 zipalign -f -p 4 $B/raw.apk $B/aligned.apk
 # imza açarı yalnız bu kompüterdə qalır (git-ə düşmür); yeniləmə üçün eyni açarı saxla

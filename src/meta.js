@@ -50,14 +50,28 @@ function fxOver(){const n=SET.sh;if(n===0)Q.shadow=0;else if(n)Q.shadow=n;if(SET
 const LAY={on:false,back:null};
 // düymə düzülüşü dəyişib: köhnə sürüşdürmələr yeni yerlərə uyğun deyil
 if(SET.lv!==2){SET.lay={};SET.lv=2}DEF.lv=2;
-function layApply(){const u=Math.min(1.3,Math.max(.8,H0/360)),z={s:.74,m:.8,l:.86}[SET.bs]||.74;$('touch').style.setProperty('--p',(u*z).toFixed(3));const L=SET.lay||{};for(const b of $('touch').querySelectorAll('button')){const o=L[b.id];b.style.translate=o?`${o[0]*W0}px ${o[1]*H0}px`:''}$('touch').style.setProperty('--op',SET.op??1)}
-function layOpen(){LAY.on=true;LAY.md=G.mode;$(cur)?.classList.remove('on');$('touch').classList.add('on','edit');$('layb').classList.add('on')}
-function layClose(){LAY.on=false;$('touch').classList.remove('edit');$('layb').classList.remove('on');show('sett');saveSet()}
-function layInit(){const T=$('touch');let d=null;const pt=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
-  for(const ev of['touchstart','touchmove','touchend','touchcancel'])T.addEventListener(ev,e=>{if(LAY.on){e.stopImmediatePropagation();e.preventDefault()}},{capture:true,passive:false});
-  T.addEventListener('pointerdown',e=>{if(!LAY.on)return;const b=e.target.closest('button');if(!b)return;const[x,y]=pt(e),o=(SET.lay||={})[b.id]||[0,0];d={b,x,y,o:[...o]};T.setPointerCapture(e.pointerId)});
-  T.addEventListener('pointermove',e=>{if(!d)return;const[x,y]=pt(e),nx=d.o[0]+(x-d.x)/W0,ny=d.o[1]+(y-d.y)/H0;const prev=SET.lay[d.b.id];SET.lay[d.b.id]=[nx,ny];layApply();const r=d.b.getBoundingClientRect(),c=pt({clientX:r.left+r.width/2,clientY:r.top+r.height/2});if(c[0]<18||c[1]<18||c[0]>W0-18||c[1]>H0-18){if(prev)SET.lay[d.b.id]=prev;else delete SET.lay[d.b.id];layApply()}});
-  for(const ev of['pointerup','pointercancel'])T.addEventListener(ev,()=>{if(d){d=null;saveSet()}});$('layd').onclick=layClose;$('layr').onclick=()=>{SET.lay={};layApply();saveSet()}}
+// hər element üçün SET.lay[id]=[x sürüşməsi, y sürüşməsi, ölçü]; mövqe ekranın payı kimi saxlanır
+function layEls(){return[...$('touch').querySelectorAll('button:not(#cmd button)'),$('joy'),$('slots'),$('mm')]}
+function layApply(){const u=Math.min(1.3,Math.max(.8,H0/360)),z={s:.74,m:.8,l:.86}[SET.bs]||.74;$('touch').style.setProperty('--p',(u*z).toFixed(3));const L=TOUCH&&SET.lay||{};for(const b of layEls()){const o=L[b.id];b.style.translate=o&&(o[0]||o[1])?`${o[0]*W0}px ${o[1]*H0}px`:'';b.style.scale=o&&o[2]&&o[2]!==1?o[2]:''}$('touch').style.setProperty('--op',SET.op??1)}
+// ekran (o cümlədən çevrilmiş ekran) düzbucaqlısı oyun koordinatlarında: [sol, üst, sağ, alt]
+const layRect=b=>{const r=b.getBoundingClientRect();return rot?[r.top,innerWidth-r.right,r.bottom,innerWidth-r.left]:[r.left,r.top,r.right,r.bottom]};
+// element həmişə bütöv ekranda qalır; çubuq sol tərəfdən çıxmır, çünki hərəkət sahəsi oradadır
+function layFit(b){const o=(SET.lay||={})[b.id]||=[0,0,1];layApply();const r=layRect(b),X=b.id==='joy'?W0*.42:W0-4,f=(a,z,lo,hi)=>a<lo?lo-a:z>hi?hi-z:0;o[0]+=f(r[0],r[2],4,X)/W0;o[1]+=f(r[1],r[3],4,H0-4)/H0;layApply()}
+function layHit(){const E=layEls().filter(b=>b.offsetWidth).map(b=>[b,layRect(b)]);for(const[b]of E)b.classList.remove('cl');for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const p=E[i][1],q=E[j][1],w=Math.min(p[2],q[2])-Math.max(p[0],q[0]),h=Math.min(p[3],q[3])-Math.max(p[1],q[1]);if(w>9&&h>9){E[i][0].classList.add('cl');E[j][0].classList.add('cl')}}}
+function laySel(b){LAY.b?.classList.remove('sel');LAY.b=b;b?.classList.add('sel');$('layn').textContent=b?(b.getAttribute('aria-label')||{joy:'Hərəkət çubuğu',slots:'Silah sırası',mm:'Xəritə'}[b.id])+' · '+Math.round((SET.lay?.[b.id]?.[2]||1)*100)+'%':'Düyməyə toxun və sürüşdür';$('laym').disabled=$('layp').disabled=!b}
+function layCar(on){LAY.car=on;$('touch').classList.toggle('drv',on);$('drv').hidden=!on;$('layc').textContent=on?'Döyüş düymələri':'Maşın düymələri';laySel(null);layHit()}
+function layOpen(){LAY.on=true;LAY.from=cur;LAY.drv=!!P.drv;$(cur)?.classList.remove('on');$('cmd').classList.remove('open');$('touch').classList.add('on','edit');document.body.classList.add('laye');$('layb').classList.add('on');drawSlots();layCar(LAY.drv)}
+function layClose(){laySel(null);LAY.on=false;$('touch').classList.remove('edit');$('touch').classList.toggle('drv',LAY.drv);$('drv').hidden=!LAY.drv;document.body.classList.remove('laye');$('layb').classList.remove('on');show(LAY.from||'sett');saveSet()}
+function layInit(){let d=null;const S=$('stage'),pt=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY],own=e=>LAY.on&&!e.target.closest('#layb'),stop=e=>{if(own(e)){e.stopImmediatePropagation();if(e.cancelable)e.preventDefault()}};
+  for(const ev of['touchstart','touchmove','touchend','touchcancel','mousedown','click'])S.addEventListener(ev,stop,{capture:true,passive:false});
+  S.addEventListener('pointerdown',e=>{if(!own(e))return;const[x,y]=pt(e);let b=e.target.closest('#touch button,#joy,#slots,#mm');
+    if(!b){let m=30;for(const q of layEls()){if(!q.offsetWidth)continue;const r=layRect(q),k=Math.hypot(Math.max(r[0]-x,0,x-r[2]),Math.max(r[1]-y,0,y-r[3]));if(k<m){m=k;b=q}}}// kiçik düymənin yanına toxunmaq da kifayətdir
+    laySel(b);if(!b)return;const o=(SET.lay||={})[b.id]||=[0,0,1];d={b,x,y,o:[...o],id:e.pointerId};try{S.setPointerCapture(e.pointerId)}catch(q){}},true);
+  S.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const[x,y]=pt(e),o=SET.lay[d.b.id];o[0]=d.o[0]+(x-d.x)/W0;o[1]=d.o[1]+(y-d.y)/H0;layFit(d.b);layHit()},true);
+  for(const ev of['pointerup','pointercancel'])S.addEventListener(ev,()=>{if(d){d=null;saveSet()}},true);
+  {const h=$('layn'),B=$('layb');let g=null;h.addEventListener('pointerdown',e=>{const q=pt(e);g=[q[0]-(LAY.px||0),q[1]-(LAY.py||0)];h.setPointerCapture(e.pointerId)});h.addEventListener('pointermove',e=>{if(!g)return;const q=pt(e);LAY.px=q[0]-g[0];LAY.py=q[1]-g[1];B.style.translate=`${LAY.px}px ${LAY.py}px`;const r=layRect(B),f=(a,z,m)=>a<0?-a:z>m?m-z:0;LAY.px+=f(r[0],r[2],W0);LAY.py+=f(r[1],r[3],H0);B.style.translate=`${LAY.px}px ${LAY.py}px`});for(const v of['pointerup','pointercancel'])h.addEventListener(v,()=>g=null)}
+  const size=k=>{const b=LAY.b;if(!b)return;const o=(SET.lay||={})[b.id]||=[0,0,1];o[2]=Math.round(Math.min(1.8,Math.max(.7,(o[2]||1)+k))*10)/10;layFit(b);layHit();laySel(b);saveSet()};
+  $('laym').onclick=()=>size(-.1);$('layp').onclick=()=>size(.1);$('layc').onclick=()=>layCar(!LAY.car);$('layd').onclick=layClose;$('layr').onclick=()=>{SET.lay={};layApply();laySel(null);layHit();saveSet()}}
 const buzz=ms=>{if(TOUCH&&SET.vib!==false)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 window.__pause=()=>{if(G.mode==="play")pause()};
 // Android tətbiqində "geri" düyməsi
