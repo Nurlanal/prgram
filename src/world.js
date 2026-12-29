@@ -67,7 +67,7 @@ function ormFrom(S,h,rough,metal){const R=Math.max(2,S>>7),n=2*R+1,t=new Float32
 const pbr=(orm,o)=>new THREE.MeshStandardMaterial({roughness:1,roughnessMap:orm,aoMap:orm,vertexColors:true,...o});
 // ambientCG foto-skanları (CC0): səki daşı və ofis fasadı
 const PHO={};
-async function loadPhotos(){await Promise.all(['amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o'].filter(k=>$('d-'+k)).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
+async function loadPhotos(){await Promise.all(['zaz-c','zaz-n','zaz-o','rust-c','rust-n','rust-o','vw-c','vw-n','vw-o','amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o'].filter(k=>$('d-'+k)).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
 const phoS=()=>Q.tex<=256?512:1024; // telefonda normal/ORM xəritələri kiçik saxlanır
 function photoTex(k,data){let im=PHO[k];if(data&&phoS()<1024){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;if(!data)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
 // tam dəst: rəng + normal + AO/pürüzlülük, eyni təkrar miqyası ilə
@@ -287,9 +287,9 @@ function buildWorld(){
   signAt(10,10.7,4.6,-73,9,-Math.PI/2,true,1.5);light(10.4,3.9,-73,0xff5040,26,14,{fl:.25});signAt(0,-11.68,3.1,-8,3,Math.PI/2,false);signAt(1,-11.68,3.1,-18,3.2,Math.PI/2,true);light(-10.6,3,-18,0x50ff9a,12,9,{fl:.3});signAt(2,-11.68,3.1,-46,3.2,Math.PI/2,false);signAt(3,-11.68,3.1,-55,2.8,Math.PI/2,false);signAt(8,-11.68,3.1,-72,3.2,Math.PI/2,false);
   signAt(4,11.68,3.1,-6,3.4,-Math.PI/2,false);signAt(5,11.68,3.1,-15,3,-Math.PI/2,true);light(10.6,3,-15,0xff80b0,9,8,{fl:.6});signAt(6,11.68,3.1,-32,3,-Math.PI/2,false);signAt(7,11.68,3.1,-41,2.6,-Math.PI/2,false);signAt(8,11.68,3.1,-50,3,-Math.PI/2,false);
   // nəqliyyat
-  car('lada',-4.4,-9,1.75,0x8c1f1a);car('opel',4.6,-13,-1.5,0x3a5f86,{lights:0});car('lada',8.6,-24.5,1.45,0xc9c1a6,{flat:0,roll:.03});car('opelS',1.8,-24,-.5,0x2c2c2e,{burnt:1});fireAt(1.4,.8,-24.2,1.15);decal('burn',1.8,-24,6,6);
-  car('lada',-5.2,-28,1.5,0xd8d4ca);amb(-3.8,-40.2,.35,{on:1});car('bus',4.2,-47,.42,0x9a7a2c);uaz(9.4,-39,1.6,0x8f9188);uaz(-8.8,-50,1.5,0xc0461a);car('lada',-1.5,-58,2.6,0x35507a,{burnt:1});fireAt(-1.2,.75,-58.2,1);decal('burn',-1.5,-58,5,5);
-  car('opelS',5.2,-64,1.2,0x7c1f22);car('lada',-6.5,-68,-1.3,0xb6a36a);car('opelS',-4.2,-80,.6,0xdedcd6);car('lada',5,-83,1.9,0x5c2b24,{burnt:1});
+  zaz(-4.4,-9,1.75,0x8c1f1a,{load:1});car('opel',4.6,-13,-1.5,0x3a5f86,{lights:0});zaz(8.6,-24.5,1.45,0xb9b092);rusty(1.8,-24,-.5,0x2c2c2e,{burnt:1,alt:'opelS'});fireAt(1.4,.8,-24.2,1.15);decal('burn',1.8,-24,6,6);
+  rusty(-5.2,-28,1.5);amb(-3.8,-40.2,.35,{on:1});car('bus',4.2,-47,.42,0x9a7a2c);uaz(9.4,-39,1.6,0x8f9188);uaz(-8.8,-50,1.5,0xc0461a);rusty(-1.5,-58,2.6,0x35507a,{burnt:1});fireAt(-1.2,.75,-58.2,1);decal('burn',-1.5,-58,5,5);
+  police(5.2,-64,1.2);zaz(-6.5,-68,-1.3,0x5f7f6a,{load:1});car('opelS',-4.2,-80,.6,0xdedcd6);rusty(5,-83,1.9,0x5c2b24,{burnt:1});
   fireAt(5.2,.75,-83.1,.9);
   // şimal sədd
   W('con',-12,-92.3,12,-92.3,0,3,.6,{col:0x8d867b});rubble(-6,-91,5,60,3.4);rubble(5,-91,6,70,4.2);collide(-6,-91.3,9,1.8,0,3);collide(6,-91.3,10,1.8,0,3);facade(-12.5,-93.5,1,0,0,1,25,5,{hole:[[0,8,0,1],[2,5,2,4]],open:[[-1,30]],dark:1});box('con',2,2.6,-90.4,7,.3,3.6,{rx:.6,rz:.1,col:0x7f786e});
@@ -325,7 +325,7 @@ function buildWorld(){
   const pc=0x9b978e;W('conIn',60,-66,100,-66,-4,-.8,.4,{col:pc});W('conIn',100,-112,100,-66,-4,-.8,.4,{col:pc});W('conIn',60,-112,60,-86.2,-4,-.8,.4,{col:pc});W('conIn',60,-80.8,60,-66,-4,-.8,.4,{col:pc});W('conIn',60,-112,84,-112,-4,-.8,.4,{col:pc});W('conIn',92,-112,100,-112,-4,-.8,.4,{col:pc});box('conIn',88,-1.1,-112,8,.6,.4,{c:1,col:pc});
   for(let x=68;x<98;x+=8)for(let z=-105;z<-68;z+=9){box('conIn',x,-2.4,z,.7,3.2,.7,{c:1,col:0xa29e95});box('plain',x,-3.35,z,.72,.5,.72,{col:0xb08a18});box('plain',x,-3.35,z,.73,.16,.73,{col:0x151515})}
   for(let z=-105;z<-68;z+=9)box('conIn',80,-1.02,z,40,.44,.5,{col:0x827e76});for(const z of[-71,-90,-101]){cyl('metal',80,-1.35,z+1.5,.09,40,{rz:Math.PI/2,s:8,col:0x7a2a20});cyl('metal',80,-1.3,z+1.9,.06,40,{rz:Math.PI/2,s:8,col:0x8a8a86})}
-  for(const[t,x,z,r,c,o]of[['lada',64,-70.5,1.57,0x7a7f84],['opel',72,-70.8,-1.5,0x7a2620],['lada',84.6,-70.6,1.62,0x2f4a66],['opelS',92,-71,1.5,0xb9b6ae],['opel',96.6,-79,.1,0x2f4a3a],['lada',96.4,-88,3.1,0xa89a70],['van',96,-97,.05,0xd8d8d2],['lada',76.4,-88,.4,0x54504a],['opelS',83.6,-96,1.2,0x46607e],['lada',72.2,-100,1.7,0x8c2a20],['opel',64,-92,.1,0x9a9ea0],['lada',88,-83.5,-.7,0x2a2a2c,{burnt:1}]])car(t,x,z,r,c,{y:-4,...o});
+  for(const[t,x,z,r,c,o]of[['lada',64,-70.5,1.57,0x7a7f84],['opel',72,-70.8,-1.5,0x7a2620],['lada',84.6,-70.6,1.62,0x2f4a66],['opelS',92,-71,1.5,0xb9b6ae],['opel',96.6,-79,.1,0x2f4a3a],['rusty',96.4,-88,3.1],['police',96,-97,.05],['lada',76.4,-88,.4,0x54504a],['opelS',83.6,-96,1.2,0x46607e],['lada',72.2,-100,1.7,0x8c2a20],['opel',64,-92,.1,0x9a9ea0],['rusty',88,-83.5,-.7,0x2a2a2c,{burnt:1}]]){const O={y:-4,...o};t==='lada'?zaz(x,z,r,c,{...O,load:x>80}):t==='rusty'?rusty(x,z,r,c,O):t==='police'?police(x,z,r,O):car(t,x,z,r,c,O)}
   for(let x=62;x<98;x+=4){decal('bay',x+2,-70,4,5.4,0,-4)}for(let z=-108;z<-76;z+=4)decal('bay',96.4,z+2,4,5.4,1.57,-4);decal('arrow',80,-78,2,4,-1.57,-4);decal('arrow',88,-104,2,4,Math.PI,-4);
   tube(66,-1.35,-83.5,0,14,.6);tube(80,-1.35,-76,0,false);tube(80,-1.35,-94,0,9,.8);tube(92,-1.35,-83,0,false);signAt(14,88,-1.15,-111.75,2.6,0,true,.5);cyl('emRed',83.4,-1.6,-111.7,.09,.16);light(84,-1.7,-110.6,0xff2a18,10,10);
   crate(62,-108,.9,.1);crate(62.2,-107,.7,.5);barrel(63.4,-110.5,0x35506a);barrel(64.1,-110.7,0x8a3a20);litter(62,98,-110,-68,40);trash(98,-108,5);for(const[x,z,s]of[[70,-83,2.4],[80,-90,2],[90,-100,2.6],[74,-94,1.8],[86,-76,2]])decal('blood',x,z,s,s,z,-4);
@@ -348,7 +348,7 @@ function buildWorld(){
   for(let z=-184;z<-132;z+=4){box('con',116,.4,z+2,.4,.8,4,{col:0x8b867d});for(let k=0;k<12;k++)box('metal',116,1.7,z+.2+k*.33,.03,1.9,.03,{col:0x4a4f50});box('metal',116,2.6,z+2,.05,.05,4,{col:0x4a4f50})}collide(116,-159,.5,54,0,3,0,{see:1});box('office',131,14,-159,18,28,58,{uv:1/28});box('pave',88,.012,-181.6,16,.03,8.4,{uv:.5,col:0xd8d2c8,skip:['1-']});
   // helikopter meydançası
   decal('H',88,-160,17,17,0,.0);for(let i=0;i<10;i++){const a=i/10*6.283;cyl('emGreen',88+Math.cos(a)*8.8,.06,-160+Math.sin(a)*8.8,.08,.1)}
-  amb(74,-176,.5);amb(103,-177,2.6);uaz(66,-140,1.2,0x3f4a2a);car('opelS',109,-141,-1.1,0x22262c,{burnt:1});fireAt(109,.8,-141,1);decal('burn',109,-141,6,6);car('opel',65.5,-166,1.6,0x6a2a26);car('bus',111.4,-162,1.57,0x3a6a86);
+  amb(74,-176,.5);amb(103,-177,2.6);uaz(66,-140,1.2,0x3f4a2a);rusty(109,-141,-1.1,0x22262c,{burnt:1,alt:'opelS'});fireAt(109,.8,-141,1);decal('burn',109,-141,6,6);police(65.5,-166,1.6);car('bus',111.4,-162,1.57,0x3a6a86);
   sandbags(80,-150.6,6,.15);sandbags(97,-151,6,-.2);sandbags(76.6,-165,5,1.5);sandbags(99.6,-167,5,1.6);
   // hərbi çadırlar + radio masası
   for(const[x,z]of[[67,-153],[104,-150]]){const g=new THREE.CylinderGeometry(2.1,2.1,4.6,3,1,true);addGeo('tent',g,TR(x,1.02,z,0,Math.PI/2,0,V3(1,1,1)).multiply(new THREE.Matrix4().makeRotationY(Math.PI)),0x4d5640);collide(x,z,3.4,4.6,0,2.4)}

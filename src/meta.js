@@ -17,7 +17,7 @@ let profT=0;const saveProf=()=>{profT=1};
 function addXP(n){const a=lvl();PROF.xp+=n;saveProf();const b=lvl();if(b>a){const p=PERK.find(q=>q[0]===b);toast('Səviyyə '+b+' — '+lvName(b),p?p[1]:'Təcrübə artır')}}
 function ach(k){if(PROF.ach[k])return;PROF.ach[k]=1;addXP(50);toast('Nailiyyət: '+ACH[k][0],ACH[k][1])}
 const TQ=[];let tT=0;function toast(a,b){TQ.push([a,b])}
-function updMeta(dt){tT-=dt;const e=$('toast');if(tT<=0){if(e.classList.contains('on')){e.classList.remove('on');tT=.4}else if(TQ.length){const[a,b]=TQ.shift();e.replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b}));e.classList.add('on');tT=3.2;sound('beep',null,.25,{rev:0})}}
+function updMeta(dt){bodyHud();tT-=dt;const e=$('toast');if(tT<=0){if(e.classList.contains('on')){e.classList.remove('on');tT=.4}else if(TQ.length){const[a,b]=TQ.shift();e.replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b}));e.classList.add('on');tT=3.2;sound('beep',null,.25,{rev:0})}}
   if(G.mode==='play'&&G.frame%30===0){if(G.save&&G.save!==SV.last)saveRun();if(profT){profT=0;LS.set('sm-prof',PROF)}noteNear()}}
 function perks(){const l=lvl();if(l>=2){P.own.molotov=1;P.ammo.molotov.m=l>=5?2:1}if(l>=3)P.ammo.med.m=2;if(l>=7)for(const k of['rifle','shotgun','smg'])P.ammo[k].r=Math.min(WP[k].max,P.ammo[k].r*1.5|0)}
 function metaKill(q,src,part){if(src&&src!==P)return;PROF.kills++;addXP(({bru:120,scr:30,crw:14}[q.t]||10)+(part===1?5:0));ach('kill1');if(G.heads>=10)ach('head10');if(q.t==='bru')ach('bru');if(q.gone&&q.p.distanceTo(P.p)>6)ach('boom');if(PROF.kills>=500)ach('k500')}

@@ -10,3 +10,7 @@ Lisenziya: CC BY 4.0. Dəyişikliklər: velosiped, skamya, ağac, zibil qutusu, 
 amb.json, amb-c/n.webp: "Ambulance" — mk2design (https://sketchfab.com/mk2design)
 Mənbə: https://sketchfab.com/3d-models/ambulance-b78313c16c9d46a7a67643245cf278d2
 Lisenziya: CC BY 4.0. Dəyişikliklər: ölçü və teksturalar kiçildilib, yazılar azərbaycancaya çevrilib, qapı nişanı dəyişdirilib, palçıq və yanıb-sönən işıq oyunda əlavə olunur.
+
+zaz.json, zaz-c/n/o.webp: "Car Scene" — toivo (https://sketchfab.com/toivo)
+Mənbə: https://sketchfab.com/3d-models/car-scene-b7b32eaca80d460c9338197e2c9d1408
+Lisenziya: CC BY 4.0. Dəyişikliklər: sadələşdirilib, atlasda birləşdirilib, fənər çıxarılıb, nömrə və rənglər dəyişdirilib.
