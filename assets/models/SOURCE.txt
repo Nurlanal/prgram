@@ -1,0 +1,4 @@
+uaz.json, uaz-c/n/o.webp: "Red Expedition (UAZ Hunter)" — tafooR (https://sketchfab.com/tafooR)
+Mənbə: https://sketchfab.com/3d-models/red-expedition-uaz-hunter-01de3d58f22c4f34b056c03cadb4e7d0
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Dəyişikliklər: üçbucaq sayı azaldılıb (iki detal səviyyəsi), teksturalar bir atlasda birləşdirilib və kiçildilib, zəmin çıxarılıb, rəng və palçıq oyunda dəyişdirilir.

@@ -1,0 +1,8 @@
+// node pack.mjs <iş qovluğu> <meshoptimizer yolu> → assets/models/uaz.json (LOD0, LOD1; kuzov və şüşə)
+import fs from 'fs';const[,,W,L]=process.argv;const{MeshoptSimplifier:S}=await import(L);await S.ready;
+const P=['UV_Exterior','UV_Interior','UV_Chassis','UV_Details'],T=[[5600,3600,5000,3000,900],[1700,350,1300,350,160]],out={};
+for(const l of[0,1])for(const[g,names]of[['body',P],['glass',['UV_Windows']]]){const V=[],I=[];for(const n of names){const b=fs.readFileSync(`${W}/${n}.v`),f=new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)),c=fs.readFileSync(`${W}/${n}.i`),ix=new Uint32Array(c.buffer.slice(c.byteOffset,c.byteOffset+c.length)),nv=f.length/8;const pos=new Float32Array(nv*3),at=new Float32Array(nv*5);for(let i=0;i<nv;i++){pos.set(f.subarray(i*8,i*8+3),i*3);at.set(f.subarray(i*8+3,i*8+8),i*5)}
+    const t=T[l][[...P,'UV_Windows'].indexOf(n)]*3;let[r,e]=S.simplifyWithAttributes(ix,pos,3,at,5,[.25,.25,.25,l?.3:1,l?.3:1],null,t,l?.08:.03,[]);if(r.length>t*1.35){[r,e]=S.simplifySloppy?S.simplify(r,pos,3,t,.1,[]):[r,e]}
+    console.log(l,n,ix.length/3,'→',r.length/3,'xəta',e.toFixed(4));const mp=new Map();for(const i of r){let k=mp.get(i);if(k===undefined){k=V.length;mp.set(i,k);V.push(f.subarray(i*8,i*8+8))}I.push(k)}}
+  const p=new Int16Array(V.length*3),n=new Int8Array(V.length*4),u=new Uint16Array(V.length*2);V.forEach((v,i)=>{for(let k=0;k<3;k++){p[i*3+k]=Math.round(v[k]*8000);n[i*4+k]=Math.round(v[3+k]*127)}u[i*2]=Math.round(v[6]*65535);u[i*2+1]=Math.round(v[7]*65535)});const b=a=>Buffer.from(a.buffer).toString('base64');out[g+l]={p:b(p),n:b(n),u:b(u),i:b(new Uint16Array(I))};console.log(g+l,'təpə',V.length,'üçbucaq',I.length/3)}
+fs.writeFileSync('/home/user/prgram/assets/models/uaz.json',JSON.stringify(out));

@@ -18,6 +18,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-of
 /* ekranlar */
 .scr{position:absolute;inset:0;display:none;padding:clamp(18px,6%,64px) clamp(20px,6%,80px);overflow-y:auto;touch-action:pan-y}
 .scr.on{display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,3vh,28px)}
+#menu .cred{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:10px;margin:0;max-width:min(46vw,440px);font-size:11px;line-height:1.35;color:#c9cfcd;text-align:right;text-shadow:0 1px 3px #000}
 #menu.on{background:linear-gradient(90deg,rgba(8,10,11,.88),rgba(8,10,11,.55) 34%,transparent 62%)}
 #pause.on,#sett.on,#ctrl.on,#exit.on,#bye.on{background:rgba(8,10,11,.86)}
 #weap.on{background:linear-gradient(90deg,rgba(8,10,11,.94) 34%,rgba(8,10,11,.5) 62%,rgba(8,10,11,.35))}
@@ -102,7 +103,7 @@ h2{font-weight:700;font-size:clamp(32px,6vmin,56px);line-height:1}
 <button id="bIn" aria-label="Qarşılıqlı əlaqə"><svg viewBox="0 0 24 24"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11V3.500a1.500 1.500 0 0 1 3 0V11V5a1.500 1.500 0 0 1 3 0v9c0 4-2 7-6 7-3 0-4.500-1.500-6-4l-2-4c1-1 2.500-.5 3.500 1z"/></svg></button>
 <button id="bPa" aria-label="Fasilə"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
 <div id="fade"></div>
-<section class="scr" id="menu"><h1>Son<br>Müqavimət<small>DEMO V1.0</small></h1><nav class="list"><button data-a="start">Oyuna başla</button><button data-a="weap">Silahlar</button><button data-a="set">Parametrlər</button><button data-a="ctl">İdarəetmə</button><button data-a="exit">Çıxış</button></nav></section>
+<section class="scr" id="menu"><h1>Son<br>Müqavimət<small>DEMO V1.0</small></h1><nav class="list"><button data-a="start">Oyuna başla</button><button data-a="weap">Silahlar</button><button data-a="set">Parametrlər</button><button data-a="ctl">İdarəetmə</button><button data-a="exit">Çıxış</button></nav><p class="cred">UAZ modeli: «Red Expedition (UAZ Hunter)» — tafooR, sketchfab.com, CC BY 4.0 (sadələşdirilib, rəngi dəyişdirilib)</p></section>
 <section class="scr" id="pause"><h2>Fasilə</h2><nav class="list"><button data-a="resume">Davam et</button><button data-a="ck">Son nəzarət nöqtəsi</button><button data-a="restart">Yenidən başla</button><button data-a="set">Parametrlər</button><button data-a="ctl">İdarəetmə</button><button data-a="menu">Əsas menyu</button></nav></section>
 <section class="scr" id="weap"><div class="cols"><div id="wl"></div><div><p id="wt"></p><h2 id="wh"></h2><p id="wd"></p><div id="ws"></div></div></div><div class="row"><button class="btn" data-a="back">Geri</button></div></section>
 <section class="scr" id="sett"><h2>Parametrlər</h2><div class="opts">
