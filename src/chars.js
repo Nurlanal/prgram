@@ -8,7 +8,7 @@ async function loadChar(j){
   const p=new Float32Array(n*3);for(let i=0;i<n;i++)for(let k=0;k<3;k++)p[i*3+k]=j.lo[k]+q[i*3+k]/65535*(j.hi[k]-j.lo[k]);
   const mk=ix=>{const g=new THREE.BufferGeometry();g.setAttribute('position',A.p);g.setAttribute('uv',A.uv);g.setAttribute('normal',A.n);g.setAttribute('skinIndex',A.i);g.setAttribute('skinWeight',A.w);g.setIndex(new THREE.BufferAttribute(ix,1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),1.7);return g};
   const A={p:new THREE.BufferAttribute(p,3),uv:new THREE.BufferAttribute(uv,2,true),n:new THREE.BufferAttribute(nr,3,true),i:new THREE.BufferAttribute(si,4),w:new THREE.BufferAttribute(sw,4,true)};
-  const [map,nm]=await Promise.all([loadTex(j.tex,true),loadTex(j.nrm,false)]);
+  const [map,nm]=await Promise.all([loadTex(j.tex,true),j.nrm?loadTex(j.nrm,false):null]);
   const mat=new THREE.MeshStandardMaterial({map,normalMap:nm,roughness:.72,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
   if(j.orm){mat.roughnessMap=mat.metalnessMap=mat.aoMap=await loadTex(j.orm,false);mat.roughness=mat.metalness=1}
   return {name:j.name,lods:[mk(i0),mk(i1)],mat,J:j.J,tail:j.tail,par:j.par,bones:j.bones,h:j.hi[1]};

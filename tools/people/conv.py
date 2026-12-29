@@ -133,3 +133,25 @@ for p in st.Traverse():
 o=lambda i,k:Image.open(f'{D}/0/PackedMaterial{i}_{k}.jpg').convert('RGB')
 def at(k,s,bg):q=Image.new('RGB',(2*s,s),bg);q.paste(o(0,k).resize((s,s),Image.LANCZOS),(0,0));q.paste(o(1,k).crop((0,1536,1024,2048)).resize((s,s//2),Image.LANCZOS),(s,0));return q
 retarget('z6',None,list(range(22)),JO,.00575,Ms,dict(tex=img(at('diffuse',1024,(60,56,50)).point(lambda v:int(v*.78)),84),nrm=img(flipg(at('normal',512,(128,128,255))))),8200,2000)
+if len(sys.argv)<9:sys.exit()
+# ==== yalnız şəxsi tərtib (assets/private): z7 — kaskalı fəhlə (skeletsiz, mənbə/lisenziya məlum deyil), z8 — "Zombie", David Glynch (Sketchfab Standard) ====
+sys.path.insert(0,str(R/'tools/extra'));from glb import load as gload
+_,O,im=gload(sys.argv[7]);_,v,N,uv,f,_=O[0];X=lambda a,b,c:np.array([a,b,c],float)
+if N is None:
+    N=np.zeros_like(v);q=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]]);[np.add.at(N,f[:,j],q) for j in range(3)];_,a,b=np.unique(v.round(5),axis=0,return_index=True,return_inverse=True);S_=np.zeros((len(a),3));np.add.at(S_,b.ravel(),N);N=S_[b.ravel()]
+N=N/(np.linalg.norm(N,axis=1,keepdims=True)+1e-12)
+JO={'root':X(0,-.08,-.06),'spine03':X(0,.10,-.05),'spine01':X(0,.33,-.06),'neck01':X(0,.60,-.05),'head':X(0,.69,-.02),'jaw':X(0,.68,.03)}
+for s_,sd in((1,'L'),(-1,'R')):
+    for b,q in{'clavicle':(.07,.55,-.05),'upperarm01':(.29,.52,-.07),'lowerarm01':(.44,.25,-.04),'wrist':(.51,-.04,.12),'mid':(.51,-.19,.17),'upperleg01':(.15,-.14,-.07),'lowerleg01':(.20,-.50,-.06),'foot':(.24,-.84,-.10),'toe1-1':(.25,-.95,.08)}.items():JO[f'{b}.{sd}']=X(q[0]*s_,q[1],q[2])
+x,y,z=np.abs(v[:,0]),v[:,1],v[:,2];w=np.zeros((len(v),22));L_=v[:,0]>=0
+bd=np.interp(y,[.30,.42,.62],[.378,.335,.225]);wd=np.interp(y,[.2,.5],[.022,.07]);arm=ss(bd-wd,bd+wd,x)*(1-ss(.60,.68,y))*ss(-.34,-.30,y);leg=1-ss(-.32,-.04,y);leg*=1-arm;T=(1-arm)*(1-leg)
+a,b,c,d=ss(-.02,.18,y),ss(.22,.44,y),ss(.54,.64,y)*(1-ss(.16,.22,x)),ss(.64,.72,y);w[:,0]=T*(1-a);w[:,1]=T*a*(1-b);w[:,2]=T*a*b*(1-c);w[:,3]=T*a*b*c*(1-d);w[:,4]=T*a*b*c*d
+e,h=1-ss(.17,.33,y),1-ss(-.08,.0,y);k,n,t=1-ss(-.60,-.42,y),1-ss(-.86,-.76,y),ss(.02,.10,z)*(1-ss(-.86,-.8,y));mid=ss(-.03,.03,v[:,0])
+for sd,g_,lg in(('L',L_,mid),('R',~L_,1-mid)):
+    A=arm*g_;w[:,BI['upperarm01.'+sd]]+=A*(1-e);w[:,BI['lowerarm01.'+sd]]+=A*e*(1-h);w[:,BI['wrist.'+sd]]+=A*e*h
+    B_=leg*lg;w[:,BI['upperleg01.'+sd]]+=B_*(1-k);w[:,BI['lowerleg01.'+sd]]+=B_*k*(1-n);w[:,BI['foot.'+sd]]+=B_*k*n*(1-t);w[:,BI['toe1-1.'+sd]]+=B_*k*n*t
+g=lambda i,s:im(i).convert('RGB').resize((s,s),Image.LANCZOS)
+retarget('z7',None,list(range(22)),JO,.93,[(v,N,uv,f,w)],dict(tex=img(g(0,1024).point(lambda q:int(q*.86)),72),nrm=img(g(2,512),70)),7600,2000)
+D=sys.argv[8];js,J,pr,Ms=load(D);MAP=[0]*len(js);jn=lambda j:BI[{0:'root',1:'root',2:'spine03',3:'spine01',4:'neck01',5:'head',6:'head',7:'clavicle.L',8:'upperarm01.L',9:'lowerarm01.L',31:'clavicle.R',32:'upperarm01.R',33:'lowerarm01.R',55:'upperleg01.L',56:'lowerleg01.L',57:'foot.L',58:'toe1-1.L',59:'toe1-1.L',60:'upperleg01.R',61:'lowerleg01.R',62:'foot.R',63:'toe1-1.R',64:'toe1-1.R'}.get(j,'wrist.L' if j<31 else 'wrist.R')]
+MAP=[jn(j) for j in range(len(js))];JO={'root':J[0],'spine03':J[2],'spine01':J[3],'neck01':J[4],'head':J[5],'jaw':J[5]+[0,.0,.12],'mid.L':J[19],'mid.R':J[43]};JO.update(sides({'clavicle':(7,31),'upperarm01':(8,32),'lowerarm01':(9,33),'wrist':(10,34),'upperleg01':(55,60),'lowerleg01':(56,61),'foot':(57,62),'toe1-1':(58,63)},J))
+V=np.concatenate([m[2] for m in Ms]);retarget('z8',J,MAP,JO,1.80/np.ptp(V[:,1]),[(v,N,np.c_[uv[:,0],1-uv[:,1]],f,w) for _,_,v,N,uv,f,w in Ms],dict(tex=img(Image.open(D+'/0/deadman_baseColor.jpg').convert('RGB').resize((1024,1024),Image.LANCZOS).point(lambda q:int(q*.8)),70)),7000,1900)

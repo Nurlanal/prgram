@@ -7,7 +7,7 @@ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader',
 await p.addInitScript(()=>{window.__test=window.__noloop=window.__nolm=true;window.__preflush=()=>{
   const avg=m=>{const t=m&&m.map;if(!t||!t.image)return[1,1,1];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(t.image,0,0,64,64);const d=g.getImageData(0,0,64,64).data,o=[0,0,0];for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)o[k]+=Math.pow(d[i+k]/255,2.2);return o.map(v=>v/4096)};
   const skip=k=>['paper','mark','graf','shard','leaf','glassT','carG','carX','carD'].includes(k)||k.startsWith('em'),T=[];
-  for(const q of BK.values()){if(skip(q.mat))continue;const m=MAT[q.mat],a=avg(m),c=m.color,ds=m.side===THREE.DoubleSide?1:0,vc=m.vertexColors&&q.mat!=='room',wet=q.mat==='road'?.6:.85;
+  for(const q of BK.values()){if(skip(q.mat))continue;const m=MAT[q.mat],a=avg(m),c=m.color,ds=m.side===THREE.DoubleSide?1:0,vc=m.vertexColors&&q.mat!=='room',wet=['road','cob'].includes(q.mat)?.6:.85;
     for(let i=0;i<q.i.length;i+=3){const n=[0,0,0],C=[0,0,0];for(let k=0;k<3;k++){const v=q.i[i+k]*3;T.push(q.p[v],q.p[v+1],q.p[v+2]);for(let j=0;j<3;j++){n[j]+=q.n[v+j];C[j]+=q.c[v+j]/3}}T.push(...n,...[c.r,c.g,c.b].map((v,j)=>Math.min(.8,v*a[j]*(vc?C[j]:1)*wet)),ds)}}
   window.__T=new Float32Array(T);const Q_=window.__Q=lmQuads();window.__QF=new Float32Array(Q_.flatMap(q=>[...q.o,...q.eu,...q.ev,...q.n]));
   window.__L=new Float32Array(LIGHTS.flatMap(l=>{const k=l.i*(l.fl?(LM.baked(l)?1:.75):l.fire?1:1);return[l.p.x,l.p.y,l.p.z,...(l.fire?[l.i,0,0]:[l.col.r*k,l.col.g*k,l.col.b*k]),l.d,l.fire?.4:.14,l.fire?1:0,LM.baked(l)?1:0]}));

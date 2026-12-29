@@ -2,7 +2,7 @@
 //  HESABLANMIŞ İŞIQ: böyük səthlər üçün lightmap, qalanları üçün 3D işıq şəbəkəsi
 //  (tools/bake.cpp hesablayır; burada yalnız yerləşmə və oxunma var)
 // =====================================================================
-const LM={S:2048,R:8,E:10,on:false,mats:['road','roadDry','con','conIn','plaster','plasterIn','tile','wood','metal','pave'],q:[],V:{x0:-24,z0:-198,nx:142,nz:212,ny:8}};
+const LM={S:2048,R:8,E:10,on:false,mats:['road','roadDry','con','conIn','plaster','plasterIn','tile','wood','metal','pave','stone','cob'],q:[],V:{x0:-24,z0:-198,nx:142,nz:212,ny:8}};
 const BK_U={a:{value:null},b:{value:null},va:{value:null},vb:{value:null},sky:{value:new THREE.Color()},fire:{value:new THREE.Vector3()},on:{value:0}};
 LM.baked=l=>!l.off&&!l.dyn&&(!l.fl||l.fl<=.3);
 // namizəd dördbucaqlar: qutu üzləri, sahəsi kifayət qədər böyük olanlar
