@@ -28,7 +28,7 @@ function spawnZ(t,x,z,o={}){const F=FREE[t];if(!F||!F.length){// ən köhnə cə
     const i=Z.findIndex(q=>q.dead&&q.t===t&&q.dt>1.5);if(i<0)return null;recycle(Z[i],i)}
   if(!FREE[t].length)return null;const T=ZT[t],r=FREE[t].splice(Math.random()*FREE[t].length|0,1)[0];const s=rnd(...T.sc);r.root.visible=true;r.root.scale.setScalar(s);r.B.head.scale.setScalar(1);r.root.position.set(x,groundY(x,z),z);
   const q={id:zid++,t,T,r,p:V3(x,groundY(x,z),z),v:V3(),yaw:rnd(6.28),hp:T.hp*(t==='bru'?DDA.k*.35+.65:1),sp:rnd(...T.sp),ph:rnd(6.28),alert:!!o.alert,dead:false,dt:0,atk:-1,cd:rnd(.6),think:rnd(.4),tgt:null,see:false,stag:0,hx:0,hy:0,burn:0,vo:rnd(1,6),idle:rnd(9),gait:rnd()<.75?1:0,scr:0,scd:0,y:groundY(x,z),dir:{x:0,z:1},style:rnd(),mv:0,stuck:0,lx:x,lz:z,crouch:0};
-  if(t==='n'&&q.gait===0)q.sp*=.72;q.r.root.rotation.y=q.yaw;Z.push(q);return q}
+  if(t!=='crw')mInit(q);if(t==='n'&&(o.slow??Math.random()<.4)){q.sp=mSpd(q,q.m.w)*rnd(1.85,2.2);q.slow=1}q.r.root.rotation.y=q.yaw;Z.push(q);return q}
 function recycle(q,i){ungore(q);if(q.am){q.r.mesh.material=q.m0;q.r.mesh.castShadow=Q.shadow>0;q.am=null}q.r.root.visible=false;FREE[q.t].push(q.r);Z.splice(i,1)}
 const liveZ=()=>{let n=0;for(const q of Z)if(!q.dead)n++;return n};
 function alertZ(p,rad){for(const q of Z)if(!q.dead&&!q.alert&&q.p.distanceToSquared(p)<rad*rad){q.alert=true;q.see=false}}
@@ -71,26 +71,9 @@ function directFree(a,b,r){const i0=navI(a.x,a.z);const D=Math.hypot(b.x-a.x,b.z
 const ua=V3(),fa=V3();
 function animZ(q,dt){const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.position);r.setLod(far>Q.lodD?1:0);if(far>24&&(q.id+G.frame)%2)return void R.position.set(q.p.x,R.position.y,q.p.z);
   q.hx*=Math.exp(-dt*9);q.hy*=Math.exp(-dt*9);const br=Math.sin(q.dt*1.7+q.id);
-  if(q.dead){deathZ(q);return}
+  if(q.dead){deathZ(q,dt);return}
   R.position.set(q.p.x,q.p.y,q.p.z);R.rotation.y=q.yaw;setE(B.jaw,q.scr>0?.55:q.atk>=0?.42:.14+.08*br);
-  if(q.t==='crw'){animCrawl(q,dt);return}
-  const run=clamp((q.mv-1)/2.6),mv=clamp(q.mv/.6),st=1.05+q.mv*.42*(q.t==='bru'?.78:1);q.ph+=dt*(q.mv>.1?st*Math.PI*(run>.3?1.18:.95)*(q.mv<1?.8:1):0);const p=q.ph,s=Math.sin(p),c=Math.cos(p),lim=q.style;
-  const A=lerp(.32,.82,run)*mv,bias=lerp(0,.16,run),kb=lerp(.12,.38,run),ka=lerp(.75,1.35,run)*mv,kn=x=>kb+ka*Math.pow(Math.max(0,x),1.25);
-  let hL=A*s+bias,hR=-A*s+bias,kL=kn(Math.cos(p+.3)),kR=kn(-Math.cos(p+.3))*(lim<.35?.45:1);if(lim<.35)hR*=.6;
-  if(q.t==='bru'){hL*=.85;hR*=.85}
-  const gy=r.ground(hL,kL,hR,kR),fl=run*.05*Math.abs(c)*mv;B.root.position.set(r.r0.x+Math.sin(p)*.02,r.r0.y+gy+fl,r.r0.z);
-  const lean=lerp(.12,.36,run)*(q.t==='bru'?.8:1),wob=(1-run)*.1;let at=q.atk>=0?q.atk/(q.t==='bru'?1.15:.75):0;const lunge=q.atk>=0?Math.sin(clamp(at*1.25)*Math.PI):0;
-  let hd=-lean*.75+q.hx*.8+.08*br;if(q.scr>0){hd=-.5}
-  r.torso(lean*.35+lunge*.12,s*.12*mv,Math.sin(p)*.06*mv+wob*br*.5,lean*.7+lunge*.32-q.hx*.9+(q.scr>0?-.3:0),-s*.24*mv+q.hy,wob*Math.sin(q.dt*1.1),hd,q.hy*.6+(1-run)*.25*Math.sin(q.dt*.7+q.id),(lim-.5)*.5);
-  r.legs(hL,kL,hR,kR,q.t==='bru'?.1:.05,.12*mv,.12*mv);
-  // qollar
-  for(const k of'LR'){const sd=k==='L'?1:-1,sw=k==='L'?-s:s;
-    if(q.scr>0){const v=Math.sin(q.dt*30)*.05;ua.set(sd*.95,-.25+v,-.1);fa.set(sd*.6,.55,.5)}
-    else if(q.atk>=0){const a=at,up=k==='L'?Math.sin(clamp(a*1.5)*Math.PI):Math.sin(clamp(a*1.5-.25)*Math.PI);if(q.t==='bru'){const w=clamp(a/.45),d=clamp((a-.45)/.15);ua.set(sd*.5,lerp(-.5,1.1,w)-d*1.5,lerp(.2,.35,w)+d*.7);fa.set(sd*.1,lerp(0,1.3,w)-d*2,lerp(.5,.1,w)+d*.9)}else{ua.set(sd*.35,-.45+up*.75,.65+up*.5);fa.set(-sd*.15,.1+up*.35-a*.4,1)}}
-    else if(q.alert&&(run>.25||q.see)){const rc=lim>.45?1:.35;if(q.t==='bru'){ua.set(sd*.72,-.85,.15+sw*.5);fa.set(sd*.2,-.55,.75+sw*.35)}else{ua.set(sd*(.32+.15*lim),lerp(-.95,-.38,rc)+.08*br,lerp(.1,.85,rc)+sw*lerp(.65,.12,rc)*mv);fa.set(sd*.02,lerp(-.35,.08,rc)+sw*.12,1)}}
-    else{ua.set(sd*.22,-1,.05+sw*.25*mv+.04*br);fa.set(sd*.05,-1,.28+sw*.2*mv)}
-    r.armDir(k,ua,fa,sd*-.5,.2)}
-}
+  if(q.t==='crw')animCrawl(q,dt);else mocapZ(q,dt)}
 function animCrawl(q,dt){const r=q.r,B=r.B,mv=clamp(q.mv/1.5);q.ph+=dt*(3+q.mv*2.3)*(mv>.05?1:.25);const p=q.ph,s=Math.sin(p),c=Math.cos(p),lg=q.atk>=0?Math.sin(clamp(q.atk/.6)*Math.PI):0;
   B.root.position.set(Math.sin(p)*.03,.36+.05*Math.abs(c)*mv+lg*.22,-.28+lg*.2);r.torso(1.24-lg*.45,s*.12,s*.12*mv,.12-q.hx*.5,-s*.3*mv,0,-1.0+lg*.2+q.hx*.5,q.hy+.15*Math.sin(q.dt*2),.2*Math.sin(q.dt*1.3));
   const hL=1.75+s*.62*mv,hR=1.75-s*.62*mv,kL=1.95-c*.5*mv,kR=1.95+c*.5*mv;setE(B['upperleg.L'],-hL,.2,.55);setE(B['lowerleg.L'],kL);setE(B['foot.L'],.55);setE(B['upperleg.R'],-hR,-.2,-.55);setE(B['lowerleg.R'],kR);setE(B['foot.R'],.55);
@@ -104,18 +87,11 @@ function ashZ(q,dir){if(q.stp){for(const s of q.stp)s.removeFromParent();q.stp=n
 function ashUpd(q,dt){const u=q.am.userData.u,k=clamp((q.dt-.18)/1.25),h=u.uH.value;u.uK.value=k*(q.t==='bru'?1:1);h.z=Math.exp(-q.dt*6);q.r.mesh.castShadow=k<.4&&Q.shadow>0;
   if(k>0&&k<.95)for(let n=dt*95*Q.partK*(q.t==='bru'?2:1);n>0;n--)if(Math.random()<n)FX.ash(q.p.x+rnd(-.28,.28),q.p.y+h.y*(1-k)*rnd(.75,1.05)+.05,q.p.z+rnd(-.28,.28),q.pd,q.p.y);
   if(k>.45&&!q.pl){q.pl=1;FX.pile(q.p.x,q.p.z,q.t==='bru'?1.7:1)}}
-function deathZ(q){const r=q.r,B=r.B,t=clamp(q.dt/(q.crumple?.62:.85)),d=q.dk||0,e=t*t*(1.0+.0*t),b=t>=1?Math.exp(-(q.dt-.85)*6)*Math.sin((q.dt-.85)*18)*.05:0;const R=r.root;R.rotation.y=q.yaw;
-  if(q.t==='crw'){B.root.position.y=lerp(.36,.13,t);r.torso(1.45,0,lerp(0,q.fs*.9,e),0,0,0,lerp(-1,.1,t),.5*t,0);for(const k of'LR'){const s=k==='L'?1:-1;ua.set(s*.9,-.1,.4);fa.set(s*.4,-.15,.8);r.armDir(k,ua,fa)}R.position.set(q.p.x,q.p.y,q.p.z);return}
-  const bk=q.back?-1:1,ang=(q.crumple?lerp(0,1.52,sstep(.25,1,t)):1.54*e)*bk+b*bk,ks=Math.sin(clamp(t*1.3)*Math.PI*.5),kL=(q.crumple?1.6*Math.sin(t*Math.PI*.62):.35+.5*q.f1)*ks,kR=(q.crumple?1.3*Math.sin(t*Math.PI*.6):.15+.9*q.f2)*ks,hL=kL*(q.back?.6:.25)*(1-.3*t),hR=kR*(q.back?.55:.2);
-  const len=r.hipH*Math.cos(ang)*(q.crumple?lerp(1,.35,sstep(0,.55,t)):1),y=Math.max(q.t==='bru'?.24:.13,len);B.root.position.set(0,y-(r.hipH-r.r0.y)*(1-e),Math.sin(ang)*r.hipH*(q.crumple?.45:.95));
-  r.torso(ang,q.fs*.35*e,q.fs*.22*e,(q.back?.12:-.12)*e,q.fs*.4*e,0,(q.back?-.2:.25)*e,q.fs*1.1*e,.35*q.fs*e);setE(B['upperleg.L'],-hL,.3*e,.12+.12*q.f1);setE(B['lowerleg.L'],kL);setE(B['foot.L'],.5*e);setE(B['upperleg.R'],-hR,-.3*e,-.14-.15*q.f2);setE(B['lowerleg.R'],kR);setE(B['foot.R'],.5*e);
-  const up=(1-e);for(const k of'LR'){const s=k==='L'?1:-1,f=k==='L'?q.f1:q.f2;ua.set(s*lerp(.4,.6+f*.5,e),lerp(-.6,.02,e),lerp(.5,bk*lerp(-.5,.75,f),e));fa.set(s*lerp(.1,.55-f*.7,e),lerp(-.1,.0,e),lerp(.9,bk*(.35+f*.7)*(f>.5?1:-1),e));r.armDir(k,ua,fa)}
-  setE(B.jaw,.35);R.position.set(q.p.x,R.position.y>q.p.y-3&&q.dt<14?q.p.y:R.position.y,q.p.z)}
 // zərər. part: 0 gövdə, 1 baş, 2 ayaq
 // güllə: adi yoluxmuş düz 3 güllədən (oyunçu) ölür, komanda gülləsi də bu həddi keçmir
 function hurtZ(q,d,dir,part,src,quiet,bul){if(q.dead)return;if(q.ash){ashZ(q,dir);G.onKill(q,src,part);return}q.hp-=bul&&q.T.bl?(src===P?q.T.hp/q.T.bl+.01:Math.min(d,q.T.hp/q.T.bl)):d;q.alert=true;if(!quiet){const k=clamp(d/40)*(q.t==='bru'?.25:1);q.hx+=k*(part===1?1.2:.7);q.hy+=rnd(-.6,.6)*k;if(d>16&&q.t!=='bru'){q.stag=Math.max(q.stag,part===2?.5:.28);if(q.scr>0&&Math.random()<.3)q.scr=0}if(dir){q.v.x+=dir.x*k*2.4;q.v.z+=dir.z*k*2.4}}
   if(q.hp<=0){q.dead=true;q.dt=0;q.scr=0;q.f1=rnd();q.f2=rnd();q.fs=rnd(-1,1);q.crumple=part===1&&Math.random()<.7||Math.random()<.2;q.back=dir?(dir.x*Math.sin(q.yaw)+dir.z*Math.cos(q.yaw)<0):Math.random()<.5;if(q.r.k.name===BOOM){boomZ(q);G.onKill(q,src,part);return}if(part===1&&d>70&&bul&&q.t!=='bru'){q.r.B.head.scale.setScalar(.001);sound('head',q.p,1);FX.blood(q.p.x,q.p.y+q.T.h*.93,q.p.z,18,dir)}
-    sound(q.t==='bru'?'roar':'zdie',q.p,.9);FX.pool(q.p.x+rnd(-.3,.3),q.p.z+rnd(-.3,.3),q.p.y,q.t==='bru'?2:1.2);G.onKill(q,src,part)}}
+    ragInit(q,dir,part,dir?(bul?2.1:4.2)*(q.t==='bru'?.3:1):0);sound(q.t==='bru'?'roar':'zdie',q.p,.9);FX.pool(q.p.x+rnd(-.3,.3),q.p.z+rnd(-.3,.3),q.p.y,q.t==='bru'?2:1.2);G.onKill(q,src,part)}}
 // şüa ilə yoluxmuşun kəsişməsi (baş kürəsi, gövdə və ayaq kapsulları)
 const hb=V3(),pb=V3(),kb_=V3();
 function segDist(o,d,a,b){ // şüa–parça ən yaxın məsafə → [dist,t]

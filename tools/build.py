@@ -18,9 +18,9 @@ for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c
         if f.exists():
             data += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()}</script>\n'
 J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n'
-data += J('uaz', 'assets/models/uaz.json') + J('side', 'assets/models/side.json')
+data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('side', 'assets/models/side.json')
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details props light audio fx gore actors weapons game'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details props light audio fx gore actors motion weapons game'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     for n in 'lma lmb lva lvb'.split():
