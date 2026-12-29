@@ -36,7 +36,7 @@ function buildProps(){
     // bankomatın ekranı və lövhəsi öz işığı ilə yanır
     MAT.cityP.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(${r(345,300,478,430)}*1.5+${r(192,86,402,164)}*.9);`)};MAT.cityP.customProgramCacheKey=()=>'cityP'}
   for(const[x,z,r]of[[1.4,-87.6,.12],[67.2,-176.2,1.45]])if(PROP.g['xtr2:Apc']){prop('xtr2:Apc',x,z,r,{col:0x59634a});}
-  const p=prop,HP=Math.PI/2,W=HP,E=-HP;p('xtra:Atm',-11.7,-27.4,W,{s:1.12});p('xtra:Atm',11.65,-46.1,E,{s:1.12});p('xtra:Atm',13.2,-84.6,0,{s:1.1});p('xtra:Atm',94.9,-194.6,E,{s:1.1});
+  const p=prop,HP=Math.PI/2,W=HP,E=-HP;p('xtra:Atm',-11.7,-27.4,W,{s:1.12});p('xtra:Atm',11.65,-46.1,E,{s:1.12});p('xtra:Atm',13.2,-84.6,0,{s:1.1});p('xtra:Atm',97.6,-185.4,0,{s:1.1});
   // bağ fənərləri: L0 kiçik daş, L1/L2 dirəkli, L3 tünd daş, L4 hündür daş, L5 orta daş, L6 dirəkli, L7 taxta, L8 kağız
   for(const[k,x,z,r,s,h]of[[6,70.9,-162.8,.4,1.1,1.9],[1,94.8,-164.6,0,1.1,1.8],[2,102.3,-182.6,2.6,1.1,1.8],[8,69.6,-181.6,.5,1.1,1.7],[4,64.4,-178.4,.2,1.15,1.1],[5,68.4,-149.6,.5,1.15,.6],[0,108.4,-181.6,.8,1.2,.55],[3,64.9,-148.2,0,1.3,.4],[7,-11.2,-33.6,.3,1.1,.3],[4,112.8,-154.9,.4,1.15,1.1]]){if(!PROP.g['xtra:L'+k])continue;p('xtra:L'+k,x,z,r,{s});if(k!==3&&k!==0)light(x,groundY(x,z)+h*s,z,0xffa040,k===7?5:8,6,{halo:.55,fl:.12})}
   

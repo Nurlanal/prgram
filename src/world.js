@@ -67,7 +67,7 @@ function ormFrom(S,h,rough,metal){const R=Math.max(2,S>>7),n=2*R+1,t=new Float32
 const pbr=(orm,o)=>new THREE.MeshStandardMaterial({roughness:1,roughnessMap:orm,aoMap:orm,vertexColors:true,...o});
 // ambientCG foto-skanları (CC0): səki daşı və ofis fasadı
 const PHO={};
-async function loadPhotos(){await Promise.all(['zaz-c','zaz-n','zaz-o','rust-c','rust-n','rust-o','vw-c','vw-n','vw-o','amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o','flare'].filter(k=>$('d-'+k)).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
+async function loadPhotos(){await Promise.all(['zaz-c','zaz-n','zaz-o','rust-c','rust-n','rust-o','vw-c','vw-n','vw-o','amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o','flare','tile-c','tile-n',...document.querySelectorAll('[data-im]')].map(k=>typeof k==='string'?k:k.id.slice(2)).filter((k,i,a)=>$('d-'+k)&&a.indexOf(k)===i).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
 const phoS=()=>Q.tex<=256?512:1024; // telefonda normal/ORM xəritələri kiçik saxlanır
 function photoTex(k,data){let im=PHO[k];if(data&&phoS()<1024){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;if(!data)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
 // tam dəst: rəng + normal + AO/pürüzlülük, eyni təkrar miqyası ilə
@@ -104,6 +104,7 @@ function buildMaterials(){
   MAT.metal=enhance(pbr(metR,{metalness:1,metalnessMap:metR,map:mkTex(S,i=>{const r=sstep(.52,.62,big[i]*.6+mid[i]*.4),v=.8+fine[i]*.4;return[lerp(150,104,r)*v,lerp(150,58,r)*v,lerp(152,34,r)*v]}),normalMap:rustN}),{macro:.6});
   h=new Float32Array(S*S);const wn=(x,y)=>big[((y*.15|0)%S)*S+(x*3)%S];for(let y=0,i=0;y<S;y++)for(let x=0;x<S;x++,i++)h[i]=(x/S*4%1<.03?-.6:0)+wn(x,y)*.6;
   MAT.wood=enhance(pbr(ormFrom(S,h,(i,x,y)=>x/S*4%1<.03?.95:.52+wn(x,y)*.42),{map:mkTex(S,(i,x,y)=>{const g=.55+wn(x,y)*.7,k=x/S*4%1<.03?.25:1;return[122*g*k,86*g*k,56*g*k]}),normalMap:normalFrom(S,h,2*NK),}),{macro:.6});
+  if(PHO['tile-c'])MAT.mwet=enhance(new THREE.MeshStandardMaterial({map:photoTex('tile-c'),normalMap:photoTex('tile-n',1),roughness:.42,vertexColors:true}),{puddle:1,pl:.42,macro:.5});else MAT.mwet=MAT.pave;
   // hamar rəngli
   MAT.plain=new THREE.MeshStandardMaterial({roughness:.82,roughnessMap:conR,metalness:0,vertexColors:true,normalMap:conN,normalScale:new THREE.Vector2(.22,.22)});
   MAT.black=new THREE.MeshStandardMaterial({color:0x0b0b0c,roughness:.8});
@@ -163,8 +164,8 @@ const COL=[],HASH=new Map(),HC=4;
 function collide(x,z,w,d,y0,y1,ry=0,f={}){const c={x,z,hx:w/2,hz:d/2,c:Math.cos(ry),s:Math.sin(ry),y0,y1,on:true,...f};COL.push(c);const ex=Math.abs(c.c)*c.hx+Math.abs(c.s)*c.hz,ez=Math.abs(c.s)*c.hx+Math.abs(c.c)*c.hz;
   for(let i=Math.floor((x-ex-.7)/HC);i<=Math.floor((x+ex+.7)/HC);i++)for(let k=Math.floor((z-ez-.7)/HC);k<=Math.floor((z+ez+.7)/HC);k++){const q=i*4096+k;let a=HASH.get(q);if(!a)HASH.set(q,a=[]);a.push(c)}return c}
 const NONE=[];const near=(x,z)=>HASH.get(Math.floor(x/HC)*4096+Math.floor(z/HC))||NONE;
-const INR=[{n:'safe',x0:-6,x1:4,z0:4,z1:13,top:3.1},{n:'market',x0:12,x1:42,z0:-88,z1:-58,top:4.6},{n:'ramp1',x0:42,x1:60,z0:-86,z1:-81,top:3},{n:'park',x0:60,x1:100,z0:-112,z1:-66,top:-.6},{n:'lobby',x0:80,x1:96,z0:-196,z1:-186,top:3.6},{n:'aptek',x0:-22.4,x1:-12.4,z0:-22.5,z1:-13,top:3.4},{n:'tower',x0:-23.5,x1:-12.5,z0:-63.7,z1:-38.4,top:27}];
-function groundY(x,z,y){if(inTow(x,z,y))return towY(x,z,y);if(x<-12.05&&z<-12.9&&z>-22.6)return .12;if(x>42&&x<60&&z>-86.2&&z<-80.8)return -4*clamp((x-44)/15.5);if(x>=60&&x<=100&&z>=-112&&z<=-66)return -4;if(x>84&&x<92&&z>=-132&&z<-112)return -4+4*clamp((-112.5-z)/19);if(z>-92&&z<4&&Math.abs(x)>7&&Math.abs(x)<=12.05)return .12;return 0}
+const INR=[{n:'safe',x0:-6,x1:4,z0:4,z1:13,top:3.1},{n:'market',x0:12,x1:42,z0:-88,z1:-58,top:4.6},{n:'ramp1',x0:42,x1:60,z0:-86,z1:-81,top:3},{n:'park',x0:60,x1:100,z0:-112,z1:-66,top:-.6},{n:'metro',x0:-23,x1:37.7,z0:-112.2,z1:-99,top:-.6},{n:'aptek',x0:-22.4,x1:-12.4,z0:-22.5,z1:-13,top:3.4},{n:'tower',x0:-23.5,x1:-12.5,z0:-63.7,z1:-38.4,top:27},{n:'metro',x0:37.7,x1:43.6,z0:-131,z1:-101.8,top:-.6}];
+function groundY(x,z,y){if(inTow(x,z,y))return towY(x,z,y);if(z<-98.9&&x<43.6){const m=metY(x,z);if(m!==null)return m}if(x<-12.05&&z<-12.9&&z>-22.6)return .12;if(x>42&&x<60&&z>-86.2&&z<-80.8)return -4*clamp((x-44)/15.5);if(x>=60&&x<=100&&z>=-112&&z<=-66)return -4;if(x>84&&x<92&&z>=-132&&z<-112)return -4+4*clamp((-112.5-z)/19);if(z>-92&&z<4&&Math.abs(x)>7&&Math.abs(x)<=12.05)return .12;return 0}
 function supportY(x,z,y,r=.25){let g=groundY(x,z,y);for(const c of near(x,z)){if(!c.on||c.y1>y+.42||c.y1<g||c.y1>50)continue;const dx=x-c.x,dz=z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c;if(Math.abs(lx)<c.hx+r&&Math.abs(lz)<c.hz+r)g=c.y1}return g}
 // dairə–OBB həlli; p.x,p.z dəyişir
 function resolve(p,r,y,h){let hit=false;for(let it=0;it<2;it++)for(const c of near(p.x,p.z)){if(!c.on||c.y0>=y+h||c.y1<=y+.4)continue;const dx=p.x-c.x,dz=p.z-c.z,lx=dx*c.c-dz*c.s,lz=dx*c.s+dz*c.c,qx=clamp(lx,-c.hx,c.hx),qz=clamp(lz,-c.hz,c.hz);let ex=lx-qx,ez=lz-qz,d2=ex*ex+ez*ez;if(d2>=r*r)continue;hit=true;
@@ -183,18 +184,22 @@ function raycast(o,d,max,sight){ // DDA ilə heş hüceyrələri boyunca
 const _d=V3();function los(a,b){_d.subVectors(b,a);const l=_d.length();if(l<.01)return true;_d.multiplyScalar(1/l);return !raycast(a,_d,l-.05,true)}
 
 // ---------- naviqasiya şəbəkəsi + axın sahəsi (flow field) ----------
-const NAV={x0:-24,z0:-198,cs:.5,w:286,h:484,walk:null,cost:null,lk:new Map()};
+const NAV={x0:-70,z0:-198,cs:.5,w:378,h:484,walk:null,cost:null,lk:new Map()};
 function buildNav(){const{w,h,cs,x0,z0}=NAV;NAV.walk=new Uint8Array(w*h);NAV.cost=new Uint8Array(w*h);const p={x:0,z:0};
   for(let k=0;k<NB;k++)for(let i=0;i<w;i++){const x=x0+(i+.5)*cs,z=z0+(k+.5)*cs;if(inBounds(x,z))navCell(k*w+i,x,z,inTow(x,z)?towC(x,z,0):groundY(x,z))}
-  for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);NAV.lk.clear();
+  if(CITY.on)navSeal();for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);NAV.lk.clear();
   // pilləkənin son pilləsi ↔ yuxarı mərtəbənin dəhlizi
   for(let L=0;L<9;L++)for(let c=0;c<52;c++){const z=-63.75+c*.5;if(z<TS.bz0||z>TS.bz1)continue;const lo=towI(L,-17.75,z),up=towI(L,-17.25,z);if(!NAV.walk[lo]&&!NAV.walk[up])continue;NAV.walk[lo]&&(NAV.walk[lo]=2);NAV.walk[up]&&(NAV.walk[up]=2);NAV.lk.set(lo,L<8?towI(L+1,-17.25,z):-1);NAV.lk.set(up,L>0?towI(L-1,-17.75,z):-1)}}
+// şəhər, meydan və metroda oyunçunun çata bilmədiyi boşluqlar (bina içi) bağlanır
+function navSeal(){const w=NAV.w,W=NAV.walk,S=new Uint8Array(w*NB),q=[];for(const[x,z]of[[20,-151],[-40,-155],[75,-155],[15,-105.2]]){let j=navB(x,z);for(let r=0;r<12&&!W[j];r++)j=navB(x+r*.5*(r%2?1:-1),z+(r%3-1)*.5);if(W[j]&&!S[j]){S[j]=1;q.push(j)}}
+  while(q.length){const i=q.pop();for(const d of[1,-1,w,-w]){const j=i+d;if(j>=0&&j<w*NB&&W[j]&&!S[j]){S[j]=1;q.push(j)}}}
+  for(let k=0;k<NB;k++)for(let i=0;i<w;i++){const j=k*w+i;if(W[j]&&!S[j]){const x=NAV.x0+(i+.5)*.5,z=NAV.z0+(k+.5)*.5;if(inCity(x,z)||inMet(x,z)||x>60&&z<-132)W[j]=0}}}
 const NB=430,TX=-24,TZ=-64;
 // mərtəbə (L) üzrə xana nömrəsi
 const towI=(L,x,z)=>{const i=Math.floor((x-TX)*2),k=Math.floor((z-TZ)*2);return L<1?navB(x,z):(NB+1+k)*NAV.w+(L-1)*29+i};
 function navPatch(L,x0,x1,z0,z1){for(let x=x0+.25;x<x1;x+=.5)for(let z=z0+.25;z<z1;z+=.5){const y=L?TB[L]+.1:.2;if(!inTow(x,z,y))continue;const j=towI(L,x,z),q=NAV.walk[j];navCell(j,x,z,towC(x,z,L));if(q===2&&NAV.walk[j])NAV.walk[j]=2}}
 function navCell(j,x,z,y){let free=true;NAV.cost[j]=0;for(const c of near(x,z)){if(!c.on||c.y0>=y+1.6||c.y1<=y+.45)continue;const dx=x-c.x,dz=z-c.z,lx=Math.abs(dx*c.c-dz*c.s)-c.hx,lz=Math.abs(dx*c.s+dz*c.c)-c.hz;const m=Math.hypot(Math.max(lx,0),Math.max(lz,0));if(m<.36){free=false;break}if(m<.8)NAV.cost[j]=3}NAV.walk[j]=free?1:0}
-function inBounds(x,z){if(inTow(x,z))return true;if(x>-22.4&&x<=-12&&z>-22.5&&z<-13)return true;if(x>-6&&x<4&&z>3.6&&z<13)return true;if(z>=-92&&z<=4&&Math.abs(x)<12.4)return true;if(x<=-12&&x>-22&&z>-38&&z<-33)return true;if(x>=12&&x<22&&z>-26&&z<-21)return true;for(let i=1;i<5;i++){const r=INR[i];if(x>r.x0-.6&&x<r.x1+.6&&z>r.z0-.6&&z<r.z1+.6)return true}if(x>84&&x<92&&z<-111&&z>-133)return true;return x>60&&x<116&&z>-186.6&&z<-132}
+function inBounds(x,z){if(inTow(x,z))return true;if(x>-22.4&&x<=-12&&z>-22.5&&z<-13)return true;if(x>-6&&x<4&&z>3.6&&z<13)return true;if(z>=-92&&z<=4&&Math.abs(x)<12.4)return true;if(x<=-12&&x>-22&&z>-38&&z<-33)return true;if(x>=12&&x<22&&z>-26&&z<-21)return true;for(let i=1;i<5;i++){const r=INR[i];if(x>r.x0-.6&&x<r.x1+.6&&z>r.z0-.6&&z<r.z1+.6)return true}if(x>84&&x<92&&z<-111&&z>-133)return true;if(inCity(x,z))return true;return x>60&&x<116&&z>-186.6&&z<-132}
 const nvX=j=>{const k=j/NAV.w|0;return k<NB?NAV.x0+(j%NAV.w+.5)*NAV.cs:TX+(j%NAV.w%29+.5)*.5},nvZ=j=>{const k=j/NAV.w|0;return k<NB?NAV.z0+(k+.5)*NAV.cs:TZ+(k-NB-1+.5)*.5};
 // qonşu xana: mərtəbələr arasındakı keçid xüsusi cədvəldən oxunur
 function nvN(i,dx,dz){if(NAV.walk[i]===2){const x=nvX(i);if(dx===1&&x<-17.5||dx===-1&&x>-17.5){if(dz)return 0;const j=NAV.lk.get(i);return j===undefined||j<0?0:j}}return i+dx+dz*NAV.w}
@@ -297,9 +302,9 @@ function buildWorld(){
   signAt(10,10.7,4.6,-73,9,-Math.PI/2,true,1.5);light(10.4,3.9,-73,0xff5040,26,14,{fl:.25});signAt(0,-11.68,3.1,-8,3,Math.PI/2,false);signAt(1,-11.68,3.1,-18,3.2,Math.PI/2,true);light(-10.6,3,-18,0x50ff9a,12,9,{fl:.3});signAt(2,-11.68,3.1,-43,3.2,Math.PI/2,false);signAt(3,-11.68,3.1,-59,2.8,Math.PI/2,false);signAt(8,-11.68,3.1,-72,3.2,Math.PI/2,false);
   signAt(4,11.68,3.1,-6,3.4,-Math.PI/2,false);signAt(5,11.68,3.1,-15,3,-Math.PI/2,true);light(10.6,3,-15,0xff80b0,9,8,{fl:.6});signAt(6,11.68,3.1,-32,3,-Math.PI/2,false);signAt(7,11.68,3.1,-41,2.6,-Math.PI/2,false);signAt(8,11.68,3.1,-50,3,-Math.PI/2,false);
   // nəqliyyat
-  zaz(-4.4,-9,1.75,0x8c1f1a,{load:1});car('opel',4.6,-13,-1.5,0x3a5f86,{lights:0});zaz(8.6,-24.5,1.45,0xb9b092);rusty(1.8,-24,-.5,0x2c2c2e,{burnt:1,alt:'opelS'});fireAt(1.4,.8,-24.2,1.15);decal('burn',1.8,-24,6,6);
-  rusty(-5.2,-28,1.5);amb(-3.8,-40.2,.35,{on:1});car('bus',4.2,-47,.42,0x9a7a2c);uaz(9.4,-39,1.6,0x8f9188);uaz(-8.6,-46.2,1.5,0xc0461a);rusty(-1.5,-58,2.6,0x35507a,{burnt:1});fireAt(-1.2,.75,-58.2,1);decal('burn',-1.5,-58,5,5);
-  police(5.2,-64,1.2);zaz(-6.5,-68,-1.3,0x5f7f6a,{load:1});car('opelS',-4.2,-80,.6,0xdedcd6);rusty(5,-83,1.9,0x5c2b24,{burnt:1});
+  zaz(-4.4,-9,1.75,0x8c1f1a,{load:1});auto('cor',4.6,-13,-1.5,0x3a5f86);zaz(8.6,-24.5,1.45,0xb9b092);rusty(1.8,-24,-.5,0x2c2c2e,{burnt:1});fireAt(1.4,.8,-24.2,1.15);decal('burn',1.8,-24,6,6);
+  rusty(-5.2,-28,1.5);amb(-3.8,-40.2,.35,{on:1});auto('bus',4.2,-47,.42);uaz(9.4,-39,1.6,0x8f9188);uaz(-8.6,-46.2,1.5,0xc0461a);rusty(-1.5,-58,2.6,0x35507a,{burnt:1});fireAt(-1.2,.75,-58.2,1);decal('burn',-1.5,-58,5,5);
+  police(5.2,-64,1.2);zaz(-6.5,-68,-1.3,0x5f7f6a,{load:1});auto('scl',-4.2,-80,.6,0xdedcd6);rusty(5,-83,1.9,0x5c2b24,{burnt:1});
   fireAt(5.2,.75,-83.1,.9);
   // şimal sədd
   W('con',-12,-92.3,12,-92.3,0,3,.6,{col:0x8d867b});rubble(-6,-91,5,60,3.4);rubble(5,-91,6,70,4.2);collide(-6,-91.3,9,1.8,0,3);collide(6,-91.3,10,1.8,0,3);facade(-12.5,-93.5,1,0,0,1,25,5,{hole:[[0,8,0,1],[2,5,2,4]],open:[[-1,30]],dark:1});box('con',2,2.6,-90.4,7,.3,3.6,{rx:.6,rz:.1,col:0x7f786e});
@@ -323,7 +328,7 @@ function buildWorld(){
   const pc=0x9b978e;W('conIn',60,-66,100,-66,-4,-.8,.4,{col:pc});W('conIn',100,-112,100,-66,-4,-.8,.4,{col:pc});W('conIn',60,-112,60,-86.2,-4,-.8,.4,{col:pc});W('conIn',60,-80.8,60,-66,-4,-.8,.4,{col:pc});W('conIn',60,-112,84,-112,-4,-.8,.4,{col:pc});W('conIn',92,-112,100,-112,-4,-.8,.4,{col:pc});box('conIn',88,-1.1,-112,8,.6,.4,{c:1,col:pc});
   for(let x=68;x<98;x+=8)for(let z=-105;z<-68;z+=9){box('conIn',x,-2.4,z,.7,3.2,.7,{c:1,col:0xa29e95});box('plain',x,-3.35,z,.72,.5,.72,{col:0xb08a18});box('plain',x,-3.35,z,.73,.16,.73,{col:0x151515})}
   for(let z=-105;z<-68;z+=9)box('conIn',80,-1.02,z,40,.44,.5,{col:0x827e76});for(const z of[-71,-90,-101]){cyl('metal',80,-1.35,z+1.5,.09,40,{rz:Math.PI/2,s:8,col:0x7a2a20});cyl('metal',80,-1.3,z+1.9,.06,40,{rz:Math.PI/2,s:8,col:0x8a8a86})}
-  for(const[t,x,z,r,c,o]of[['lada',64,-70.5,1.57,0x7a7f84],['opel',72,-70.8,-1.5,0x7a2620],['lada',84.6,-70.6,1.62,0x2f4a66],['opelS',92,-71,1.5,0xb9b6ae],['opel',96.6,-79,.1,0x2f4a3a],['rusty',96.4,-88,3.1],['police',96,-97,.05],['lada',76.4,-88,.4,0x54504a],['opelS',83.6,-96,1.2,0x46607e],['lada',72.2,-100,1.7,0x8c2a20],['opel',64,-92,.1,0x9a9ea0],['rusty',88,-83.5,-.7,0x2a2a2c,{burnt:1}]]){const O={y:-4,...o};t==='lada'?zaz(x,z,r,c,{...O,load:x>80}):t==='rusty'?rusty(x,z,r,c,O):t==='police'?police(x,z,r,O):car(t,x,z,r,c,O)}
+  for(const[t,x,z,r,c,o]of[['zaz',64,-70.5,1.57,0x7a7f84],['cor',72,-70.8,-1.5,0x7a2620],['zaz',84.6,-70.6,1.62,0x2f4a66],['scl',92,-71,1.5,0xb9b6ae],['a20',96.6,-79,.1,0x2f4a3a],['rusty',96.4,-88,3.1],['police',96,-97,.05],['shv',76.4,-88,.4,0x54504a],['a20',83.6,-96,1.2,0x46607e],['zaz',72.2,-100,1.7,0x8c2a20],['cor',64,-92,.1,0x9a9ea0],['rusty',88,-83.5,-.7,0x2a2a2c,{burnt:1}]]){const O={y:-4,...o};t==='zaz'?zaz(x,z,r,c,{...O,load:x>80}):t==='rusty'?rusty(x,z,r,c,O):t==='police'?police(x,z,r,O):auto(t,x,z,r,c,O)}
   for(let x=62;x<98;x+=4){decal('bay',x+2,-70,4,5.4,0,-4)}for(let z=-108;z<-76;z+=4)decal('bay',96.4,z+2,4,5.4,1.57,-4);decal('arrow',80,-78,2,4,-1.57,-4);decal('arrow',88,-104,2,4,Math.PI,-4);
   tube(66,-1.35,-83.5,0,14,.6);tube(80,-1.35,-76,0,false);tube(80,-1.35,-94,0,9,.8);tube(92,-1.35,-83,0,false);signAt(14,88,-1.15,-111.75,2.6,0,true,.5);cyl('emRed',83.4,-1.6,-111.7,.09,.16);light(84,-1.7,-110.6,0xff2a18,10,10);
   crate(62,-108,.9,.1);crate(62.2,-107,.7,.5);barrel(63.4,-110.5,0x35506a);barrel(64.1,-110.7,0x8a3a20);litter(62,98,-110,-68,40);trash(98,-108,5);for(const[x,z,s]of[[70,-83,2.4],[80,-90,2],[90,-100,2.6],[74,-94,1.8],[86,-76,2]])decal('blood',x,z,s,s,z,-4);
@@ -333,20 +338,15 @@ function buildWorld(){
   // çıxış enişi
   {const L=Math.hypot(19,4),a=Math.atan2(4,19);box('road',88,-2.03,-122,8,.1,L,{rx:a,uv:.22});box('roadDry',88,-4.05,-112.2,8,.1,.8);W('conIn',83.85,-132.2,83.85,-112,-4.2,1,.3,{col:pc});W('conIn',92.15,-132.2,92.15,-112,-4.2,1,.3,{col:pc});for(const x of[70,104])box('plaster',x,4,-131.6,28,8,.6,{col:0x9a9284});collide(71.8,-131.8,24,.8,0,12);collide(104.1,-131.8,24,.8,0,12);box('office',71.6,12.5,-122,24,25,18.2,{uv:1/28});box('office',104.4,16.5,-122,24,33,18.2,{uv:1/28})}
   // arxa plandakı qüllələr
-  for(const[x,z,W_,h,d]of[[-7,-122,20,52,20],[19,-128,18,38,18],[-34,-112,20,44,20],[74,-218,22,46,18],[108,-222,24,62,20],[40,-180,18,48,24],[-40,-22,18,58,22],[38,-8,20,50,18]])box('office',x,h/2,z,W_,h,d,{uv:1/28,skip:['1-']})
+  for(const[x,z,W_,h,d]of[[-9,-121,16,40,9],[14,-118,18,38,8],[74,-214,20,46,18],[108,-222,24,62,20],[-40,-22,18,58,22],[38,-8,20,50,18]])box('office',x,h/2,z,W_,h,d,{uv:1/28,skip:['1-']})
   // === 5. Xəstəxana həyəti ===
   for(let x=60;x<116;x+=8)for(let z=-188;z<-132;z+=8)box('road',x+4,-.05,z+4,8,.1,8,{uv:.22,skip:['0+','0-','1-','2+','2-']});
-  facade(60,-186,1,0,0,1,20,5,{col:0xc4c8c2});facade(96,-186,1,0,0,1,20,5,{col:0xc4c8c2,hole:[[3,4,1,3]]});facade(80,-186,1,0,0,1,16,5,{col:0xc4c8c2,open:[[-1,17]]});collide(69.8,-186.4,20.4,.8,0,20);collide(106.2,-186.4,20.4,.8,0,20);
-  facade(60,-132,0,-1,1,0,54,4,{col:0xa39a8e,hole:[[6,8,1,2]]});collide(59.6,-159,.8,55,0,20);
-  // giriş vestibülü
-  floor('tile',80,-196,96,-186,.0,6,.5);ceil('conIn',79.8,-196.2,96.2,-185.6,3.6,{col:0x9a9a96});W('plasterIn',80,-196.1,96,-196.1,0,3.6,.3,{col:0xaab4b2});W('plasterIn',79.9,-196,79.9,-186,0,3.6,.3,{col:0xaab4b2});W('plasterIn',96.1,-196,96.1,-186,0,3.6,.3,{col:0xaab4b2});for(const x of[80.6,84.4,91.6,95.4])box('metal',x,1.8,-186,.14,3.6,.14,{c:1,col:0xb0b5b5});for(const x of[82.5,93.5]){box('glassT',x,1.7,-186,3.6,3.2,.03);collide(x,-186,3.6,.2,0,3.2,0,{see:1})}
-  box('plain',88,.55,-193.4,5,1.1,.8,{c:1,col:0x8ea09c});tube(88,3.4,-190,0,18,.55);box('con',88,3.75,-183.4,18,.35,5.6,{c:1,col:0xb0aea6});for(const x of[80.4,95.6])cyl('con',x,1.8,-181.2,.22,3.6,{col:0xb0aea6}),collide(x,-181.2,.45,.45,0,3.6);
-  signAt(11,88,4.35,-180.55,7,0,true,1.0);light(88,3.4,-179.2,0xff3020,24,13);signAt(12,88,8.3,-184.3,12,0,true,1.7);light(88,6.5,-181,0xdfe8ff,24,17);
+  buildCity(W,floor,ceil);
   // şərq hasarı
-  for(let z=-184;z<-132;z+=4){box('con',116,.4,z+2,.4,.8,4,{col:0x8b867d});for(let k=0;k<12;k++)box('metal',116,1.7,z+.2+k*.33,.03,1.9,.03,{col:0x4a4f50});box('metal',116,2.6,z+2,.05,.05,4,{col:0x4a4f50})}collide(116,-159,.5,54,0,3,0,{see:1});box('office',131,14,-159,18,28,58,{uv:1/28});box('pave',88,.012,-181.6,16,.03,8.4,{uv:.5,col:0xd8d2c8,skip:['1-']});
+  for(let z=-184;z<-132;z+=4){box('con',116,.4,z+2,.4,.8,4,{col:0x8b867d});for(let k=0;k<12;k++)box('metal',116,1.7,z+.2+k*.33,.03,1.9,.03,{col:0x4a4f50});box('metal',116,2.6,z+2,.05,.05,4,{col:0x4a4f50})}collide(116,-159,.5,54,0,3,0,{see:1});box('mwet',88,.012,-178.4,20,.03,9.6,{uv:.42,skip:['1-']});for(const x of[80,96])box('mwet',x,.012,-166.6,3,.03,14,{uv:.42,skip:['1-']});
   // helikopter meydançası
   decal('H',88,-160,17,17,0,.0);for(let i=0;i<10;i++){const a=i/10*6.283;cyl('emGreen',88+Math.cos(a)*8.8,.06,-160+Math.sin(a)*8.8,.08,.1)}
-  amb(74,-176,.5);amb(103,-177,2.6);uaz(66,-140,1.2,0x3f4a2a);rusty(109,-141,-1.1,0x22262c,{burnt:1,alt:'opelS'});fireAt(109,.8,-141,1);decal('burn',109,-141,6,6);police(65.5,-166,1.6);car('bus',111.4,-162,1.57,0x3a6a86);
+  amb(74,-176,.5);amb(103,-177,2.6);uaz(66,-140,1.2,0x3f4a2a);rusty(109,-141,-1.1,0x22262c,{burnt:1});fireAt(109,.8,-141,1);decal('burn',109,-141,6,6);police(65.5,-166,1.6);auto('bus',111.4,-162,1.57);auto('zil',101,-136.4,.12);
   sandbags(80,-150.6,6,.15);sandbags(97,-151,6,-.2);sandbags(76.6,-165,5,1.5);sandbags(99.6,-167,5,1.6);
   // hərbi çadırlar + radio masası
   for(const[x,z]of[[67,-153],[104,-150]]){const g=new THREE.CylinderGeometry(2.1,2.1,4.6,3,1,true);addGeo('tent',g,TR(x,1.02,z,0,Math.PI/2,0,V3(1,1,1)).multiply(new THREE.Matrix4().makeRotationY(Math.PI)),0x4d5640);collide(x,z,3.4,4.6,0,2.4)}
@@ -360,7 +360,7 @@ function buildWorld(){
   it('ammo',-10,-21);it('molotov',-20,-36.6);it('med',18.5,-24.4);it('ammo',7.4,-36.4);it('med',-9.6,-57);it('ammo',10,-70);it('molotov',9.8,-68.2);
   it('rifle',16.4,-63.2,.99);it('ammo',16.4,-79.5,.89);it('med',39.8,-59.7,.82);it('key',41.1,-59.8,.82);it('ammo',35.9,-85.9);it('molotov',40.2,-65.95,1.03);
   it('ammo',62.2,-107,-3.3);it('med',99,-104);it('molotov',99,-102.6);it('ammo',61.4,-88);it('med',73,-67);
-  it('ammo',82,-146.4,.7);it('ammo',79.4,-146.2,.82);it('med',70,-158,1);it('med',105.5,-168,1);it('molotov',70.8,-159.2,.8);it('molotov',97,-150.2);it('ammo',98.4,-165);it('ammo',76,-163.4);it('med',86,-193.2,1.1);
+  it('ammo',82,-146.4,.7);it('ammo',79.4,-146.2,.82);it('med',70,-158,1);it('med',105.5,-168,1);it('molotov',70.8,-159.2,.8);it('molotov',97,-150.2);it('ammo',98.4,-165);it('ammo',76,-163.4);it('med',86,-181.6);
   buildDetails();buildAptek(W,floor,ceil);buildTower();
 }
 function door(x,z,w,d,h,col,y=0,shutter){const g=new THREE.Group();const m=MAT.metal.clone();m.vertexColors=false;m.color.set(col);m.metalness=.12;m.roughness=.85;m.onBeforeCompile=()=>{};if(shutter){const n=14;for(let i=0;i<n;i++){const b=new THREE.Mesh(new THREE.RoundedBoxGeometry(w,h/n*.96,d,1,.02),m);b.position.y=(i+.5)*h/n;g.add(b)}}else{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.y=h/2;g.add(b);const s=w>d;for(const q of[.3,.7]){const r=new THREE.Mesh(new THREE.BoxGeometry(s?w*.8:w+.04,.12,s?d+.04:d*.8),MAT.chrome);r.position.y=h*q;g.add(r)}}g.position.set(x,y,z);g.traverse(o=>{o.castShadow=o.receiveShadow=true});scene.add(g);const c=collide(x,z,Math.max(w,.3),Math.max(d,.3),y,y+h,0,{door:1});return{g,c,open:0,t:0,h,w,d,shutter,x,y,z}}

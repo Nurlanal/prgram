@@ -31,6 +31,7 @@ for w in (500, 700):
 names = 'z0 z1 z2 z3 z4 z5 z6 scr crw bru murad elvin aysel hero hand'.split()
 P = R / 'assets/private'
 mates = 'murad elvin aysel'.split()
+OLDZ = 'z0 z1 z2 z3'.split()  # köhnə yaradılmış zombilər: şəxsi tərtibdə yerlərini hazır modellər tutur
 data = ''.join(ZJ(n, rd(f'assets/characters/{n}.json')) for n in names if n not in mates)
 MATE = lambda d: ''.join(ZJ(n, rd(f"assets/{d}/{n}.json" if (R / f"assets/{d}/{n}.json").exists() else f"assets/characters/{n}.json")) for n in mates)
 for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c floor-n floor-o pave-c pave-n pave-o office-c office-e office-o'), ('models', 'zaz-c zaz-n zaz-o amb-c amb-n uaz-c uaz-n uaz-o side-c side-n side-a')):
@@ -41,21 +42,28 @@ for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c
 J = lambda i, p: ZJ(i, rd(p))
 data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
 B = lambda i, p: Z(i, (R / p).read_bytes())
+IM = lambda i, p: f'<script type="text/plain" data-im id="d-{i}">data:image/webp;base64,{base64.b64encode((R / p).read_bytes()).decode()}</script>\n'
+# açıq lisenziyalı yeni modellər (CC BY 4.0)
+data += ''.join(J(n, f'assets/models/{n}.json') for n in 'cor shvan bus hosp apt kit heli'.split())
+data += ''.join(IM(n, f'assets/models/{n}.webp') for n in 'cor-c cor-o shvan-c shvan-o bus-c bus-o hosp-a hosp-b hosp-n apt-gran apt-lime apt-limen apt-pal apt-roof apt-stone kit-arch kit-fix kit-fur kit-prop kit-yard heli-c tile-c tile-n'.split())
 data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world cars details market props light audio fx gore tower actors motion hands weapons viewmodel voice game meta shelter minimap'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice game meta shelter minimap'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode((R / 'assets/ui/load.webp').read_bytes()).decode()).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     for n in 'lma lmb lva lvb'.split():
         extra += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((light / f"{n}.webp").read_bytes()).decode()}</script>\n'
     extra += Z('lmeta', (light / 'lmeta.json').read_text())
-    h = base.replace('<!--DATA-->', data + extra).replace('/*GAME*/', game)
+    d = data if name == 'index.html' else re.sub(r'<script type="text/plain" id="d-(' + '|'.join(OLDZ) + r')"[^>]*>[^<]*</script>\n', '', data)
+    h = base.replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
 write('index.html', MATE('characters'), R / 'assets/light')
 if (P / 'city.json').exists():
     x = MATE('private') + J('city', 'assets/private/city.json') + (J('xtra', 'assets/private/xtra.json') if (P / 'xtra.json').exists() else '') + ''.join(f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((P / f"{n}.webp").read_bytes()).decode()}</script>\n' for n in ('city-c', 'city-n', 'flora', 'atm-c', 'gun-c', 'gun-n', 'gun-o', 'rust-c', 'rust-n', 'rust-o', 'vw-c', 'vw-n', 'vw-o') if (P / f'{n}.webp').exists())
-    x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'z9', 'rust', 'vw') if (P / f'{n}.json').exists())
+    x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'z9', 'za', 'zb', 'zc', 'zd', 'ze', 'zf', 'rust', 'vw') if (P / f'{n}.json').exists())
+    x += ''.join(J(n, f'assets/private/{n}.json') for n in 'zil scl gcl a200 acity cset metro metro-col zaf grz dan guns amv'.split())
+    x += ''.join(IM(f.stem, f'assets/private/{f.name}') for f in sorted(P.glob('*.webp')) if re.match(r'(zil|scl|gcl|a200)-|ac-|cs-|mt-|zaf-p|grz-c|dan-c|amv-c|g-', f.name))
     vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
     if vo:
         x += f'<script type="text/plain" id="d-vo">{json.dumps(vo)}</script>\n'

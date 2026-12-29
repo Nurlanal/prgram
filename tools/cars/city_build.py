@@ -1,6 +1,6 @@
 """Yeni şəhər, bina dəsti, metro, Zafira, ot: uni/fbxu çıxarışı → qruplu iş faylları + webp (Azərbaycan yazıları ilə).
 python3 -I city_build.py <u> <iş> <repo> <şrift.ttf> <acity|cset|metro|zaf|grass>   — bütün nəticələr assets/private-dədir (lisenziyası göstərilməyib)"""
-import sys,json,os,numpy as np
+import sys,json,os,re,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageChops
 U,W,R,FT,k=sys.argv[1:6];PV=R+'/assets/private'
 def load(q):
@@ -186,3 +186,78 @@ if k=='grass':
     for i,(n,m,v,N,u,t) in enumerate(P):
         a=v[np.unique(t)];c=(a.min(0)+a.max(0))/2;c[1]=a[:,1].min();v=(v-c)/np.ptp(a[:,1]);put(f'g{i}',v,N*0+[0,1,0],u,t)
     flush('grz',{})
+
+if k=='dan':  # ticarət mərkəzi: divarlar rəng palitrasına yığılır, yad brend lövhələri uydurma Azərbaycan lövhələri ilə əvəz olunur
+    J,P=load('dan');im=Image.new('RGB',(512,512),(60,60,60));d=ImageDraw.Draw(im);pal={};SG={};y=[96]
+    def sign(t,w,h,x,ls,fg,bg,hh=.72):
+        q=Image.new('RGB',(w,h),bg);text(q,(0,0,w,h),ls,fg,None,0,hh,0);SG[t]=(x,y[0],w,h);im.paste(q.transpose(Image.FLIP_TOP_BOTTOM),(x,y[0]))
+    sign('t5',256,64,0,['ŞƏHƏR MALL'],(120,190,255),(16,22,30));sign('t0',256,64,256,['QƏHVƏ','MAŞINA GƏTİRİRİK'],(236,232,220),(20,70,44),.8);y[0]+=66
+    sign('t6',512,16,0,['İDMAN MALLARI     •     AYAQQABI     •     GEYİM     •     ENDİRİM'],(40,40,44),(206,198,180),.9);y[0]+=18
+    sign('t7',512,64,0,['GEYİM   |   AYAQQABI   |   ÇANTA'],(226,220,206),(44,34,32),.6);y[0]+=66
+    sign('t8',512,64,0,['MANQAL  EVİ'],(236,120,50),(46,16,14));y[0]+=66;sign('t9',512,64,0,['İDMAN  MEYDANI'],(214,216,214),(56,58,58),.6);y[0]+=66
+    sign('t10',256,128,0,['ELEKTRONİKA','MƏRKƏZİ'],(40,74,130),(176,170,156),.55);sign('t11',256,128,256,['MODA'],(222,26,40),(200,196,188),.8)
+    drop=('Material.045','Material.046','STONE01','Asphalt','Material.002','Material.005','Material.004','white_strips','Material.006','Material.009','Material.008','vray','Coconut','Palm_Bark','palm_leaf2','Material.066','Material.067','Material.024','Material.017','Material.016');GL=('t5','t0','t8','t11')
+    from collections import Counter;one=None
+    for nm,m,v,N,u,t in P:
+        c=J['mats'][m];b=(c['t'] or '').split('/')[-1].split('.')[0]
+        if v[:,0].max()>100 or 'Real Tree' in nm or any(m.startswith(q) for q in drop) and not nm.startswith('Trunk') or m=='Material.019' or 'Grass'==m:continue
+        pm=nm.startswith(('Trunk','Leaves','Branches'))
+        if pm:
+            if not nm.startswith(('Trunk.011','Leaves.009')):continue
+            v=v-[21.6,.1,.4]
+        elif np.linalg.norm(np.ptp(v,0))<2.6 and b not in SG or len(t)>2000 and np.ptp(v[:,0])<3:continue
+        else:v=v*.72
+        if b in SG:
+            x,yy,w,h=SG[b];uv=u-np.floor(u.min(0)+1e-4) if u.max()>1.01 or u.min()<-.01 else u;uv=np.clip(uv,0,1);u=np.c_[(x+1+uv[:,0]*(w-2))/512,(yy+1+uv[:,1]*(h-2))/512];put('sg' if b in GL else 'w',v,N,u,t,'s');continue
+        if b:a=np.asarray(Image.open(c['t']).convert('RGB').resize((1,1),Image.BOX))[0,0]/255.
+        else:l=np.array(c['c'][:3]);a=np.where(l>.0031,1.055*np.maximum(l,1e-6)**(1/2.4)-.055,l*12.92)
+        if m=='Palm_Leaves':a=np.array([.26,.34,.13])
+        a=tuple(int(q*255*(1 if pm else .82)) for q in a);i=pal.setdefault(a,len(pal));u=np.tile([(i%32*16+8)/512,(i//32*16+8)/512],(len(v),1));put('pm' if pm else 'w',v,N,u,t,'pl' if nm.startswith('Leaves') else 'pt' if pm else 'w')
+    for a,i in pal.items():d.rectangle((i%32*16,i//32*16,i%32*16+15,i//32*16+15),fill=a)
+    print('palitra',len(pal));sv(im,'dan-c',82);flush('dan',{'w':(15000,0),'pl':(1500,0),'pt':(260,0)})
+if k=='guns':  # silah paketi: hər silah ayrıca qrup, xüsusi miqyas; lülə −z, oturacaq metrlə
+    J,P=load('wpk')
+    for nm,m,v,N,u,t in P:
+        lo,hi=v.min(0),v.max(0);z=(lo[2]+hi[2])/2;v=np.c_[-(v[:,2]-z),v[:,1]-lo[1],v[:,0]-lo[0]]*.01;N=np.c_[-N[:,2],N[:,1],N[:,0]];put(m,v,N,u,t)
+        im=Image.open(J['mats'][m]['t']).convert('RGB').resize((512,512),Image.LANCZOS);sv(im,'g-'+m,60)
+    flush('guns',{})
+if k=='amv':  # Patria AMV (BMP-3 qülləsi): gövdə, təkər, qüllə, lülə ayrıca; qum rəngi tünd yaşıla çevrilir
+    J,P=load('amv');C=Image.new('RGB',(1536,1024),(30,30,28));cell={'body':(0,0,1024),'turret':(1024,0,512),'mg_pkt':(1024,512,256),'bmp_3_gun':(1280,512,128),'rifled':(1280,640,128),'net_f':(1408,512,128),'net_b':(1408,640,128),'headlight':(1280,768,128),'optic':(1408,768,128)};T={}
+    def cl(m):
+        t=(J['mats'][m]['t'] or '');return next((c for c in cell if c in t.split('/')[-1]),'optic')
+    for m in J['mats']:
+        t=J['mats'][m]['t']
+        if not t:continue
+        x,y,s=cell[cl(m)];im=Image.open(t).convert('RGB').resize((s,s),Image.LANCZOS);ao=t.replace('_c_us_camo_modern_desert_tan','_ao')
+        if 'patria' in t:
+            f='/'.join(U.split('/')[:-1])+'/raw/amv2/'+os.path.basename(t).split('_c_us')[0]+'_ao.jpg';a=np.asarray(im).astype(float)/255;l=a.mean(2,keepdims=True);a=np.clip((l+(a-l)*.35)*np.array([.60,.66,.48])*1.05,0,1)
+            if os.path.exists(f):a=a*(.35+.65*np.asarray(Image.open(f).convert('L').resize((s,s)))[...,None]/255.)
+            im=Image.fromarray((a*255).astype('u1'))
+        C.paste(im,(x,y))
+    sv(C.resize((1152,768),Image.LANCZOS),'amv-c',78);WH=[]
+    for nm,m,v,N,u,t in P:
+        n=nm.split('#')[-1]
+        if 'propeller' in n or 'antenna_02' in n:continue
+        x,y,s=cell[cl(m)];u=u-np.floor(u[t].mean((0,1))) if u.min()<-.02 or u.max()>1.02 else u;u=np.c_[(x+np.clip(u[:,0]%1.00001,.001,.999)*s)/1536,(y+np.clip(u[:,1]%1.00001,.001,.999)*s)/1024]
+        if n.startswith('wheel'):
+            c=(v.min(0)+v.max(0))/2;WH.append([round(float(q),3) for q in c])
+            if 'l_01' in n:put('wheel',v-c,N,u,t);T['wheel']=(1100,0)
+            continue
+        if re.match(r'gun_barrel|bone_gun',n):put('gun',v-[0,2.55,.25],N,u,t,'g'+n);T['g'+n]=(500,0)
+        elif re.match(r'bone_turret|.*_(8[3-9]|9\d|10[0-367])$',n):put('tur',v-[0,0,-.75],N,u,t,'t'+n);T['t'+n]=(3600 if 'bone_turret' in n else 160,0)
+        else:put('body',v,N,u,t,'root' if 'root' in n else 'etc');T.update(root=(9000,0),etc=(1800,0))
+    # faylda normal yoxdur: sabit yazılır ki, sadələşdirmə qırılmasın; normallar oyunda hesablanır
+    for L in G.values():
+        for i,(v,N,u,t) in enumerate(L):L[i]=(v,N*0+[0,1,0],u,t)
+    json.dump(WH,open(W+'/amvw.json','w'));flush('amv',T)
+
+# "MH-6 Little Bird Low Poly" — Muhamad Mirza Arrafi (CC BY 4.0): gövdə, şüşə, baş və quyruq rotoru; burun -x
+if k=='heli':
+    H=[-.17,-.085];b=np.load(W+'/heli/b.npz');g=np.load(W+'/heli/g.npz');v,N,u,t,r=[b[q] for q in 'vNutr'];S=3.45;y0=v[:,1].min();lab=np.zeros(len(t),int)
+    for c in np.unique(r):
+        q=np.unique(t[r==c]);a,z=v[q].min(0),v[q].max(0);m=(a+z)/2
+        if m[0]>1.19 and z[0]<1.29 and .05<m[2]<.12:lab[r==c]=2
+        elif z[1]>.31 and (r==c).sum()==44 or z[1]>.32 and np.hypot(m[0]-H[0],m[2]-H[1])<.26:lab[r==c]=1
+    f=lambda v:np.c_[(v[:,0]-H[0])*S,(v[:,1]-y0)*S,(v[:,2]-H[1])*S]
+    q=np.unique(t[lab==2]);tc=(f(v[q]).min(0)+f(v[q]).max(0))/2;print('quyruq',tc,'rotor',f(v[np.unique(t[lab==1])]).min(0),f(v[np.unique(t[lab==1])]).max(0))
+    put('body',f(v),N,u,t[lab==0]);put('rot',f(v),N,u,t[lab==1]);put('tail',f(v)-tc,N,u,t[lab==2]);put('glass',f(g['v']),g['N'],g['u'],g['t']);flush('heli_',dict(body=(5200,0),rot=(900,0),tail=(300,0),glass=(700,0)))

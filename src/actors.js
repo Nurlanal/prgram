@@ -17,7 +17,7 @@ class Rig{
 }
 // ---------------- YOLUXMUŞLAR ----------------
 const ZT={
-  n:{hp:62,bl:3,sp:[3.1,4.7],dmg:7,r:.33,reach:1.35,cd:1.0,h:1.75,kit:['z0','z1','z2','z3','z4','z5','z6','z7','z8','z9'],sc:[.95,1.06]},
+  n:{hp:62,bl:3,sp:[3.1,4.7],dmg:7,r:.33,reach:1.35,cd:1.0,h:1.75,kit:['z0','z1','z2','z3','z4','z5','z6','z7','z8','z9','za','zb','zc','zd','ze','zf'],sc:[.95,1.06]},
   scr:{hp:130,bl:5,sp:[3.2,3.8],dmg:6,r:.33,reach:1.5,cd:1.1,h:2.05,kit:['scr'],sc:[.95,1]},
   crw:{hp:48,bl:3,sp:[1.7,2.3],dmg:12,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
   bru:{hp:1150,sp:[3.5,3.9],dmg:26,r:.5,reach:2.2,cd:1.7,h:2.45,kit:['bru'],sc:[1,1]}};
@@ -112,7 +112,7 @@ const L_={kill:['Birini vurdum!','Yaxşı atış!','Düşdü!','Yerə sərdim!']
 // Qrupdan uzaqlaşma: ən yaxın ayaqda olan yoldaş 12 m-dən uzaqdırsa, oyunçu təkdir — onu heç kim qorumur (9 m-ə qayıdanda bitir)
 function updAlone(){if(SH.safe||M.some(m=>m.rest))return G.alone=false;if(P.down)return;let d=1e9;for(const m of M)if(!m.down)d=Math.min(d,m.p.distanceTo(P.p));const a=d<1e9&&d>(G.alone?9:12);if(a&&!G.alone&&G.time-(G.aloneT??-99)>15){G.aloneT=G.time;HUD.note('Qrupdan uzaqlaşdın — səni qoruyan yoxdur')}G.alone=a}
 function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14||M.every(m=>m.down||!m.hx||Math.hypot(m.p.x-P.p.x,m.p.z-P.p.z)>45))){G.cmd=null;HUD.note('Komanda səni izləyir')}const revT=G.surv.find(s=>s.down&&!s.beingRev&&!(s.isP&&G.alone)),hot=G.alone&&(P.down||Z.some(q=>!q.dead&&q.alert&&q.p.distanceToSquared(P.p)<196));
-  for(const m of M){if(!m.r.root.visible)continue;m.t+=dt;m.say-=dt;if(m.rest){restM(m,dt);continue}m.ft-=dt;m.think-=dt;m.rec*=Math.exp(-dt*12);m.fT-=dt;m.fl.visible=m.fT>0;
+  for(const m of M){if(!m.r.root.visible)continue;m.t+=dt;m.say-=dt;if(m.av&&m.av.on&&!m.down){m.v.set(0,0,0);m.fl.visible=false;m.rl=0;m.mag=m.d.mag;animM(m,dt);continue}if(m.rest){restM(m,dt);continue}m.ft-=dt;m.think-=dt;m.rec*=Math.exp(-dt*12);m.fT-=dt;m.fl.visible=m.fT>0;
     if(m.down){m.v.set(0,0,0);m.hp=0;m.act=null;animM(m,dt);continue}
     if(m.hp<45&&m.hp>0&&m.med<=0&&G.nearZ===0)m.hp=Math.min(45,m.hp+dt*1.2);
     if(m.think<=0){m.think=rnd(.18,.32);let b=null,bs=1e9;eyeA.set(m.p.x,m.p.y+1.45,m.p.z);for(const q of Z){if(q.dead)continue;const D=q.p.distanceTo(m.p);if(D>(q.alert?27:9)||G.alone&&D>6&&(q.tgt===P||q.p.distanceTo(P.p)<D))continue;let s=D-(q.t==='scr'?6:0)-(q===m.tz?2:0);if(s<bs){eyeB.set(q.p.x,q.p.y+q.T.h*.62,q.p.z);if(los(eyeA,eyeB)){bs=s;b=q}}}m.tz=b;
@@ -126,7 +126,7 @@ function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14||M.every(m
     if(m.act){const a=m.act;if(a.k==='self'){m.at+=dt;gx=m.p.x;gz=m.p.z;if(m.at>3){m.hp=Math.min(100,m.hp+55);sound('med',m.p,.8);m.act=null}}
       else{const s=a.s;gx=s.p.x;gz=s.p.z;stop=1.1;run=true;useF=s.isP;const D=Math.hypot(gx-m.p.x,gz-m.p.z);if(a.k==='rev'&&!s.down||a.k==='heal'&&(P.hp>(a.f?98:60)||P.down)||s.isP&&G.alone){if(s.beingRev===m)s.beingRev=null;m.act=null}
         else if(D<1.5){m.at+=dt;if(s.isP)HUD.prog(a.k==='rev'?m.name+' səni qaldırır':m.name+' yaranı sarıyır',m.at/(a.k==='rev'?3.6:2.6));if(m.at>(a.k==='rev'?3.6:2.6)){if(a.k==='rev'){G.revive(s,m)}else{P.hp=Math.min(100,P.hp+50);m.med--;sound('med',null,.8);HUD.say(m.name,'Hazırdır. İrəli!',2,m.d.col)}s.beingRev=null;m.act=null}}else m.at=Math.max(0,m.at-dt)}}
-    else{const y=P.yaw,ox=m.d.off[0],oz=m.d.off[1];const fx=P.p.x+Math.cos(y)*ox+Math.sin(y)*oz,fz=P.p.z-Math.sin(y)*ox+Math.cos(y)*oz;const j=navI(fx,fz,P.p.y),fl=Math.abs(P.p.y-m.p.y)>1.2;if(!fl&&pd<7&&j>=0&&NAV.walk[j]&&directFree(m.p,{x:fx,y:P.p.y,z:fz})){gx=fx;gz=fz;stop=.5;useF=false}else{gx=P.p.x;gz=P.p.z;stop=fl?0:2.6}run=pd>6||P.sprint;if(G.alone&&P.down){gx=m.p.x;gz=m.p.z}if(G.cmd==='hold'&&m.hx){gx=m.hx[0];gz=m.hx[1];stop=.6;useF=false;run=false}
+    else{const y=P.yaw,ox=m.d.off[0],oz=m.d.off[1];const fx=P.p.x+Math.cos(y)*ox+Math.sin(y)*oz,fz=P.p.z-Math.sin(y)*ox+Math.cos(y)*oz;const j=navI(fx,fz,P.p.y),fl=Math.abs(P.p.y-m.p.y)>1.2;if(!fl&&pd<7&&j>=0&&NAV.walk[j]&&directFree(m.p,{x:fx,y:P.p.y,z:fz})){gx=fx;gz=fz;stop=.5;useF=false}else{gx=P.p.x;gz=P.p.z;stop=fl?0:2.6}run=pd>6||P.sprint;if(G.alone&&P.down){gx=m.p.x;gz=m.p.z}if(m.av){gx=m.av.x??m.p.x;gz=m.av.z??m.p.z;stop=.6;useF=false;run=true}if(G.cmd==='hold'&&m.hx){gx=m.hx[0];gz=m.hx[1];stop=.6;useF=false;run=false}
       if(m.tz&&threat<(m.tz.t==='bru'?5.5:1.9)){gx=m.p.x*2-m.tz.p.x;gz=m.p.z*2-m.tz.p.z;useF=false;stop=0;run=true}}
     if(hot||G.cmd==='hold')m.stk=0;else if(!m.act&&(pd>30||Math.abs(m.p.y-P.p.y)>8)&&FLOW.at(m.p.x,m.p.z,m.p.y)>330){m.stk+=dt;if(m.stk>2.5)mateWarp(m,i)}else if(pd>9&&m.v.length()<.25){m.stk+=dt;if(m.stk>5)mateWarp(m,i)}else m.stk=0;
     let dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),sp=0;let lF=null;if(m.lk&&!m.act&&!m.tz&&(lF=m.lk.F,gx=m.lk[0],gz=m.lk[1],dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),stop=.3,useF=false,run=false,1));if(D>stop){if(lF?D>.7&&lF.dir(m.p.x,m.p.z,m.dir,m.p.y):useF&&(D>1.6||Math.abs(P.p.y-m.p.y)>1.2)&&FLOW.dir(m.p.x,m.p.z,m.dir,m.p.y)){dx=m.dir.x;dz=m.dir.z}else{dx/=D;dz/=D}sp=run?(G.alone&&!m.act&&!m.tz?4.3:5.4):clamp(D*1.6,1.2,3.4)}
