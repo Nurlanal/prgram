@@ -99,7 +99,8 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
   g.rotation.set(kk*lerp(.085,.016,a)+VM.sway.y*1.2+VM.wall*.35,VM.sway.x*1.5+.035*(1-a)+VM.kickR*.03,-VM.sway.x*1.1+bx*1.4+(1-a)*(W.mag&&d.sight?.085:.02),'YXZ');
   g.position.x+=s*-.03;g.position.y+=s*-.045+s*Math.abs(Math.sin(bt))*.014;g.rotation.y+=s*.55;g.rotation.x+=s*-.22;g.rotation.z+=s*.12+s*Math.sin(bt)*.05;
   // 2-ci kamera: qollar irəli uzanıb, silah gecikərək sallanır
-  if(BC.two()){const f=1-a;g.position.x-=.035*f;g.position.y-=.030*f;g.position.z-=.05*f;g.position.x+=VM.sway.x*.9*f;g.position.y+=VM.sway.y*.7*f;g.rotation.y+=VM.sway.x*1.6*f;g.rotation.x+=VM.sway.y*1.3*f;g.rotation.z-=BC.lz*(.55-.3*a)}
+  if(BC.two()){const f=1-a;g.position.x-=.035*f;g.position.y-=.030*f;g.position.z-=.05*f;g.position.x+=VM.sway.x*.9*f;g.position.y+=VM.sway.y*.7*f;g.rotation.y+=VM.sway.x*1.6*f;g.rotation.x+=VM.sway.y*1.3*f;}
+  if(BC.on())g.rotation.z-=BC.lz*(.55-.3*a);
   // çıxarma/gizlətmə
   let dr=0;if(P.sw>=0){dr=P.sw<.18?P.sw/.18:0}else if(P.dr<1&&!d.anim)dr=1-P.dr;g.position.y-=dr*dr*.32;g.rotation.x-=dr*.7;const lo=P.low||0;g.position.y-=lo*lo*.55;g.rotation.x-=lo*.8;
   // animasiyalar

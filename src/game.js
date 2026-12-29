@@ -105,8 +105,10 @@ function lensPt(x,y){const K=lensK();if(!K)return[x,y];const a=cam.aspect,n=a*a+
 // sinəyə bərkidilmiş kamera: addımda yellənir, dayananda nəfəs alır
 function bodyCam(dt,mv,b){if(!BC.on())return;BC.t+=dt;const t=BC.t,k=1-VM.ads*.65,run=1+P.sprint*.9,n=(a,f)=>Math.sin(t*f+a)*.6+Math.sin(t*f*2.17+a*3)*.4;
   const w=mv*run*k;
-  // 2-ci kamera: sinədə, ağır; dönəndə və yana gedəndə kadr yayla əyilir (ox mərkəzdə qalır, ona görə nişan sürüşmür)
-  if(SET.cam2){const h=Math.min(dt,.033),aw=clamp(P.dyaw/Math.max(dt,.008)*.055,-.2,.2),tz=(-I.mx*.13*mv-aw+n(2,.55)*.02)*(1-VM.ads*.6),tx=clamp(P.dpit/Math.max(dt,.008)*.02,-.05,.05);BC.vz+=((tz-BC.lz)*62-BC.vz*8.5)*h;BC.lz+=BC.vz*h;BC.vx+=((tx-BC.lx)*70-BC.vx*9)*h;BC.lx+=BC.vx*h;cam.position.y-=P.down||P.sit?0:.16-VM.ads*.10;cam.rotation.z+=BC.lz+Math.cos(b)*.03*w;cam.rotation.x+=BC.lx*k+Math.abs(Math.sin(b))*.016*w}
+  // hər iki bodycam: dönəndə və yana gedəndə kadr yayla əyilir (ox mərkəzdə qalır, ona görə nişan sürüşmür)
+  {const h=Math.min(dt,.033),aw=clamp(P.dyaw/Math.max(dt,.008)*.055,-.2,.2),tz=(-I.mx*.13*mv-aw+n(2,.55)*.02)*(1-VM.ads*.6),tx=clamp(P.dpit/Math.max(dt,.008)*.02,-.05,.05);BC.vz+=((tz-BC.lz)*62-BC.vz*8.5)*h;BC.lz+=BC.vz*h;BC.vx+=((tx-BC.lx)*70-BC.vx*9)*h;BC.lx+=BC.vx*h;cam.rotation.z+=BC.lz;cam.rotation.x+=BC.lx*k;
+  // yalnız 2-ci kamera: sinə hündürlüyü və ağır addım
+  if(SET.cam2){cam.position.y-=P.down||P.sit?0:.16-VM.ads*.10;cam.rotation.z+=Math.cos(b)*.03*w;cam.rotation.x+=Math.abs(Math.sin(b))*.016*w}}
   BC.rx=(Math.sin(b*2)*.0085*w+n(1,1.1)*.0032*k)*1;BC.ry=Math.cos(b)*.0095*w+n(4,.8)*.0032*k;BC.rz=Math.cos(b+.5)*.021*w+n(7,.6)*.005*k-clamp(P.dyaw*.35,-.05,.05)*k;
   cam.position.y-=.10*(P.down?0:1);cam.rotation.x+=BC.rx;cam.rotation.y+=BC.ry;cam.rotation.z+=BC.rz}
 function draw(dt){renderer.info.reset();scene.updateMatrixWorld();shadowTurn();
