@@ -22,72 +22,89 @@ function mkTex(S,fn,data){ // fn(i,x,y)->[r,g,b]
 function normalFrom(S,h,k){return mkTex(S,(i,x,y)=>{const l=h[y*S+(x+S-1)%S],r=h[y*S+(x+1)%S],u=h[((y+S-1)%S)*S+x],d=h[((y+1)%S)*S+x];let nx=(l-r)*k,ny=(d-u)*k;const q=1/Math.sqrt(nx*nx+ny*ny+1);return[(nx*q*.5+.5)*255,(ny*q*.5+.5)*255,(q*.5+.5)*255]},true)}
 function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=Q.aniso;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 
-const U={time:{value:0},noise:{value:null},wet:{value:1},refl:{value:null},reflOn:{value:0},res:{value:new THREE.Vector2(1,1)},lit:{value:1}};
+const U={time:{value:0},noise:{value:null},wet:{value:1},refl:{value:null},reflOn:{value:0},reflM:{value:new THREE.Matrix4()},reflY:{value:0},det:{value:1},lit:{value:1}};
 const MAT={},NOFOG={};
 // ümumi dünya şeyderi: çirk, yaşlıq, gölməçə, əks olunma
-function enhance(m,o={}){
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTime:U.time,uNoise:U.noise,uRefl:U.refl,uReflOn:U.reflOn,uRes:U.res});
+function enhance(m,o={}){const rf=o.puddle||o.refl;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTime:U.time,uNoise:U.noise,uRefl:U.refl,uReflOn:U.reflOn,uReflM:U.reflM,uReflY:U.reflY,uDet:U.det});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vWN;').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vWN=mat3(modelMatrix)*objectNormal;');
-    let f=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vWN;uniform float uTime,uReflOn;uniform sampler2D uNoise,uRefl;uniform vec2 uRes;float pud=0.;vec2 rip=vec2(0.);');
+    let f=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vWN;uniform float uTime,uReflOn,uReflY,uDet;uniform sampler2D uNoise,uRefl;uniform mat4 uReflM;float pud=0.;vec2 rip=vec2(0.),bmp=vec2(0.);');
     f=f.replace('#include <color_fragment>',`#include <color_fragment>
       float up=smoothstep(.6,.95,normalize(vWN).y);
       vec2 mp=abs(vWN.y)>.6?vW.xz:(abs(vWN.x)>abs(vWN.z)?vW.zy:vW.xy);
       float mac=texture2D(uNoise,mp*.041).r*.6+texture2D(uNoise,mp*.23+.3).g*.4;
       diffuseColor.rgb*=mix(1.,.45+1.05*mac,${(o.macro??.8).toFixed(2)});
       ${o.grime?`float st=texture2D(uNoise,vec2(mp.x*.35,mp.y*.03)).g;diffuseColor.rgb*=mix(1.,.45,smoothstep(.5,.72,st)*(1.-up)*.8);diffuseColor.rgb*=mix(.55,1.,smoothstep(0.,1.3,abs(vW.y+.1)));`:''}
-      ${o.puddle?`float pn=texture2D(uNoise,vW.xz*.055).r*.65+texture2D(uNoise,vW.xz*.19+.5).r*.35;pud=smoothstep(${(o.pl??.485).toFixed(3)},${((o.pl??.485)+.06).toFixed(3)},pn);diffuseColor.rgb*=mix(.62,.28,pud);`:o.wet?`diffuseColor.rgb*=mix(1.,.72,up);`:''}`);
+      ${o.puddle?`float pn=texture2D(uNoise,vW.xz*.055).r*.65+texture2D(uNoise,vW.xz*.19+.5).r*.35;pud=up*smoothstep(${(o.pl??.458).toFixed(3)},${((o.pl??.458)+.06).toFixed(3)},pn);diffuseColor.rgb*=mix(${o.still?'1.,.4':'.62,.28'},pud);`:o.wet?`diffuseColor.rgb*=mix(1.,.72,up);`:''}`);
+    // yaş səth: rütubət pürüzlülüyü azaldır, gölməçə onu demək olar sıfırlayır
     f=f.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      ${o.puddle?`roughnessFactor=mix(roughnessFactor*.62,.05,pud);`:o.wet?`roughnessFactor*=mix(.95,.45,up);`:''}`);
-    if(o.puddle)f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-      {vec2 c=vW.xz*2.2;for(int k=0;k<2;k++){vec2 id=floor(c),fr=fract(c)-.5;vec4 h=texture2D(uNoise,(id+.5)/64.);fr+=(h.rg-.5)*.7;float t=fract(uTime*1.3+h.b*7.+h.r*13.);float d=length(fr);float w=sin((d-t*.5)*42.)*smoothstep(.09,0.,abs(d-t*.5))*(1.-t);rip+=normalize(fr+1e-4)*w;c=c*1.7+13.;}
-      vec3 vn=(viewMatrix*vec4(normalize(vec3(rip.x*.35,1.,rip.y*.35)),0.)).xyz;normal=normalize(mix(normal,vn,pud*.94));}`)
-      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      if(uReflOn>.5){vec3 vd=normalize(cameraPosition-vW);float fr=pow(1.-clamp(vd.y,0.,1.),4.);vec2 suv=gl_FragCoord.xy/uRes;vec2 off=mix(mapN_xy*.05,rip*.02,pud);float am=mix(.10+.35*fr,.22+.75*fr,pud);
-        vec3 r=texture2D(uRefl,suv+off).rgb;if(pud<.9){r=(r+texture2D(uRefl,suv+off+vec2(0.,.012)).rgb+texture2D(uRefl,suv+off-vec2(0.,.02)).rgb+texture2D(uRefl,suv+off+vec2(0.,.035)).rgb)*.25;}
-        totalEmissiveRadiance+=r*am;}`).replace('float pud=0.;','float pud=0.;vec2 mapN_xy=vec2(0.);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nmapN_xy=normal.xy-normalize(vNormal).xy;');
+      ${o.puddle?`roughnessFactor=mix(roughnessFactor*${o.still?'1.':'.62'},.05,pud);`:o.wet?`roughnessFactor*=mix(.95,.45,up);`:''}`);
+    f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      #ifdef USE_NORMALMAP_TANGENTSPACE
+      {float nd=length(vViewPosition),df=uDet*(1.-smoothstep(2.5,9.,nd));if(df>.01){vec2 dn=texture2D(normalMap,vNormalMapUv*5.37+.21).xy*2.-1.;normal=normalize(normal+tbn*vec3(dn*df*.55,0.));}}
+      #endif
+      bmp=(vec4(normal-normalize(vNormal),0.)*viewMatrix).xz;
+      ${o.puddle?`${o.still?'':`{vec2 c=vW.xz*2.2;for(int k=0;k<2;k++){vec2 id=floor(c),fr=fract(c)-.5;vec4 h=texture2D(uNoise,(id+.5)/64.);fr+=(h.rg-.5)*.7;float t=fract(uTime*1.3+h.b*7.+h.r*13.);float d=length(fr);float w=sin((d-t*.5)*42.)*smoothstep(.09,0.,abs(d-t*.5))*(1.-t);rip+=normalize(fr+1e-4)*w;c=c*1.7+13.;}}`}
+      vec3 vn=(viewMatrix*vec4(normalize(vec3(rip.x*.35,1.,rip.y*.35)),0.)).xyz;normal=normalize(mix(normal,vn,pud*.94));`:''}`);
+    // müstəvi əks olunma: dünya nöqtəsi güzgü kamerasına proyeksiya edilir, bulanıqlıq pürüzlülükdən asılıdır
+    if(rf)f=f.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      if(uReflOn>.5&&up>.5&&abs(vW.y-uReflY)<.2){vec3 vd=cameraPosition-vW;float vl=length(vd);vd/=vl;float fr=pow(1.-clamp(vd.y,0.,1.),4.);
+        vec2 o=mix(bmp*.32,rip*.10,pud)*min(vl,9.);vec2 al=normalize(vd.xz+1e-4)*min(vl,14.)*.05*(1.-pud);float ld=mix(${o.puddle?'1.3':'1.0'}+roughnessFactor*1.4,.0,pud);vec3 r=vec3(0.);
+        for(int k=0;k<3;k++){vec2 pw=vW.xz+o+al*(float(k)-1.);vec4 q=uReflM*vec4(pw.x,uReflY,pw.y,1.);r+=textureLod(uRefl,clamp(q.xy/q.w,.002,.998),ld).rgb;}r/=3.;
+        totalEmissiveRadiance+=min(r,vec3(1.8))*mix(${o.puddle&&!o.still?'.13+.45*fr':o.still?'.02+.16*fr':'.09+.60*fr'},.20+.75*fr,pud);}`);
     s.fragmentShader=f};
   m.customProgramCacheKey=()=>JSON.stringify(o);return m}
 
+// AO (R), pürüzlülük (G), metallıq (B) bir teksturada; AO hündürlük xəritəsinin oyuqlarından hesablanır
+function ormFrom(S,h,rough,metal){const R=Math.max(2,S>>7),n=2*R+1,t=new Float32Array(S*S),b=new Float32Array(S*S);
+  for(let y=0;y<S;y++){let a=0;for(let k=-R;k<=R;k++)a+=h[y*S+(k+S)%S];for(let x=0;x<S;x++){t[y*S+x]=a/n;a+=h[y*S+(x+R+1)%S]-h[y*S+(x-R+S)%S]}}
+  for(let x=0;x<S;x++){let a=0;for(let k=-R;k<=R;k++)a+=t[((k+S)%S)*S+x];for(let y=0;y<S;y++){b[y*S+x]=a/n;a+=t[((y+R+1)%S)*S+x]-t[((y-R+S)%S)*S+x]}}
+  return mkTex(S,(i,x,y)=>[clamp(1-Math.max(0,b[i]-h[i])*2.6,.25,1)*255,clamp(rough(i,x,y),.04,1)*255,metal?clamp(metal(i,x,y))*255:0],true)}
+const pbr=(orm,o)=>new THREE.MeshStandardMaterial({roughness:1,roughnessMap:orm,aoMap:orm,vertexColors:true,...o});
 function buildMaterials(){
-  const S=Q.tex;
+  const S=Q.tex,NK=S/512>1?S/512:1;
   const n1=noiseField(256,4,6,3),n2=noiseField(256,8,5,9),n3=noiseField(256,64,2,5);
   U.noise.value=mkTex(256,i=>[clamp((n1[i]-.5)*1.7+.5)*255,clamp((n2[i]-.5)*1.7+.5)*255,n3[i]*255],true);
   const fine=noiseField(S,S>>2,2,11,.8),mid=noiseField(S,16,5,21),big=noiseField(S,4,6,31);
   const crack=noiseField(S,6,5,41),cr=i=>1-sstep(0,.018,Math.abs(crack[i]-.5));
   // asfalt
   let h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=fine[i]*.7+mid[i]*.5-cr(i)*.6;
-  const asphN=normalFrom(S,h,2.6),asph=mkTex(S,i=>{const v=38+fine[i]*46+(mid[i]-.5)*30-cr(i)*24;return[v,v*.99,v*.97]});
-  MAT.road=enhance(new THREE.MeshStandardMaterial({map:asph,normalMap:asphN,roughness:.78,vertexColors:true}),{puddle:1,macro:.55});
-  MAT.roadDry=enhance(new THREE.MeshStandardMaterial({map:asph,normalMap:asphN,roughness:.5,vertexColors:true}),{macro:.9});
+  const asphN=normalFrom(S,h,2.6*NK),asph=mkTex(S,i=>{const v=38+fine[i]*46+(mid[i]-.5)*30-cr(i)*24;return[v,v*.99,v*.97]});
+  const asphR=ormFrom(S,h,i=>.93-fine[i]*.3+cr(i)*.08+(mid[i]-.5)*.22);
+  MAT.road=enhance(pbr(asphR,{map:asph,normalMap:asphN}),{puddle:1,macro:.55});
+  MAT.roadDry=enhance(pbr(asphR,{map:asph,normalMap:asphN,roughness:.8}),{macro:.9,puddle:1,still:1,pl:.56});
   // beton
   h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=mid[i]*.6+fine[i]*.18-cr(i)*.35-Math.pow(clamp((fine[i]-.78)*5),2)*.7;
-  const conN=normalFrom(S,h,2.6),con=mkTex(S,i=>{const v=112+(big[i]-.5)*70+(fine[i]-.5)*26-cr(i)*55;return[v,v*.975,v*.93]});
-  MAT.con=enhance(new THREE.MeshStandardMaterial({map:con,normalMap:conN,roughness:.86,vertexColors:true}),{grime:1,wet:1});
-  MAT.conIn=enhance(new THREE.MeshStandardMaterial({map:con,normalMap:conN,roughness:.8,vertexColors:true}),{macro:.9});
+  const conN=normalFrom(S,h,2.6*NK),con=mkTex(S,i=>{const v=112+(big[i]-.5)*70+(fine[i]-.5)*26-cr(i)*55;return[v,v*.975,v*.93]});
+  const conR=ormFrom(S,h,i=>.88+(big[i]-.5)*.3-(fine[i]-.5)*.12+cr(i)*.1);
+  MAT.con=enhance(pbr(conR,{map:con,normalMap:conN}),{grime:1,wet:1});
+  MAT.conIn=enhance(pbr(conR,{map:con,normalMap:conN,roughness:.94}),{macro:.9});
   // suvaq (soyulmuş, altından kərpic görünür)
   h=new Float32Array(S*S);const pe=new Float32Array(S*S),bh=8,bw=4;
   const br=(x,y)=>{const r=(y/S*bh*2)|0,fy=y/S*bh*2-r;let u=x/S*bw+(r&1)*.5;const c=Math.floor(u),fx=u-c;const m=Math.min(fx,1-fx)*2.2<.09||Math.min(fy,1-fy)<.085;return[m,((c%bw+bw)%bw*7+r*13)%11/11]};
   for(let y=0,i=0;y<S;y++)for(let x=0;x<S;x++,i++){pe[i]=sstep(.63,.645,big[i]*.75+mid[i]*.25);const b=br(x,y);h[i]=pe[i]?(b[0]?-.3:.0)+fine[i]*.2:.55+mid[i]*.22+fine[i]*.12-cr(i)*.25}
-  const plN=normalFrom(S,h,2.8),pl=mkTex(S,(i,x,y)=>{if(pe[i]>.5){const b=br(x,y);const v=.7+fine[i]*.5;return b[0]?[92*v,86*v,78*v]:[(118+b[1]*32)*v,(62+b[1]*18)*v,(46+b[1]*10)*v]}const v=150+(big[i]-.5)*60+(fine[i]-.5)*18-cr(i)*60;return[v,v*.97,v*.9]});
-  MAT.plaster=enhance(new THREE.MeshStandardMaterial({map:pl,normalMap:plN,roughness:.9,vertexColors:true}),{grime:1,wet:1});
-  MAT.plasterIn=enhance(new THREE.MeshStandardMaterial({map:pl,normalMap:plN,roughness:.85,vertexColors:true}),{macro:.9});
+  const plN=normalFrom(S,h,2.8*NK),pl=mkTex(S,(i,x,y)=>{if(pe[i]>.5){const b=br(x,y);const v=.7+fine[i]*.5;return b[0]?[92*v,86*v,78*v]:[(118+b[1]*32)*v,(62+b[1]*18)*v,(46+b[1]*10)*v]}const v=150+(big[i]-.5)*60+(fine[i]-.5)*18-cr(i)*60;return[v,v*.97,v*.9]});
+  const plR=ormFrom(S,h,i=>pe[i]>.5?.96:.80+(mid[i]-.5)*.3+cr(i)*.12);
+  MAT.plaster=enhance(pbr(plR,{map:pl,normalMap:plN}),{grime:1,wet:1});
+  MAT.plasterIn=enhance(pbr(plR,{map:pl,normalMap:plN,roughness:.95}),{macro:.9});
   // kafel
   h=new Float32Array(S*S);const tl=(x,y)=>{const u=x/S*4%1,v=y/S*4%1;return Math.min(u,1-u,v,1-v)<.018};
   for(let y=0,i=0;y<S;y++)for(let x=0;x<S;x++,i++)h[i]=tl(x,y)?0:.4+mid[i]*.05-cr(i)*.4;
-  MAT.tile=enhance(new THREE.MeshStandardMaterial({map:mkTex(S,(i,x,y)=>{const q=((x/S*4|0)*3+(y/S*4|0)*5)%7;const v=tl(x,y)?52:138+q*4+(mid[i]-.5)*50-cr(i)*70;return[v,v*.98,v*.92]}),normalMap:normalFrom(S,h,2),roughness:.32,vertexColors:true}),{macro:1});
+  MAT.tile=enhance(pbr(ormFrom(S,h,(i,x,y)=>tl(x,y)?.9:.16+sstep(.42,.68,big[i]*.6+mid[i]*.4)*.5+cr(i)*.4),{map:mkTex(S,(i,x,y)=>{const q=((x/S*4|0)*3+(y/S*4|0)*5)%7;const v=tl(x,y)?52:138+q*4+(mid[i]-.5)*50-cr(i)*70;return[v,v*.98,v*.92]}),normalMap:normalFrom(S,h,2*NK),}),{macro:1,refl:1});
   // metal, taxta
-  h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=mid[i]*.4+fine[i]*.15;const rustN=normalFrom(S,h,1.6);
-  MAT.metal=enhance(new THREE.MeshStandardMaterial({map:mkTex(S,i=>{const r=sstep(.52,.62,big[i]*.6+mid[i]*.4),v=.8+fine[i]*.4;return[lerp(150,104,r)*v,lerp(150,58,r)*v,lerp(152,34,r)*v]}),normalMap:rustN,roughness:.5,metalness:.55,vertexColors:true}),{macro:.6});
+  h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=mid[i]*.4+fine[i]*.15;const rustN=normalFrom(S,h,1.6*NK);
+  const rs=i=>sstep(.52,.62,big[i]*.6+mid[i]*.4),metR=ormFrom(S,h,i=>lerp(.36+fine[i]*.18,.93,rs(i)),i=>lerp(.85,.06,rs(i)));
+  MAT.metal=enhance(pbr(metR,{metalness:1,metalnessMap:metR,map:mkTex(S,i=>{const r=sstep(.52,.62,big[i]*.6+mid[i]*.4),v=.8+fine[i]*.4;return[lerp(150,104,r)*v,lerp(150,58,r)*v,lerp(152,34,r)*v]}),normalMap:rustN}),{macro:.6});
   h=new Float32Array(S*S);const wn=(x,y)=>big[((y*.15|0)%S)*S+(x*3)%S];for(let y=0,i=0;y<S;y++)for(let x=0;x<S;x++,i++)h[i]=(x/S*4%1<.03?-.6:0)+wn(x,y)*.6;
-  MAT.wood=enhance(new THREE.MeshStandardMaterial({map:mkTex(S,(i,x,y)=>{const g=.55+wn(x,y)*.7,k=x/S*4%1<.03?.25:1;return[122*g*k,86*g*k,56*g*k]}),normalMap:normalFrom(S,h,2),roughness:.75,vertexColors:true}),{macro:.6});
+  MAT.wood=enhance(pbr(ormFrom(S,h,(i,x,y)=>x/S*4%1<.03?.95:.52+wn(x,y)*.42),{map:mkTex(S,(i,x,y)=>{const g=.55+wn(x,y)*.7,k=x/S*4%1<.03?.25:1;return[122*g*k,86*g*k,56*g*k]}),normalMap:normalFrom(S,h,2*NK),}),{macro:.6});
   // hamar rəngli
-  MAT.plain=new THREE.MeshStandardMaterial({roughness:.62,metalness:0,vertexColors:true});
+  MAT.plain=new THREE.MeshStandardMaterial({roughness:.82,roughnessMap:conR,metalness:0,vertexColors:true,normalMap:conN,normalScale:new THREE.Vector2(.22,.22)});
   MAT.black=new THREE.MeshStandardMaterial({color:0x0b0b0c,roughness:.8});
   MAT.chrome=new THREE.MeshStandardMaterial({color:0x9a9da2,roughness:.22,metalness:1});
   MAT.glass=new THREE.MeshStandardMaterial({color:0x06090c,roughness:.06,metalness:.1,envMapIntensity:2.2});
   MAT.glassT=new THREE.MeshStandardMaterial({color:0x223038,roughness:.05,transparent:true,opacity:.24,envMapIntensity:2.5,depthWrite:false,side:THREE.DoubleSide});
-  const ct=carTexture();const P={map:ct,vertexColors:true,roughness:.42,metalness:.25,normalMap:null};
-  MAT.paint=Q.clear?new THREE.MeshPhysicalMaterial({...P,clearcoat:1,clearcoatRoughness:.12}):new THREE.MeshStandardMaterial({...P,roughness:.24});
+  const ct=carTexture();const P={map:ct,vertexColors:true,roughness:1,roughnessMap:ct.orm,metalness:1,metalnessMap:ct.orm};
+  MAT.paint=Q.clear?new THREE.MeshPhysicalMaterial({...P,clearcoat:.9,clearcoatRoughness:.12}):new THREE.MeshStandardMaterial({...P,roughness:.7});
   MAT.burnt=new THREE.MeshStandardMaterial({map:MAT.metal.map,normalMap:rustN,color:0x5a4a42,roughness:.92,metalness:.3,vertexColors:true});
   for(const[k,c,i]of[['emWarm',0xffb060,3.2],['emCool',0xbfe0ff,3.4],['emRed',0xff2418,3.4],['emGreen',0x40ff80,2],['emWin',0xffa552,.75],['emTail',0x7a0606,.5]])MAT[k]=new THREE.MeshStandardMaterial({color:0x080808,emissive:c,emissiveIntensity:i,roughness:.6});
   MAT.sign=new THREE.MeshStandardMaterial({map:signAtlas(),roughness:.55});MAT.sign.emissiveMap=MAT.sign.map;MAT.sign.emissive=new THREE.Color(0xffffff);MAT.sign.emissiveIntensity=.10;
@@ -96,11 +113,11 @@ function buildMaterials(){
   MAT.paper=new THREE.MeshStandardMaterial({map:paperAtlas(),roughness:.9,side:THREE.DoubleSide,alphaTest:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   MAT.mark=new THREE.MeshStandardMaterial({map:markAtlas(),transparent:true,roughness:.4,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,depthWrite:false});
 }
-function carTexture(){return canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#e8e8e8';g.fillRect(0,0,w,h);
-  const n=noiseField(256,6,6,77);const im=g.getImageData(0,0,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=n[((y>>1)%256)*256+((x>>2)%256)],i=(y*w+x)*4;const low=sstep(.55,1,y/h);const d=clamp(1-(sstep(.45,.75,v)*.45+low*.55*v*1.4));const rust=sstep(.64,.70,v+low*.10);im.data[i]=lerp(228*d,96,rust);im.data[i+1]=lerp(226*d,50,rust);im.data[i+2]=lerp(222*d,30,rust)}g.putImageData(im,0,0);
+function carTexture(){const oc=document.createElement('canvas');oc.width=512;oc.height=256;const og=oc.getContext('2d'),oi=og.createImageData(512,256);const ct=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#e8e8e8';g.fillRect(0,0,w,h);
+  const n=noiseField(256,6,6,77);const im=g.getImageData(0,0,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=n[((y>>1)%256)*256+((x>>2)%256)],i=(y*w+x)*4;const low=sstep(.55,1,y/h);const d=clamp(1-(sstep(.45,.75,v)*.45+low*.55*v*1.4));const rust=sstep(.64,.70,v+low*.10);im.data[i]=lerp(228*d,96,rust);im.data[i+1]=lerp(226*d,50,rust);im.data[i+2]=lerp(222*d,30,rust);if(!(x&1)&&!(y&1)){const k=((y>>1)*512+(x>>1))*4;oi.data[k]=255;oi.data[k+1]=lerp(lerp(.85,.30,d),.95,rust)*255;oi.data[k+2]=lerp(.35*d,.05,rust)*255;oi.data[k+3]=255}}g.putImageData(im,0,0);
   g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=3;const X=x=>x*w,Y=y=>h-y*h;
   for(const[a,b]of[[.31,.515],[.515,.72]]){g.beginPath();g.moveTo(X(a),Y(.17));g.lineTo(X(a),Y(.56));g.moveTo(X(b),Y(.56));g.lineTo(X(b),Y(.17));g.lineTo(X(a),Y(.17));g.stroke();g.fillStyle='#1a1a1a';g.fillRect(X(b)-58,Y(.475),40,9)}
-  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,Y(.345),w,6)})}
+  g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,Y(.345),w,6)});og.putImageData(oi,0,0);ct.orm=new THREE.CanvasTexture(oc);return ct}
 const SIGNS=['ÇÖRƏK EVİ|#8c4a16|#ffe9c8','APTEK +|#0f5a38|#eafff2','ÇAYXANA|#6b1f1a|#ffdf9e','BƏRBƏR|#1b2c4e|#ffffff','TELEFON TƏMİRİ|#1d1d20|#ffcb3d','QƏNNADI|#7c2850|#ffe3f0','ƏT DÜKANI|#861c1c|#ffffff','DƏRZİ|#2d2f36|#e6d7b0','KİTAB EVİ|#264a4d|#fff4d2','XAŞ EVİ|#4c2a12|#ffd98a','ULDUZ MARKET|#a01818|#ffffff','TƏCİLİ YARDIM|#b31313|#ffffff','MƏRKƏZİ XƏSTƏXANA|#e9ecec|#a51616','YERALTI DAYANACAQ|#123f86|#ffffff','← TƏXLİYƏ →|#c98a08|#161106','KARANTİN ZONASI|#c98a08|#161106'];
 function signAtlas(){return canvasTex(1024,1024,(g,w,h)=>{const n=noiseField(256,8,5,55);SIGNS.forEach((s,i)=>{const[t,b,f]=s.split('|'),x=(i%2)*512,y=(i>>1)*128;g.fillStyle=b;g.fillRect(x,y,512,128);g.strokeStyle=f;g.globalAlpha=.6;g.lineWidth=5;g.strokeRect(x+9,y+9,494,110);g.globalAlpha=1;g.fillStyle=f;let z=76;do{g.font=`700 ${z}px SMFont, "Arial Narrow", sans-serif`;z-=2}while(g.measureText(t).width>450);g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+256,y+68)});
   const im=g.getImageData(0,0,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=n[(y%256)*256+(x%256)],i=(y*w+x)*4,k=1-.4*sstep(.6,.72,v);for(let c=0;c<3;c++)im.data[i+c]*=k}g.putImageData(im,0,0)})}
@@ -247,7 +264,7 @@ const DISH=()=>DISH.g??=new THREE.SphereGeometry(.42,12,5,0,7,0,.9).rotateX(-Mat
 function rubble(x,z,r,n,h=1){const y=groundY(x,z);for(let i=0;i<n;i++){const a=srnd()*7,q=Math.sqrt(srnd())*r,s=sr(.15,.75)*(1.25-q/r*.7);addGeo(srnd()<.75?'con':'plaster',ROCK(i%4),TR(x+Math.cos(a)*q,y+Math.max(0,(1-q/r))*h*srnd(),z+Math.sin(a)*q,srnd()*7,srnd()*7,srnd()*7,V3(s,s*sr(.35,.8),s*sr(.6,1))),[0x8d867b,0x9c8d7a,0x7c766e][i%3])}for(let i=0;i<n/7;i++){const a=srnd()*7,q=srnd()*r*.7;box('con',x+Math.cos(a)*q,y+h*sr(.3,.8),z+Math.sin(a)*q,sr(1,2.2),.2,sr(.8,1.8),{ry:srnd()*7,rx:sr(-.7,.7),rz:sr(-.5,.5),col:0x8d867b});cyl('burnt',x+Math.cos(a)*q,y+h*.8,z+Math.sin(a)*q,.013,1.4,{s:4,rx:sr(-1,1),rz:sr(-1,1)})}}
 const ROCK=i=>(ROCK.g??=[0,1,2,3].map(k=>{let g=new THREE.IcosahedronGeometry(.6,1);g=THREE.mergeVertices(g.deleteAttribute('normal').deleteAttribute('uv'));const p=g.attributes.position;for(let j=0;j<p.count;j++){const s=sr(.72,1.25);p.setXYZ(j,p.getX(j)*s,p.getY(j)*s,p.getZ(j)*s)}g=g.toNonIndexed();g.computeVertexNormals();const P=g.attributes.position,u=new Float32Array(P.count*2);for(let j=0;j<P.count;j++){u[j*2]=P.getX(j)*.4+P.getZ(j)*.3;u[j*2+1]=P.getY(j)*.4+P.getZ(j)*.2}g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g}))[i];
 function lamp(x,z,ry,on,o={}){const y=groundY(x,z),t=o.tilt||0;const M=TR(x,y,z,ry,0,t),at=(m,g,L,c)=>addGeo(m,g,new THREE.Matrix4().multiplyMatrices(M,L),c);at('metal',cylG(.06,.10,6.4,10),TR(0,3.2,0),0x555b5e);at('con',cylG(.2,.24,.5,10),TR(0,.2,0),0x8a867e);at('metal',cylG(.04,.05,1.7,8),TR(.75,6.5,0,0,0,-1.35),0x555b5e);at('metal',new THREE.RoundedBoxGeometry(.7,.12,.26,2,.05),TR(1.6,6.62,0),0x4a4f52);at(on?'emWarm':'black',new THREE.BoxGeometry(.5,.03,.18),TR(1.6,6.55,0));collide(x,z,.3,.3,y,y+6,0,{see:1});
-  if(on){const p=V3(1.6,6.4,0).applyMatrix4(M);light(p.x,p.y-.2,p.z,0xffa050,o.i||46,17,{halo:1.5,fl:o.fl});CONES.push([p.x,p.y,p.z])}}
+  if(on){const p=V3(1.6,6.4,0).applyMatrix4(M);light(p.x,p.y-.2,p.z,0xffa050,o.i||46,17,{halo:1.5,fl:o.fl,cone:1});CONES.push([p.x,p.y,p.z])}}
 function tree(x,z,s=1){const y=groundY(x,z),rec=(p,d,l,r,k)=>{const e=p.clone().addScaledVector(d,l),q=new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d);addGeo('wood',cylG(.7,1,1,k>3?7:4,true),new THREE.Matrix4().compose(p.clone().lerp(e,.5),q,V3(r,l,r)),0x4a4038);if(k<=0)return;for(let i=0;i<(k>3?3:2);i++){const n=d.clone().add(V3(sr(-.8,.8),sr(-.1,.5),sr(-.8,.8))).normalize();rec(e,n,l*sr(.62,.82),r*.62,k-1)}};rec(V3(x,y,z),V3(sr(-.1,.1),1,sr(-.1,.1)).normalize(),1.7*s,.15*s,4);collide(x,z,.4,.4,y,y+3,0,{see:1})}
 function sandbags(x,z,len,ry,rows=3){const y=groundY(x,z);for(let r=0;r<rows;r++)for(let i=0;i<len/.62;i++){const u=(i+.5+(r%2)*.5)*.62-len/2;if(u>len/2)continue;addGeo('plain',SB(),TR(x+Math.cos(ry)*u,y+.12+r*.2,z-Math.sin(ry)*u,ry+sr(-.08,.08),0,sr(-.05,.05)),[0x8a7a58,0x7d7053,0x93835f][i%3])}collide(x,z,len,.5,y,y+rows*.2+.06,ry,{see:1})}
 const SB=()=>SB.g??=(()=>{const g=new THREE.SphereGeometry(1,10,6);const p=g.attributes.position;for(let i=0;i<p.count;i++){const s=v=>Math.sign(v)*Math.pow(Math.abs(v),.6);p.setXYZ(i,s(p.getX(i))*.33,s(p.getY(i))*.12,s(p.getZ(i))*.2)}g.computeVertexNormals();return g})();
