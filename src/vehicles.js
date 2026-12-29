@@ -17,10 +17,10 @@ function buildVehicles(){const zf=pkHas('zaf'),g=new THREE.Group(),c=VEH.c={g,zf
   carPark(...CAR_AT)}
 const carDir=(c,o)=>o.set(-Math.sin(c.yaw),0,-Math.cos(c.yaw));
 function carPose(c){c.g.position.copy(c.p);c.g.rotation.set(0,c.yaw-HPI,0)}
-function carPark(x,z,yaw){const c=VEH.c;for(const k of c.col)k.on=false;c.p.set(x,groundY(x,z),z);c.yaw=yaw;c.v=c.st=0;carPose(c);const y=c.p.y,r=yaw-HPI;c.col=[collide(x,z,c.L*2,1.72,y,y+.95,r),collide(x+Math.sin(yaw)*.3,z+Math.cos(yaw)*.3,2.9,1.5,y,y+1.55,r)];for(const w of c.front)w.rotation.y=0;if(c.rd)c.rd.emissiveIntensity=.25}
+function carPark(x,z,yaw){const c=VEH.c;for(const k of c.col)uncollide(k);c.p.set(x,groundY(x,z),z);c.yaw=yaw;c.v=c.st=0;carPose(c);const y=c.p.y,r=yaw-HPI;c.col=[collide(x,z,c.L*2,1.72,y,y+.95,r),collide(x+Math.sin(yaw)*.3,z+Math.cos(yaw)*.3,2.9,1.5,y,y+1.55,r)];for(const w of c.front)w.rotation.y=0;if(c.rd)c.rd.emissiveIntensity=.25}
 // yalnız açıq səth: bina içi, dayanacaq və metro enişi maşın üçün bağlıdır
 const carOk=(x,z)=>inBounds(x,z)&&Math.abs(groundY(x,z))<.05&&!(x<60&&z>-141.8&&!inPlaza(x,z))&&!(z>-133&&x>60);
-function carEnter(){const c=VEH.c;if(P.down||P.rl>=0&&0)return;VEH.on=true;P.drv=c;for(const k of c.col)k.on=false;c.v=0;c.cy=c.yaw;c.cp=-.13;c.look=9;P.aim=P.sprint=false;P.crouch=I.crouch=false;P.rl=-1;P.v.set(0,0,0);I.fire=I.fireP=I.aim=I.jump=false;VM.root.visible=false;$('touch').classList.add('drv');$('drv').hidden=false;
+function carEnter(){const c=VEH.c;if(P.down||P.rl>=0&&0)return;VEH.on=true;P.drv=c;for(const k of c.col)uncollide(k);c.v=0;c.cy=c.yaw;c.cp=-.13;c.look=9;P.aim=P.sprint=false;P.crouch=I.crouch=false;P.rl=-1;P.v.set(0,0,0);I.fire=I.fireP=I.aim=I.jump=false;VM.root.visible=false;$('touch').classList.add('drv');$('drv').hidden=false;
   let n=0;for(const m of M)if(!m.down&&!m.av&&!m.rest&&m.p.distanceTo(c.p)<26){m.ride=1;m.act=null;m.tz=null;m.r.root.visible=false;n++}
   sound('metalDoor',c.p,.5);c.snd=sound('gen',null,.32,{loop:true,rate:.8,rev:0});HUD.note(TOUCH?'Sükan — sol çubuq, qaz və əyləc — sağda':'W/S — qaz və geri, A/D — sükan, Boşluq — əl əyləci, E — düş');if(n)mateSay(M.find(m=>m.ride),n>2?'Hamı içəridədir, sür!':'Mindik, sür!');HUD.dirty=1}
 function carExit(force){const c=VEH.c;if(!VEH.on||!force&&Math.abs(c.v)>2.5)return;VEH.on=false;P.drv=null;$('touch').classList.remove('drv');$('drv').hidden=true;if(c.snd){try{c.snd.s.stop()}catch(e){}c.snd=null}carPark(c.p.x,c.p.z,c.yaw);

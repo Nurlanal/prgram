@@ -26,7 +26,7 @@ const DEMO=[
  ['Metro stansiyası','Perron, qatar və düz çevrilmiş toxumalar',()=>{dmCity();dmAt(10,-103.4,-10,-105.5,{y:-5.5})}],
  ['Zirehli maşın','Üstündə pulemyot olan ağır texnika',()=>{dmCity();const a=VEH.av[1]||VEH.av[0];dmAt(a.p.x+7,a.p.z-6,a.p.x,a.p.z)}],
  ['Silah anbarı','Yaxınlaşıb götür, aşağıdan dəyiş',()=>{dmCity();dmAt(51.5,-159.8,50.2,-163,{pit:-.3})}],
- ['Xəstəxana və helikopter','Yeni bina və həyətdəki helikopter',()=>{dmCity();HELI.g.visible=true;HELI.g.position.set(88,groundY(88,-160)+.3,-160);HELI.g.rotation.set(0,HELI.g.rotation.y,0);dmAt(79,-147,90,-168,{pit:.06})}],
+ ['Xəstəxana və helikopter','Yeni bina və həyətdəki helikopter',()=>{dmCity();HELI.g.visible=true;HELI.g.position.set(88,groundY(88,-160)+.3,-160);HELI.g.rotation.set(0,HELI.g.rotation.y,0);heliCol(true);dmAt(79,-147,90,-168,{pit:.06})}],
  ['Yaşayış binası','Mənzil pəncərəsindən küçə düzgün görünür',()=>{dmHome(13);dmAt(-13.6,-50.0,-6,-46.6,{y:TB[4]+.1,pit:-.12})}],
  ['Sığınacaq mənzili','İstirahət üçün mətbəx otağı',()=>{dmHome(15);dmAt(-18,-46.3,-20,-47.9,{y:TB[8]+.1,pit:-.2})}]];
 function dmGo(i){i=(i+DEMO.length)%DEMO.length;if(i===0)try{sessionStorage.setItem('dm','1')}catch(e){}initAudio();relInput();if(VEH.on)carExit(true);const f=$('fade');f.classList.add('on');

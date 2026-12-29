@@ -37,6 +37,8 @@ function buildCity(W,floor,ceil){const PI=Math.PI,HP=PI/2,has=pkHas('acity'),T=(
   const cols=[];if(has){const A=T(3.9,-155);for(const[k,o]of[['f1'],['f2'],['f3'],['f5'],['f6'],['ou',{ds:1}],['rs',{ds:1}],['ru',{ds:1}],['ca',{ds:1}],['al',{a:.42,ds:1}]]){const g=cPut('acity',k,cMat('ac-'+k,o),A,{ns:k==='al',nb:k==='al'||k==='rs'});if(k!=='al')cols.push(g)}}
   else{for(const[x,z,w,d,h]of[[2.5,-158,10,3.4,7.4],[32,-170,16,12,10],[-5.2,-160.4,7,6,9.5],[26.8,-178,5,14,9]]){box('office',x,h/2,z,w,h,d,{uv:1/28});collide(x,z,w,d,0,h)}cw(-1,-186.2,25.4,-186.2)}
   // qala darvazası arxasına keçilmir
+  // xəritədən kənara aparan boşluqlar bağlıdır
+  collide(89,-187,24,1,0,30);collide(-11.5,-125,9,.9,0,30);
   collide(12,-186.4,27,.6,0,9);collide(33,-166.6,18,.8,0,9);collide(25.6,-176,.6,20,0,9);
   const cs=(p,b,M,o={})=>{const nm=p+':'+b,g=cPut('cset',nm,cMat('cs-'+p,o),M);cPut('cset',p+'G:'+b,cMat('cs-'+p+'G',{t:'cs-'+p,em:o.em??1.1}),M,{ns:1,nb:1});if(g)cols.push(g);return g},put=(b,ps,x,z,ry,w,d,h,s=1)=>{if(pkHas('cset'))for(const p of ps)cs(p,b,T(x,z,ry,s));else{box('office',x,h/2,z,Math.abs(Math.sin(ry))>.5?d:w,h,Math.abs(Math.sin(ry))>.5?w:d,{uv:1/28});collide(x,z,Math.abs(Math.sin(ry))>.5?d:w,Math.abs(Math.sin(ry))>.5?w:d,0,h)}};
   put('par',['pr','fi'],50.5,-175,0,18.4,21,20.6);put('fila',['fi'],-15.5,-172,HP,18.4,20.6,14);put('laun',['la'],-4,-134.4,PI,18,18,9);put('filb',['fi'],53.6,-134.1,PI,18.6,18.6,17.5);put('pawn',['pa'],-23.2,-133.9,PI,18.4,17.6,15.4);
