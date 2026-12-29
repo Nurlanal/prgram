@@ -1,9 +1,9 @@
 Aşağıdakı modellər Sketchfab-dan, lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 Dəyişikliklər: üçbucaq sayı azaldılıb (iki detal səviyyəsi), oyunun 22 sümüklü skeletinə köçürülüb, teksturalar birləşdirilib və kiçildilib.
 
-hero.json, heroarms.json: "Cyberpunk character" — 4d_Bob (https://sketchfab.com/3d_Bob) — https://sketchfab.com/3d-models/cyberpunk-character-019f4b3fd3c74ed0bc6c8dbe9cd50d51
+hero.json: "Cyberpunk character" — 4d_Bob (https://sketchfab.com/3d_Bob) — https://sketchfab.com/3d-models/cyberpunk-character-019f4b3fd3c74ed0bc6c8dbe9cd50d51
 z4.json: "Zombie" — pxltiger — https://sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf
 z5.json: "Zombie" — DJMaesen (https://sketchfab.com/bumstrum) — https://sketchfab.com/3d-models/zombie-25c230a1e2f2462fa3de298fc8bca30a
 z6.json: "Zombie Woman" — samsikua — https://sketchfab.com/3d-models/zombie-woman-4cd9c13dabcc4181b4546e976e444068 (skelet və çəkilər sonradan əlavə olunub)
 
-Qalan personajlar: MakeHuman əsasında (CC0).
+Qalan personajlar və hand.json (əlcəkli əl, tools/hands.py): MakeHuman əsasında (CC0).

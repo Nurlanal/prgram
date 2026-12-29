@@ -6,21 +6,22 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const SV={last:null};
 function saveRun(){if(!G.save||G.ck<1)return;SV.last=G.save;LS.set('sm-save',{v:1,ck:G.ck,save:G.save,diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]});contBtn()}
 function clearRun(){LS.del('sm-save');contBtn()}
-function contBtn(){const s=LS.get('sm-save'),b=$('bCont');if(!b)return;b.hidden=!s;if(s)b.textContent='Davam et — '+STG[s.ck].n}
+function contBtn(){const s=LS.get('sm-save'),b=$('bCont');if(!b)return;b.hidden=!s;if(s)$('mCt').textContent=STG[s.ck].n}
+function menuInfo(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),k=Object.keys(ACH);$('mLv').textContent=l;$('mLn').textContent=lvName(l);$('mXp').textContent=PROF.xp+' / '+b;$('mXb').style.transform=`scaleX(${clamp((PROF.xp-a)/(b-a))})`;$('mKl').textContent=PROF.kills;$('mWn').textContent=PROF.wins;$('mAc').textContent=k.filter(q=>PROF.ach[q]).length+' / '+k.length+' açılıb'}
 function contRun(){const s=LS.get('sm-save');if(!s||s.v!==1||!STG[s.ck])return clearRun();initAudio();for(const k in s.save.ammo){const a=s.save.ammo[k];if(k==='pistol')a.r=Infinity;else a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;G.ck=s.ck;SET.diff=s.diff;Object.assign(G,s.s);NT.got=new Set(s.n);startAt(s.ck);noteVis()}
 // ---------- təcrübə ----------
 const PROF=Object.assign({xp:0,kills:0,wins:0,ach:{}},LS.get('sm-prof',{}));
 const LVN=['Sağ qalan','Gözətçi','Döyüşçü','Kəşfiyyatçı','Veteran','Komandir','Əfsanə'],lvl=()=>1+Math.floor(Math.sqrt(PROF.xp/180)),lvXp=l=>180*(l-1)*(l-1),lvName=l=>LVN[Math.min(LVN.length-1,(l-1)/2|0)];
 const PERK=[[2,'Oyuna 1 Molotovla başla'],[3,'Oyuna 2 ilk yardım dəsti ilə başla'],[5,'Oyuna 2 Molotovla başla'],[7,'Bütün silahlara ehtiyat sursat +50%']];
-const ACH={kill1:['İlk zərbə','İlk yoluxmuşu məhv et'],head10:['Dəqiq əl','Bir oyunda 10 başa atəş'],ray:['Yanar-10','Seriya mükafatını qazan'],bru:['Nəhəng ovçusu','Nəhəngi məhv et'],boom:['Təhlükəsiz məsafə','İş geyimli yoluxmuşu 6 metrdən uzaqda partlat'],tear:['Qəssab','30 əza qopar'],rev:['Yoldaşlıq','Komanda yoldaşını qaldır'],notes:['Arxivçi','Bütün qeydləri tap'],win:['Təxliyə','Missiyanı tamamla'],clean:['Yaralanmadan','Bir dəfə də yıxılmadan qalib gəl'],hard:['Dəmir iradə','Çətin səviyyədə qalib gəl'],k500:['Təmizləyici','Cəmi 500 yoluxmuş məhv et']};
+const ACH={kill1:['İlk zərbə','İlk yoluxmuşu məhv et'],head10:['Dəqiq əl','Bir oyunda 10 başa atəş'],ray:['Yanar-10','Seriya mükafatını qazan'],bru:['Nəhəng ovçusu','Nəhəngi məhv et'],boom:['Təhlükəsiz məsafə','İş geyimli yoluxmuşu 6 metrdən uzaqda öldür'],rev:['Yoldaşlıq','Komanda yoldaşını qaldır'],notes:['Arxivçi','Bütün qeydləri tap'],win:['Təxliyə','Missiyanı tamamla'],clean:['Yaralanmadan','Bir dəfə də yıxılmadan qalib gəl'],hard:['Dəmir iradə','Çətin səviyyədə qalib gəl'],k500:['Təmizləyici','Cəmi 500 yoluxmuş məhv et']};
 let profT=0;const saveProf=()=>{profT=1};
 function addXP(n){const a=lvl();PROF.xp+=n;saveProf();const b=lvl();if(b>a){const p=PERK.find(q=>q[0]===b);toast('Səviyyə '+b+' — '+lvName(b),p?p[1]:'Təcrübə artır')}}
 function ach(k){if(PROF.ach[k])return;PROF.ach[k]=1;addXP(50);toast('Nailiyyət: '+ACH[k][0],ACH[k][1])}
 const TQ=[];let tT=0;function toast(a,b){TQ.push([a,b])}
-function updMeta(dt){bodyHud();tT-=dt;const e=$('toast');if(tT<=0){if(e.classList.contains('on')){e.classList.remove('on');tT=.4}else if(TQ.length){const[a,b]=TQ.shift();e.replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b}));e.classList.add('on');tT=3.2;sound('beep',null,.25,{rev:0})}}
+function updMeta(dt){tT-=dt;const e=$('toast');if(tT<=0){if(e.classList.contains('on')){e.classList.remove('on');tT=.4}else if(TQ.length){const[a,b]=TQ.shift();e.replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b}));e.classList.add('on');tT=3.2;sound('beep',null,.25,{rev:0})}}
   if(G.mode==='play'&&G.frame%30===0){if(G.save&&G.save!==SV.last)saveRun();if(profT){profT=0;LS.set('sm-prof',PROF)}noteNear()}}
 function perks(){const l=lvl();if(l>=2){P.own.molotov=1;P.ammo.molotov.m=l>=5?2:1}if(l>=3)P.ammo.med.m=2;if(l>=7)for(const k of['rifle','shotgun','smg'])P.ammo[k].r=Math.min(WP[k].max,P.ammo[k].r*1.5|0)}
-function metaKill(q,src,part){if(src&&src!==P)return;PROF.kills++;addXP(({bru:120,scr:30,crw:14}[q.t]||10)+(part===1?5:0));ach('kill1');if(G.heads>=10)ach('head10');if(q.t==='bru')ach('bru');if(q.gone&&q.p.distanceTo(P.p)>6)ach('boom');if(PROF.kills>=500)ach('k500')}
+function metaKill(q,src,part){if(src&&src!==P)return;PROF.kills++;addXP(({bru:120,scr:30,crw:14}[q.t]||10)+(part===1?5:0));ach('kill1');if(G.heads>=10)ach('head10');if(q.t==='bru')ach('bru');if(q.r.k.name===BOOM&&q.p.distanceTo(P.p)>6)ach('boom');if(PROF.kills>=500)ach('k500')}
 function metaWin(){PROF.wins++;addXP(400);ach('win');if(!P.downs)ach('clean');if(SET.diff===2)ach('hard');LS.set('sm-prof',PROF);clearRun()}
 function achScreen(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),h=[];const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   $('lvh').textContent='Səviyyə '+l+' — '+lvName(l);$('lvb').style.transform=`scaleX(${clamp((PROF.xp-a)/(b-a))})`;$('lvx').textContent=PROF.xp+' / '+b+' təcrübə · '+PROF.kills+' yoluxmuş · '+PROF.wins+' qələbə';
@@ -29,7 +30,7 @@ function achScreen(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),h=[];const mk=(t,c,x)=>
 // ---------- əlavə tapşırıq: qeydlər ----------
 const NT={got:new Set(),L:[
  [2.6,1.0,9.6,'Qeyd 1: Sığınacaq','“Üçüncü gündür işıq yoxdur. Onlar səsə gəlir. Balta güllədən etibarlıdır.”'],
- [-9.4,0,-46,'Qeyd 2: Küçə','“Sarı jiletli fəhlələrə yaxın getməyin. Rəşid onu kürəklə vurdu, ikisi də partladı.”'],
+ [-9.4,0,-46,'Qeyd 2: Küçə','“Sarı jiletli fəhlələrə yaxın getməyin. Rəşid onu kürəklə vurdu, ikisi də qana boyandı.”'],
  [26,0,-78,'Qeyd 3: Market','“Açarı işçi otağında gizlətdim. Siqnalizasiya hələ işləyir — şüşəyə toxunma.”'],
  [90,-4,-100,'Qeyd 4: Dayanacaq','“Generator işə düşəndə nəhəng oyanır. Darvaza tam açılana qədər divara söykən.”'],
  [101,0,-150,'Qeyd 5: Həyət','“Həkim Leyla: peyvənd nümunəsi helikopterdədir. Kim sağ qalsa, onu Gəncəyə çatdırsın.”']],m:[]};

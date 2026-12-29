@@ -70,34 +70,6 @@ for j in range(len(js)):
     MAP[j]=BI[{0:'root',1:'root',2:'spine03',3:'spine01',4:'neck01',5:'head',6:'head',7:'head',8:'clavicle.R',9:'upperarm01.R',10:'lowerarm01.R',27:'clavicle.L',28:'upperarm01.L',29:'lowerarm01.L',46:'lowerarm01.L',47:'upperleg01.L',48:'lowerleg01.L',49:'foot.L',50:'toe1-1.L',51:'upperleg01.R',52:'lowerleg01.R',53:'foot.R',54:'toe1-1.R'}.get(j,'wrist.R' if j<27 else 'wrist.L')]
 JO={'root':J[0],'spine03':J[2],'spine01':J[3]+[0,7,0],'neck01':J[4],'head':J[5],'jaw':J[5]+[0,.7,1.7],'mid.L':J[37],'mid.R':J[21]};JO.update(sides({'clavicle':(27,8),'upperarm01':(28,9),'lowerarm01':(29,10),'wrist':(30,11),'upperleg01':(47,51),'lowerleg01':(48,52),'foot':(49,53),'toe1-1':(50,54)},J))
 retarget('hero',J,MAP,JO,.0099,P,HT,11000,3200)
-# ---- qollar: barmaqlar bükülür, sərt mesh kimi saxlanır ----
-def hand(nm,sd,curl,thumb):
-    wr,el,fing,th=(30,29,[(43,44,45),(40,41,42),(37,38,39),(34,35,36)],(31,32,33)) if sd=='L' else (11,10,[(15,16,17),(18,19,20),(21,22,23),(24,25,26)],(12,13,14))
-    d=J[wr]-J[el];d/=np.linalg.norm(d);n=np.cross(J[fing[0][0]]-J[wr],J[fing[3][0]]-J[wr]);n/=np.linalg.norm(n);n=-n if sd=='R' else n # n: ovuc tərəf
-    ax=J[fing[3][0]]-J[fing[0][0]];ax/=np.linalg.norm(ax);fd=J[fing[1][0]]-J[wr]
-    if np.cross(ax,fd)@n<0:ax=-ax
-    A={}
-    for q,ch in enumerate(fing):
-        Rr=np.eye(3);p=J[ch[0]].copy()
-        for i,j in enumerate(ch):
-            if i:p=p+Rr@(J[j]-J[ch[i-1]])
-            Rr=rot(ax,curl[i]+q*2)@Rr;A[j]=(Rr,p)
-    Rr=np.eye(3);p=J[th[0]].copy();tx=np.cross(J[th[1]]-J[th[0]],n)
-    for i,j in enumerate(th):
-        if i:p=p+Rr@(J[j]-J[th[i-1]])
-        Rr=rot(tx,thumb[i])@Rr;A[j]=(Rr,p)
-    arm=set([wr,el,28 if sd=='L' else 9]+([46] if sd=='L' else [])+[j for c in fing+[th] for j in c]);V,NN,U,F=[],[],[],[];o_=0
-    for v,N,u,f,w in P:
-        s=w[:,sorted(arm)].sum(1);t=(v-J[wr])@d;ok=(s[f]>.6).all(1)&(t[f]>-29).all(1)
-        if not ok.any():continue
-        vv=np.zeros_like(v);nn=np.zeros_like(v);rest=1-w[:,list(A)].sum(1,keepdims=True);vv+=rest*v;nn+=rest*N
-        for j,(Rj,pj) in A.items():
-            q=w[:,j:j+1]
-            if q.any():vv+=q*((v-J[j])@Rj.T+pj);nn+=q*(N@Rj.T)
-        V.append(vv);NN.append(nn);U.append(u);F.append(f[ok]+o_);o_+=len(v)
-    V=np.concatenate(V);NN=np.concatenate(NN);side=np.cross(d,-n);side/=np.linalg.norm(side);up=np.cross(side,d);Q=np.stack([side,up,-d]);c=(J[wr]+J[fing[1][0]])/2;X=(V-c)@Q.T*.0099;NN=NN@Q.T;NN/=np.linalg.norm(NN,axis=1,keepdims=True)+1e-9;F=np.concatenate(F)
-    k=np.unique(F);print(nm,len(F),X[k].min(0).round(3),X[k].max(0).round(3));dump(nm,X,NN,np.concatenate(U),F,np.tile(np.eye(22)[0],(len(X),1)),dict(t0=4200))
-hand('gripR','R',(56,66,44),(24,24,18));hand('foreL','L',(46,54,34),(6,8,8));hand('fistL','L',(60,70,46),(28,32,26))
 # ---- zombi ----
 D=sys.argv[2];js,J,pr,Ms=load(D);q=lambda k,md='RGB':Image.open(f'{D}/0/Zombie_{k}.jpg').convert(md);S=min(1024,q('baseColor').size[0]);r=lambda m,s:m.resize((s,s),Image.LANCZOS)
 em=np.array(r(q('emissive'),S)).astype(int);bc=np.array(r(q('baseColor'),S)).astype(int);bc=np.clip((255*(bc/255)**.8*1.1),0,255).astype(int)
