@@ -8,10 +8,12 @@ const DM={i:-1,mute:0};
 {const q=()=>performance.now()<DM.mute,ms=mateSay,hs=HUD.say,hn=HUD.note;mateSay=(...a)=>q()?0:ms(...a);HUD.say=(...a)=>q()?0:hs.apply(HUD,a);HUD.note=(...a)=>q()?0:hn.apply(HUD,a)}
 // oyunçunu nöqtəyə qoy, verilən hədəfə baxdır; komanda arxada dayanır
 function dmAt(x,z,tx,tz,o={}){const y=o.y===undefined?groundY(x,z):groundY(x,z,o.y);P.p.set(x,y,z);P.v.set(0,0,0);P.yaw=Math.atan2(x-tx,z-tz);P.pit=o.pit||0;resolve(P.p,.35,y,1.6);buildNav();FLOW.compute(P.p.x,P.p.z,75,P.p.y);
-  const s=Math.sin(P.yaw),c=Math.cos(P.yaw);M.forEach((m,i)=>{const b=o.front?-(2.7+(i===1?0:.3)):1.5,a=(i-1)*(o.front?1.15:.9);m.p.set(P.p.x+s*b+c*a,P.p.y,P.p.z+c*b-s*a);resolve(m.p,.35,P.p.y,1.6);m.p.y=groundY(m.p.x,m.p.z,P.p.y);m.hx=m.p.x;m.hz=m.p.z;m.v.set(0,0,0);m.stk=0;m.yaw=m.aimY=o.front?P.yaw+Math.PI:P.yaw});
+  const s=Math.sin(P.yaw),c=Math.cos(P.yaw);M.forEach((m,i)=>{const b=o.front?-(2.7+(i===1?0:.3)):1.5,a=(i-1)*(o.front?1.15:.9);m.p.set(P.p.x+s*b+c*a,P.p.y,P.p.z+c*b-s*a);resolve(m.p,.35,P.p.y,1.6);m.p.y=groundY(m.p.x,m.p.z,P.p.y);m.hx=[m.p.x,m.p.z];m.v.set(0,0,0);m.stk=0;m.yaw=m.aimY=o.front?P.yaw:P.yaw+Math.PI});
   if(o.front)G.cmd='hold'}
 function dmCity(){SH.on=0;shReset();G.tour=1;G.save=SV.last=null;startAt(4);HELI.on=false}
 function dmHome(s){G.tour=0;SH.on=1;G.save=SV.last=null;startAt(s)}
+// "Komanda" dayanacağında dostlar üzünü oyunçuya tutur
+{const u=updM;updM=dt=>{if(DM.i===4&&G.cmd==='hold')for(const m of M)if(m.v.length()<.2){m.yaw=m.aimY=Math.atan2(P.p.x-m.p.x,P.p.z-m.p.z);m.aimP=0}u(dt)}}
 const DEMO=[
  ['Yükləmə ekranı','6 şəkil növbə ilə, musiqi, irəliləyiş zolağı',()=>location.reload()],
  ['Əsas menyu','5 kart və alt düymələr S25 ekranına sığır',()=>{toMenu();dmMenu()}],
@@ -25,7 +27,7 @@ const DEMO=[
  ['Zirehli maşın','Üstündə pulemyot olan ağır texnika',()=>{dmCity();const a=VEH.av[1]||VEH.av[0];dmAt(a.p.x+7,a.p.z-6,a.p.x,a.p.z)}],
  ['Silah anbarı','Yaxınlaşıb götür, aşağıdan dəyiş',()=>{dmCity();dmAt(51.5,-159.8,50.2,-163,{pit:-.3})}],
  ['Xəstəxana və helikopter','Yeni bina və həyətdəki helikopter',()=>{dmCity();HELI.g.visible=true;HELI.g.position.set(88,groundY(88,-160)+.3,-160);HELI.g.rotation.set(0,HELI.g.rotation.y,0);dmAt(79,-147,90,-168,{pit:.06})}],
- ['Yaşayış binası','Mənzil pəncərəsindən küçə düzgün görünür',()=>{dmHome(13);dmAt(-13.3,-50.3,-6,-49.6,{y:TB[4]+.1,pit:-.12})}],
+ ['Yaşayış binası','Mənzil pəncərəsindən küçə düzgün görünür',()=>{dmHome(13);dmAt(-13.6,-50.0,-6,-46.6,{y:TB[4]+.1,pit:-.12})}],
  ['Sığınacaq mənzili','İstirahət üçün mətbəx otağı',()=>{dmHome(15);dmAt(-18,-46.3,-20,-47.9,{y:TB[8]+.1,pit:-.2})}]];
 function dmGo(i){i=(i+DEMO.length)%DEMO.length;if(i===0)try{sessionStorage.setItem('dm','1')}catch(e){}initAudio();relInput();if(VEH.on)carExit(true);const f=$('fade');f.classList.add('on');
   setTimeout(()=>{DM.i=i;DM.mute=performance.now()+5000;const d=DEMO[i];try{d[2]()}catch(e){console.error(e)}voOff();
