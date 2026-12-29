@@ -15,7 +15,7 @@ const VOT={};for(const k in VOK)for(const t of[].concat(VOK[k]))VOT[t]=k;
 const BARK=new Set('vurdum atis dusdu yere cox1 cox2 arxa1 arxa2 arxa3 daraq yukle neheng1 neheng2 yarali derman qaldir gelirem oz sari hazir sagol1 sagol2 tapdim goturdum isci'.split(' '));
 function voKey(n,t){const q=/^Qeyd (\d)/.exec(n);if(q)return'qeyd_'+q[1];const k=VOT[t]||(/^Dayan, .*gəlirəm!$/.test(t)?'gelirem':null);return k&&VOW[n]!==undefined?VOW[n]+'_'+k:null}
 function loadVoices(){const e=$('d-vo');if(!e)return;const d=JSON.parse(e.textContent);e.remove();for(const k in d)AU.ctx.decodeAudioData(b64buf(d[k])).then(x=>{AU.b['vo_'+k]=x}).catch(()=>{})}
-function voOff(){const h=VO.cur;VO.cur=null;if(h)try{h.q.gain.setTargetAtTime(0,AU.ctx.currentTime,.05);h.s.stop(AU.ctx.currentTime+.3)}catch(e){}}
+function voOff(){const h=VO.cur;VO.cur=null;if(h)duck(0);if(h)try{h.q.gain.setTargetAtTime(0,AU.ctx.currentTime,.05);h.s.stop(AU.ctx.currentTime+.3)}catch(e){}}
 // səslənsə uzunluğunu (san) qaytarır; süjet replikası döyüş replikasını kəsir, əksi olmaz
 function speak(n,t){const k=voKey(n,t),b=k&&AU.b&&AU.b['vo_'+k];if(!b||!AU.ctx)return 0;const pr=BARK.has(VOT[t]||'gelirem')?0:1;if(VO.cur){if(pr<=VO.pr&&!(pr&&VO.pr))return 0;voOff()}
-  const m=M.find(m=>m.name===n),h=sound('vo_'+k,m&&m.p.distanceTo(cam.position)<14?m.p:null,1.15,{rate:1,ref:7,rev:.12,vo:1});if(!h)return 0;h.s.playbackRate.value=1;VO.cur=h;VO.pr=pr;h.s.addEventListener('ended',()=>{if(VO.cur===h)VO.cur=null});return b.duration}
+  const m=M.find(m=>m.name===n),h=sound('vo_'+k,m&&m.p.distanceTo(cam.position)<14?m.p:null,1.15,{rate:1,ref:7,rev:.12,vo:1});if(!h)return 0;h.s.playbackRate.value=1;VO.cur=h;VO.pr=pr;duck(1,pr?.1:.16);h.s.addEventListener('ended',()=>{if(VO.cur===h){VO.cur=null;duck(0)}});return b.duration}

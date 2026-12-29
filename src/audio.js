@@ -11,7 +11,8 @@ function voice(dur,o){return synth(22050,dur,(a,n,sr)=>{const F=[new BP(500,6,sr
 const env=(a,r)=>u=>Math.min(1,u/a)*Math.pow(Math.max(0,1-u),r);
 function initAudio(){
   if(AU.ctx){AU.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-  AU.ctx=new C();const c=AU.ctx;AU.master=c.createGain();AU.comp=c.createDynamicsCompressor();AU.comp.threshold.value=-14;AU.comp.ratio.value=5;AU.comp.release.value=.18;AU.master.connect(AU.comp).connect(c.destination);
+  AU.ctx=new C();const c=AU.ctx;AU.master=c.createGain();AU.comp=c.createDynamicsCompressor();AU.comp.threshold.value=-14;AU.comp.ratio.value=5;AU.comp.release.value=.18;AU.lim=c.createDynamicsCompressor();AU.lim.threshold.value=-3;AU.lim.knee.value=2;AU.lim.ratio.value=20;AU.lim.attack.value=.002;AU.lim.release.value=.12;AU.lim.connect(c.destination);AU.bed=c.createGain();AU.master.connect(AU.comp).connect(AU.bed).connect(AU.lim);
+  AU.vox=c.createGain();AU.vc=c.createDynamicsCompressor();AU.vc.threshold.value=-22;AU.vc.ratio.value=4;AU.vc.attack.value=.004;AU.vc.release.value=.15;AU.vc.connect(AU.vox).connect(AU.lim);
   AU.sfx=c.createGain();AU.sfx.gain.value=SET.sfx;AU.sfx.connect(AU.master);AU.amb=c.createGain();AU.amb.connect(AU.master);AU.music=c.createGain();AU.music.connect(AU.master);
   AU.rev=c.createConvolver();const ir=c.createBuffer(2,c.sampleRate*1.8,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k),l=new LP(3000,c.sampleRate);for(let i=0;i<d.length;i++)d[i]=l.p(nz())*Math.pow(1-i/d.length,3.2)}AU.rev.buffer=ir;AU.wet=c.createGain();AU.wet.gain.value=.22;AU.wet.connect(AU.rev).connect(AU.master);setVol();loadHelp();loadVoices();
   const B=AU.b;
@@ -67,16 +68,18 @@ function initAudio(){
   const loop=(b,dst,g,rate=1)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;const q=c.createGain();q.gain.value=g;s.connect(q).connect(dst);s.start();return q.gain};
   AU.L={calm:loop(B.mCalm,AU.music,0),breath:loop(B.breath,AU.sfx,0),rain:loop(B.rain,AU.amb,.0),rainIn:loop(B.rainIn,AU.amb,.0),pad:loop(B.mPad,AU.music,.0),pulse:loop(B.mPulse,AU.music,0),drum:loop(B.mDrum,AU.music,0),fire:loop(B.fire,AU.amb,0),heart:loop(B.heart,AU.sfx,0)};
 }
-function setVol(){if(!AU.ctx)return;AU.master.gain.value=AU.vol;AU.music.gain.value=AU.mus*.55}
+function setVol(){if(!AU.ctx)return;AU.master.gain.value=AU.vol;AU.vox.gain.value=AU.vol*(SET.vx??1)*1.7;AU.music.gain.value=AU.mus*.55}
 const _ls={t:0};
+// danışıq zamanı qalan bütün səslər geri çəkilir, sonra yumşaq qayıdır
+function duck(on,k=.1){if(!AU.bed)return;const g=AU.bed.gain,t=AU.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(on?k:1,t,on?.05:.35)}
 function sound(name,pos,g=1,o={}){const c=AU.ctx;if(!c||c.state!=='running'||AU.n>34&&!o.vo)return null;let b=AU.b[name];if(Array.isArray(b))b=pick(b);if(!b)return null;let d=0;if(pos){d=pos.distanceTo(cam.position);if(d>(o.max||70))return null}
   const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=(o.rate||1)*rnd(.95,1.05);const q=c.createGain();q.gain.value=g;s.connect(q);let out=q;
-  if(pos){const p=c.createPanner();p.panningModel=Q.hrtf?'HRTF':'equalpower';p.distanceModel='inverse';p.refDistance=o.ref||3.5;p.rolloffFactor=1.1;if(p.positionX){p.positionX.value=pos.x;p.positionY.value=pos.y;p.positionZ.value=pos.z}else p.setPosition(pos.x,pos.y,pos.z);q.connect(p);out=p}
-  out.connect(AU.sfx);if(o.rev!==0)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;s.start();return{s,q,p:out}}
+  if(pos){const p=c.createPanner();p.panningModel=Q.hrtf?'HRTF':'equalpower';p.distanceModel='inverse';p.refDistance=o.ref||3.5;p.rolloffFactor=o.vo?.35:1.1;if(p.positionX){p.positionX.value=pos.x;p.positionY.value=pos.y;p.positionZ.value=pos.z}else p.setPosition(pos.x,pos.y,pos.z);q.connect(p);out=p}
+  out.connect(o.vo?AU.vc:AU.sfx);if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;s.start();return{s,q,p:out}}
 // oyunçu yıxılanda kömək çağırışı (hazır səs yazısı; fayl yoxdursa, sintez olunmuş qışqırıq)
 function loadHelp(){const e=$('d-help');if(!e)return;const b=b64buf(e.textContent);e.remove();AU.ctx.decodeAudioData(b).then(x=>{AU.b.help=x}).catch(()=>{})}
 let helpS=null;
-function callHelp(){helpOff();const h=sound('help',null,1.25,{rate:1,rev:.1});if(!h){sound('hurt',null,.9);return}helpS=h;h.s.playbackRate.value=1;h.s.addEventListener('ended',()=>{if(helpS===h)helpS=null})}
-function helpOff(){if(!helpS)return;const h=helpS,t=AU.ctx.currentTime;helpS=null;h.q.gain.setTargetAtTime(0,t,.08);try{h.s.stop(t+.5)}catch(e){}}
+function callHelp(){helpOff();const h=sound('help',null,1.1,{rate:1,vo:1});if(!h){sound('hurt',null,.9);return}helpS=h;duck(1,.2);h.s.playbackRate.value=1;h.s.addEventListener('ended',()=>{if(helpS===h){helpS=null;duck(0)}})}
+function helpOff(){if(!helpS)return;const h=helpS,t=AU.ctx.currentTime;helpS=null;duck(0);h.q.gain.setTargetAtTime(0,t,.08);try{h.s.stop(t+.5)}catch(e){}}
 const _f=new THREE.Vector3(),_u=new THREE.Vector3();
 function listener(){const c=AU.ctx;if(!c)return;const l=c.listener;cam.getWorldDirection(_f);_u.set(0,1,0).applyQuaternion(cam.quaternion);const p=cam.position;if(l.positionX){l.positionX.value=p.x;l.positionY.value=p.y;l.positionZ.value=p.z;l.forwardX.value=_f.x;l.forwardY.value=_f.y;l.forwardZ.value=_f.z;l.upX.value=_u.x;l.upY.value=_u.y;l.upZ.value=_u.z}else{l.setPosition(p.x,p.y,p.z);l.setOrientation(_f.x,_f.y,_f.z,_u.x,_u.y,_u.z)}}
