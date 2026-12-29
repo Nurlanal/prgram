@@ -5,6 +5,8 @@ set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd); GAME=$(realpath "${1:-$D/../index.html}"); cd "$D"
 JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 B=build; rm -rf $B/obj $B/assets $B/*.apk; mkdir -p $B/obj $B/assets; cp "$GAME" $B/assets/index.html
+# yükləmə musiqisi (yalnız tam versiyada)
+[[ "$GAME" == *son-muqavimet.html && -f ../assets/private/loadmus.ogg ]] && cp ../assets/private/loadmus.ogg $B/assets/load.ogg
 javac -nowarn --release 8 -cp "$JAR" -d $B/obj $(find src -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
 dalvik-exchange --dex --output=$B/classes.dex $B/obj 2>&1 | grep -v ^Picked || true
 aapt package -f -M AndroidManifest.xml -S res -A $B/assets -I "$JAR" -0 arsc -F $B/raw.apk
