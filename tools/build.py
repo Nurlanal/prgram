@@ -49,13 +49,14 @@ data += ''.join(IM(n, f'assets/models/{n}.webp') for n in 'cor-c cor-o shvan-c s
 data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 P = R / 'assets/private'
 game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal game meta shelter minimap'.split())
-base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode((R / 'assets/ui/load.webp').read_bytes()).decode()).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
+base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
+    li = P / 'load.webp' if name != 'index.html' and (P / 'load.webp').exists() else R / 'assets/ui/load.webp'
     for n in 'lma lmb lva lvb'.split():
         extra += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((light / f"{n}.webp").read_bytes()).decode()}</script>\n'
     extra += Z('lmeta', (light / 'lmeta.json').read_text())
     d = data if name == 'index.html' else re.sub(r'<script type="text/plain" id="d-(' + '|'.join(OLDZ) + r')"[^>]*>[^<]*</script>\n', '', data)
-    h = base.replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
+    h = base.replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode(li.read_bytes()).decode()).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
 write('index.html', MATE('characters'), R / 'assets/light')
