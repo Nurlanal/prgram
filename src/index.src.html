@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8">
+<title>Son Müqavimət</title>
+<meta name="claude:search" content="Son Müqavimət is a playable 3D first-person zombie survival shooter demo in Azerbaijani. Fight with three AI teammates through a rainy abandoned city at night, from a safe room through a street, supermarket and underground car park to a hospital courtyard helicopter. Works with touch controls on Android and with keyboard and mouse.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a0c0d">
+<style>
+/*FONTS*/
+:root{--bone:#ece5d6;--dim:#a8a598;--sig:#ff4e21;--ink:#0b0d0e;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#0a0c0d;overscroll-behavior:none}
+body{color-scheme:dark;color:var(--bone);font:500 17px/1.4 SMFont,"Arial Narrow",Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#0a0c0d}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:3px}
+/* ekranlar */
+.scr{position:absolute;inset:0;display:none;padding:clamp(18px,6%,64px) clamp(20px,6%,80px);overflow-y:auto;touch-action:pan-y}
+.scr.on{display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,3vh,28px)}
+#menu.on{background:linear-gradient(90deg,rgba(8,10,11,.88),rgba(8,10,11,.55) 34%,transparent 62%)}
+#pause.on,#sett.on,#ctrl.on,#exit.on,#bye.on{background:rgba(8,10,11,.86)}
+#weap.on{background:linear-gradient(90deg,rgba(8,10,11,.94) 34%,rgba(8,10,11,.5) 62%,rgba(8,10,11,.35))}
+#over.on{background:linear-gradient(0deg,rgba(46,6,2,.94),rgba(10,4,3,.72))}
+#win.on{background:linear-gradient(0deg,rgba(8,10,11,.95),rgba(8,10,11,.6))}
+h1{font-weight:700;font-size:clamp(46px,10.4vmin,104px);line-height:1.02;letter-spacing:-.01em;text-transform:uppercase}
+.tight h1{font-size:46px}
+h1 small{display:block;font-size:max(15px,.2em);font-weight:500;letter-spacing:0;color:var(--dim);margin-top:.7em;line-height:1;text-transform:none}
+h2{font-weight:700;font-size:clamp(32px,6vmin,56px);line-height:1}
+.list{display:flex;flex-direction:column;align-items:flex-start}
+.list button{font-weight:700;font-size:clamp(23px,4.3vmin,36px);line-height:1.1;padding:.27em .5em .27em 0;min-height:44px;color:var(--bone);text-align:left;transition:transform .16s,color .16s}
+.tight .list button{font-size:21px;min-height:38px;padding-block:3px}
+.list button:first-child{color:var(--sig)}
+.list button:hover,.list button:focus-visible{transform:translateX(10px);color:#fff}
+.lead{max-width:46ch;font-size:clamp(16px,2.5vmin,20px)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{font-weight:700;font-size:20px;padding:10px 22px;min-height:46px;background:rgba(236,229,214,.13)}
+.btn.p{background:var(--sig);color:#180500}.btn:hover{filter:brightness(1.2)}
+.stat{display:flex;flex-wrap:wrap;gap:14px 40px}.stat div{display:flex;flex-direction:column-reverse}.stat b{font-size:clamp(28px,5vmin,44px);line-height:1}.stat span{color:var(--dim)}
+/* silahlar */
+#weap .cols{display:grid;grid-template-columns:minmax(0,190px) minmax(0,300px);gap:36px}
+#wl{display:flex;flex-direction:column}#wl button{text-align:left;font-size:20px;padding:7px 0;min-height:40px;color:var(--dim);font-weight:700}#wl button.on{color:var(--sig)}
+#wh{font-size:clamp(30px,6vmin,50px)}#ws{display:grid;gap:9px;margin-top:16px}#ws div{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:12px}#ws i{height:7px;background:rgba(236,229,214,.16)}#ws u{display:block;height:100%;background:var(--bone)}
+/* parametrlər */
+.opts{display:grid;gap:10px;max-width:760px}.opts>div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);align-items:center;gap:16px;min-height:44px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{padding:7px 15px;min-height:42px;background:rgba(236,229,214,.10);font-weight:700}.seg button[aria-pressed=true]{background:var(--bone);color:var(--ink)}
+.rng{display:flex;align-items:center;gap:14px}input[type=range]{flex:1;max-width:330px;height:34px;accent-color:var(--sig);touch-action:pan-x}output{min-width:52px;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 44px;max-width:900px}.keys div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid rgba(236,229,214,.14)}.keys b{color:#fff;white-space:nowrap}
+/* HUD */
+#hud{position:absolute;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px rgba(0,0,0,.9)}#hud.on{display:block}#hud.hide{display:none}
+#hurt{position:absolute;inset:0;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,transparent 38%,rgba(170,14,2,.75))}
+.bar{height:9px;background:rgba(0,0,0,.55);overflow:hidden}.bar u{display:block;height:100%;transform-origin:0 50%;background:var(--bone)}
+#vit{position:absolute;left:26px;bottom:22px;width:250px}#vit .t{display:flex;align-items:baseline;justify-content:space-between}#hpv{font-size:46px;line-height:.95;font-weight:700}#hpb{background:#dfe8d2}#vit.low #hpb{background:var(--sig)}#vit.low #hpv{color:#ff7a55}#vit .bar+.t{margin-top:6px}#vit .st{height:5px}#stb{background:#8fb7c9}
+#mates{position:absolute;left:26px;top:20px;display:grid;gap:7px;width:178px}.mate{display:grid;grid-template-columns:1fr auto;column-gap:8px;font-size:17px;line-height:1.15}.mate b{font-weight:700}.mate em{font-style:normal;color:var(--dim);font-size:15px}.mate .bar{grid-column:1/3;height:5px;margin-top:2px}.mate.low u{background:var(--sig)}.mate.down b,.mate.down em{color:#ff7a55}
+#ammo{position:absolute;right:28px;bottom:20px;text-align:right}#ammo .n{font-weight:700;line-height:.9}#am{font-size:62px}#ar{font-size:27px;color:var(--dim);margin-left:8px}#ammo.low #am{color:#ff7a55}#wn{font-size:18px}
+#slots{position:absolute;right:28px;bottom:118px;display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:15px}#slots button{color:var(--dim);padding:1px 0;opacity:.8;text-shadow:inherit}#slots i{font-style:normal;margin-right:7px;opacity:.7}#slots .on{color:#fff;font-weight:700;opacity:1}
+#task{position:absolute;top:18px;left:50%;transform:translateX(-50%);text-align:center;max-width:46%}#task span{color:var(--dim);font-size:15px;display:block;line-height:1}#obj{font-weight:700;font-size:21px;line-height:1.15}
+#timer{display:none;margin:8px auto 0;width:260px;font-size:16px}#timer.on{display:block}#timb{background:var(--sig)}
+#thr{position:absolute;right:28px;top:20px;width:150px;text-align:right}#thr span{color:var(--dim);font-size:15px}#tht{font-weight:700;margin-left:6px}#thr[data-l=Hücum] #tht{color:#ff7a55}#thb{background:var(--sig);transform-origin:100% 50%!important}#thr .bar{height:5px}
+#cr{--g:10px;position:absolute;left:50%;top:50%;width:0;height:0;transition:opacity .12s}#cr i{position:absolute;background:#fff;box-shadow:0 0 2px #000}#cr i:nth-child(1),#cr i:nth-child(2){width:2px;height:9px;left:-1px}#cr i:nth-child(1){bottom:var(--g)}#cr i:nth-child(2){top:var(--g)}#cr i:nth-child(3),#cr i:nth-child(4){height:2px;width:9px;top:-1px}#cr i:nth-child(3){right:var(--g)}#cr i:nth-child(4){left:var(--g)}#cr i:nth-child(5){width:2px;height:2px;left:-1px;top:-1px}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#ff2a12;box-shadow:0 0 7px 2px rgba(255,40,16,.7);opacity:0}
+#hm{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;background:linear-gradient(45deg,transparent 47%,#fff 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,#fff 47% 53%,transparent 53%);-webkit-mask:radial-gradient(circle,transparent 6px,#000 7px);mask:radial-gradient(circle,transparent 6px,#000 7px)}#hm.n{opacity:.9}#hm.h{opacity:1;filter:sepia(1) saturate(9) hue-rotate(-10deg)}#hm.k{opacity:1;transform:scale(1.3);filter:brightness(.8) sepia(1) saturate(20) hue-rotate(-40deg)}
+#rad{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px}
+#wp{position:absolute;left:0;top:0;width:0;height:0}#wp i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;background:var(--sig);transform:rotate(45deg);box-shadow:0 0 0 2px rgba(0,0,0,.5)}#wpd{position:absolute;top:12px;left:-40px;width:80px;text-align:center;font-weight:700;font-size:15px}
+#int{position:absolute;left:50%;top:61%;transform:translateX(-50%);display:none;font-weight:700;font-size:19px;white-space:nowrap;background:rgba(8,10,11,.62);padding:6px 14px 6px 8px;align-items:center;gap:10px}#int.on{display:flex}#int kbd{font:inherit;background:var(--bone);color:var(--ink);padding:0 9px;text-shadow:none}
+#prog{position:absolute;left:50%;top:69%;width:280px;margin-left:-140px;text-align:center;display:none;font-weight:700}#prog.on{display:block}
+#subs{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:min(46%,620px);text-align:center;font-size:20px;line-height:1.25}#subs p{margin-top:4px}#subs b{font-weight:700}
+#note{position:absolute;left:50%;top:41%;transform:translateX(-50%);font-weight:700;font-size:20px;opacity:0;transition:opacity .25s;white-space:nowrap}#note.on{opacity:1}
+#zone{position:absolute;left:50%;top:25%;transform:translateX(-50%);font-weight:700;font-size:clamp(34px,7vmin,64px);line-height:1;opacity:0;white-space:nowrap}#zone.go{animation:z 4.2s ease-out}@keyframes z{0%{opacity:0;transform:translateX(-50%) translateY(14px)}12%,70%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%)}}
+#fps{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-size:14px;color:var(--dim);pointer-events:none}
+#fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.4s;pointer-events:none}#fade.on{opacity:1}
+/* toxunma */
+#touch{position:absolute;inset:0;display:none;touch-action:none}#touch.on{display:block}
+#touch button{position:absolute;width:56px;height:56px;border-radius:50%;background:rgba(12,14,15,.42);border:2px solid rgba(236,229,214,.42);display:grid;place-items:center}#touch button.on{background:rgba(236,229,214,.55);color:#0b0d0e}#touch svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#touch #bFi{right:92px;bottom:78px;width:86px;height:86px;border-color:var(--sig);background:rgba(255,78,33,.26)}#bFi svg{width:40px!important;height:40px!important}#bAi{right:20px;bottom:146px}#bRe{right:196px;bottom:104px}#bJu{right:20px;bottom:76px}#bCr{right:20px;bottom:10px}#bFl{right:140px;bottom:176px}#bWe{right:200px;bottom:38px}#touch #bIn{right:214px;bottom:176px;opacity:.35}#touch #bIn.av{opacity:1;border-color:#ffd27a;color:#ffd27a}#bMe{right:76px;bottom:212px}
+#bSp{left:178px;bottom:128px}#touch #bPa{left:206px;top:14px;width:44px;height:44px}
+#joy{position:absolute;left:104px;top:calc(100% - 98px);width:128px;height:128px;margin:-64px;border-radius:50%;border:2px solid rgba(236,229,214,.34);background:rgba(12,14,15,.26);pointer-events:none}#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(236,229,214,.42)}
+.touch #vit{left:20px;top:16px;bottom:auto;width:170px}.touch #hpv{font-size:30px}.touch #mates{top:104px;left:20px;width:134px;gap:4px}.touch .mate{font-size:15px}.touch .mate em{font-size:13px}.touch #ammo{right:24px;top:56px;bottom:auto}.touch #am{font-size:40px}.touch #ar{font-size:20px}.touch #wn{font-size:15px}.touch #slots{display:none}.touch #subs{bottom:58px;font-size:17px;width:44%}.touch #int kbd{display:none}.touch #int{padding-left:14px;font-size:17px}.touch #task{max-width:44%}.touch #obj{font-size:18px}.touch #prog{top:53%}.touch #ctrl .lead{order:-1}.touch #ctrl h2{order:-2}.tight #wl button{min-height:34px;padding:3px 0}.tight .scr{padding-block:14px;gap:10px}.touch #thr{right:24px;top:14px}
+/* yükləmə */
+#load{position:absolute;inset:0;background:#0a0c0d;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,7%,72px);gap:14px;transition:opacity .8s}#load.gone{opacity:0;pointer-events:none}#load .bar{height:4px;background:rgba(236,229,214,.16)}#ldb{background:var(--sig);transform:scaleX(0)}
+@media(prefers-reduced-motion:reduce){.list button{transition:none}#zone.go{animation-timing-function:steps(1)}}
+</style></head>
+<body><div id="stage">
+<canvas id="c"></canvas>
+<div id="hud"><div id="hurt"></div><canvas id="rad" width="260" height="260"></canvas><div id="cr"><i></i><i></i><i></i><i></i><i></i></div><div id="dot"></div><div id="hm"></div><div id="wp"><i></i><div id="wpd"></div></div>
+<div id="vit"><div class="t"><span>Sağlamlıq</span><b id="hpv">100</b></div><div class="bar"><u id="hpb"></u></div><div class="t"><span>Dözümlülük</span></div><div class="bar st"><u id="stb"></u></div></div>
+<div id="mates"><div class="mate" id="m0"><b>Murad</b><em></em><div class="bar"><u></u></div></div><div class="mate" id="m1"><b>Elvin</b><em></em><div class="bar"><u></u></div></div><div class="mate" id="m2"><b>Aysel</b><em></em><div class="bar"><u></u></div></div></div>
+<div id="task"><span>Cari tapşırıq</span><div id="obj"></div><div id="timer"><div id="timt"></div><div class="bar"><u id="timb"></u></div></div></div>
+<div id="thr" data-l="Sakit"><span>Təhlükə</span><b id="tht">Sakit</b><div class="bar"><u id="thb"></u></div></div>
+<div id="slots" style="pointer-events:auto"></div><div id="ammo"><div id="wn"></div><div class="n"><span id="am"></span><span id="ar"></span></div></div>
+<div id="int"><kbd>E</kbd><span id="intt"></span></div><div id="prog"><div id="progt"></div><div class="bar"><u id="progb"></u></div></div><div id="note"></div><div id="zone"></div><div id="subs"></div></div>
+<div id="touch"><div id="joy"><div id="knob"></div></div>
+<button id="bSp" aria-label="Qaç"><svg viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2"/><path d="M6 10l4-3 4 1 2 4h4M14 8l-3 6 4 3v5M11 14l-2 4H4"/></svg></button>
+<button id="bFi" aria-label="Atəş"><svg viewBox="0 0 24 24"><path d="M9 21h6V11c0-4-1.500-6.500-3-8-1.500 1.500-3 4-3 8zM9 17h6"/></svg></button>
+<button id="bAi" aria-label="Nişan al"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+<button id="bRe" aria-label="Doldur"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/></svg></button>
+<button id="bJu" aria-label="Tullan"><svg viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg></button>
+<button id="bCr" aria-label="Çömbəl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+<button id="bFl" aria-label="Fənər"><svg viewBox="0 0 24 24"><path d="M4 10h9l4-3v10l-4-3H4zM20 8l2-1M20 12h2M20 16l2 1"/></svg></button>
+<button id="bWe" aria-label="Silahı dəyiş"><svg viewBox="0 0 24 24"><path d="M3 8h17v4h-7l-2 3H9l-2 5H3l2-8H3zM16 18h5M19 16l2 2-2 2"/></svg></button>
+<button id="bMe" aria-label="İlk yardım"><svg viewBox="0 0 24 24"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></svg></button>
+<button id="bIn" aria-label="Qarşılıqlı əlaqə"><svg viewBox="0 0 24 24"><path d="M8 13V5.500a1.500 1.500 0 0 1 3 0V11V3.500a1.500 1.500 0 0 1 3 0V11V5a1.500 1.500 0 0 1 3 0v9c0 4-2 7-6 7-3 0-4.500-1.500-6-4l-2-4c1-1 2.500-.5 3.500 1z"/></svg></button>
+<button id="bPa" aria-label="Fasilə"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+<div id="fade"></div>
+<section class="scr" id="menu"><h1>Son<br>Müqavimət<small>DEMO V1.0</small></h1><nav class="list"><button data-a="start">Oyuna başla</button><button data-a="weap">Silahlar</button><button data-a="set">Parametrlər</button><button data-a="ctl">İdarəetmə</button><button data-a="exit">Çıxış</button></nav></section>
+<section class="scr" id="pause"><h2>Fasilə</h2><nav class="list"><button data-a="resume">Davam et</button><button data-a="ck">Son nəzarət nöqtəsi</button><button data-a="restart">Yenidən başla</button><button data-a="set">Parametrlər</button><button data-a="ctl">İdarəetmə</button><button data-a="menu">Əsas menyu</button></nav></section>
+<section class="scr" id="weap"><div class="cols"><div id="wl"></div><div><p id="wt"></p><h2 id="wh"></h2><p id="wd"></p><div id="ws"></div></div></div><div class="row"><button class="btn" data-a="back">Geri</button></div></section>
+<section class="scr" id="sett"><h2>Parametrlər</h2><div class="opts">
+<div><span>Qrafika</span><div class="seg" id="sQ"></div></div><div><span>Çətinlik</span><div class="seg" id="sD"></div></div>
+<div><label for="rS">Baxış həssaslığı</label><div class="rng"><input id="rS" type="range" min=".3" max="2.5" step=".05"><output></output></div></div>
+<div><label for="rV">Ümumi səs</label><div class="rng"><input id="rV" type="range" min="0" max="1" step=".05"><output></output></div></div>
+<div><label for="rM">Musiqi</label><div class="rng"><input id="rM" type="range" min="0" max="1" step=".05"><output></output></div></div>
+<div><label for="rF">Baxış bucağı</label><div class="rng"><input id="rF" type="range" min="60" max="95" step="1"><output></output></div></div>
+<div><span>Uyğunlaşan ayırdetmə</span><div class="seg" id="sA"></div></div><div id="rowA"><span>Nişan köməyi</span><div class="seg" id="sH"></div></div><div><span>Şaquli oxu çevir</span><div class="seg" id="sI"></div></div><div><span>FPS göstəricisi</span><div class="seg" id="sF"></div></div></div>
+<div class="row"><button class="btn p" data-a="back">Geri</button><button class="btn" data-a="full">Tam ekran</button></div></section>
+<section class="scr" id="ctrl"><h2>İdarəetmə</h2><div class="keys">
+<div><span>Hərəkət</span><b>W A S D</b></div><div><span>Kamera</span><b>Siçan</b></div><div><span>Atəş</span><b>Sol düymə</b></div><div><span>Nişan al</span><b>Sağ düymə</b></div><div><span>Doldur</span><b>R</b></div><div><span>Fənər</span><b>F</b></div><div><span>Qarşılıqlı əlaqə</span><b>E</b></div><div><span>Qaçış</span><b>Shift</b></div><div><span>Tullan</span><b>Boşluq</b></div><div><span>Çömbəl</span><b>Ctrl və ya C</b></div><div><span>Silah seçimi</span><b>1–5, təkər</b></div><div><span>Molotov / İlk yardım</span><b>6 və ya G / 7 və ya H</b></div><div><span>Əvvəlki silah</span><b>Q</b></div><div><span>Fasilə</span><b>Esc və ya P</b></div></div>
+<p class="lead">Telefonda: sol tərəfdə hərəkət çubuğu və qaçış, sağ tərəfdə baxış üçün sürüşdür. Atəş düyməsini basıb saxlayaraq da nişanı hərəkət etdirmək olar.</p><div class="row"><button class="btn p" data-a="back">Geri</button></div></section>
+<section class="scr" id="exit"><h2>Oyundan çıxmaq istəyirsən?</h2><p class="lead">Cari irəliləyiş yadda saxlanmır.</p><div class="row"><button class="btn p" data-a="quit">Çıx</button><button class="btn" data-a="back">Geri</button></div></section>
+<section class="scr" id="bye"><h2>Oyun bağlandı</h2><p class="lead">Bu səhifəni bağlaya bilərsən.</p><div class="row"><button class="btn p" data-a="again">Əsas menyuya qayıt</button></div></section>
+<section class="scr" id="over"><h1>Sən həlak oldun!</h1><div class="stat" id="ostat"></div><div class="row"><button class="btn p" data-a="restart">Yenidən başla</button><button class="btn" data-a="ck">Son nəzarət nöqtəsi</button><button class="btn" data-a="menu">Əsas menyu</button></div></section>
+<section class="scr" id="win"><h1>Təxliyə uğurla başa çatdı!<small>Demo tamamlandı</small></h1><div class="stat" id="wstat"></div><div class="row"><button class="btn p" data-a="restart">Yenidən başla</button><button class="btn" data-a="menu">Əsas menyu</button></div></section>
+<div id="fps" hidden></div>
+<div id="load"><h1>Son<br>Müqavimət</h1><p class="lead">Şəhəri yoluxmuşlar ələ keçirib. Komandanla birlikdə xəstəxananın həyətinə çat və təxliyə helikopterini gözlə.</p><p id="ldt">Yüklənir</p><div class="bar"><u id="ldb"></u></div></div>
+</div>
+<!--DATA-->
+<script>/*THREE*/</script>
+<script>
+"use strict";
+/*GAME*/
+</script></body></html>

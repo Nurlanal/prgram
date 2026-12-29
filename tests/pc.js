@@ -1,0 +1,12 @@
+// real klaviatura/siçan
+await p.evaluate(()=>{tick(.03);draw(.03)});await p.click('#menu [data-a=weap]');await p.evaluate(()=>{step(2);draw(.03)});await snap('pc1');await p.click('#wl [data-w=shotgun]');await p.evaluate(()=>{step(1);draw(.03)});await snap('pc2');await p.click('#weap [data-a=back]');
+for(const a of['set','ctl','exit']){await p.click('#menu [data-a='+a+']');console.log(a,await p.evaluate(()=>cur));await p.click('.scr.on [data-a=back]')}
+await p.click('#menu [data-a=set]');await p.click('#sD button:nth-child(3)');await p.click('#sQ button:nth-child(2)');console.log('set',await p.evaluate(()=>localStorage.getItem('sm-set')));await p.click('#sQ button:nth-child(4)');await p.click('#sD button:nth-child(2)');await p.click('#sett [data-a=back]');
+await p.click('#menu [data-a=exit]');await p.click('#exit [data-a=quit]');console.log('bye',await p.evaluate(()=>cur+G.mode));await p.click('#bye [data-a=again]');
+await p.click('#menu [data-a=start]');await p.waitForTimeout(200);console.log('lock',await p.evaluate(()=>[locked,lockFail,G.mode].join()));
+await p.keyboard.down('w');await p.keyboard.down('Shift');await p.evaluate(()=>step(.5));console.log(await p.evaluate(()=>[P.sprint,P.p.z.toFixed(2),P.st.toFixed(0)].join()));await p.keyboard.up('w');await p.keyboard.up('Shift');
+await p.mouse.move(400,300);await p.mouse.move(460,300);await p.mouse.down();await p.evaluate(()=>step(.2));await p.mouse.up();console.log('mouse',await p.evaluate(()=>[P.yaw.toFixed(3),P.ammo.pistol.m].join()));
+await p.keyboard.press('r');await p.evaluate(()=>step(2));await p.keyboard.press('f');await p.keyboard.press('5');await p.evaluate(()=>step(.5));console.log(await p.evaluate(()=>[P.ammo.pistol.m,P.flash,P.w].join()));await p.keyboard.press('Space');await p.evaluate(()=>step(.2));console.log('jump',await p.evaluate(()=>P.p.y.toFixed(2)));await p.keyboard.down('Control');await p.evaluate(()=>step(1));console.log('crouch',await p.evaluate(()=>cam.position.y.toFixed(2)));await p.keyboard.up('Control');
+await p.keyboard.press('p');console.log(await p.evaluate(()=>G.mode+cur));await p.click('#pause [data-a=resume]');console.log(await p.evaluate(()=>G.mode));
+// məğlubiyyət və yenidən başlama
+await p.evaluate(()=>{M.forEach(m=>m.down=true);G.hurt(P,500,null);step(.1)});await p.waitForTimeout(1500);await p.evaluate(()=>draw(.03));await snap('pc3');console.log('over',await p.evaluate(()=>G.mode+cur));await p.click('#over [data-a=restart]');console.log('restart',await p.evaluate(()=>[G.mode,G.stage,P.hp,M.map(m=>m.hp).join('/'),Z.length].join()));
