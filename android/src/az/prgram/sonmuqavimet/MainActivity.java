@@ -1,13 +1,14 @@
 package az.prgram.sonmuqavimet;
 
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -20,12 +21,20 @@ public class MainActivity extends Activity {
     private WebView web;
     private MediaPlayer music; // yükləmə musiqisi
     private float volume = .6f;
+    private boolean musicAsked, musicEnding;
+    private int musicTries;
+    private long musicFrom;
+    private volatile String musicErr = "";
+    private final AudioManager.OnAudioFocusChangeListener focusL = new AudioManager.OnAudioFocusChangeListener() {
+        @Override
+        public void onAudioFocusChange(int c) { }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setVolumeControlStream(AudioManager.STREAM_MUSIC); // səs düymələri media səsini dəyişir
-        startMusic();
+        volume = getPreferences(MODE_PRIVATE).getFloat("lmus", .6f);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 28) {
             // kamera kəsiyinin altına qədər göstər (LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES = 1)
@@ -59,13 +68,20 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
-    /** Musiqi səhifə hələ oxunarkən başlayır; faylı yoxdursa (açıq versiya) səssiz keçir. */
+    /**
+     * Yükləmə musiqisi. Yalnız pəncərə görünüb fokus alandan sonra çağırılır: Android 17 görünməyən
+     * tətbiqin başlatdığı səsi xəta vermədən susdurur. Faylı yoxdursa (açıq versiya) səssiz keçir.
+     */
     private void startMusic() {
+        if (musicEnding || music != null || isFinishing()) return;
+        musicTries++;
+        MediaPlayer m = new MediaPlayer();
         try {
-            volume = getPreferences(MODE_PRIVATE).getFloat("lmus", .6f);
             AssetFileDescriptor f = getAssets().openFd("load.ogg");
-            MediaPlayer m = new MediaPlayer();
-            m.setAudioStreamType(AudioManager.STREAM_MUSIC);
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            am.requestAudioFocus(focusL, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+            m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
             m.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());
             f.close();
             m.setLooping(true);
@@ -73,34 +89,77 @@ public class MainActivity extends Activity {
             m.prepare();
             m.start();
             music = m;
+            musicFrom = SystemClock.elapsedRealtime();
+            musicErr = am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 ? "Telefonun media səsi bağlıdır" : "";
+            web.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    checkMusic();
+                }
+            }, 700);
+        } catch (java.io.FileNotFoundException e) {
+            m.release();
         } catch (Exception e) {
-            music = null;
+            m.release();
+            musicErr = "Musiqi açılmadı: " + e;
+            retryMusic();
         }
     }
 
-    private void endMusic() {
-        final MediaPlayer m = music;
-        if (m == null) return;
+    /** Səs həqiqətən irəliləyirmi? Yoxdursa, yenidən qurulur. */
+    private void checkMusic() {
+        if (music == null || musicEnding || !hasWindowFocus()) return;
+        int at = 0;
+        try {
+            at = music.getCurrentPosition();
+        } catch (IllegalStateException ignored) { }
+        if (at > 0) return;
+        music.release();
         music = null;
-        ValueAnimator a = ValueAnimator.ofFloat(volume, 0f);
-        a.setDuration(1600);
-        a.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override
-            public void onAnimationUpdate(ValueAnimator v) {
-                float x = (Float) v.getAnimatedValue();
-                try {
-                    m.setVolume(x, x);
-                } catch (IllegalStateException ignored) { }
-            }
-        });
-        a.start();
-        // animasiya söndürülmüş telefonlarda da vaxtında buraxılsın
+        musicErr = "Musiqi başlamadı (" + musicTries + ")";
+        retryMusic();
+    }
+
+    private void retryMusic() {
+        if (musicTries >= 4) return;
         web.postDelayed(new Runnable() {
             @Override
             public void run() {
-                m.release();
+                startMusic();
             }
-        }, 1800);
+        }, 400);
+    }
+
+    /** Oyun hazırdır: musiqi ən azı 6 saniyə səslənəndən sonra yumşaq sönür. */
+    private void endMusic() {
+        if (musicEnding) return;
+        musicEnding = true;
+        if (music == null) return;
+        long wait = Math.max(0, 6000 - (SystemClock.elapsedRealtime() - musicFrom));
+        web.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                fadeMusic(24);
+            }
+        }, wait);
+    }
+
+    private void fadeMusic(final int n) {
+        if (music == null) return;
+        if (n <= 0) {
+            music.release();
+            music = null;
+            ((AudioManager) getSystemService(AUDIO_SERVICE)).abandonAudioFocus(focusL);
+            return;
+        }
+        float x = volume * n / 24f;
+        music.setVolume(x, x);
+        web.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                fadeMusic(n - 1);
+            }
+        }, 66);
     }
 
     private void immersive() {
@@ -113,7 +172,17 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
-        if (focus) immersive();
+        if (!focus) return;
+        immersive();
+        if (!musicAsked) {
+            musicAsked = true;
+            web.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    startMusic();
+                }
+            }, 150);
+        }
     }
 
     @Override
@@ -156,9 +225,15 @@ public class MainActivity extends Activity {
                 public void run() {
                     volume = v;
                     getPreferences(MODE_PRIVATE).edit().putFloat("lmus", v).apply();
-                    if (music != null) music.setVolume(v, v);
+                    if (music != null && !musicEnding) music.setVolume(v, v);
                 }
             });
+        }
+
+        /** Boş sətir: hər şey qaydasındadır; əks halda səbəb yükləmə ekranında göstərilir. */
+        @JavascriptInterface
+        public String musicStatus() {
+            return musicErr;
         }
 
         @JavascriptInterface
