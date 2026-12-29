@@ -65,7 +65,7 @@ const TASK=[['sh','yeməyi payla'],['ea','ye'],['dr','su iç'],['tr','yaranı sa
 STG[15]={n:'5. Təhlükəsiz otaq',s:[-15.75,-43.2,-2.4,24],o:()=>{if(SH.morn)return'Səhər açıldı. Növbəti günə hazırlaşın.';const t=tasks();return'Təhlükəsiz yerdəsiniz. Dincəlin və gücünüzü bərpa edin · '+(t.length?t.map(x=>x[1]).join(', '):'çarpayıda yat')},w:()=>{if(SH.morn)return null;const t=tasks()[0];return!t?[-20.75,24.7,-39.6]:t[0]==='si'?[-15.25,24.6,-39.1]:t[0]==='tr'?null:[-13.75,24.8,-40]}};
 const say=(k,i,t,d=3.4)=>{if(SH.say[k])return false;SH.say[k]=1;if(i<0)HUD.say(P.name,t,d,'#ffe9c0');else HUD.say(M[i].name,t,d,M[i].d.col);vox(t);sound('radio',null,.10,{rev:0});return true};
 // cihazda Azərbaycan səsi varsa, replikalar səslənir; altyazı həmişə görünür
-function vox(t){try{const v=speechSynthesis.getVoices().find(v=>/^az/i.test(v.lang));if(!v||SET.sfx<=0)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.volume=clamp(SET.vol*SET.sfx);speechSynthesis.speak(u)}catch(e){}}
+function vox(t){if(VO.cur)return;try{const v=speechSynthesis.getVoices().find(v=>/^az/i.test(v.lang));if(!v||SET.sfx<=0)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.volume=clamp(SET.vol*SET.sfx);speechSynthesis.speak(u)}catch(e){}}
 function shEnter(s,ck){G.stage=s;G.tm=0;if(!ck)G.ck=Math.max(G.ck,s);HUD.zone(STG[s].n);HUD.dirty=1;SH.calm=s===10||s===15;
   if(s===10){HUD.say('','Ərzaq və dərman tapıb hündür binada sığınacaq qurmalısınız. Əvvəlcə silahlan.',7);return}
   if(s===11){if(!DOORS.safe.open)openDoor(DOORS.safe);ambient(-11,11,-50,-14,8);ambient(-11,11,-88,-52,5);ambient(15,41,-86,-60,4)}
@@ -155,7 +155,7 @@ function shInter(chk){if(isBusy()||SH.sleep)return;const s=G.stage;
   if(s===15){chk(-15.25,24.5,-39.1,2.2,'Kresloda otur',()=>sitDown({x:-15.25,z:-39.2,yaw:0,eye:1.18,ex:[-15.25,-40.25]}));chk(-13.05,24.5,-40,1.9,'Stul arxasında otur',()=>sitDown({x:-13.1,z:-40,yaw:HP,eye:1.2,ex:[-12.85,-39.1]}));
     if(!SH.did.sh)chk(-13.75,24.75,-40,2.3,'Yeməkləri paylaş (basıb saxla)',shareFood,1.2);else if(!SH.did.ea&&totG('food'))chk(-13.75,24.75,-40,2.3,'Yemək ye',()=>useItem(bestFood()));else if(!SH.did.dr&&total('wat'))chk(-13.75,24.75,-40,2.3,'Su iç',()=>useItem('wat'));
     if(!SH.morn)chk(-20.75,24.6,-39.7,2.4,'Çarpayıda yat',()=>{const t=tasks();if(t.length)return HUD.note('Əvvəlcə: '+t.map(x=>x[1]).join(', '));startSleep()});
-    for(const m of M)if(m.rest)chk(m.p.x,m.p.y+(m.rest.r.p[1]?.3:.95),m.p.z,2.0,m.name+' ilə danış',()=>{const L=CHAT[m.name],i=m.ci=((m.ci??-1)+1)%L.length;HUD.say(m.name,L[i],3.5,m.d.col);vox(L[i])})}}
+    const tb=Math.hypot(P.p.x+13.75,P.p.z+40)<2.6&&(!SH.did.sh||!SH.did.ea&&totG('food')>0||!SH.did.dr&&total('wat')>0);for(const m of M)if(m.rest&&!(tb&&Math.hypot(m.p.x+13.75,m.p.z+40)<2))chk(m.p.x,m.p.y+(m.rest.r.p[1]?.3:.95),m.p.z,2.0,m.name+' ilə danış',()=>{const L=CHAT[m.name],i=m.ci=((m.ci??-1)+1)%L.length;HUD.say(m.name,L[i],3.5,m.d.col);vox(L[i])})}}
 const bestFood=()=>['can','bread','bis','cho'].find(k=>total(k)>0);
 function grab(i){if(!putCheck(i.k))return HUD.note('Çantalar doludur');i.got=true;i.res=null;doAct('pick',null,{it:i,m:i.m})}
 const putCheck=k=>SH.bags.some(b=>bagW(b)+SI[k].w<=BAGW+1e-6);

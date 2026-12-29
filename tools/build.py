@@ -1,6 +1,7 @@
 """src/ + assets/ + vendor/ -> index.html (one self-contained file). Run: python3 tools/build.py
 assets/private/ varsa (repoya qoyulmayan modellər), əlavə olaraq son-muqavimet.html — tam versiya — yazılır."""
 import base64
+import json
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding='utf8')
@@ -20,7 +21,7 @@ for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c
 J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n'
 data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details market props light audio fx gore tower actors motion hands weapons game meta shelter'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details market props light audio fx gore tower actors motion hands weapons voice game meta shelter'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     for n in 'lma lmb lva lvb'.split():
@@ -33,6 +34,9 @@ write('index.html', '', R / 'assets/light')
 if (P / 'city.json').exists():
     x = J('city', 'assets/private/city.json') + (J('xtra', 'assets/private/xtra.json') if (P / 'xtra.json').exists() else '') + ''.join(f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((P / f"{n}.webp").read_bytes()).decode()}</script>\n' for n in ('city-c', 'city-n', 'flora', 'atm-c', 'gun-c', 'gun-n', 'gun-o', 'rust-c', 'rust-n', 'rust-o', 'vw-c', 'vw-n', 'vw-o') if (P / f'{n}.webp').exists())
     x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'rust', 'vw') if (P / f'{n}.json').exists())
+    vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
+    if vo:
+        x += f'<script type="text/plain" id="d-vo">{json.dumps(vo)}</script>\n'
     if (P / 'help.mp3').exists():
         x += f'<script type="text/plain" id="d-help">{base64.b64encode((P / "help.mp3").read_bytes()).decode()}</script>\n'
     write('son-muqavimet.html', x, P / 'light' if (P / 'light/lmeta.json').exists() else R / 'assets/light')
