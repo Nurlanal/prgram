@@ -18,4 +18,4 @@ function loadVoices(){const e=$('d-vo');if(!e)return;const d=JSON.parse(e.textCo
 function voOff(){const h=VO.cur;VO.cur=null;if(h)try{h.q.gain.setTargetAtTime(0,AU.ctx.currentTime,.05);h.s.stop(AU.ctx.currentTime+.3)}catch(e){}}
 // səslənsə uzunluğunu (san) qaytarır; süjet replikası döyüş replikasını kəsir, əksi olmaz
 function speak(n,t){const k=voKey(n,t),b=k&&AU.b&&AU.b['vo_'+k];if(!b||!AU.ctx)return 0;const pr=BARK.has(VOT[t]||'gelirem')?0:1;if(VO.cur){if(pr<=VO.pr&&!(pr&&VO.pr))return 0;voOff()}
-  const m=M.find(m=>m.name===n),h=sound('vo_'+k,m&&m.p.distanceTo(cam.position)<14?m.p:null,1.15,{rate:1,ref:7,rev:.12});if(!h)return 0;h.s.playbackRate.value=1;VO.cur=h;VO.pr=pr;h.s.addEventListener('ended',()=>{if(VO.cur===h)VO.cur=null});return b.duration}
+  const m=M.find(m=>m.name===n),h=sound('vo_'+k,m&&m.p.distanceTo(cam.position)<14?m.p:null,1.15,{rate:1,ref:7,rev:.12,vo:1});if(!h)return 0;h.s.playbackRate.value=1;VO.cur=h;VO.pr=pr;h.s.addEventListener('ended',()=>{if(VO.cur===h)VO.cur=null});return b.duration}
