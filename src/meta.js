@@ -21,7 +21,7 @@ function ach(k){if(PROF.ach[k])return;PROF.ach[k]=1;addXP(50);toast('Nailiyyət:
 const TQ=[];let tT=0;function toast(a,b){TQ.push([a,b])}
 function updMeta(dt){tT-=dt;const e=$('toast');if(tT<=0){if(e.classList.contains('on')){e.classList.remove('on');tT=.4}else if(TQ.length){const[a,b]=TQ.shift();e.replaceChildren(Object.assign(document.createElement('b'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b}));e.classList.add('on');tT=3.2;sound('beep',null,.25,{rev:0})}}
   if(G.mode==='play'&&G.frame%30===0){if(G.save&&G.save!==SV.last)saveRun();if(profT){profT=0;LS.set('sm-prof',PROF)}noteNear()}}
-function perks(){const l=lvl();if(l>=2){P.own.molotov=1;P.ammo.molotov.m=l>=5?2:1}if(l>=3)P.ammo.med.m=2;if(l>=7)for(const k of['rifle','carb','shotgun','smg'].filter(k=>WP[k]))P.ammo[k].r=Math.min(WP[k].max,P.ammo[k].r*1.5|0)}
+function perks(){const l=lvl();if(l>=2){P.own.molotov=1;P.ammo.molotov.m=l>=5?2:1}if(l>=3)P.ammo.med.m=2;if(l>=7)for(const k of WORDER.filter(k=>WP[k].max&&WP[k].max<1e4&&P.ammo[k]))P.ammo[k].r=Math.min(WP[k].max,P.ammo[k].r*1.5|0)}
 function metaKill(q,src,part){if(src&&src!==P)return;PROF.kills++;addXP(({bru:120,scr:30,crw:14}[q.t]||10)+(part===1?5:0));ach('kill1');if(G.heads>=10)ach('head10');if(q.t==='bru')ach('bru');if(q.r.k.name===BOOM&&q.p.distanceTo(P.p)>6)ach('boom');if(PROF.kills>=500)ach('k500')}
 function metaWin(){PROF.wins++;addXP(400);ach('win');if(!P.downs)ach('clean');if(SET.diff===2)ach('hard');LS.set('sm-prof',PROF);clearRun()}
 function achScreen(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),h=[];const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};

@@ -79,16 +79,17 @@ function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.vi
   a.n1.position.copy(ae).addScaledVector(u,-a.l1);abas(u,n,a.n1.quaternion).multiply(a.eu);for(const b of[a.n1,a.n2,a.t1,a.t2])b.scale.setScalar(k)}
 
 // hər silah üçün tutuş: ovuc yeri və istiqaməti verilir, barmaqlar modelin səthinə dəyənə qədər bükülür
-function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!['axe','molotov','med'].includes(k),TH={op:75,set:{1:[20,42,30],0:[10,-35,-35]}};
-  if(k==='axe'){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{op:55});o.Lc=fitHand(o.L,all,true,{op:55});return o}
+function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!WP[k].melee&&!['molotov','med'].includes(k),TH={op:75,set:{1:[20,42,30],0:[10,-35,-35]}};
+  if(d.one){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:55});return o}
+  if(WP[k].melee){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{op:55});o.Lc=fitHand(o.L,all,true,{op:55});return o}
   if(k==='molotov'){o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:45});return o}
   if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{});o.Lc=fitHand(o.L,all,true,{});return o}
   o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.010:.006),G_.z+.030],[.2,-.28,-1],[-1,0,-.2]);o.Rc=fitHand(o.R,all,false,TH);
   if(d.lt){o.R=hAnch([.013,.036,.078],[.02,-.36,-.93],[-1,-.12,-.05]);o.Rc=fitHand(o.R,all,false,{op:60,set:{1:[12,30,25],0:[2,14,40]}})}
   if(d.lh==='cup'){o.L=hAnch([G_.x-.010,G_.y-.022,G_.z+.020],[.35,-.10,-.93],[.93,.10,.35]);o.Lc=fitHand(o.L,all.concat(handObst(o.R,o.Rc)),true,{op:30,th:[6,-10,-10]})}
   else{o.L=d.lh==='pump'?hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.30,.95,.1]):hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.34,.93,.1]);o.Lc=fitHand(o.L,all,true,{op:12,th:[16,14,12]})}
-  if(mg.length&&k!=='shotgun'&&k!=='ray'){const M_=d.magP;o.M=k==='pistol'?hAnch([M_.x,M_.y-.02,M_.z],[.35,.1,-1],[.25,1,0]):hAnch([M_.x,M_.y-(d.m4?.045:.03),M_.z+.012],[.15,.30,-1],[1,.1,.1]);o.Mc=fitHand(o.M,mg,true,{op:25})}
-  if(k==='shotgun'){o.M=hAnch([-.012,d.lt?-.010:-.045,-.06],[.55,.25,-.8],[.2,1,0]);o.Mc=new Float32Array([.5,.2,.3,.3,.7,.8,.5,.75,.85,.5,.8,.9,.5,.9,1,.6])}
+  if(mg.length&&!WP[k].shell&&k!=='ray'){const M_=d.magP;o.M=d.lh==='cup'?hAnch([M_.x,M_.y-.02,M_.z],[.35,.1,-1],[.25,1,0]):hAnch([M_.x,M_.y-(d.m4?.045:.03),M_.z+.012],[.15,.30,-1],[1,.1,.1]);o.Mc=fitHand(o.M,mg,true,{op:25})}
+  if(WP[k].shell){o.M=hAnch(k!=='shotgun'?[-.012,d.magP.y-.055,-.06]:[-.012,d.lt?-.010:-.045,-.06],[.55,.25,-.8],[.2,1,0]);o.Mc=new Float32Array([.5,.2,.3,.3,.7,.8,.5,.75,.85,.5,.8,.9,.5,.9,1,.6])}
   if(d.bolt){o.B=d.m4?hAnch([-.050,.085,.062],[.62,.42,-.66],[.72,-.62,.28]):hAnch(d.bolt,[.35,.15,-1],[.75,-.6,.1]);o.Bc=new Float32Array([.5,.2,.2,.3,.9,1.1,.6,1,1.15,.6,1.05,1.2,.6,1.1,1.2,.6])}
   return o}
 // atəş hərəkəti: göndərilmiş "M4A1 Animated" faylındakı Fire klipindən götürülmüş əyri (0,167 s)

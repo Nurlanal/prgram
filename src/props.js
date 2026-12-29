@@ -21,7 +21,8 @@ function buildFlora(){
   T(5,64,-156.2,6.6);T(1,110.4,-184,8.6);T(4,61.6,-183.6,11);T(6,113.9,-178,10.5);T(2,120,-141,10);T(2,120.6,-149,9);T(6,61.8,-160.6,8);
   for(const[x,z,H]of[[62.2,-150,1.5],[112.6,-153.2,1.7],[114.2,-169.4,1.4],[61.4,-177,1.6],[101,-184.8,1.5],[74.8,-184.9,1.3]])T(7,x,z,H,{nc:1});
   // ot: həyətin kənarları, ağac dibləri, səki çatları
-  const G=(x,z,s=1)=>{const y=groundY(x,z),n='xtra:Grass'+(h(x*3,z)<.6?'A':'B'),c=new THREE.Color().setHSL(.13+h(z,x)*.06,.18,.62+h(x,z*2)*.25);for(const[m,g]of PROP.g[n]||[])addGeo('floraG',g,TR(x,y-.01,z,h(x,z)*6.28,0,0,s*(.75+h(z*5,x)*.6)),c)};
+  const GZ=pkHas('grz')?[0,1,2,3,4,5,6,7,8].map(i=>pkGeo('grz','g'+i)):null;if(GZ){const t=photoTex('grz-c');t.flipY=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;MAT.grz=MAT.floraG.clone();MAT.grz.map=t;MAT.grz.alphaTest=.38;MAT.grz.onBeforeCompile=MAT.floraG.onBeforeCompile;MAT.grz.customProgramCacheKey=()=>'flora'}
+  const G=(x,z,s=1)=>{if(GZ){const q=h(x*7,z*3);if(q<.62){const c=new THREE.Color().setHSL(.14,.10,.66+h(x,z*2)*.24);addGeo('grz',GZ[Math.floor(q/.62*8.99)],TR(x,groundY(x,z)-.02,z,h(x,z)*6.28,0,0,s*(.34+h(z*5,x)*.34)),c);return}}const y=groundY(x,z),n='xtra:Grass'+(h(x*3,z)<.6?'A':'B'),c=new THREE.Color().setHSL(.13+h(z,x)*.06,.18,.62+h(x,z*2)*.25);for(const[m,g]of PROP.g[n]||[])addGeo('floraG',g,TR(x,y-.01,z,h(x,z)*6.28,0,0,s*(.75+h(z*5,x)*.6)),c)};
   for(const[x,z]of TREES)for(let i=0;i<9;i++)G(x+(h(x+i,z)-.5)*1.5,z+(h(x,z+i)-.5)*1.5,.8);
   const strip=(x0,z0,x1,z1,w,n,s)=>{for(let i=0;i<n;i++){const u=h(i*1.7,x0+z0),v=h(x1+i,i*2.3)-.5;G(lerp(x0,x1,u)+(z1!==z0?v*w:0),lerp(z0,z1,u)+(x1!==x0?v*w:0),s)}};
   strip(61,-184.6,61,-134,1.9,95,1.1);strip(114.8,-184.6,114.8,-134,1.8,95,1.1);strip(62,-184.9,79,-184.9,1.2,30,1);strip(97.4,-184.9,114,-184.9,1.2,30,1);strip(62,-133,84,-133,1.1,28,1);strip(93,-133,114,-133,1.1,28,1);

@@ -76,8 +76,14 @@ function sdoor(o){DLEAF??={};const k=o.k||'apt',w=o.w,h=o.h||2.05,g=new THREE.Gr
   SDOORS.push(D);return D}
 function setDoor(d,on,quiet){if(d.open===on)return;d.open=on;d.c.on=!on;if(d.L>=0)navPatch(d.L,Math.floor(d.x)-1,Math.ceil(d.x)+1,Math.floor(d.z)-1,Math.ceil(d.z)+1);else buildNav();if(quiet)d.t=on;else sound(d.k==='met'?'metalDoor':'doorW',V3(d.x,d.y+1.1,d.z),d.k==='met'?.8:1,{ref:5})}
 function updTow(dt){const c=cam.position;for(const d of SDOORS){if(d.t!==d.open){d.t=d.t<d.open?Math.min(1,d.t+dt/.75):Math.max(0,d.t-dt/(d.sl||.6));if(d.t===0&&!d.open)sound('doorShut',V3(d.x,d.y+1.1,d.z),1.1,{ref:5})}const e=d.t*d.t*(3-2*d.t);d.g.rotation.y=d.o.ry+d.dir*e*1.62;d.g.visible=d.L<0?Math.hypot(d.x-c.x,d.z-c.z)<60:Math.abs(d.y+1-c.y)<4.2&&Math.hypot(d.x-c.x,d.z-c.z)<16||d.L===0&&Math.hypot(d.x-c.x,d.z-c.z)<45&&c.y<6;if(d.g.userData.b)for(const b of d.g.userData.b)b.position.x=d.w-.12+d.lock*.10}
-  if(G.frame%8===0){const L=towVis(c);for(const l of TLT)l.off=l.kill||!(L>=0&&(l.L===L||L>=0&&l.st&&Math.abs(l.p.y-c.y)<3.4))}}
+  if(G.frame%8===0){kitVis(c);const L=towVis(c);for(const l of TLT)l.off=l.kill||!(L>=0&&(l.L===L||L>=0&&l.st&&Math.abs(l.p.y-c.y)<3.4))}}
 const tlight=(L,x,y,z,col,i,d,o={})=>{const l=light(x,y,z,col,i,d,{dyn:1,...o});l.L=L;l.off=true;TLT.push(l);return l};
+// ---------- sığınacaq mətbəxi: "Khrushchevka Kitchen" — artem5763, CC BY 4.0 (işığı teksturadadır, gecəyə uyğun zəiflədilib) ----------
+const KITR=[],KX=-18.87,KZ=-46.17;
+function kitRoom(y){const M=TR(KX,y+.012,KZ,HPI),kc=(x0,x1,z0,z1,h,o)=>collide(KX+(z0+z1)/2,KZ-(x0+x1)/2,z1-z0,x1-x0,y,y+h,0,o);for(const[g,t]of[['arch','kit-arch'],['fix','kit-fix'],['fur','kit-fur'],['prop','kit-prop'],['glass',0],['tulle',1]]){const m=t===0?MAT.glassT:t===1?(MAT.kitTul??=new THREE.MeshStandardMaterial({color:0xcfc8b8,roughness:1,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false})):cMat(t,{nf:1,r:.8,em:.17,ec:0xffc890,ds:g!=='arch'}),e=new THREE.Mesh(pkGeo('kit',g,M),m);e.receiveShadow=true;e.castShadow=!!t&&t!==1&&g!=='arch';e.visible=false;scene.add(e);KITR.push(e)}
+  {const m=new THREE.MeshBasicMaterial({map:photoTex('kit-yard'),color:0x2c3346}),e=new THREE.Mesh(new THREE.PlaneGeometry(4.4,3),m);e.position.set(KX-2.35,y+1.7,KZ);e.rotation.y=HPI;e.visible=false;scene.add(e);KITR.push(e)}
+  kc(-1.25,-.42,-1.25,1.2,1.0);kc(.1,1.1,-1.1,-.3,.77);kc(-1.3,1.3,-1.7,-1.5,2.6);kc(-1.32,-1.2,-1.6,1.42,2.6);kc(1.2,1.32,-1.6,1.42,2.6)}
+const kitVis=c=>{const v=KITR.length&&Math.abs(c.y-TB[8]-1.4)<3.4&&Math.hypot(c.x-KX,c.z-KZ)<13;for(const e of KITR)e.visible=v};
 // ---------- MƏNZİL ----------
 const VX={liv:-17.4,k:3.6};
 function flat(L,S){const y=TB[L],H=(L?2.9:3.48)-.25,safe=L===SAFE_L&&S,Z=v=>S?-47.75+v:-54.25-v,R=a=>S?a:Math.PI-a,n=L*2+(S?2:1),bad=!safe,k=n*7%5,col=safe?0xe0ccaa:[0xb8b8a0,0xa0b4a4,0xc4a08c,0xa0a8b8,0xc0ac80][k],o={col,uv:.62},M='wallp';
@@ -89,7 +95,7 @@ function flat(L,S){const y=TB[L],H=(L?2.9:3.48)-.25,safe=L===SAFE_L&&S,Z=v=>S?-4
   // hamam
   box('tile',-22.2,y+.004,Z(4.85),2.5,.02,2.4,{uv:1,skip:['1-']});FN.tub(-23.05,Z(4.75),HP,y);FN.wc(-21.5,Z(5.72),R(Math.PI),y);FN.basin(-22.2,Z(3.9),R(0),y);
   // mətbəx
-  FN.kitchen(-21.7,Z(3.22),R(Math.PI),y,3.2,{bad,k:n,pot:safe});FN.frig(-19.4,Z(3.18),R(Math.PI),y,{open:bad&&n%3===0});if(n%4!==1||safe){FN.table(-21.4,Z(1.0),0,y,1.0,.7,{bad:bad&&n%3===1});FN.chair(-22.3,Z(1.0),HP,y,{bad:bad&&n%2});FN.chair(-20.5,Z(1.0),-HP,y)}
+  if(safe&&pkHas('kit'))kitRoom(y);else{FN.kitchen(-21.7,Z(3.22),R(Math.PI),y,3.2,{bad,k:n,pot:safe});FN.frig(-19.4,Z(3.18),R(Math.PI),y,{open:bad&&n%3===0});if(n%4!==1||safe){FN.table(-21.4,Z(1.0),0,y,1.0,.7,{bad:bad&&n%3===1});FN.chair(-22.3,Z(1.0),HP,y,{bad:bad&&n%2});FN.chair(-20.5,Z(1.0),-HP,y)}}
   // yataq otağı
   FN.bed(-22.75,Z(8.2),R(Math.PI),y,n,{bad:bad&&n%3===2});if(safe||n%2)FN.bed(-20.75,Z(8.2),R(Math.PI),y,n+1,{bad:bad&&n%5===0});FN.ward(-17.85,Z(7.6),-HP,y,{bad:bad&&n%2===0});FN.rug(-19.6,Z(6.6),HP,y,n,1.1,1.7);
   box('wood',-21.75,y+.25,Z(8.95),.42,.5,.38,{col:0x7a5c44,c:1});if(!bad||n%3)FN.pic(-20.2,Z(9.24),R(Math.PI),y,{bad});
@@ -150,7 +156,7 @@ function buildTower(){towMats();const wc=0x9aa08c,G0=x=>x;
 // sığınacaq mənzilinin əlavə əşyaları: şamlar, fənər, ehtiyat qutuları
 function buildShelterFlat(){const y=TB[8],Z=v=>-47.75+v;const candle=(x,h,z,i)=>{cyl('plain',x,y+h+.05,z,.022,.10,{s:8,col:0xe8dcc0});addGeo('emWarm',new THREE.SphereGeometry(.012,6,5),TR(x,y+h+.125,z,0,0,0,V3(1,2.1,1)));if(i){const l=tlight(8,x,y+h+.45,z,0xff9c4a,i,6.5,{fire:1});l.cd=1}};
   const lan=(x,h,z,i,r)=>{if(!lantern(x,y+h,z,r))return candle(x,h,z,i);const l=tlight(8,x,y+h+.42,z,0xff9c4a,i,7,{fire:1});l.cd=1};
-  lan(-13.62,.77,Z(7.35),5.2,.6);candle(-13.9,.77,Z(8.12),0);candle(-21.75,.5,Z(8.95),2.6);lan(-21.0,.77,Z(1.05),3.2,2.1);candle(-12.9,2.04,Z(1.9),0);
+  lan(-13.62,.77,Z(7.35),5.2,.6);candle(-13.9,.77,Z(8.12),0);candle(-21.75,.5,Z(8.95),2.6);pkHas('kit')?lan(-19.62,.79,-46.95,3.4,2.1):lan(-21.0,.77,Z(1.05),3.2,2.1);candle(-12.9,2.04,Z(1.9),0);
   cyl('metal',-13.55,y+.80,Z(7.95),.022,.18,{rz:HP,ry:.5,col:0x33383a});cyl('metal',-13.45,y+.80,Z(7.9),.032,.06,{rz:HP,ry:.5,col:0x33383a});cyl('emCool',-13.42,y+.80,Z(7.885),.026,.01,{rz:HP,ry:.5});
   // ehtiyat: qutular, su, ilk yardım
   FN.box1(-17.0,Z(2.0),.1,y,.5);FN.box1(-16.4,Z(1.95),-.12,y,.42);for(let i=0;i<4;i++)addGeo('prod',pgeo('bigf',3,lathe([[.055,0],[.057,.22],[.022,.30],[.022,.335],[0,.337]],10,1)),TR(-17.12+i*.12,y+.40,Z(2.0)+(i%2)*.1,i));

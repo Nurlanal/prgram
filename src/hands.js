@@ -46,17 +46,17 @@ function fitHand(A,pts,left,o={}){hm.compose(A.p,A.q,hv.set(1,1,1)).invert();con
 function handObst(A,c,left){const o=[];hm.compose(A.p,A.q,hv.set(1,1,1));const M_=hm.clone(),e=V3();for(let q=0;q<5;q++){fingerPts(c,q,_fp);const F=_fp.map(f=>[...f]);for(const f of F)for(let a=0;a<8;a++){e.set((f[0]+Math.cos(a*.785)*.009)*(left?-1:1),f[1]+Math.sin(a*.785)*.009,f[2]).applyMatrix4(M_);o.push([e.x,e.y,e.z])}}return o}
 const HP_={open:new Float32Array([0,0,.1,.1,.15,.25,.15,.12,.22,.15,.14,.25,.15,.2,.28,.2]),fist:new Float32Array([0,.45,.6,.7,1.3,1.6,.9,1.35,1.6,.9,1.35,1.6,.9,1.35,1.6,.9])};
 function gripsFor(k,d){if(HD.arm)return gripsArm(k,d);const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs]),mg=gunPts([d.gm]),o={};
-  if(k==='axe'){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0])}
+  if(WP[k].melee){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0])}
   else if(k==='molotov')o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);
   else if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0])}
   else{o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.002:-.006),G_.z+.020],[0,-.34,-1],[-1,-.05,.12]);
     if(d.lh!=='cup')o.L=hAnch([F.x,F.y,F.z+.012],d.lh==='pump'?[.45,-.50,-.70]:[.36,-.58,-.72],d.lh==='pump'?[.74,.66,0]:[.88,.46,0])}
-  const gun=!['axe','molotov','med'].includes(k);
+  const gun=!WP[k].melee&&!['molotov','med'].includes(k);
   o.Rc=fitHand(o.R,all,false,gun?{set:{1:[26,44,22]}}:{});
   if(d.lh==='cup'&&gun)o.L=hAnch([G_.x-.004,G_.y-.012,G_.z+.004],[.10,-.62,-.78],[1,-.02,.10]);
   if(o.L)o.Lc=fitHand(o.L,d.lh==='cup'&&gun?all.concat(handObst(o.R,o.Rc)):all,true,{th:d.lh==='cup'?[6,8,10]:[22,26,30]});
-  if(gun&&mg.length&&k!=='shotgun'&&k!=='ray'){const M_=d.magP;o.M=k==='pistol'?hAnch([M_.x,M_.y-.02,M_.z],[.35,.1,-1],[.25,1,0]):hAnch([M_.x,M_.y-.03,M_.z+.01],[.1,-.2,-1],[1,0,0]);o.Mc=fitHand(o.M,mg,true)}
-  if(k==='shotgun'){o.M=hAnch([-.012,-.045,-.06],[.55,.25,-.8],[.2,1,0]);o.Mc=new Float32Array([0,.35,.4,.5,.7,.8,.5,.75,.85,.5,.8,.9,.5,.9,1,.6])}
+  if(gun&&mg.length&&!WP[k].shell&&k!=='ray'){const M_=d.magP;o.M=d.lh==='cup'?hAnch([M_.x,M_.y-.02,M_.z],[.35,.1,-1],[.25,1,0]):hAnch([M_.x,M_.y-.03,M_.z+.01],[.1,-.2,-1],[1,0,0]);o.Mc=fitHand(o.M,mg,true)}
+  if(WP[k].shell){o.M=hAnch([-.012,-.045,-.06],[.55,.25,-.8],[.2,1,0]);o.Mc=new Float32Array([0,.35,.4,.5,.7,.8,.5,.75,.85,.5,.8,.9,.5,.9,1,.6])}
   if(d.bolt){o.B=hAnch(d.bolt,[.35,.15,-1],[.75,-.6,.1]);o.Bc=new Float32Array([0,.3,.4,.5,.9,1.1,.6,1,1.15,.6,1.05,1.2,.6,1.1,1.2,.6])}
   return o}
 // əl və qolu silaha bağlayır; dirsək kameraya nisbətən yerində qalır, ona görə silah tərpəndikcə qol bükülür

@@ -60,6 +60,7 @@ function buildCity(W,floor,ceil){const PI=Math.PI,HP=PI/2,has=pkHas('acity'),T=(
   // --- metro
   buildMetro(W,ceil);
   meshCol(cols.filter(Boolean));
+  arsTables();
   // --- nəqliyyat
   auto('gcl',-11.6,-146,.1,0x15171a);auto('scl',3.2,-153.6,2.95,0x22262c);auto('zil',36.4,-153.2,-.25,null);auto('shv',56.2,-154.6,.5,0x7a2f28);auto('cor',46.6,-146.2,-.08,0x8c959c,{burnt:1});fireAt(46.2,.75,-146.2,.8);auto('a20',12.4,-179.4,1.45,0xc9ccd0);zaz(18.4,-163.6,1.7,0x9a8f5a);
   for(const[k,x,z,r,c,o]of[['cor',-34.6,-186,0,0x3a5f86],['shv',-47.4,-178,PI,0xb9bcc0],['a20',-34.6,-160,.04,0x7a1c1c],['gcl',-47.4,-160,PI,0xd8d8d4],['zaz',-34.6,-122,.05,0x5f7f6a],['scl',-47.4,-130,PI-.05,0x0f1114],['cor',-47.4,-114,PI,0x8a2a22,{burnt:1}],['bus',-60,-112,HP,0xffffff]])auto(k,x,z,r,c,o);fireAt(-47,.75,-114,.9);

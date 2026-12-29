@@ -74,4 +74,4 @@ function avFire(a,m){const y=a.ry+a.ty+rnd(-.012,.012),p=a.tp+rnd(-.008,.008);av
   if(h&&h.q.dead&&Math.random()<.1)mateSay(m,pick(L_.kill),1.6);G.noise=Math.max(G.noise,26)}
 
 // ---------- helikopter: "MH-6 Little Bird Low Poly" — Muhamad Mirza Arrafi, CC BY 4.0 ----------
-function heliModel(g){if(!pkHas('heli'))return null;const m=cMat('heli-c',{nf:1,r:.5}),R=new THREE.Group(),T=new THREE.Group();vPart('heli','body',m,g);const q=vPart('heli','glass',MAT.glass,g);q.castShadow=false;vPart('heli','rot',m,R);T.position.set(4.852,2.041,.102);vPart('heli','tail',m,T);g.add(R,T);return{R,T}}
+function heliModel(g){if(!pkHas('heli'))return null;const m=cMat('heli-c',{nf:1,r:.5}),R=new THREE.Group(),T=new THREE.Group();vPart('heli','body',m,g);const q=vPart('heli','glass',MAT.glass,g);q.castShadow=false;vPart('heli','rot',m,R);T.position.set(4.842,1.946,.591);vPart('heli','tail',m,T);g.add(R,T);return{R,T}}
