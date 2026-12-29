@@ -2,7 +2,7 @@
 import sys,json,shutil,numpy as np
 from pathlib import Path
 from PIL import Image
-D=Path(sys.argv[1]);O=Path(__file__).resolve().parent.parent/'assets/light';O.mkdir(parents=True,exist_ok=True)
+D=Path(sys.argv[1]);O=Path(sys.argv[2]) if len(sys.argv)>2 else Path(__file__).resolve().parent.parent/'assets/light';O.mkdir(parents=True,exist_ok=True)
 m=json.loads((D/'lmeta.json').read_text());e=lambda a,E:np.clip(np.sqrt(np.clip(a,0,None)/E)*255+.5,0,255).astype('u1')
 a=np.fromfile(D/'light.bin','f4').reshape(m['th'],2048,6)
 Image.fromarray(e(a[...,:3],10)).save(O/'lma.webp',quality=90,method=6)

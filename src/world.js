@@ -224,7 +224,7 @@ const FACADE=[0xb8a98c,0xa39a8e,0xb59a7c,0x9aa09c,0xad8f78,0xa8a594];
 // f: fasadın lokal çərçivəsi: u eni boyunca, xaricə normal n
 function facade(x0,z0,ux,uz,nx,nz,len,floors,o={}){const mw=3.2,n=Math.round(len/mw),w=len/n,fh=2.9,ry=Math.atan2(nx,nz),col=o.col??FACADE[sr(0,6)|0],g0=3.6;
   const P=(u,out)=>[x0+ux*u+nx*out,z0+uz*u+nz*out];const bx=(m,u,y,out,W,H,D,c,ex={})=>{const[a,b]=P(u,out);box(m,a,y,b,W,H,D,{ry,col:c,ox:u,uv:.3,...ex})};
-  const hole=o.hole||[];
+  const hole=o.hole||[],GL=o.tw?'twG':'glass';if(o.tw)MAT.twG??=MAT.glass.clone(); // içəridən baxanda gizlənən şüşə
   for(let i=0;i<n;i++){const u=(i+.5)*w;
     if(!(o.open||[]).some(r=>u>r[0]&&u<r[1])){ // birinci mərtəbə: dükan
       const k=srnd();bx('con',u,.35,-.2,w,.7,.4,0x8d8880);bx('plaster',u,g0-.35,-.2,w,.7,.4,col);bx('plaster',u-w/2+.2,g0/2,-.18,.42,g0,.42,col);
@@ -235,9 +235,9 @@ function facade(x0,z0,ux,uz,nx,nz,len,floors,o={}){const mw=3.2,n=Math.round(len
         if(srnd()<.8)bx('con',u+sr(-1,1),y+sr(.6,2.6),-.2,sr(.6,1.4),sr(.4,1.1),.3,0x8b8378,{rz:sr(-.6,.6)});continue}
       const ww=1.5,wh=1.45,wy=y+1.55,c=col;bx('plaster',u,y+.41,-.15,w,.82,.3,c);bx('plaster',u,y+fh-.31,-.15,w,.62,.3,c);const sw=(w-ww)/2;bx('plaster',u-w/2+sw/2,wy,-.15,sw,wh,.3,c);bx('plaster',u+w/2-sw/2,wy,-.15,sw,wh,.3,c);
       bx('con',u,y+.02,.0,w,.09,.08,0x9a958c);bx('con',u,y+.80,.03,ww+.2,.06,.2,0x9a958c);
-      const L=srnd();if(o.view&&o.view(i,f)){bx('glassT',u,wy,-.24,ww,wh,.02,0xffffff)}else if(L<.16&&!o.dark){const[a,b]=P(u,-.215);windowRoom(a,wy,b,ry,ww,wh,L*997%1,L*631%1,L<.05?1:L<.075?.5:L*433%1*.07)}else bx('glass',u,wy,-.24,ww,wh,.04,0xffffff);bx('plain',u,wy,-.19,.07,wh,.06,0x9c978d);bx('plain',u-ww/2+.03,wy,-.19,.06,wh,.07,0x9c978d);bx('plain',u+ww/2-.03,wy,-.19,.06,wh,.07,0x9c978d);bx('plain',u,wy+wh/2-.03,-.19,ww,.06,.07,0x9c978d);
+      const L=srnd();if(o.view&&o.view(i,f)){bx('glassT',u,wy,-.24,ww,wh,.02,0xffffff)}else if(L<.16&&!o.dark){const[a,b]=P(u,-.215);windowRoom(a,wy,b,ry,ww,wh,L*997%1,L*631%1,L<.05?1:L<.075?.5:L*433%1*.07)}else bx(GL,u,wy,-.24,ww,wh,.04,0xffffff);bx('plain',u,wy,-.19,.07,wh,.06,0x9c978d);bx('plain',u-ww/2+.03,wy,-.19,.06,wh,.07,0x9c978d);bx('plain',u+ww/2-.03,wy,-.19,.06,wh,.07,0x9c978d);bx('plain',u,wy+wh/2-.03,-.19,ww,.06,.07,0x9c978d);
       const r=srnd();if((i+ (o.bo||0))%3===1){ // eyvan
-        bx('con',u,y+.06,.55,w-.3,.14,1.15,0x8f8a80);const t=(i*7+f*3)%5;if(t<2){bx('metal',u,y+.6,1.08,w-.34,.95,.05,[0x6f7f86,0x86725c,0x5d7264][(i+f)%3]);bx('glass',u,y+1.75,1.08,w-.4,1.3,.04,0xffffff);for(let q=0;q<4;q++)bx('plain',u-w/2+.2+q*(w-.4)/3,y+1.75,1.09,.06,1.35,.06,0xa9a397);for(const s of[-1,1]){bx('metal',u+s*(w/2-.17),y+.6,.55,.05,.95,1.06,0x6b7478);bx('glass',u+s*(w/2-.17),y+1.75,.55,.04,1.3,1.02,0xffffff)}bx('metal',u,y+2.46,.55,w-.28,.07,1.2,0x67625a)}
+        bx('con',u,y+.06,.55,w-.3,.14,1.15,0x8f8a80);const t=(i*7+f*3)%5;if(t<2){bx('metal',u,y+.6,1.08,w-.34,.95,.05,[0x6f7f86,0x86725c,0x5d7264][(i+f)%3]);bx(GL,u,y+1.75,1.08,w-.4,1.3,.04,0xffffff);for(let q=0;q<4;q++)bx('plain',u-w/2+.2+q*(w-.4)/3,y+1.75,1.09,.06,1.35,.06,0xa9a397);for(const s of[-1,1]){bx('metal',u+s*(w/2-.17),y+.6,.55,.05,.95,1.06,0x6b7478);bx(GL,u+s*(w/2-.17),y+1.75,.55,.04,1.3,1.02,0xffffff)}bx('metal',u,y+2.46,.55,w-.28,.07,1.2,0x67625a)}
         else{for(let q=0;q<=9;q++)bx('metal',u-w/2+.18+q*(w-.36)/9,y+.6,1.08,.03,.95,.03,0x50504e);bx('metal',u,y+1.08,1.08,w-.32,.05,.06,0x50504e);if(t===3)for(let q=0;q<4;q++)bx('plain',u-1+q*.55,y+1.25,1.16,.42,.62+(q*31%3)*.12,.02,[0x8b8576,0x4d5a6b,0x7a4038,0x8f8c86][q],{rx:.05})}}
       else if(r<.34){bx('plain',u+w/2-.42,y+.45,.16,.72,.5,.3,0xa9a79e);const[a,b]=P(u+w/2-.42,.32);cyl('black',a,y+.45,b,.19,.02,{rx:Math.PI/2,ry})}
       else if(r<.4){const[a,b]=P(u-w/2+.4,.3);addGeo('plain',DISH(),TR(a,y+1.1,b,ry,-.5),0xb5b5b0)}}}
@@ -290,7 +290,7 @@ function buildWorld(){
   W('plaster',4.3,4.05,12.4,4.05,0,3.6,.5,{col:0xa8a08c});W('plaster',-12.4,4.05,-6.3,4.05,0,3.6,.5,{col:0xa8a08c});box('plaster',-1,3.4,4.05,11,.9,.5,{col:0xa8a08c});signAt(9,7.8,3,3.77,3.4,Math.PI,true);light(7.8,3.1,2.8,0xffc070,10,8,{fl:.4});
   const west=(a,b,f,o)=>{facade(-12,b,0,-1,1,0,b-a,f,o);collide(-12.4,(a+b)/2,.8,b-a,0,30)},east=(a,b,f,o)=>{facade(12,a,0,1,-1,0,b-a,f,o);collide(12.4,(a+b)/2,.8,b-a,0,30)};
   facade(-12,4,0,-1,1,0,37,6,{hole:[[4,6,1,3]],bo:1,open:[[18.4,24.8]]});collide(-12.4,-5.25,.8,18.5,0,30);collide(-12.4,-26.8,.8,12.3,0,30);collide(-12.4,-17.6,.8,6.2,3.1,30);
-  facade(-12,-38,0,-1,1,0,26,8,{open:[[9.8,16.2]],dark:1,skip:(i,f)=>i===1&&f===7,view:(i,f)=>f===7&&i<3});west(-92,-64,6,{bo:2,hole:[[5,7,0,2]]});
+  facade(-12,-38,0,-1,1,0,26,8,{open:[[9.8,16.2]],dark:1,tw:1,skip:(i,f)=>i===1&&f===7,view:(i,f)=>f===7&&i<3});west(-92,-64,6,{bo:2,hole:[[5,7,0,2]]});
   east(-21,4,6,{hole:[[1,2,3,4]]});east(-58,-26,7,{bo:1,hole:[[5,6,1,2]]});
   // xiyabanlar
   for(const[x0,x1,z0,z1]of[[-22,-12,-38,-33],[12,22,-26,-21]]){floor('roadDry',x0,z0,x1,z1,.0,5,.25);W('plaster',x0,z0-.2,x1,z0-.2,0,17,.4,{col:0x9a9284});W('plaster',x0,z1+.2,x1,z1+.2,0,17,.4,{col:0x9a9284});const e=x0<0?x0-.2:x1+.2;W('plaster',e,z0,e,z1,0,17,.4,{col:0x8a8276})}

@@ -2,7 +2,7 @@
 import {createRequire} from 'module';import fs from 'fs';import http from 'http';import path from 'path';import {execFileSync,spawn} from 'child_process';
 const {chromium}=createRequire('/')('playwright');const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),D=process.env.BAKE_DIR||path.join(R,'.bake'),SPP=process.argv[2]||'96';fs.mkdirSync(D,{recursive:true});
 execFileSync('g++',['-O3','-march=native','-ffast-math','-pthread','-o',D+'/bake',R+'/tools/bake.cpp'],{stdio:'inherit'});
-const s=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'});r.end(fs.readFileSync(R+'/index.html'))}).listen(0);
+const s=http.createServer((q,r)=>{r.writeHead(200,{'content-type':'text/html'});r.end(fs.readFileSync(process.env.HTML||R+'/index.html'))}).listen(0);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
 await p.addInitScript(()=>{window.__test=window.__noloop=window.__nolm=true;window.__preflush=()=>{
   const avg=m=>{const t=m&&m.map;if(!t||!t.image)return[1,1,1];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.drawImage(t.image,0,0,64,64);const d=g.getImageData(0,0,64,64).data,o=[0,0,0];for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)o[k]+=Math.pow(d[i+k]/255,2.2);return o.map(v=>v/4096)};
@@ -20,4 +20,4 @@ const r=await p.evaluate(cls=>{const L=lmPack(window.__Q,cls);return{h:LM.h,S:LM
 fs.writeFileSync(D+'/rects.bin',Buffer.from(new Int32Array([r.S,th,...r.L]).buffer));const c2=new Uint8Array(Math.ceil(cls.length/4));cls.forEach((c,i)=>c2[i>>2]|=c<<(i%4*2));
 fs.writeFileSync(D+'/lmeta.json',JSON.stringify({n:cls.length,used:r.L.length/5,h:r.h,th,cls:Buffer.from(c2).toString('base64')}));
 if(process.argv[3]==='plan')process.exit(0);
-for(const[m,k]of[['light',SPP],['volume','256']])execFileSync(D+'/bake',[m,D,k],{stdio:'inherit'});execFileSync('python3',[R+'/tools/bake_pack.py',D],{stdio:'inherit'});
+for(const[m,k]of[['light',SPP],['volume','256']])execFileSync(D+'/bake',[m,D,k],{stdio:'inherit'});execFileSync('python3',[R+'/tools/bake_pack.py',D,...(process.env.OUT?[process.env.OUT]:[])],{stdio:'inherit'});

@@ -19,6 +19,38 @@ pistol.glb: "Service Pistol" — Mateusz Sadek (Poly Haven)
 Mənbə: https://polyhaven.com/a/service_pistol
 Lisenziya: CC0. Dəyişikliklər: maqazin sadələşdirilib, uzaq görünüş üçün LOD əlavə olunub, teksturalar 1024 px WebP.
 
-pump.glb: "Lightning pump action rifle" — LonesomeDucky (OpenGameArt)
-Mənbə: https://opengameart.org/content/lightning-pump-action-rifle
-Lisenziya: CC0. Dəyişikliklər: ölçü, hissələrə bölünmə, LOD, teksturalar 1024 px WebP.
+r870.glb: "Remington 870 (PBR|GR)" — tris.blend (https://sketchfab.com/tris09)
+Mənbə: https://sketchfab.com/3d-models/remington-870-pbrgr-26e37df4c38c4e8a9da8adeb4b66bff6
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+cor.json, cor-*.webp: "Toyota Corola" — danieljorge435
+Mənbə: Sketchfab
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+shvan.json, shvan-*.webp: "Shvan '92" — Daniel Zhabotinsky
+Mənbə: Sketchfab
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+heli.json, heli-c.webp: "MH-6 Little Bird Low Poly" — Muhamad Mirza Arrafi
+Mənbə: Sketchfab
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+bus.json, bus-*.webp: "Abandoned Horror City – Night Street For Game" — PolyNeast (yalnız avtobus)
+Mənbə: Sketchfab
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+hosp.json, hosp-*.webp: "hospital building" — waqasofficial93
+Mənbə: https://sketchfab.com/3d-models/hospital-building-df41387b03914284aeef0caa9290b6b1
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+apt.json, apt-*.webp: "Russian Apartment Building (Night Scene)" — uliana
+Mənbə: Sketchfab
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+kit.json, kit-*.webp: "Khrushchevka Kitchen: Just Stepped Out for Bread" — artem5763
+Mənbə: https://sketchfab.com/3d-models/khrushchevka-kitchen-just-stepped-out-for-bread-5178d01f5cda48db94ba92fe88df4a55
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+tile-c.webp, tile-n.webp: "Puddled Wet Tiles - PBR Seamless" — -Arthur-
+Mənbə: https://sketchfab.com/3d-models/puddled-wet-tiles-pbr-seamless-af423f3529dc4317a0963afd45f668b5
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
