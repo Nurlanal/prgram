@@ -17,7 +17,7 @@ class Rig{
 }
 // ---------------- YOLUXMUŞLAR ----------------
 const ZT={
-  n:{hp:62,bl:3,sp:[3.1,4.7],dmg:7,r:.33,reach:1.35,cd:1.0,h:1.75,kit:['z0','z1','z2','z3','z4','z5','z6','z7','z8'],sc:[.95,1.06]},
+  n:{hp:62,bl:3,sp:[3.1,4.7],dmg:7,r:.33,reach:1.35,cd:1.0,h:1.75,kit:['z0','z1','z2','z3','z4','z5','z6','z7','z8','z9'],sc:[.95,1.06]},
   scr:{hp:130,bl:5,sp:[3.2,3.8],dmg:6,r:.33,reach:1.5,cd:1.1,h:2.05,kit:['scr'],sc:[.95,1]},
   crw:{hp:48,bl:3,sp:[1.7,2.3],dmg:12,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
   bru:{hp:1150,sp:[3.5,3.9],dmg:26,r:.5,reach:2.2,cd:1.7,h:2.45,kit:['bru'],sc:[1,1]}};
@@ -159,5 +159,12 @@ function animM(m,dt){const r=m.r,B=r.B,R=r.root;const far=m.p.distanceTo(cam.pos
   r.shPos??={L:V3(),R:V3()};for(const k of'LR'){_a.set(0,0,0);let b=B['upperarm.'+k];const ch=[];while(b!==r.mesh){ch.push(b);b=b.parent}_q.identity();_cc.set(0,0,0);for(let i=ch.length-1;i>=0;i--){_dd.copy(ch[i].position).applyQuaternion(_q);_cc.add(_dd);_q.multiply(ch[i].quaternion)}r.shPos[k].copy(_cc)}
   const low=m.act&&m.at>0?1:0,busy=m.rl>0?Math.sin(clamp(1-m.rl/2)*Math.PI):0;const up=m.tz&&!low?1:0;m.up=(m.up??0)+(up-(m.up??0))*Math.min(1,dt*7);const u=m.up,g=m.g.group;
   g.rotation.set(-lerp(-.42,m.aimP,u)-m.rec*.06*u+busy*.25,Math.PI+lerp(.75,0,u),busy*.5,'YXZ');sh.copy(r.shPos.R);g.position.set(lerp(-.03,sh.x*.55,u),sh.y+lerp(-.34,-.055,u)-busy*.06,sh.z+lerp(.24,.34,u)-m.rec*.035+Math.abs(s)*.01*mv);if(low){g.position.set(-.2,.55,-.1);g.rotation.set(-.9,Math.PI-.4,0)}g.updateMatrix();
+  // sol əl qoruyucuya çatmırsa, silah bir az geri və ortaya çəkilir
+  if(!low&&r.k.hand){const k=r.k.hand.L,A=r.arm.L;gp.copy(m.g.fore).applyMatrix4(g.matrix);_hq.copy(g.quaternion).multiply(HGL).multiply(k.q);gp.sub(_hc.copy(k.C).applyQuaternion(_hq));gp.sub(r.shPos.L);const D=gp.length(),e=D-(A.a+A.b)*.955;if(e>0){g.position.addScaledVector(gp,-e/D);g.updateMatrix()}}
   if(low){const w=Math.sin(m.t*7)*.06;gp.set(-.12,.35+w,.62);ik(r,'R',gp,gt.set(-.7,-.6,-.2));r.armDir('R',ua,fa);gp.set(.12,.35-w,.6);ik(r,'L',gp,gt.set(.7,-.6,-.2));r.armDir('L',ua,fa);return}
-  gp.copy(m.g.grip).applyMatrix4(g.matrix);ik(r,'R',gp,gt.set(-.75,-.75,-.25));r.armDir('R',ua,fa,.9,.15);gp.copy(busy>.3?m.g.mag:m.g.fore).applyMatrix4(g.matrix);ik(r,'L',gp,gt.set(.6,-.9,0));r.armDir('L',ua,fa,-1.1,0)}
+  holdGun(r,'R',m.g.grip,g,gt.set(-.75,-.75,-.25),m.g.hR||HGR);const cup=m.g.fore.z>-.1;holdGun(r,'L',busy>.3?m.g.mag:m.g.fore,g,gt.set(.6,-.9,0),busy>.3||cup?HGM:HGL)}
+// əl silahın dəstəyinə görə yerləşir: əvvəl əlin istiqaməti, sonra biləyin yeri, sonra qol; burulma bazu ilə bilək arasında bölünür
+const HB=(h,n)=>{const a=V3(...h).normalize(),b=V3(...n);b.addScaledVector(a,-a.dot(b)).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a,b,a.clone().cross(b)))};
+const HGR=HB([-.12,-.26,-.95],[-1,0,.12]),HGL=HB([.86,.10,-.42],[.30,.95,0]),HGM=HB([.55,.25,-.75],[.8,.1,.55]),_hq=new THREE.Quaternion(),_hp=new THREE.Quaternion(),_hw=new THREE.Quaternion(),_hc=V3();
+function holdGun(r,s,pt,g,pole,H){const K=r.k.hand;gp.copy(pt).applyMatrix4(g.matrix);if(!K){ik(r,s,gp,pole);r.armDir(s,ua,fa,s==='R'?.9:-1.1,0);return}const k=K[s];_hq.copy(g.quaternion).multiply(H).multiply(k.q);_hc.copy(k.C).applyQuaternion(_hq);gp.sub(_hc);ik0(r,s,gp,pole);r.armDir(s,ua,fa);
+  const lb=r.B['lowerarm.'+s],wb=r.B['wrist.'+s],f=r.arm[s].f0;_hp.copy(r.cq).multiply(r.B['upperarm.'+s].quaternion).multiply(lb.quaternion);_hw.copy(_hp).invert().multiply(_hq);let tw=2*Math.atan2(_hw.x*f.x+_hw.y*f.y+_hw.z*f.z,_hw.w);if(tw>Math.PI)tw-=6.28318;if(tw<-Math.PI)tw+=6.28318;_q2.setFromAxisAngle(f,tw*.6);lb.quaternion.multiply(_q2);_hp.multiply(_q2);wb.quaternion.copy(_hp).invert().multiply(_hq)}

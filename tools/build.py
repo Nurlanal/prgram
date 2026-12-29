@@ -12,7 +12,10 @@ for w in (500, 700):
         r = 'U+0-FF,U+131,U+2000-206F,U+2190-2193' if sub == 'latin' else 'U+100-130,U+132-24F,U+259'
         faces += f"@font-face{{font-family:SMFont;font-weight:{w};src:url(data:font/woff2;base64,{d}) format('woff2');unicode-range:{r}}}\n"
 names = 'z0 z1 z2 z3 z4 z5 z6 scr crw bru murad elvin aysel hero hand'.split()
-data = ''.join(f'<script type="application/json" id="d-{n}">{rd(f"assets/characters/{n}.json")}</script>\n' for n in names)
+P = R / 'assets/private'
+mates = 'murad elvin aysel'.split()
+data = ''.join(f'<script type="application/json" id="d-{n}">{rd(f"assets/characters/{n}.json")}</script>\n' for n in names if n not in mates)
+MATE = lambda d: ''.join(f'<script type="application/json" id="d-{n}">{rd(f"assets/{d}/{n}.json" if (R / f"assets/{d}/{n}.json").exists() else f"assets/characters/{n}.json")}</script>\n' for n in mates)
 for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c floor-n floor-o pave-c pave-n pave-o office-c office-e office-o'), ('models', 'zaz-c zaz-n zaz-o amb-c amb-n uaz-c uaz-n uaz-o side-c side-n side-a')):
     for n in ns.split():
         f = R / f'assets/{d}/{n}.webp'
@@ -21,7 +24,7 @@ for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c
 J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n'
 data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
 B = lambda i, p: f'<script type="text/plain" id="d-{i}">{base64.b64encode((R / p).read_bytes()).decode()}</script>\n'
-data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/pump.glb')
+data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 P = R / 'assets/private'
 game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details market props light audio fx gore tower actors motion hands weapons viewmodel voice game meta shelter minimap'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode((R / 'assets/ui/load.webp').read_bytes()).decode()).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
@@ -32,10 +35,10 @@ def write(name, extra, light):
     h = base.replace('<!--DATA-->', data + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
-write('index.html', '', R / 'assets/light')
+write('index.html', MATE('characters'), R / 'assets/light')
 if (P / 'city.json').exists():
-    x = J('city', 'assets/private/city.json') + (J('xtra', 'assets/private/xtra.json') if (P / 'xtra.json').exists() else '') + ''.join(f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((P / f"{n}.webp").read_bytes()).decode()}</script>\n' for n in ('city-c', 'city-n', 'flora', 'atm-c', 'gun-c', 'gun-n', 'gun-o', 'rust-c', 'rust-n', 'rust-o', 'vw-c', 'vw-n', 'vw-o') if (P / f'{n}.webp').exists())
-    x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'rust', 'vw') if (P / f'{n}.json').exists())
+    x = MATE('private') + J('city', 'assets/private/city.json') + (J('xtra', 'assets/private/xtra.json') if (P / 'xtra.json').exists() else '') + ''.join(f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((P / f"{n}.webp").read_bytes()).decode()}</script>\n' for n in ('city-c', 'city-n', 'flora', 'atm-c', 'gun-c', 'gun-n', 'gun-o', 'rust-c', 'rust-n', 'rust-o', 'vw-c', 'vw-n', 'vw-o') if (P / f'{n}.webp').exists())
+    x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'z9', 'rust', 'vw') if (P / f'{n}.json').exists())
     vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
     if vo:
         x += f'<script type="text/plain" id="d-vo">{json.dumps(vo)}</script>\n'

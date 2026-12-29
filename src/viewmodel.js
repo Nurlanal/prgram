@@ -17,9 +17,9 @@ const set=(P,...n)=>{const o={};for(const k of n)if(P[k])(o[P[k][0]]??=[]).push(
 // xidməti tapança (Mateusz Sadek, Poly Haven, CC0): sürgü, maqazin və tətik ayrıca hissələrdir, lülə yerində qalır
 async function loadPs(){const g=await loadGLB('ps').catch(e=>{console.warn(e);return null});if(!g)return;const p={};g.scene.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;if(!GM[k]){vmTex(o.material);o.material.aoMapIntensity=.8;GM[k]=o.material}p[o.name]=[k,bakeGeo(o)]});
   GUNS.pistol=()=>({body:set(p,'Body_pistol_a','Body_hammer_a'),slide:set(p,'Slide'),mag:set(p,'Mag'),trig:set(p,'Trigger'),low:set(p,'Low_pistol_a','Low_slide_a','Low_magazine_empty'),muzzle:V3(0,.040,-.172),eject:V3(.012,.048,-.030),grip:V3(0,-.030,.022),fore:V3(-.012,-.05,.012),magP:V3(0,-.075,.030),trigP:V3(0,.0078,-.0412),sight:.0505,slideD:.034,hip:V3(.100,-.115,-.36),adsZ:-.33,lh:'cup'})}
-// uzun lüləli pompalı silah (Lightning, OpenGameArt, CC0): qoruyucu və tətik ayrıca hissələrdir
+// Remington 870 (tris.blend, CC BY 4.0): qoruyucu və tətik ayrıca hissələrdir
 async function loadLt(){const g=await loadGLB('lt').catch(e=>{console.warn(e);return null});if(!g)return;const p={};g.scene.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;if(!GM[k]){vmTex(o.material);GM[k]=o.material}p[o.name]=[k,bakeGeo(o)]});
-  GUNS.shotgun=()=>({body:set(p,'Body'),slide:set(p,'Pump'),trig:set(p,'Trigger'),low:set(p,'Low'),mag:{red:[cz(0,.045,-.045,.0095,.045,12)],brass:[cz(0,.045,-.020,.0100,.012,12)]},muzzle:V3(0,.086,-.705),eject:V3(.022,.090,-.06),grip:V3(0,.018,.052),fore:V3(0,.066,-.221),magP:V3(0,.045,-.05),trigP:V3(0,.0448,-.0155),sight:.1155,slideD:.055,hip:V3(.115,-.180,-.33),adsZ:-.33,lh:'pump',shell:1,lt:1})}
+  GUNS.shotgun=()=>({body:set(p,'Body'),slide:set(p,'Pump'),trig:set(p,'Trigger'),low:set(p,'Low'),mag:{red:[cz(0,.045,-.045,.0095,.045,12)],brass:[cz(0,.045,-.020,.0100,.012,12)]},muzzle:V3(0,.100,-.70),eject:V3(.022,.092,-.10),grip:V3(0,.045,.075),fore:V3(0,.071,-.335),magP:V3(0,.045,-.05),trigP:V3(0,.0448,-.0155),sight:.1235,slideD:.070,hip:V3(.115,-.180,-.33),adsZ:-.33,lh:'pump',shell:1,lt:1})}
 async function loadVM(){await loadLan();[VMD.gun,VMD.lod,VMD.arms]=await Promise.all(['m4','m4l','arms'].map(k=>loadGLB(k).catch(e=>{console.warn(k,e);return null})));
   if(VMD.gun){VMD.m4={};VMD.gun.scene.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;if(!GM[k]){vmTex(o.material);o.material.aoMapIntensity=.8;GM[k]=o.material}VMD.m4[o.name]=[k,bakeGeo(o)]})}
   if(VMD.lod){VMD.m4l={};VMD.lod.scene.traverse(o=>{if(o.isMesh)VMD.m4l[o.name]=[o.material.name,bakeGeo(o)]})}
@@ -84,7 +84,7 @@ function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:ne
   if(k==='molotov'){o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:45});return o}
   if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{});o.Lc=fitHand(o.L,all,true,{});return o}
   o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.010:.006),G_.z+.030],[.2,-.28,-1],[-1,0,-.2]);o.Rc=fitHand(o.R,all,false,TH);
-  if(d.lt){o.R=hAnch([.010,.030,.078],[.02,-.36,-.93],[-1,-.12,-.05]);o.Rc=fitHand(o.R,all,false,{op:60,set:{1:[12,30,25],0:[0,-10,-10]}})}
+  if(d.lt){o.R=hAnch([.013,.036,.078],[.02,-.36,-.93],[-1,-.12,-.05]);o.Rc=fitHand(o.R,all,false,{op:60,set:{1:[12,30,25],0:[2,14,40]}})}
   if(d.lh==='cup'){o.L=hAnch([G_.x-.010,G_.y-.022,G_.z+.020],[.35,-.10,-.93],[.93,.10,.35]);o.Lc=fitHand(o.L,all.concat(handObst(o.R,o.Rc)),true,{op:30,th:[6,-10,-10]})}
   else{o.L=d.lh==='pump'?hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.30,.95,.1]):hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.34,.93,.1]);o.Lc=fitHand(o.L,all,true,{op:12,th:[16,14,12]})}
   if(mg.length&&k!=='shotgun'&&k!=='ray'){const M_=d.magP;o.M=k==='pistol'?hAnch([M_.x,M_.y-.02,M_.z],[.35,.1,-1],[.25,1,0]):hAnch([M_.x,M_.y-(d.m4?.045:.03),M_.z+.012],[.15,.30,-1],[1,.1,.1]);o.Mc=fitHand(o.M,mg,true,{op:25})}
