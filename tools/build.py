@@ -51,12 +51,21 @@ P = R / 'assets/private'
 game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal game meta shelter minimap'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
-    li = P / 'load.webp' if name != 'index.html' and (P / 'load.webp').exists() else R / 'assets/ui/load.webp'
+    # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
+    sl = sorted((P / 'slides').glob('*.webp')) if name != 'index.html' else []
+    b64 = lambda f: 'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode()
+    li = R / 'assets/ui/load.webp'
     for n in 'lma lmb lva lvb'.split():
         extra += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((light / f"{n}.webp").read_bytes()).decode()}</script>\n'
     extra += Z('lmeta', (light / 'lmeta.json').read_text())
     d = data if name == 'index.html' else re.sub(r'<script type="text/plain" id="d-(' + '|'.join(OLDZ) + r')"[^>]*>[^<]*</script>\n', '', data)
-    h = base.replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode(li.read_bytes()).decode()).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
+    h = base
+    if sl:
+        n = len(sl)
+        h = h.replace('--ld:url(/*LOADIMG*/);/*SLIDEV*/', ''.join(f'--s{i}:url({b64(f)});' for i, f in enumerate(sl)) + '--ld:var(--s1);')
+        h = h.replace('<!--SLIDES-->', '<style>#load:before{display:none}</style>' + ''.join(f'<i class="sl" style="background-image:var(--s{i})"></i>' for i in range(n))
+            + "<script>(()=>{let k=0;try{k=+localStorage.getItem('sm-sl')||0;localStorage.setItem('sm-sl',(k+3)%%%d)}catch(e){}document.querySelectorAll('#load .sl').forEach((e,i)=>e.style.animationDelay=((i-k+%d)%%%d*1.6-.5)+'s')})()</script>" % (n, n, n))
+    h = h.replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
 write('index.html', MATE('characters'), R / 'assets/light')

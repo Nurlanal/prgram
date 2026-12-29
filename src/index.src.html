@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0c0d">
 <style>
 /*FONTS*/
-:root{--c3:#7fd6d0;--ld:url(/*LOADIMG*/);--bone:#ece5d6;--dim:#a8a598;--sig:#ff4e21;--ink:#0b0d0e;color-scheme:dark}
+:root{--c3:#7fd6d0;--ld:url(/*LOADIMG*/);/*SLIDEV*/--bone:#ece5d6;--dim:#a8a598;--sig:#ff4e21;--ink:#0b0d0e;color-scheme:dark}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:#0a0c0d;overscroll-behavior:none}
@@ -130,7 +130,7 @@ body.safe #cr,body.safe #dot,body.safe #slots,body.safe #bFi,body.safe #bAi,body
 #ivb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:900px}#ivb div>span,#ivb small{display:block;font-size:15px;opacity:.8}#ivb .bar{height:5px;margin:4px 0;background:rgba(236,229,214,.16)}
 #ivl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 26px;max-width:1000px}#ivl>div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(236,229,214,.14)}#ivl .it{flex:1;min-width:0}#ivl .it span{display:block;font-size:14px;opacity:.75}#ivl .btn{font-size:15px;padding:5px 11px;min-height:38px}
 /* yükləmə */
-#load{position:absolute;inset:0;background:#0a0c0d;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(16px,3.4%,48px) clamp(24px,5%,72px);gap:12px;transition:opacity .8s}#load.gone{opacity:0;pointer-events:none}#load:before{content:'';position:absolute;inset:0;background:var(--ld) 52% 30%/cover no-repeat;animation:ldz 16s ease-out both}#load:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,9,9,.9),rgba(6,9,9,.6) 18%,rgba(6,9,9,0) 40%)}#load>*{position:relative;z-index:1}#load h1{font-size:clamp(28px,8vmin,72px);line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.75)}#load p{text-shadow:0 1px 8px rgba(0,0,0,.9)}#load .ldr{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}#load #ldt{margin:0;text-align:right}@keyframes ldz{from{transform:scale(1.07)}to{transform:none}}@media(prefers-reduced-motion:reduce){#load:before{animation:none}}#load .bar{height:4px;background:rgba(236,229,214,.16)}#ldb{background:var(--sig);transform:scaleX(0)}
+#load{position:absolute;inset:0;background:#0a0c0d;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(16px,3.4%,48px) clamp(24px,5%,72px);gap:12px;transition:opacity .8s,visibility 0s .8s}#load.gone{opacity:0;visibility:hidden;pointer-events:none}#load:before{content:'';position:absolute;inset:0;background:var(--ld) 52% 30%/cover no-repeat;animation:ldz 16s ease-out both}#load:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,9,9,.9),rgba(6,9,9,.6) 18%,rgba(6,9,9,0) 40%)}#load>*{position:relative;z-index:2}#load:after{z-index:1}#load .sl{position:absolute;inset:0;z-index:0;opacity:0;background:center 42%/cover no-repeat;will-change:opacity,transform;animation:sld 9.6s linear infinite backwards}#load.gone .sl{animation-play-state:paused}@keyframes sld{0%{opacity:0;transform:scale(1.07)}5.2%{opacity:1}21.8%{opacity:1}27%{opacity:0;transform:none}100%{opacity:0;transform:none}}#load h1{font-size:clamp(28px,8vmin,72px);line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.75)}#load p{text-shadow:0 1px 8px rgba(0,0,0,.9)}#load .ldr{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}#load #ldt{margin:0;text-align:right}@keyframes ldz{from{transform:scale(1.07)}to{transform:none}}@media(prefers-reduced-motion:reduce){#load:before{animation:none}@keyframes sld{0%{opacity:0}5.2%{opacity:1}21.8%{opacity:1}27%{opacity:0}100%{opacity:0}}}#load .bar{height:4px;background:rgba(236,229,214,.16)}#ldb{background:var(--sig);transform:scaleX(0)}
 @media(prefers-reduced-motion:reduce){.list button{transition:none}#zone.go{animation-timing-function:steps(1)}}
 </style></head>
 <body><div id="stage">
@@ -231,7 +231,7 @@ body.safe #cr,body.safe #dot,body.safe #slots,body.safe #bFi,body.safe #bAi,body
 <section class="scr" id="inv"><h2>Ortaq çanta</h2><p class="lead" id="ivm"></p><div id="ivb"></div><div id="ivl"></div><div class="row"><button class="btn p" data-a="resume">Bağla</button></div></section>
 <section class="scr" id="swin"><h1>Missiya tamamlandı</h1><p class="lead">Bütün komanda təhlükəsiz yerə sığındı.<br>Ərzaq və dərman ehtiyatları toplandı.<br>Növbəti günə hazırlaşın.</p><div class="stat" id="sstat"></div><div class="row"><button class="btn p" data-a="menu">Əsas menyu</button><button class="btn" data-a="stay">Mənzildə qal</button></div></section>
 <div id="toast"></div><div id="layb"><p>Düymələri barmağınla sürüşdür</p><button class="btn p" id="layd">Hazırdır</button><button class="btn" id="layr">Sıfırla</button></div><div id="fps" hidden></div>
-<div id="load"><div class="ldr"><h1>Son Müqavimət</h1><p id="ldt">Yüklənir</p></div><div class="bar"><u id="ldb"></u></div></div>
+<div id="load"><!--SLIDES--><div class="ldr"><h1>Son Müqavimət</h1><p id="ldt">Yüklənir</p></div><div class="bar"><u id="ldb"></u></div></div>
 </div>
 <!--DATA-->
 <script>/*THREE*/</script>
