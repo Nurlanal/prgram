@@ -19,7 +19,7 @@ class Rig{
 const ZT={
   n:{hp:62,bl:3,sp:[3.1,4.7],dmg:7,r:.33,reach:1.35,cd:1.0,h:1.75,kit:['z0','z1','z2','z3','z4','z5','z6','z7','z8'],sc:[.95,1.06]},
   scr:{hp:130,bl:5,sp:[3.2,3.8],dmg:6,r:.33,reach:1.5,cd:1.1,h:2.05,kit:['scr'],sc:[.95,1]},
-  crw:{hp:48,bl:3,sp:[5.0,5.8],dmg:9,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
+  crw:{hp:48,bl:3,sp:[1.7,2.3],dmg:12,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
   bru:{hp:1150,sp:[3.5,3.9],dmg:26,r:.5,reach:2.2,cd:1.7,h:2.45,kit:['bru'],sc:[1,1]}};
 const Z=[];const FREE={};
 function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;scene.add(r.root);FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',2)}
@@ -28,7 +28,7 @@ function spawnZ(t,x,z,o={}){const F=FREE[t];if(!F||!F.length){// ən köhnə cə
     const i=Z.findIndex(q=>q.dead&&q.t===t&&q.dt>1.5);if(i<0)return null;recycle(Z[i],i)}
   if(!FREE[t].length)return null;const T=ZT[t],r=FREE[t].splice(Math.random()*FREE[t].length|0,1)[0];const s=rnd(...T.sc);r.root.visible=true;r.root.scale.setScalar(s);r.B.head.scale.setScalar(1);r.root.position.set(x,groundY(x,z),z);
   const q={id:zid++,t,T,r,p:V3(x,groundY(x,z),z),v:V3(),yaw:rnd(6.28),hp:T.hp*(t==='bru'?DDA.k*.35+.65:1),sp:rnd(...T.sp),ph:rnd(6.28),alert:!!o.alert,dead:false,dt:0,atk:-1,cd:rnd(.6),think:rnd(.4),tgt:null,see:false,stag:0,hx:0,hy:0,burn:0,vo:rnd(1,6),idle:rnd(9),gait:rnd()<.75?1:0,scr:0,scd:0,y:groundY(x,z),dir:{x:0,z:1},style:rnd(),mv:0,stuck:0,lx:x,lz:z,crouch:0};
-  if(t!=='crw')mInit(q);if(t==='n'&&(o.slow??Math.random()<.4)){q.sp=mSpd(q,q.m.w)*rnd(1.85,2.2);q.slow=1}q.r.root.rotation.y=q.yaw;Z.push(q);return q}
+  mInit(q);if(t==='n'&&(o.slow??Math.random()<.4)){q.sp=mSpd(q,q.m.w)*rnd(1.85,2.2);q.slow=1}q.r.root.rotation.y=q.yaw;Z.push(q);return q}
 function recycle(q,i){ungore(q);if(q.am){q.r.mesh.material=q.m0;q.r.mesh.castShadow=Q.shadow>0;q.am=null}q.r.root.visible=false;FREE[q.t].push(q.r);Z.splice(i,1)}
 const liveZ=()=>{let n=0;for(const q of Z)if(!q.dead)n++;return n};
 function alertZ(p,rad){for(const q of Z)if(!q.dead&&!q.alert&&q.p.distanceToSquared(p)<rad*rad){q.alert=true;q.see=false}}
@@ -73,11 +73,7 @@ function animZ(q,dt){const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.pos
   q.hx*=Math.exp(-dt*9);q.hy*=Math.exp(-dt*9);const br=Math.sin(q.dt*1.7+q.id);
   if(q.dead){deathZ(q,dt);return}
   R.position.set(q.p.x,q.p.y,q.p.z);R.rotation.y=q.yaw;setE(B.jaw,q.scr>0?.55:q.atk>=0?.42:.14+.08*br);
-  if(q.t==='crw')animCrawl(q,dt);else mocapZ(q,dt)}
-function animCrawl(q,dt){const r=q.r,B=r.B,mv=clamp(q.mv/1.5);q.ph+=dt*(3+q.mv*2.3)*(mv>.05?1:.25);const p=q.ph,s=Math.sin(p),c=Math.cos(p),lg=q.atk>=0?Math.sin(clamp(q.atk/.6)*Math.PI):0;
-  B.root.position.set(Math.sin(p)*.03,.36+.05*Math.abs(c)*mv+lg*.22,-.28+lg*.2);r.torso(1.24-lg*.45,s*.12,s*.12*mv,.12-q.hx*.5,-s*.3*mv,0,-1.0+lg*.2+q.hx*.5,q.hy+.15*Math.sin(q.dt*2),.2*Math.sin(q.dt*1.3));
-  const hL=1.75+s*.62*mv,hR=1.75-s*.62*mv,kL=1.95-c*.5*mv,kR=1.95+c*.5*mv;setE(B['upperleg.L'],-hL,.2,.55);setE(B['lowerleg.L'],kL);setE(B['foot.L'],.55);setE(B['upperleg.R'],-hR,-.2,-.55);setE(B['lowerleg.R'],kR);setE(B['foot.R'],.55);
-  for(const k of'LR'){const sd=k==='L'?1:-1,w=k==='L'?-1:1,sw=s*w*mv,lift=Math.max(0,c*w)*mv;if(lg>.02&&k==='R'){ua.set(-.35,.2+lg*.3,.9);fa.set(.15,.3-lg*.5,1)}else{ua.set(sd*.62,-.42+lift*.25,.45+sw*.55);fa.set(sd*.02,-.95+lift*.3,.42+sw*.5)}r.armDir(k,ua,fa,0,-.7)}}
+  if(q.t==='crw')crawlZ(q,dt);else mocapZ(q,dt)}
 // kül: donur, közərir, yuxarıdan aşağı ovulub tökülür
 const ASH={m:[],i:0};
 function initAsh(){for(let i=0;i<10;i++){const u={uK:{value:0},uH:{value:V3()},uN:U.noise},m=new THREE.MeshStandardMaterial({color:0x4a4541,roughness:1,side:THREE.DoubleSide});m.userData.u=u;

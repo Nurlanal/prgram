@@ -5,3 +5,4 @@ son-muqavimet.html
 android/build/
 android/*.jks
 !android/res/**
+__pycache__/

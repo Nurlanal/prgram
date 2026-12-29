@@ -67,7 +67,7 @@ function ormFrom(S,h,rough,metal){const R=Math.max(2,S>>7),n=2*R+1,t=new Float32
 const pbr=(orm,o)=>new THREE.MeshStandardMaterial({roughness:1,roughnessMap:orm,aoMap:orm,vertexColors:true,...o});
 // ambientCG foto-skanları (CC0): səki daşı və ofis fasadı
 const PHO={};
-async function loadPhotos(){await Promise.all(['uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o'].filter(k=>$('d-'+k)).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
+async function loadPhotos(){await Promise.all(['amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o'].filter(k=>$('d-'+k)).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await im.decode();$('d-'+k).remove();PHO[k]=im}))}
 const phoS=()=>Q.tex<=256?512:1024; // telefonda normal/ORM xəritələri kiçik saxlanır
 function photoTex(k,data){let im=PHO[k];if(data&&phoS()<1024){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(im);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;if(!data)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
 // tam dəst: rəng + normal + AO/pürüzlülük, eyni təkrar miqyası ilə
@@ -288,7 +288,7 @@ function buildWorld(){
   signAt(4,11.68,3.1,-6,3.4,-Math.PI/2,false);signAt(5,11.68,3.1,-15,3,-Math.PI/2,true);light(10.6,3,-15,0xff80b0,9,8,{fl:.6});signAt(6,11.68,3.1,-32,3,-Math.PI/2,false);signAt(7,11.68,3.1,-41,2.6,-Math.PI/2,false);signAt(8,11.68,3.1,-50,3,-Math.PI/2,false);
   // nəqliyyat
   car('lada',-4.4,-9,1.75,0x8c1f1a);car('opel',4.6,-13,-1.5,0x3a5f86,{lights:0});car('lada',8.6,-24.5,1.45,0xc9c1a6,{flat:0,roll:.03});car('opelS',1.8,-24,-.5,0x2c2c2e,{burnt:1});fireAt(1.4,.8,-24.2,1.15);decal('burn',1.8,-24,6,6);
-  car('lada',-5.2,-28,1.5,0xd8d4ca);car('van',-3.8,-40.2,.35,0xe4e4e0);car('bus',4.2,-47,.42,0x9a7a2c);uaz(9.4,-39,1.6,0x8f9188);uaz(-8.8,-50,1.5,0xc0461a);car('lada',-1.5,-58,2.6,0x35507a,{burnt:1});fireAt(-1.2,.75,-58.2,1);decal('burn',-1.5,-58,5,5);
+  car('lada',-5.2,-28,1.5,0xd8d4ca);amb(-3.8,-40.2,.35,{on:1});car('bus',4.2,-47,.42,0x9a7a2c);uaz(9.4,-39,1.6,0x8f9188);uaz(-8.8,-50,1.5,0xc0461a);car('lada',-1.5,-58,2.6,0x35507a,{burnt:1});fireAt(-1.2,.75,-58.2,1);decal('burn',-1.5,-58,5,5);
   car('opelS',5.2,-64,1.2,0x7c1f22);car('lada',-6.5,-68,-1.3,0xb6a36a);car('opelS',-4.2,-80,.6,0xdedcd6);car('lada',5,-83,1.9,0x5c2b24,{burnt:1});
   fireAt(5.2,.75,-83.1,.9);
   // şimal sədd
@@ -348,7 +348,7 @@ function buildWorld(){
   for(let z=-184;z<-132;z+=4){box('con',116,.4,z+2,.4,.8,4,{col:0x8b867d});for(let k=0;k<12;k++)box('metal',116,1.7,z+.2+k*.33,.03,1.9,.03,{col:0x4a4f50});box('metal',116,2.6,z+2,.05,.05,4,{col:0x4a4f50})}collide(116,-159,.5,54,0,3,0,{see:1});box('office',131,14,-159,18,28,58,{uv:1/28});box('pave',88,.012,-181.6,16,.03,8.4,{uv:.5,col:0xd8d2c8,skip:['1-']});
   // helikopter meydançası
   decal('H',88,-160,17,17,0,.0);for(let i=0;i<10;i++){const a=i/10*6.283;cyl('emGreen',88+Math.cos(a)*8.8,.06,-160+Math.sin(a)*8.8,.08,.1)}
-  car('van',74,-176,.5,0xe8e8e4);car('van',103,-177,2.6,0xe8e8e4);uaz(66,-140,1.2,0x3f4a2a);car('opelS',109,-141,-1.1,0x22262c,{burnt:1});fireAt(109,.8,-141,1);decal('burn',109,-141,6,6);car('opel',65.5,-166,1.6,0x6a2a26);car('bus',111.4,-162,1.57,0x3a6a86);
+  amb(74,-176,.5);amb(103,-177,2.6);uaz(66,-140,1.2,0x3f4a2a);car('opelS',109,-141,-1.1,0x22262c,{burnt:1});fireAt(109,.8,-141,1);decal('burn',109,-141,6,6);car('opel',65.5,-166,1.6,0x6a2a26);car('bus',111.4,-162,1.57,0x3a6a86);
   sandbags(80,-150.6,6,.15);sandbags(97,-151,6,-.2);sandbags(76.6,-165,5,1.5);sandbags(99.6,-167,5,1.6);
   // hərbi çadırlar + radio masası
   for(const[x,z]of[[67,-153],[104,-150]]){const g=new THREE.CylinderGeometry(2.1,2.1,4.6,3,1,true);addGeo('tent',g,TR(x,1.02,z,0,Math.PI/2,0,V3(1,1,1)).multiply(new THREE.Matrix4().makeRotationY(Math.PI)),0x4d5640);collide(x,z,3.4,4.6,0,2.4)}

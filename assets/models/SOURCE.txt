@@ -6,3 +6,7 @@ Dəyişikliklər: üçbucaq sayı azaldılıb (iki detal səviyyəsi), tekstural
 side.json, side-c/n/a.webp: "Sidewalk" — Kadre
 Mənbə: https://sketchfab.com/3d-models/sidewalk-086cb3041cfa4e21a80a93dcfdfe8a9f
 Lisenziya: CC BY 4.0. Dəyişikliklər: velosiped, skamya, ağac, zibil qutusu, dirək, fənər və yarpaqlar ayrılıb, sadələşdirilib, atlasda birləşdirilib; yer plitələri istifadə olunmayıb.
+
+amb.json, amb-c/n.webp: "Ambulance" — mk2design (https://sketchfab.com/mk2design)
+Mənbə: https://sketchfab.com/3d-models/ambulance-b78313c16c9d46a7a67643245cf278d2
+Lisenziya: CC BY 4.0. Dəyişikliklər: ölçü və teksturalar kiçildilib, yazılar azərbaycancaya çevrilib, qapı nişanı dəyişdirilib, palçıq və yanıb-sönən işıq oyunda əlavə olunur.

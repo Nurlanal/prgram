@@ -12,13 +12,13 @@ for w in (500, 700):
         faces += f"@font-face{{font-family:SMFont;font-weight:{w};src:url(data:font/woff2;base64,{d}) format('woff2');unicode-range:{r}}}\n"
 names = 'z0 z1 z2 z3 z4 z5 z6 scr crw bru murad elvin aysel hero heroarms'.split()
 data = ''.join(f'<script type="application/json" id="d-{n}">{rd(f"assets/characters/{n}.json")}</script>\n' for n in names)
-for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c floor-n floor-o pave-c pave-n pave-o office-c office-e office-o'), ('models', 'uaz-c uaz-n uaz-o side-c side-n side-a')):
+for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c floor-n floor-o pave-c pave-n pave-o office-c office-e office-o'), ('models', 'amb-c amb-n uaz-c uaz-n uaz-o side-c side-n side-a')):
     for n in ns.split():
         f = R / f'assets/{d}/{n}.webp'
         if f.exists():
             data += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()}</script>\n'
 J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n'
-data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('side', 'assets/models/side.json')
+data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('side', 'assets/models/side.json')
 P = R / 'assets/private'
 game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details props light audio fx gore actors motion weapons game meta'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))

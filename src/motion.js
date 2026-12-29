@@ -5,7 +5,7 @@ const MO={c:{},rd:null},MB=['root','spine03','spine','neck','head','upperarm.L',
 function initMotion(j){const b=new Int16Array(b64buf(j.bin));let o=0;for(const c of j.clips){c.q=b.subarray(o,o+=c.f*68);c.p=b.subarray(o,o+=c.f*4);MO.c[c.n]=c}MO.rd=j.rd}
 // skelet uyğunlaşması: hədəf sümüyün sakit istiqaməti → aktyorun sakit istiqaməti
 function kitRig(k){if(k.mr)return k.mr;const nm=k.bones.map(n=>n.replace('01','').replace('1-1','')),J=n=>V3(...k.J[nm.indexOf(n)]),A=[],d=[];for(let i=5;i<17;i++){const p=J(MB[i]),c=MC[i]?J(MB[MC[i]]):i===7||i===10?V3(...k.tail[nm.indexOf(MB[i])]):J('toe.'+MB[i].slice(-1));d[i]=c.sub(p);A[i]=new THREE.Quaternion().setFromUnitVectors(d[i].clone().normalize(),V3(...MO.rd[i]))}
-  const D=(a,b)=>J(b).sub(J(a));return k.mr={A,d,hl:D('root','upperleg.L'),hr:D('root','upperleg.R'),leg:D('upperleg.L','lowerleg.L').length()+D('lowerleg.L','foot.L').length(),ank:J('foot.L').y,sl:D('spine','upperarm.L'),sr:D('spine','upperarm.R'),sn:D('spine','neck'),sp:D('root','spine'),nh:D('neck','head'),J}}
+  const D=(a,b)=>J(b).sub(J(a));return k.mr={A,d,hl:D('root','upperleg.L'),hr:D('root','upperleg.R'),leg:D('upperleg.L','lowerleg.L').length()+D('lowerleg.L','foot.L').length(),ank:J('foot.L').y,sl:D('spine','upperarm.L'),sr:D('spine','upperarm.R'),sn:D('spine','neck'),sp:D('root','spine'),s1:D('root','spine03'),s2:D('spine03','spine'),nh:D('neck','head'),J}}
 // klipdən kadr: oq = 17 kvaternion (model məkanı), op = [x,y,z,topuq]
 function mSample(c,t,mir,oq,op){const f=c.f;t=c.loop?((t%f)+f)%f:clamp(t,0,f-1.001);const i=t|0,j=c.loop?(i+1)%f:Math.min(i+1,f-1),u=t-i,q=c.q;
   for(let k=0;k<17;k++){const s=mir?MM[k]:k,a=i*68+s*4,b=j*68+s*4,d=q[a]*q[b]+q[a+1]*q[b+1]+q[a+2]*q[b+2]+q[a+3]*q[b+3]<0?-u:u,v=1-u,x=q[a]*v+q[b]*d,y=q[a+1]*v+q[b+1]*d,z=q[a+2]*v+q[b+2]*d,w=q[a+3]*v+q[b+3]*d,l=1/Math.sqrt(x*x+y*y+z*z+w*w),m=mir?-l:l,o=k*4;oq[o]=x*l;oq[o+1]=y*m;oq[o+2]=z*m;oq[o+3]=w*l}
@@ -33,6 +33,47 @@ function mocapZ(q,dt){const m=q.m,r=q.r,B=r.B,big=q.t==='bru';m.v+=(q.mv-m.v)*Ma
   mTurn(1,hn*.45,hy*.4,0);for(const k of[2,5,6,7,8,9,10])mTurn(k,hn+br,hy,0);mTurn(3,hn*.6-q.hx*.4,hy+m.ly*.5,m.ll*.5);mTurn(4,hn*.25-q.hx*.6+(q.scr>0?-.15:0),hy*1.3+m.ly,m.ll);
   if(big)for(const[k,a]of[[5,.34],[6,.2],[8,-.34],[9,-.2]])mTurn(k,0,0,a);
   mApply(r);if(q.scr>0)for(const k of'LR'){const sd=k==='L'?1:-1,v=Math.sin(q.dt*30)*.05;ua.set(sd*.95,-.25+v,-.1);fa.set(sd*.6,.55,.5);r.armDir(k,ua,fa)}}
+// ---------------- SÜRÜNƏN: əl-diz üstə aktyor yazısı, əllər və dizlər yerə IK ilə oturur ----------------
+const CH6=new Float32Array(6),CX6=new Float32Array(6),cW=V3(),cE=V3(),cS=V3(),cP=V3(),cD=V3();
+function cH(c,t,mir,o){const f=c.f;t=((t%f)+f)%f;const i=t|0,u=t-i,a=c.h[i],b=c.h[(i+1)%f];for(let k=0;k<6;k++)o[mir?k^1:k]=lerp(a[k],b[k],u)}
+// addımı uzatmaq: poza dövrün orta pozasından kənara gücləndirilir (yalnız qol və ayaqlar)
+function cMean(c){if(c.mn)return c.mn;const o=new Float32Array(68),A=new Float32Array(68);for(let i=0;i<c.f;i++){mSample(c,i,false,A);for(let k=0;k<17;k++){const e=k*4,s=o[e]*A[e]+o[e+1]*A[e+1]+o[e+2]*A[e+2]+o[e+3]*A[e+3]<0?-1:1;for(let n=0;n<4;n++)o[e+n]+=A[e+n]*s}}for(let k=0;k<17;k++){const e=k*4,l=1/Math.hypot(o[e],o[e+1],o[e+2],o[e+3]);for(let n=0;n<4;n++)o[e+n]*=l}
+  c.mm=new Float32Array(68);for(let k=0;k<17;k++){const a=MM[k]*4,e=k*4;c.mm[e]=o[a];c.mm[e+1]=-o[a+1];c.mm[e+2]=-o[a+2];c.mm[e+3]=o[a+3]}return c.mn=o}
+function cAmp(c,mir,g){const n=cMean(c),N=mir?c.mm:n;for(const k of[5,8,11,14]){mq.fromArray(N,k*4);mq2.fromArray(WA,k*4);if(mq.dot(mq2)<0)mq2.set(-mq2.x,-mq2.y,-mq2.z,-mq2.w);const d=mq2.multiply(mq.clone().invert()),w=clamp(d.w,-1,1),an=2*Math.acos(w),s=Math.sqrt(1-w*w);if(s<1e-4)continue;mv1.set(d.x/s,d.y/s,d.z/s);mq2.setFromAxisAngle(mv1,an*g).multiply(mq).toArray(WA,k*4)}}
+const CG=1.6;
+function crawlZ(q,dt){const m=q.m,r=q.r,B=r.B,K=kitRig(r.k),L=K.leg,sc=r.root.scale.x,C0=MO.c.c0,C1=MO.c.c1;m.v+=(q.mv-m.v)*Math.min(1,dt*7);
+  // sürətli sürünmə c0, ləng/dayanmış c1; faza yola bağlıdır ki, əllər sürüşməsin
+  const u=sstep(.2,.45,m.v),b0=C0.d*L*sc*30/C0.f*1.32;m.cu=(m.cu??u)+(u-(m.cu??u))*Math.min(1,dt*6);m.t+=dt*30*clamp(m.v/b0,.35,3.6);m.ta+=dt*30*clamp(m.v/.13,.45,2);
+  mSample(C0,m.t,m.mir,WA,PA);cAmp(C0,m.mir,CG);cH(C0,m.t,m.mir,CH6);if(m.cu<1){const hf=C1.f-10,ti=hf-Math.abs(m.ta%(2*hf)-hf);mSample(C1,ti,m.mir,WB,PB);cH(C1,ti,m.mir,CX6);const w=1-m.cu;mMix(WA,WB,w);for(let k=0;k<4;k++)PA[k]=lerp(PA[k],PB[k],w);for(let k=0;k<6;k++)CH6[k]=lerp(CH6[k],CX6[k],w)}
+  // hücum: gövdə qalxır, bir qol yazıdakı zərbəni vurur, o biri yerə dirənir
+  let lg=0,arm=-1;if(q.atk>=0){if(!m.at||q.atk<m.la){m.at=MO.c[pick(['a0','a1'])];m.am=Math.random()<.5}m.la=q.atk;const hT=.34,du=.75,cf=m.at.n==='a0'?18:11,t=q.atk<hT?q.atk/hT*cf:cf+(q.atk-hT)/(du-hT)*(m.at.f-1-cf);lg=Math.min(sstep(0,.16,q.atk),sstep(0,.24,du-q.atk));mSample(m.at,t,m.am,WB);arm=m.aa=mAct(m.at,m.am);mMix(WA,WB,lg,...(arm?[8,10]:[5,7]))}else m.la=9;
+  const tw=Math.sin(q.dt*.9+q.id),nz=Math.sin(q.dt*2.3+q.id*3)*.05,up=-.55*lg-q.hx*.4;
+  mTurn(0,.13+up*.35,0,0);for(const k of[1,2])mTurn(k,.13+up,q.hy*.5,0);for(const k of[5,6,7,8,9,10])if(arm<0||(arm?k<8:k>7))mTurn(k,up*.3,q.hy*.4,0);
+  mTurn(3,-.38+up*.4-q.hx*.4,q.hy+m.ly*.5,m.ll*.4);mTurn(4,-.72+up*.35+nz-q.hx*.5,q.hy*1.2+m.ly+tw*.16,m.ll+tw*.1);
+  mApply(r);
+  // kök hündürlüyü: ən alçaq diz yerə dəyir
+  const kr=.055/sc;let lo=1e9;for(const[h,a,b,i]of[[K.hl,11,12,0],[K.hr,14,15,1]]){let y=mv1.copy(h).applyQuaternion(mqW[0]).y+mv1.copy(K.d[a]).applyQuaternion(mqW[a]).y;lo=Math.min(lo,y-CH6[i]*L-kr)}
+  const ry=B.root.position.y=-lo;
+  // baldır yerə sürtünür: topuq yazıdakı kiçik qalxma ilə yerə yaxın qalır
+  for(const[h,a,b,i]of[[K.hl,11,12,0],[K.hr,14,15,1]]){const ky=ry+mv1.copy(h).applyQuaternion(mqW[0]).y+mv1.copy(K.d[a]).applyQuaternion(mqW[a]).y;cW.copy(K.d[b]).applyQuaternion(mqW[b]);const l=cW.length();cE.copy(cW);cE.y=clamp(.085/sc+CH6[2+i]*L*.7-ky,-l*.9,l*.5);const g=Math.hypot(cE.x,cE.z)||1,f=Math.sqrt(l*l-cE.y*cE.y)/g;cE.x*=f;cE.z*=f;mq.setFromUnitVectors(cW.normalize(),cE.normalize());mqW[b].premultiply(mq);mqW[b+1].premultiply(mq);B[MB[b]].quaternion.copy(mqW[a]).invert().multiply(mqW[b])}
+  // qollar: bilək yazıdakı hündürlükdə, çiyindən iki sümüklü IK
+  cP.set(B.root.position.x,ry,B.root.position.z).add(mv1.copy(K.s1).applyQuaternion(mqW[0])).add(mv1.copy(K.s2).applyQuaternion(mqW[1]));
+  for(const[i,a,b,sr]of[[0,5,6,K.sl],[1,8,9,K.sr]]){if(i===arm&&lg>.98)continue;const w=i===arm?1-lg:1;cS.copy(sr).applyQuaternion(mqW[2]).add(cP);cE.copy(K.d[a]).applyQuaternion(mqW[a]);const l1=cE.length();mv2.copy(K.d[b]).applyQuaternion(mqW[b]);const l2=mv2.length();cW.copy(cE).add(mv2);cE.add(cS);
+    const ty=.075/sc+CH6[4+i]*L*1.15-cS.y;cD.set(cW.x,lerp(cW.y,ty,w),cW.z);
+    // dirənən əl dünyadakı nöqtəsində qalır; qalxanda fərq yumşaq itir
+    const lk=(m.lk??=[{},{}])[i],R=r.root.position,sy=Math.sin(q.yaw)*sc,cy=Math.cos(q.yaw)*sc,lx=cS.x+cD.x,lz=cS.z+cD.z,wx=R.x+lx*cy+lz*sy,wz=R.z-lx*sy+lz*cy;
+    if(CH6[4+i]<(lk.on?.03:.02)&&w>.9&&m.v>.05){if(!lk.on){lk.on=1;lk.x=wx+(lk.ox||0);lk.z=wz+(lk.oz||0)}lk.ox=lk.x-wx;lk.oz=lk.z-wz;const o=Math.hypot(lk.ox,lk.oz);if(o>.24){lk.ox*=.24/o;lk.oz*=.24/o;lk.x=wx+lk.ox;lk.z=wz+lk.oz}}else{lk.on=0;const k=Math.exp(-dt*(2.5+m.v*7));lk.ox=(lk.ox||0)*k;lk.oz=(lk.oz||0)*k}
+    cD.x+=(lk.ox*cy-lk.oz*sy)/sc/sc;cD.z+=(lk.ox*sy+lk.oz*cy)/sc/sc;let hd=Math.hypot(cD.x,cD.z);const mx=(l1+l2)*.99;cD.y=clamp(cD.y,-mx*.975,mx*.975);const h2=Math.sqrt(mx*mx-cD.y*cD.y);if(hd>h2){cD.x*=h2/hd;cD.z*=h2/hd}
+    let D=cD.length();const mn=Math.abs(l1-l2)+.04;if(D<mn){cD.setLength(mn);D=mn}cD.multiplyScalar(1/D);const x=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-x*x));mv1.copy(cE).sub(cS);mv1.x+=(i?-1:1)*.12*l1;mv1.addScaledVector(cD,-mv1.dot(cD));if(mv1.lengthSq()<1e-6)mv1.set(i?-1:1,.2,-.3);mv1.normalize().multiplyScalar(h);
+    const e=mv1.addScaledVector(cD,x),f=mv2.copy(cD).multiplyScalar(D).sub(e).normalize();e.normalize();
+    // sümük istiqamətini minimal dönmə ilə yeni istiqamətə gətir
+    cW.copy(K.d[a]).applyQuaternion(mqW[a]).normalize();mq.setFromUnitVectors(cW,e);mqW[a].premultiply(mq);cW.copy(K.d[b]).applyQuaternion(mqW[b]).normalize();mq.setFromUnitVectors(cW,f);mqW[b].premultiply(mq);
+    B[MB[a]].quaternion.copy(mqW[2]).invert().multiply(mqW[a]);B[MB[b]].quaternion.copy(mqW[a]).invert().multiply(mqW[b]);
+    // ovuc yerə yatır, barmaqlar qabağa
+    const n=b+1;cW.copy(K.d[n]).applyQuaternion(mqW[n]).normalize();cE.set(f.x*.4+(i?-.18:.18),-.22-CH6[4+i]*2.5,1).normalize();mq.setFromUnitVectors(cW,cE);mq2.copy(mqW[n]).premultiply(mq);mqW[n].slerp(mq2,w);B[MB[n]].quaternion.copy(mqW[b]).invert().multiply(mqW[n])}
+  setE(B.jaw,.16+.12*Math.sin(q.dt*1.7+q.id)+lg*.35)}
+// klipdə vuran qol: 0 sol, 1 sağ (daha çox tərpənən)
+function mAct(c,mir){if(c.ac===undefined){const A=new Float32Array(68),A0=new Float32Array(68);mSample(c,0,false,A0);let s=[0,0];for(let i=0;i<c.f;i++){mSample(c,i,false,A);for(const[j,k]of[[0,5],[1,8]]){let d=0;for(let n=0;n<4;n++)d+=A[k*4+n]*A0[k*4+n];s[j]+=1-Math.abs(d)}}c.ac=s[1]>s[0]?1:0}return mir?1-c.ac:c.ac}
 // ---------------- RAGDOLL: 16 nöqtə, Verlet, oynaq hədləri ----------------
 const RB=['root','upperleg.L','upperleg.R','lowerleg.L','lowerleg.R','foot.L','foot.R','spine','neck','head','upperarm.L','upperarm.R','lowerarm.L','lowerarm.R','wrist.L','wrist.R'],
  RR=[.12,.1,.1,.065,.065,.06,.06,.13,.08,.1,.085,.085,.05,.05,.045,.045],

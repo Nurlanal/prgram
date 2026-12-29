@@ -14,7 +14,7 @@ Brauzerdə işləyən 3D birinci şəxs zombi sağqalma oyunu (Three.js + WebGL)
 - `tools/bake.mjs` (`bake.cpp`, `bake_pack.py`) — statik işığı hesablayır: `python3 tools/build.py && node tools/bake.mjs 80 && python3 tools/build.py`. **Xəritənin həndəsəsi, işıqları və ya `src/light.js`-dəki yerləşmə dəyişəndə yenidən işə salınmalıdır**; saylar uyğun gəlməsə, oyun köhnə (canlı) işığa qayıdır
 - `tests/run.mjs` — Playwright yoxlamaları: `node tests/run.mjs tests/bot.js`
 
-Lisenziyalar: Three.js (MIT); personajların əsas şəbəkəsi, geyim və saç — MakeHuman (CC0); şrift — Barlow Condensed (OFL). Səki daşı (PavingStones152) və ofis fasadı (Facade023B) — ambientCG (CC0). Asfalt (asphalt_02), suvaq (damaged_plaster) və kafel (floor_tiles_06) — Poly Haven (CC0). UAZ: «Red Expedition (UAZ Hunter)» — tafooR, [Sketchfab](https://sketchfab.com/3d-models/red-expedition-uaz-hunter-01de3d58f22c4f34b056c03cadb4e7d0), CC BY 4.0, dəyişdirilib (`assets/models/SOURCE.txt`; müəllif qeydi əsas menyuda qalmalıdır). Silahlar, digər maşınlar, xəritə, qalan teksturalar və səslər bu layihə üçün kodla yaradılıb. Ana xarakter — “Cyberpunk character”, 4d_Bob; zombilər — “Zombie”, pxltiger, “Zombie”, DJMaesen, “Zombie Woman”, samsikua; küçə əşyaları — “Sidewalk”, Kadre (hamısı CC BY 4.0, dəyişdirilib; bağlantılar `assets/characters/SOURCE.txt` və `assets/models/SOURCE.txt` fayllarında).
+Lisenziyalar: Three.js (MIT); personajların əsas şəbəkəsi, geyim və saç — MakeHuman (CC0); şrift — Barlow Condensed (OFL). Səki daşı (PavingStones152) və ofis fasadı (Facade023B) — ambientCG (CC0). Asfalt (asphalt_02), suvaq (damaged_plaster) və kafel (floor_tiles_06) — Poly Haven (CC0). UAZ: «Red Expedition (UAZ Hunter)» — tafooR, [Sketchfab](https://sketchfab.com/3d-models/red-expedition-uaz-hunter-01de3d58f22c4f34b056c03cadb4e7d0), CC BY 4.0, dəyişdirilib (`assets/models/SOURCE.txt`; müəllif qeydi əsas menyuda qalmalıdır). Silahlar, digər maşınlar, xəritə, qalan teksturalar və səslər bu layihə üçün kodla yaradılıb. Ana xarakter — “Cyberpunk character”, 4d_Bob; zombilər — “Zombie”, pxltiger, “Zombie”, DJMaesen, “Zombie Woman”, samsikua; təcili yardım — “Ambulance”, mk2design; küçə əşyaları — “Sidewalk”, Kadre (hamısı CC BY 4.0, dəyişdirilib; bağlantılar `assets/characters/SOURCE.txt` və `assets/models/SOURCE.txt` fayllarında).
 
 ## Android APK
 
@@ -42,7 +42,6 @@ WebGL 2 lazımdır, Android System WebView yenilənmiş olmalıdır.
 ## Məlum məhdudiyyətlər
 
 - Real telefonda sınaqdan keçirilməyib; yoxlamalar brauzer emulyasiyasında, proqram rendereri ilə aparılıb.
-- Sürünən yoluxmuşun hərəkəti hesablanandır, aktyor yazısı deyil.
 - Tekstura keyfiyyəti ayrıca parametr deyil: teksturalar faylın içindədir, bir ölçüdədir.
 - Bir missiya var; açıq dünya, gecə-gündüz dövrü və sürülən maşın yoxdur.
 

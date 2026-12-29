@@ -10,7 +10,8 @@ CH={5:'LeftForeArm',6:'LeftHand',7:'LeftHandIndex1',8:'RightForeArm',9:'RightHan
 # ad, fayl, pəncərə, dövr uzunluğu (0 = dövrsüz)
 C=[('w0','120_22',80,300,(60,150)),('w1','91_25',170,700,(60,150)),('w2','91_24',180,860,(60,150)),('w3','104_41',95,340,(50,130)),
    ('r0','16_35',2,40,(18,30)),('r1','02_03',2,43,(18,30)),('r2','35_17',2,41,(18,28)),('r3','09_01',2,36,(18,28)),
-   ('i0','137_32',420,1000,(90,170)),('i1','120_22',6,60,(24,44)),('a0','56_02',772,812,0),('a1','56_03',364,396,0)]
+   ('i0','137_32',420,1000,(90,170)),('i1','120_22',6,60,(24,44)),('a0','56_02',772,812,0),('a1','56_03',364,396,0),
+   ('c0','133_01',134,228,(22,50)),('c1','111_03',130,330,(44,110))]
 def quat(R):
     q=np.empty(R.shape[:-2]+(4,));m=R;t=np.trace(m,axis1=-2,axis2=-1)
     c=np.stack([1+m[...,0,0]-m[...,1,1]-m[...,2,2],1-m[...,0,0]+m[...,1,1]-m[...,2,2],1-m[...,0,0]-m[...,1,1]+m[...,2,2],1+t],-1);k=c.argmax(-1)
@@ -38,7 +39,7 @@ for nm,f,a,b,per in C:
         e,s,L=best;a,b=s,s+L
         k=min(8,a-1)
     h=P[a:b,0].copy();dsp=(P[b,0]-P[a,0]) if per else P[b-1,0]-P[a,0];dsp[1]=0;dist=np.linalg.norm(dsp)
-    mv=per and nm[0] in'wr'
+    mv=per and nm[0] in'wrc'
     y=np.arctan2(dsp[0],dsp[2]) if mv else np.arctan2(W[a:b,0,0,2].mean(),W[a:b,0,2,2].mean())
     c,s_=np.cos(-y),np.sin(-y);Y=np.array([[c,0,s_],[0,1,0],[-s_,0,c]])
     q=cont(quat(Y@W[a:b][:,ix]));T=(P[a:b,0]-P[a,0])@Y.T
@@ -49,9 +50,16 @@ for nm,f,a,b,per in C:
         pq=quat(Y@W[a-k:a][:,ix]);pT=(P[a-k:a,0]-P[a,0])@Y.T;pT=pT-(np.arange(-k,0)[:,None]/N*(np.array([0,0,dist]) if mv else 0));pT[:,1]=P[a-k:a,0,1];pa=P[a-k:a][:,ft,1].min(1)
         for i in range(k):
             w=(i+1)/(k+1);w=w*w*(3-2*w);j=N-k+i;d=np.sign((q[j]*pq[i]).sum(-1,keepdims=True));z=q[j]*(1-w)+pq[i]*d*w;q[j]=z/np.linalg.norm(z,axis=-1,keepdims=True);X[j]=X[j]*(1-w)+pT[i]*w;am[j]=am[j]*(1-w)+pa[i]*w
-    X[:,[0,2]]-=X[:,[0,2]].mean(0);X/=leg;am=am/leg;am-=min(am.min(),np.percentile(am,5))
+    X[:,[0,2]]-=X[:,[0,2]].mean(0);X/=leg;am=am/leg;am-=min(am.min(),np.percentile(am,5));xt={}
+    if nm[0]=='c':  # sürünmə: dizlərin, topuqların və biləklərin yerdən hündürlüyü
+        H=[]
+        for j in('LeftLeg','RightLeg','LeftFoot','RightFoot','LeftHand','RightHand'):
+            v=P[a:b,n.index(j),1].copy();u=P[a-k:a,n.index(j),1]
+            for i in range(k): w=(i+1)/(k+1);w=w*w*(3-2*w);v[N-k+i]=v[N-k+i]*(1-w)+u[i]*w
+            v/=leg;H.append(np.maximum(0,v-np.percentile(v,8)))
+        xt=dict(h=[[round(float(x),3) for x in r] for r in np.array(H).T]);print('  kök',X[:,1].min(),X[:,1].max())
     pos=np.concatenate([X,am[:,None]],1)
     if not np.isfinite(pos).all(): raise SystemExit(nm)
     blob+=(np.clip(q,-1,1)*32767).round().astype('<i2').tobytes()+(np.clip(pos,-7.9,7.9)*4096).round().astype('<i2').tobytes()
-    clips.append(dict(n=nm,f=N,d=round(dist/leg,3) if mv else 0,loop=1 if per else 0));print(nm,f,a,b,N,'xəta',round(best[0],2) if per else '-', 'sürət %.2f m/s'%(dist*U/(N/30)))
+    clips.append(dict(n=nm,f=N,d=round(dist/leg,3) if mv else 0,loop=1 if per else 0,**xt));print(nm,f,a,b,N,'xəta',round(best[0],2) if per else '-', 'sürət %.2f m/s'%(dist*U/(N/30)))
 OUT.parent.mkdir(exist_ok=True);OUT.write_text(json.dumps(dict(clips=clips,rd=rd,bin=base64.b64encode(blob).decode())));print(OUT.stat().st_size//1024,'KB')

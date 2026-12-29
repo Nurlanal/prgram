@@ -154,7 +154,7 @@ function wireAt(at,a,b,r,ox){const p=V3(a[0]+ox,a[1]+.012,a[2]),q=V3(b[0]+ox,b[1
 
 // ---------- UAZ: "Red Expedition (UAZ Hunter)" — tafooR, CC BY 4.0 (sadələşdirilib, rəngi dəyişdirilib) ----------
 const UAZ={L:4.05,W:1.80,H:1.92,g:{},list:[],mats:new Map(),q:[]};
-function uazGeo(k){if(UAZ.g[k])return UAZ.g[k];const D=UAZ.d??=JSON.parse($('d-uaz').textContent),s=D[k],B=(x,T)=>{const a=b64(x);return new T(a.buffer)},g=new THREE.BufferGeometry(),p=B(s.p,Int16Array),P=new Float32Array(p.length);for(let i=0;i<p.length;i++)P[i]=p[i]/8000;const n4=B(s.n,Int8Array),N=new Int8Array(P.length);for(let i=0;i<P.length/3;i++)for(let j=0;j<3;j++)N[i*3+j]=n4[i*4+j];
+function uazGeo(k){if(UAZ.g[k])return UAZ.g[k];const D=UAZ.d??=JSON.parse($('d-uaz').textContent),s=k==='amb'?JSON.parse($('d-amb').textContent):D[k],B=(x,T)=>{const a=b64(x);return new T(a.buffer)},g=new THREE.BufferGeometry(),p=B(s.p,Int16Array),P=new Float32Array(p.length);for(let i=0;i<p.length;i++)P[i]=p[i]/8000;const n4=B(s.n,Int8Array),N=new Int8Array(P.length);for(let i=0;i<P.length/3;i++)for(let j=0;j<3;j++)N[i*3+j]=n4[i*4+j];
   g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3,true));g.setAttribute('uv',new THREE.BufferAttribute(B(s.u,Uint16Array),2,true));g.setIndex(new THREE.BufferAttribute(B(s.i,Uint16Array),1));g.computeBoundingSphere();return UAZ.g[k]=g}
 function uazMat(col){if(UAZ.mats.has(col))return UAZ.mats.get(col);const T=UAZ.t??=[photoTex('uaz-c'),photoTex('uaz-n',1),photoTex('uaz-o',1)],m=new THREE.MeshStandardMaterial({map:T[0],normalMap:T[1],roughnessMap:T[2],metalnessMap:T[2],aoMap:T[2],metalness:1,roughness:.82,envMapIntensity:1.4}),tint={value:new THREE.Color(col)};
   // narıncı boya maskalanıb istənilən rəngə çevrilir, altına palçıq vurulur
@@ -167,4 +167,19 @@ function uazMat(col){if(UAZ.mats.has(col))return UAZ.mats.get(col);const T=UAZ.t
 function uaz(x,z,ry,col){const y=groundY(x,z),M=TR(x,y,z,ry),o={x,z,m:[]};for(const l of[0,1])for(const k of['body','glass']){const e=new THREE.Mesh(uazGeo(k+l),k==='glass'?MAT.carG:uazMat(col));e.matrixAutoUpdate=false;e.matrix.copy(M);e.castShadow=k==='body';e.receiveShadow=true;if(k==='glass')e.renderOrder=3;scene.add(e);o.m.push(e);STAT.tris+=l?0:e.geometry.index.count/3}UAZ.list.push(o);
   if(window.__preflush)addGeo('plain',uazGeo('body1'),M,col); // yalnız işıq hesablananda: kölgə üçün
   collide(x,z,UAZ.L,UAZ.W,y,y+1.15,ry);const cx=.45;collide(x+Math.cos(ry)*cx,z-Math.sin(ry)*cx,2.7,1.5,y,y+UAZ.H,ry)}
-function uazLod(c,far){for(const u of UAZ.list){const d=Math.hypot(u.x-c.x,u.z-c.z),on=d<far,n=d<(Q.cull<80?13:22);u.m[0].visible=u.m[1].visible=on&&n;u.m[2].visible=u.m[3].visible=on&&!n}}
+// ---------- TƏCİLİ YARDIM: "Ambulance" — mk2design, CC BY 4.0 (yazıları azərbaycancalaşdırılıb) ----------
+const AMB={L:6.1,W:2.3,H:2.45,list:[],on:{value:0},m:null};
+function ambMat(){if(AMB.m)return AMB.m;const m=AMB.m=new THREE.MeshStandardMaterial({map:photoTex('amb-c'),color:0x8f908e,normalMap:photoTex('amb-n',1),metalness:.12,roughness:.42,envMapIntensity:1.5,side:THREE.DoubleSide});
+  m.onBeforeCompile=s=>{s.uniforms.uT=U.time;s.uniforms.uNoise=U.noise;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vA;attribute float blk;varying float vK;').replace('#include <project_vertex>','#include <project_vertex>\nvA=position;vK=blk;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vA;varying float vK;uniform float uT;uniform sampler2D uNoise;float gA=0.,mA=0.;').replace('#include <map_fragment>',`#include <map_fragment>
+      {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b));gA=(1.-smoothstep(.10,.30,mx))*smoothstep(1.0,1.12,vA.y)*step(c.r,c.b*1.02);
+      vec4 n=texture2D(uNoise,vA.xy*.5+vA.z*.33);mA=clamp(smoothstep(1.25,.25,vA.y)*(.12+.9*n.r)+.22*smoothstep(.5,.8,n.g),0.,.75);diffuseColor.rgb=mix(c,vec3(.070,.058,.045)*(.7+.6*n.b),mA*(1.-gA*.6));}`)
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.9,mA),.07,gA);')
+      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      {float r=smoothstep(.12,.3,diffuseColor.r-diffuseColor.g),b=step(0.,sin(uT*7.+sign(vA.z)*1.57))*step(.0,sin(uT*21.));totalEmissiveRadiance+=vec3(5.5,.16,.08)*r*vK*b;}`)};m.customProgramCacheKey=()=>'amb';return m}
+function amb(x,z,ry,o={}){const y=o.y??groundY(x,z),M=TR(x,y,z,ry),g=uazGeo('amb');
+  // tavandakı işıq zolağı atlasdakı yerinə görə tanınır; yalnız "on" maşında yanıb-sönür
+  const G=o.on?g.clone():g,u=g.attributes.uv,k=new Uint8Array(u.count);if(o.on)for(let i=0;i<u.count;i++){const X=u.getX(i),Y=u.getY(i);if(X>.09&&X<.365&&Y>.375&&Y<.45||X>.095&&X<.155&&Y>.68)k[i]=255}if(o.on||!g.attributes.blk)G.setAttribute('blk',new THREE.BufferAttribute(k,1,true));
+  const e=new THREE.Mesh(G,ambMat());e.matrixAutoUpdate=false;e.matrix.copy(M);e.castShadow=e.receiveShadow=true;scene.add(e);AMB.list.push({x,z,e});STAT.tris+=g.index.count/3;if(window.__preflush)addGeo('plain',g,M,0xb8b0ae);
+  collide(x,z,AMB.L,AMB.W,y,y+AMB.H,ry)}
+function uazLod(c,far){for(const a of AMB.list)a.e.visible=Math.hypot(a.x-c.x,a.z-c.z)<far+3;for(const u of UAZ.list){const d=Math.hypot(u.x-c.x,u.z-c.z),on=d<far,n=d<(Q.cull<80?13:22);u.m[0].visible=u.m[1].visible=on&&n;u.m[2].visible=u.m[3].visible=on&&!n}}
