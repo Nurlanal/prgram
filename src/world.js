@@ -50,7 +50,7 @@ function enhance(m,o={}){const rf=o.puddle||o.refl;
     if(rf)f=f.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       if(uReflOn>.5&&up>.5&&abs(vW.y-uReflY)<.2){vec3 vd=cameraPosition-vW;float vl=length(vd);vd/=vl;float fr=pow(1.-clamp(vd.y,0.,1.),4.);
         vec2 o=mix(bmp*.32,rip*.10,pud)*min(vl,9.);vec2 al=normalize(vd.xz+1e-4)*min(vl,14.)*.05*(1.-pud);float ld=mix(${o.puddle?'1.3':'1.0'}+roughnessFactor*1.4,.0,pud);vec3 r=vec3(0.);
-        for(int k=0;k<3;k++){vec2 pw=vW.xz+o+al*(float(k)-1.);vec4 q=uReflM*vec4(pw.x,uReflY,pw.y,1.);r+=textureLod(uRefl,clamp(q.xy/q.w,.002,.998),ld).rgb;}r/=3.;
+        for(int k=0;k<3;k++){vec2 pw=vW.xz+o+al*(float(k)-1.);vec4 q=uReflM*vec4(pw.x,uReflY,pw.y,1.);vec3 rs=textureLod(uRefl,clamp(q.xy/q.w,.002,.998),ld).rgb;if(!any(isnan(rs))&&!any(isinf(rs)))r+=clamp(rs,0.,16.);}r/=3.;
         totalEmissiveRadiance+=min(r,vec3(1.8))*mix(${o.puddle&&!o.still?'.13+.45*fr':o.still?'.02+.16*fr':'.09+.60*fr'},.20+.75*fr,pud);}`);
     if(o.mix){const[c,s_,k,x,y]=o.mix.map(v=>v.toFixed(4));
       f=f.replace('float pud=0.;','float pud=0.,mxK=0.;vec2 mxU=vec2(0.);')

@@ -43,7 +43,7 @@ const noteVis=()=>NT.m.forEach((m,i)=>m.visible=!NT.got.has(i));
 function noteNear(){NT.L.forEach((n,i)=>{NT.m[i].visible=!NT.got.has(i)&&Math.hypot(n[0]-cam.position.x,n[2]-cam.position.z)<32})}
 function readNote(i){NT.got.add(i);NT.m[i].visible=false;const n=NT.L[i];HUD.say(n[3],n[4],7.5,'#ffd98a');HUD.note('Əlavə tapşırıq: qeydlər '+NT.got.size+' / '+NT.L.length);sound('pick',null,.6);addXP(40);if(NT.got.size===NT.L.length)ach('notes')}
 // ---------- qrafika üstələmələri ----------
-PRE.ultra={shadow:2,cull:175,lights:8,partK:1.5,rain:4200,maxZ:28,post:2,lodD:32,refl:3,vol:2,pr:3,hrtf:true,msaa:8};
+PRE.ultra={shadow:2,cull:175,lights:8,partK:1.5,rain:4200,maxZ:28,post:2,lodD:32,refl:3,vol:2,pr:3,hrtf:true,msaa:TOUCH?0:8};
 function fxOver(){const n=SET.sh;if(n===0)Q.shadow=0;else if(n)Q.shadow=n;if(SET.rf===false)Q.refl=0;if(SET.aa===false)Q.msaa=0;if(SET.vd)Q.cull=Math.round(Q.cull*SET.vd);Q.bloom=SET.bl!==false;Q.blur=SET.mb!==false;
   const sz=SET.q==='ultra'?4096:TOUCH||n===1?1024:2048;if(moon.shadow.mapSize.x!==sz){moon.shadow.mapSize.set(sz,sz);moon.shadow.map?.dispose();moon.shadow.map=null;const f=Math.max(512,sz>>1);flash.shadow.mapSize.set(f,f);flash.shadow.map?.dispose();flash.shadow.map=null}}
 // ---------- düymə yerləşdirmə ----------
@@ -60,3 +60,12 @@ const buzz=ms=>{if(TOUCH&&SET.vib!==false)try{navigator.vibrate&&navigator.vibra
 window.__pause=()=>{if(G.mode==="play")pause()};
 // Android tətbiqində "geri" düyməsi
 window.__back=()=>{if(LAY.on)return layClose();if(G.mode==='play')pause();else if(G.mode==='pause'&&(cur==='pause'||cur==='inv'))resume();else if(['weap','sett','ctrl','exit','achv'].includes(cur))back();else if(cur==='menu')go('exit')};
+
+// ---------- parametrlər: tablar, sıfırlama, canlı statistika ----------
+const TAB={t:'gen',s:'scr'};
+function settTab(t,s){if(t)TAB.t=t;if(s)TAB.s=s;const S=$('sett'),k=TAB.t==='vid'?'vid-'+TAB.s:TAB.t;S.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===TAB.t));S.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===TAB.s));S.querySelector('.subs').hidden=TAB.t!=='vid';S.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==k);S.querySelector('.pane').scrollTop=0;TAB.n=0}
+function settUI(seg){const S=$('sett');S.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-s]');if(b){sound('beep',null,.14,{rev:0});settTab(b.dataset.t,b.dataset.s)}});
+  S.addEventListener('keydown',e=>{const d=e.code==='ArrowRight'?1:e.code==='ArrowLeft'?-1:0,b=e.target.closest('[role=tab]');if(!d||!b)return;const l=[...b.parentNode.children],n=l[(l.indexOf(b)+d+l.length)%l.length];n.focus();n.click()});
+  seg('sFs',[[true,'Tam ekran'],[false,'Pəncərə']],()=>!!document.fullscreenElement,v=>{if(v)goFull();else if(document.fullscreenElement)document.exitFullscreen()});document.addEventListener('fullscreenchange',()=>SEG.sFs());$('rowF').hidden=!!window.AndroidApp;$('rowAA').hidden=TOUCH;
+  const r=$('rst');let t=0;r.onclick=()=>{if(!t){r.textContent='Əminsən? Yenə toxun';t=setTimeout(()=>{t=0;r.textContent='Sıfırla'},3000);return}clearTimeout(t);t=0;const lay=SET.lay;for(const k in SET)delete SET[k];Object.assign(SET,DEF);if(lay)SET.lay=lay;saveSet();P.fov=0;applyQ();setVol();if(AU.ctx&&G.mode!=='pause')AU.sfx.gain.value=SET.sfx;else if(AU.ctx)AU.vox.gain.value=0;btnSize();layApply();$('fps').hidden=!SET.fps;for(const k in SEG)SEG[k]();r.textContent='Sıfırlandı';setTimeout(()=>{r.textContent='Sıfırla'},1500)};settTab('gen','scr')}
+function settInfo(){if(TAB.t!=='vid'||TAB.s!=='stat'||(TAB.n=(TAB.n||0)+1)%20!==1)return;const c=renderer.domElement,g=renderer.getContext();$('iFps').textContent=Math.round(1000/fa_)+' FPS';$('iRes').textContent=c.width+' × '+c.height;$('iQ').textContent={low:'Aşağı',med:'Orta',high:'Yüksək',ultra:'Ultra'}[SET.q==='auto'?autoQ():SET.q]+(SET.q==='auto'?' (avtomatik)':'');$('iDc').textContent=renderer.info.render.calls;if(!TAB.g){const x=g.getExtension('WEBGL_debug_renderer_info');TAB.g=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER))}$('iGpu').textContent=TAB.g}
