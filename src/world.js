@@ -93,7 +93,6 @@ function buildMaterials(){
   MAT.plaster=enhance(photoSet('plast',1.08),{grime:1,wet:1,mix:[1,0,1,.43,.5]});
   MAT.plasterIn=enhance(photoSet('plast',1.08,{roughness:1}),{macro:.9,mix:[1,0,1,.43,.5]});
   const paveO=photoORM('pave-o');MAT.pave=enhance(pbr(paveO,{map:photoTex('pave-c'),normalMap:photoTex('pave-n',1)}),{puddle:1,pl:.50,macro:.55});
-  stoneMats();
   MAT.office=new THREE.MeshStandardMaterial({map:photoTex('office-c'),emissiveMap:photoTex('office-e'),emissive:0xffffff,emissiveIntensity:.34,vertexColors:true});{const o=photoORM('office-o');MAT.office.roughnessMap=MAT.office.metalnessMap=MAT.office.aoMap=o;MAT.office.roughness=1;MAT.office.metalness=.8;MAT.office.envMapIntensity=1.6}
   // işıqlı pəncərələr seyrəkdir: şəhər qaralıb
   MAT.office.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec2 id=floor(vEmissiveMapUv*vec2(8.,8.));float r=fract(sin(dot(id,vec2(12.7,78.2)))*43758.5);totalEmissiveRadiance*=step(.80,r)*(.5+.8*fract(r*37.))*mix(vec3(1.),vec3(1.25,.92,.6),step(.9,r));}')};
@@ -115,17 +114,17 @@ function buildMaterials(){
   MAT.burnt=new THREE.MeshStandardMaterial({map:MAT.metal.map,normalMap:rustN,color:0x5a4a42,roughness:.92,metalness:.3,vertexColors:true,side:THREE.DoubleSide});
   for(const[k,c,i]of[['emWarm',0xffb060,3.2],['emCool',0xbfe0ff,3.4],['emRed',0xff2418,3.4],['emGreen',0x40ff80,2],['emWin',0xffa552,.75],['emTail',0x7a0606,.5]])MAT[k]=new THREE.MeshStandardMaterial({color:0x080808,emissive:c,emissiveIntensity:i,roughness:.6});
   MAT.sign=new THREE.MeshStandardMaterial({map:signAtlas(),roughness:.55});MAT.sign.emissiveMap=MAT.sign.map;MAT.sign.emissive=new THREE.Color(0xffffff);MAT.sign.emissiveIntensity=.10;
-  MAT.signLit=MAT.sign.clone();MAT.signLit.emissiveIntensity=.95;
+  MAT.signLit=MAT.sign.clone();MAT.signLit.emissiveIntensity=1.25;
   MAT.goods=new THREE.MeshStandardMaterial({map:goodsAtlas(),roughness:.5});
   MAT.paper=new THREE.MeshStandardMaterial({map:paperAtlas(),roughness:.9,side:THREE.DoubleSide,alphaTest:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   MAT.mark=new THREE.MeshStandardMaterial({map:markAtlas(),transparent:true,roughness:.4,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,depthWrite:false});
 }
-const SIGNS=['TƏNDİR ÇÖRƏYİ|#6b4420|#ffe9c8', 'APTEK +|#0f5a38|#eafff2', 'ÇAYXANA|#5c1f1a|#ffdf9e', 'XALÇA EVİ|#6e1420|#ffe2b0', 'MİSGƏR|#2a211a|#e8a860', 'PAXLAVA EVİ|#7c4a18|#fff0cc', 'QUTAB EVİ|#4d5a22|#fff4d2', 'ZƏRGƏR|#22263a|#f0d48a', 'KİTAB EVİ|#264a4d|#fff4d2', 'İÇƏRİŞƏHƏR|#5b4a30|#ffe9c0', 'ULDUZ MARKET|#a01818|#ffffff', 'TƏCİLİ YARDIM|#b31313|#ffffff', 'İÇƏRİŞƏHƏR XƏSTƏXANASI|#c3caca|#8e0f0f', 'YERALTI DAYANACAQ|#123f86|#ffffff', '← TƏXLİYƏ →|#c98a08|#161106', 'KARANTİN ZONASI|#c98a08|#161106', 'KİÇİK QALA KÜÇƏSİ|#1d3f78|#ffffff', 'BÖYÜK QALA KÜÇƏSİ|#1d3f78|#ffffff', 'QIZ QALASI →|#5a3a1e|#ffeccc', 'QOŞA QALA QAPISI ↑|#5a3a1e|#ffeccc', '← SINIQQALA MİNARƏSİ|#5a3a1e|#ffeccc', 'ANTİK ƏŞYALAR|#3a2c22|#e9cf9a', 'KARVANSARA|#54361c|#ffe2b0', 'BAKI • İÇƏRİŞƏHƏR|#5a3a1e|#ffeccc'];
-function signAtlas(){return canvasTex(1024,2048,(g,w,h)=>{const n=noiseField(256,8,5,55);SIGNS.forEach((s,i)=>{const[t,b,f]=s.split('|'),x=(i%2)*512,y=(i>>1)*128;g.fillStyle=b;g.fillRect(x,y,512,128);g.strokeStyle=f;g.globalAlpha=.6;g.lineWidth=5;g.strokeRect(x+9,y+9,494,110);g.globalAlpha=1;g.fillStyle=f;let z=76;do{g.font=`700 ${z}px SMFont, "Arial Narrow", sans-serif`;z-=2}while(g.measureText(t).width>450);g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+256,y+68)});
+const SIGNS=['ÇÖRƏK EVİ|#8c4a16|#ffe9c8','APTEK +|#0f5a38|#eafff2','ÇAYXANA|#6b1f1a|#ffdf9e','BƏRBƏR|#1b2c4e|#ffffff','TELEFON TƏMİRİ|#1d1d20|#ffcb3d','QƏNNADI|#7c2850|#ffe3f0','ƏT DÜKANI|#861c1c|#ffffff','DƏRZİ|#2d2f36|#e6d7b0','KİTAB EVİ|#264a4d|#fff4d2','XAŞ EVİ|#4c2a12|#ffd98a','ULDUZ MARKET|#a01818|#ffffff','TƏCİLİ YARDIM|#b31313|#ffffff','MƏRKƏZİ XƏSTƏXANA|#e9ecec|#a51616','YERALTI DAYANACAQ|#123f86|#ffffff','← TƏXLİYƏ →|#c98a08|#161106','KARANTİN ZONASI|#c98a08|#161106'];
+function signAtlas(){return canvasTex(1024,1024,(g,w,h)=>{const n=noiseField(256,8,5,55);SIGNS.forEach((s,i)=>{const[t,b,f]=s.split('|'),x=(i%2)*512,y=(i>>1)*128;g.fillStyle=b;g.fillRect(x,y,512,128);g.strokeStyle=f;g.globalAlpha=.6;g.lineWidth=5;g.strokeRect(x+9,y+9,494,110);g.globalAlpha=1;g.fillStyle=f;let z=76;do{g.font=`700 ${z}px SMFont, "Arial Narrow", sans-serif`;z-=2}while(g.measureText(t).width>450);g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+256,y+68)});
   const im=g.getImageData(0,0,w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=n[(y%256)*256+(x%256)],i=(y*w+x)*4,k=1-.4*sstep(.6,.72,v);for(let c=0;c<3;c++)im.data[i+c]*=k}g.putImageData(im,0,0)})}
 const GOODS=['SÜD','ÇAY','DUZ','ŞƏKƏR','UN','YAĞ','SABUN','DÜYÜ','AYRAN','MÜRƏBBƏ','PENDİR','QƏHVƏ','SU','KÖKƏ','NOXUD','LOBYA'];
 function goodsAtlas(){return canvasTex(512,512,(g)=>{const c=['#d9dde0','#7a1f16','#dfe6ee','#c9a24a','#e8e0cc','#d8a514','#3f7fae','#c9462c','#e9efe8','#8b2148','#f0d48a','#3b2417','#2f7fc4','#b5712d','#5e8d3a','#7a3b2a'];GOODS.forEach((t,i)=>{const x=i%4*128,y=(i>>2)*128;g.fillStyle=c[i];g.fillRect(x,y,128,128);g.fillStyle='rgba(255,255,255,.82)';g.beginPath();g.ellipse(x+64,y+58,52,26,0,0,7);g.fill();g.fillStyle='#231512';g.font='700 27px SMFont,sans-serif';g.textAlign='center';g.fillText(t,x+64,y+67,96);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y+104,128,24)})})}
-function paperAtlas(){return canvasTex(512,512,(g)=>{const H=[['KARANTİN','İçərişəhər bağlanır'],['TƏXLİYƏ','Xəstəxana həyəti'],['EVDƏ QALIN','Yoluxma artır'],['İTKİN','Onu görmüsünüz?']];H.forEach((t,i)=>{const x=i%2*256,y=(i>>1)*256;g.save();g.translate(x,y);g.fillStyle=['#b9b09a','#c2baa6','#a89f8b','#d0cab8'][i];g.fillRect(6,6,244,244);g.fillStyle='#1c1814';g.font='700 40px SMFont,serif';g.textAlign='center';g.fillText(t[0],128,48,228);g.font='600 20px SMFont,serif';g.fillText(t[1],128,72);g.fillStyle=i==3?'#6b6258':'#5a5146';g.fillRect(20,86,i==3?216:100,i==3?110:80);g.fillStyle='rgba(28,24,20,.6)';for(let k=0;k<(i==3?3:15);k++){if(i!=3&&k<8)g.fillRect(130,88+k*10,104-(k*37%40),4);else g.fillRect(20,i==3?206+k*12:182+(k-8)*9,214-(k*53%60),4)}g.restore()})})}
+function paperAtlas(){return canvasTex(512,512,(g)=>{const H=[['KARANTİN','Şəhər bağlanır'],['TƏXLİYƏ','Xəstəxana həyəti'],['EVDƏ QALIN','Yoluxma artır'],['İTKİN','Onu görmüsünüz?']];H.forEach((t,i)=>{const x=i%2*256,y=(i>>1)*256;g.save();g.translate(x,y);g.fillStyle=['#b9b09a','#c2baa6','#a89f8b','#d0cab8'][i];g.fillRect(6,6,244,244);g.fillStyle='#1c1814';g.font='700 40px SMFont,serif';g.textAlign='center';g.fillText(t[0],128,48,228);g.font='600 20px SMFont,serif';g.fillText(t[1],128,72);g.fillStyle=i==3?'#6b6258':'#5a5146';g.fillRect(20,86,i==3?216:100,i==3?110:80);g.fillStyle='rgba(28,24,20,.6)';for(let k=0;k<(i==3?3:15);k++){if(i!=3&&k<8)g.fillRect(130,88+k*10,104-(k*37%40),4);else g.fillRect(20,i==3?206+k*12:182+(k-8)*9,214-(k*53%60),4)}g.restore()})})}
 function markAtlas(){return canvasTex(1024,1024,(g)=>{const n=noiseField(256,16,4,91);
   // 0: kəsik xətt 1: zebra 2: ox 3: H, 4: P, 5: qan, 6: yanıq, 7: şotlandka
   g.fillStyle='#cfcabd';g.fillRect(110,8,36,240);for(let i=0;i<5;i++)g.fillRect(262+i*50,8,28,240);
@@ -157,7 +156,7 @@ function box(mat,x,y,z,w,h,d,o={}){const M=TR(x,y,z,o.ry||0,o.rx||0,o.rz||0),b=b
 function quad(mat,x,y,z,w,h,o={}){ // üfüqi dekal; cell=[cx,cy] atlas
   const g=new THREE.PlaneGeometry(w,h);if(o.cell){const[a,b]=o.cell,n=o.n||4,u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,(a+u.getX(i))/n,1-(b+1-u.getY(i))/n)}
   addGeo(mat,g,new THREE.Matrix4().multiplyMatrices(TR(x,y,z,o.ry||0),new THREE.Matrix4().makeRotationX(-Math.PI/2+(o.rx||0))),o.col)}
-function signAt(i,x,y,z,w,ry,lit,h){const g=new THREE.PlaneGeometry(w,h||w/4),u=g.attributes.uv;for(let k=0;k<4;k++)u.setXY(k,(i%2+u.getX(k))/2,1-((i>>1)+1-u.getY(k))/16);const M=TR(x,y,z,ry);addGeo(lit?'signLit':'sign',g,M);const n=V3(0,0,-.07).applyMatrix4(new THREE.Matrix4().makeRotationY(ry));box('metal',x+n.x,y,z+n.z,w+.12,(h||w/4)+.12,.1,{ry,col:0x333333})}
+function signAt(i,x,y,z,w,ry,lit,h){const g=new THREE.PlaneGeometry(w,h||w/4),u=g.attributes.uv;for(let k=0;k<4;k++)u.setXY(k,(i%2+u.getX(k))/2,1-((i>>1)+1-u.getY(k))/8);const M=TR(x,y,z,ry);addGeo(lit?'signLit':'sign',g,M);const n=V3(0,0,-.07).applyMatrix4(new THREE.Matrix4().makeRotationY(ry));box('metal',x+n.x,y,z+n.z,w+.12,(h||w/4)+.12,.1,{ry,col:0x333333})}
 const CYL={};const cylG=(r0,r1,h,s=12,open)=>CYL[[r0,r1,h,s,open]]??=new THREE.CylinderGeometry(r0,r1,h,s,1,!!open);
 const cyl=(mat,x,y,z,r,h,o={})=>addGeo(mat,cylG(o.r1??r,r,h,o.s||12),TR(x,y,z,o.ry||0,o.rx||0,o.rz||0),o.col);
 const RBX={};const rbox=(mat,x,y,z,w,h,d,r,o={})=>addGeo(mat,RBX[[w,h,d,r]]??=new THREE.RoundedBoxGeometry(w,h,d,2,r),TR(x,y,z,o.ry||0,o.rx||0,o.rz||0),o.col);
@@ -207,6 +206,29 @@ const tyreG=()=>carTyre();
 // ---------- binalar ----------
 const LIGHTS=[],FIRES=[],HALOS=[],CONES=[],ITEMS=[],DOORS={};
 function light(x,y,z,col,i,d,o={}){const l={p:V3(x,y,z),col:new THREE.Color(col),i,d,...o,k:1};LIGHTS.push(l);if(o.halo)HALOS.push({l,s:o.halo});return l}
+const FACADE=[0xb8a98c,0xa39a8e,0xb59a7c,0x9aa09c,0xad8f78,0xa8a594];
+// f: fasadın lokal çərçivəsi: u eni boyunca, xaricə normal n
+function facade(x0,z0,ux,uz,nx,nz,len,floors,o={}){const mw=3.2,n=Math.round(len/mw),w=len/n,fh=2.9,ry=Math.atan2(nx,nz),col=o.col??FACADE[sr(0,6)|0],g0=3.6;
+  const P=(u,out)=>[x0+ux*u+nx*out,z0+uz*u+nz*out];const bx=(m,u,y,out,W,H,D,c,ex={})=>{const[a,b]=P(u,out);box(m,a,y,b,W,H,D,{ry,col:c,ox:u,uv:.3,...ex})};
+  const hole=o.hole||[];
+  for(let i=0;i<n;i++){const u=(i+.5)*w;
+    if(!(o.open||[]).some(r=>u>r[0]&&u<r[1])){ // birinci mərtəbə: dükan
+      const k=srnd();bx('con',u,.35,-.2,w,.7,.4,0x8d8880);bx('plaster',u,g0-.35,-.2,w,.7,.4,col);bx('plaster',u-w/2+.2,g0/2,-.18,.42,g0,.42,col);
+      if(k<.55){{const[a,b]=P(u,-.225);SHUT.push([a,b,ry])}bx('metal',u,1.8,-.3,w-.4,2.2,.06,[0x6d7a80,0x7c6a58,0x5b6a5e][sr(0,3)|0]);for(let q=0;q<9;q++)bx('metal',u,.85+q*.24,-.255,w-.42,.05,.03,0x777777)}
+      else{bx('glass',u,1.8,-.36,w-.4,2.2,.04,0xffffff);bx('metal',u,1.8,-.3,.06,2.2,.08,0x444444);bx('metal',u,2.35,-.3,w-.4,.06,.08,0x444444);if(srnd()<.5){bx('wood',u,1.6+srnd()*.6,-.22,w-.2,.22,.05,0x9a8a78,{rz:sr(-.2,.2)});bx('wood',u,1.2+srnd()*.4,-.2,w-.2,.22,.05,0x9a8a78,{rz:sr(-.2,.2)})}}}
+    for(let f=0;f<floors;f++){const y=g0+f*fh,dead=hole.some(h=>i>=h[0]&&i<=h[1]&&f>=h[2]&&f<=h[3]);
+      if(dead){bx('con',u,y+.1,-1.6,w,.22,3,0x77726a,{rx:sr(-.05,.12),rz:sr(-.1,.1)});bx('plasterIn',u,y+1.5,-3,w,fh,.2,0x4d463e);for(let q=0;q<5;q++){const[a,b]=P(u+sr(-1.4,1.4),sr(-.3,.4));cyl('burnt',a,y+sr(0,.5),b,.012,sr(.6,1.5),{s:4,rz:sr(-1.2,1.2),rx:sr(-1,1)})}
+        if(srnd()<.8)bx('con',u+sr(-1,1),y+sr(.6,2.6),-.2,sr(.6,1.4),sr(.4,1.1),.3,0x8b8378,{rz:sr(-.6,.6)});continue}
+      const ww=1.5,wh=1.45,wy=y+1.55,c=col;bx('plaster',u,y+.41,-.15,w,.82,.3,c);bx('plaster',u,y+fh-.31,-.15,w,.62,.3,c);const sw=(w-ww)/2;bx('plaster',u-w/2+sw/2,wy,-.15,sw,wh,.3,c);bx('plaster',u+w/2-sw/2,wy,-.15,sw,wh,.3,c);
+      bx('con',u,y+.02,.0,w,.09,.08,0x9a958c);bx('con',u,y+.80,.03,ww+.2,.06,.2,0x9a958c);
+      const L=srnd();if(L<.16&&!o.dark){const[a,b]=P(u,-.215);windowRoom(a,wy,b,ry,ww,wh,L*997%1,L*631%1,L<.05?1:L<.075?.5:L*433%1*.07)}else bx('glass',u,wy,-.24,ww,wh,.04,0xffffff);bx('plain',u,wy,-.19,.07,wh,.06,0x9c978d);bx('plain',u-ww/2+.03,wy,-.19,.06,wh,.07,0x9c978d);bx('plain',u+ww/2-.03,wy,-.19,.06,wh,.07,0x9c978d);bx('plain',u,wy+wh/2-.03,-.19,ww,.06,.07,0x9c978d);
+      const r=srnd();if((i+ (o.bo||0))%3===1){ // eyvan
+        bx('con',u,y+.06,.55,w-.3,.14,1.15,0x8f8a80);const t=(i*7+f*3)%5;if(t<2){bx('metal',u,y+.6,1.08,w-.34,.95,.05,[0x6f7f86,0x86725c,0x5d7264][(i+f)%3]);bx('glass',u,y+1.75,1.08,w-.4,1.3,.04,0xffffff);for(let q=0;q<4;q++)bx('plain',u-w/2+.2+q*(w-.4)/3,y+1.75,1.09,.06,1.35,.06,0xa9a397);for(const s of[-1,1]){bx('metal',u+s*(w/2-.17),y+.6,.55,.05,.95,1.06,0x6b7478);bx('glass',u+s*(w/2-.17),y+1.75,.55,.04,1.3,1.02,0xffffff)}bx('metal',u,y+2.46,.55,w-.28,.07,1.2,0x67625a)}
+        else{for(let q=0;q<=9;q++)bx('metal',u-w/2+.18+q*(w-.36)/9,y+.6,1.08,.03,.95,.03,0x50504e);bx('metal',u,y+1.08,1.08,w-.32,.05,.06,0x50504e);if(t===3)for(let q=0;q<4;q++)bx('plain',u-1+q*.55,y+1.25,1.16,.42,.62+(q*31%3)*.12,.02,[0x8b8576,0x4d5a6b,0x7a4038,0x8f8c86][q],{rx:.05})}}
+      else if(r<.34){bx('plain',u+w/2-.42,y+.45,.16,.72,.5,.3,0xa9a79e);const[a,b]=P(u+w/2-.42,.32);cyl('black',a,y+.45,b,.19,.02,{rx:Math.PI/2,ry})}
+      else if(r<.4){const[a,b]=P(u-w/2+.4,.3);addGeo('plain',DISH(),TR(a,y+1.1,b,ry,-.5),0xb5b5b0)}}}
+  const H=g0+floors*fh;bx('con',len/2,H+.3,-.25,len+.3,.7,.7,0x857f76);for(let i=0;i<n;i+=3){const[a,b]=P(i*w+.1,.09);cyl('metal',a,H/2,b,.055,H,{s:7,col:0x6e6a62})}
+  return H}
 const DISH=()=>DISH.g??=new THREE.SphereGeometry(.42,12,5,0,7,0,.9).rotateX(-Math.PI/2);
 function rubble(x,z,r,n,h=1){const y=groundY(x,z);for(let i=0;i<n;i++){const a=srnd()*7,q=Math.sqrt(srnd())*r,s=sr(.15,.75)*(1.25-q/r*.7);addGeo(srnd()<.75?'con':'plaster',ROCK(i%4),TR(x+Math.cos(a)*q,y+Math.max(0,(1-q/r))*h*srnd(),z+Math.sin(a)*q,srnd()*7,srnd()*7,srnd()*7,V3(s,s*sr(.35,.8),s*sr(.6,1))),[0x8d867b,0x9c8d7a,0x7c766e][i%3])}for(let i=0;i<n/7;i++){const a=srnd()*7,q=srnd()*r*.7;box('con',x+Math.cos(a)*q,y+h*sr(.3,.8),z+Math.sin(a)*q,sr(1,2.2),.2,sr(.8,1.8),{ry:srnd()*7,rx:sr(-.7,.7),rz:sr(-.5,.5),col:0x8d867b});cyl('burnt',x+Math.cos(a)*q,y+h*.8,z+Math.sin(a)*q,.013,1.4,{s:4,rx:sr(-1,1),rz:sr(-1,1)})}}
 const ROCK=i=>(ROCK.g??=[0,1,2,3].map(k=>{let g=new THREE.IcosahedronGeometry(.6,1);g=THREE.mergeVertices(g.deleteAttribute('normal').deleteAttribute('uv'));const p=g.attributes.position;for(let j=0;j<p.count;j++){const s=sr(.72,1.25);p.setXYZ(j,p.getX(j)*s,p.getY(j)*s,p.getZ(j)*s)}g=g.toNonIndexed();g.computeVertexNormals();const P=g.attributes.position,u=new Float32Array(P.count*2);for(let j=0;j<P.count;j++){u[j*2]=P.getX(j)*.4+P.getZ(j)*.3;u[j*2+1]=P.getY(j)*.4+P.getZ(j)*.2}g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g}))[i];
@@ -228,7 +250,6 @@ function shelf(x,z,len,ry,full=.75){box('metal',x,1.05,z,len,2.1,.05,{ry,col:0x8
 function tube(x,y,z,ry,on,fl){box('metal',x,y+.05,z,1.6,.08,.3,{ry,col:0xb5b5b0});box(on?'emCool':'black',x,y-.01,z,1.45,.05,.1,{ry});if(on)light(x,y-.5,z,0xbfdcff,on===true?20:on,12,{fl,halo:.9})}
 
 // ---------- xəritənin yığılması ----------
-const ARCHZ=[-21.8,-61.6];
 function buildWorld(){
   MAT.glassBag=new THREE.MeshStandardMaterial({color:0x0c0d0f,roughness:.28});
   // === 1. Təhlükəsiz otaq ===
@@ -248,33 +269,33 @@ function buildWorld(){
   cyl('metal',-.6,2.75,8.4,.18,.14,{r1:.05,col:0x444444});cyl('emWarm',-.6,2.66,8.4,.07,.06);light(-.6,2.4,8.4,0xffb468,16,10,{halo:.7,fl:.12});
   rbox('metal',3.2,1.03,7.1,.42,.26,.2,.03,{col:0x3f463c});cyl('metal',3.36,1.4,7.1,.005,.6,{s:4});decal('blood',-1,6,1.6,1.6,1);litter(-5,3,5,12,10);
   // === 2. Küçə ===
-  for(let z=-92;z<4;z+=8)box('cob',0,-.05,z+4,14,.1,8,{uv:.5,skip:['0+','0-','1-','2+','2-']});
+  for(let z=-92;z<4;z+=8)box('road',0,-.05,z+4,14,.1,8,{uv:.22,skip:['0+','0-','1-','2+','2-']});
   for(const s of[-1,1]){for(let z=-92;z<4;z+=8)box('pave',s*9.55,.02,z+4,4.9,.2,8,{uv:.5,col:0xd8d2c8,skip:['1-','2+','2-']});for(let z=-92;z<4;z+=2)box('con',s*7.02,.035,z+1,.2,.21,1.96,{col:0xa6a298})}
-  
+  for(let z=-88;z<0;z+=6)decal('dash',0,z,1.1,3.2);decal('zebra',-3,-3.5,6,3.2,Math.PI/2);decal('zebra',3,-3.5,6,3.2,Math.PI/2);decal('arrow',3.4,-14,2,4,Math.PI);
   facade(14.4,4,-1,0,0,-1,12.4,5,{col:0xa8a08c,open:[[-1,14]]});facade(-14.4,4,1,0,0,-1,28.8,5,{col:0xa8a08c,open:[[8,20]],hole:[[7,8,2,3]]}); // cənub
-  W('stone',4.3,4.05,12.4,4.05,0,3.6,.5,{col:0xe6d2ae,uv:.5});W('stone',-12.4,4.05,-6.3,4.05,0,3.6,.5,{col:0xe6d2ae,uv:.5});box('stone',-1,3.4,4.05,11,.9,.5,{col:0xe6d2ae,uv:.5});signAt(9,7.8,3,3.77,3.4,Math.PI,true);light(7.8,3.1,2.8,0xffc070,10,8,{fl:.4});
+  W('plaster',4.3,4.05,12.4,4.05,0,3.6,.5,{col:0xa8a08c});W('plaster',-12.4,4.05,-6.3,4.05,0,3.6,.5,{col:0xa8a08c});box('plaster',-1,3.4,4.05,11,.9,.5,{col:0xa8a08c});signAt(9,7.8,3,3.77,3.4,Math.PI,true);light(7.8,3.1,2.8,0xffc070,10,8,{fl:.4});
   const west=(a,b,f,o)=>{facade(-12,b,0,-1,1,0,b-a,f,o);collide(-12.4,(a+b)/2,.8,b-a,0,30)},east=(a,b,f,o)=>{facade(12,a,0,1,-1,0,b-a,f,o);collide(12.4,(a+b)/2,.8,b-a,0,30)};
-  west(-33,4,6,{hole:[[4,6,1,3]],bo:1});west(-64,-38,8,{hole:[[2,3,4,6]]});fortWall(-12.7,-92,-12.7,-64,9.4);collide(-12.4,-78,.8,28,0,30);
+  west(-33,4,6,{hole:[[4,6,1,3]],bo:1});west(-64,-38,8,{hole:[[2,3,4,6]]});west(-92,-64,6,{bo:2,hole:[[5,7,0,2]]});
   east(-21,4,6,{hole:[[1,2,3,4]]});east(-58,-26,7,{bo:1,hole:[[5,6,1,2]]});
   // xiyabanlar
-  for(const[x0,x1,z0,z1]of[[-22,-12,-38,-33],[12,22,-26,-21]]){floor('cob',x0,z0,x1,z1,.0,5,.5);W('stone',x0,z0-.2,x1,z0-.2,0,9.4,.4,{col:0xd9c8aa,uv:.5});W('stone',x0,z1+.2,x1,z1+.2,0,9.4,.4,{col:0xe6d2ae,uv:.5});const e=x0<0?x0-.2:x1+.2;W('stone',e,z0,e,z1,0,9.4,.4,{col:0xcfc0a6,uv:.5})}
+  for(const[x0,x1,z0,z1]of[[-22,-12,-38,-33],[12,22,-26,-21]]){floor('roadDry',x0,z0,x1,z1,.0,5,.25);W('plaster',x0,z0-.2,x1,z0-.2,0,17,.4,{col:0x9a9284});W('plaster',x0,z1+.2,x1,z1+.2,0,17,.4,{col:0x9a9284});const e=x0<0?x0-.2:x1+.2;W('plaster',e,z0,e,z1,0,17,.4,{col:0x8a8276})}
   dumpster(-19,-34,0);trash(-17,-34,6);dumpster(19,-22,0,0x5d4a3c);trash(16.5,-25,5);light(-19,3.4,-35.5,0xff3a20,9,9,{fl:.5});cyl('emRed',-21.8,3.4,-35.5,.08,.2);
   // ULDUZ MARKET üstü
-  facade(12,-88,0,1,-1,0,30,4,{open:[[-1,31]]});
+  facade(12,-88,0,1,-1,0,30,4,{col:0xb0a894,open:[[-1,31]]});
   for(let i=0;i<10;i++){const zz=-86.5+i*3;if(zz>-75.4&&zz<-70.6)continue;box('metal',12.1,2,zz,.1,3.2,.1,{col:0x44484a});box('metal',12.1,.5,zz,.12,.9,2.9,{col:0x5a3030});if(i%3!==1)box('glassT',12.1,2.3,zz,.03,2.6,2.9);collide(12.1,zz,.3,3,0,.95,0,{see:1});if(i%3!==1)collide(12.1,zz,.1,3,.95,3.6,0,{see:1})}
-  collide(12.1,-88.5,.4,3,0,20);collide(12.1,-57.7,.4,1,0,20);box('metal',12.1,3.65,-73,.3,.3,30,{col:0x44484a});box('stone',12.05,4.4,-73,.5,1.6,30.4,{c:1,col:0xe6d2ae,uv:.5});
-  signAt(10,10.7,4.6,-73,9,-Math.PI/2,true,1.5);light(10.4,3.9,-73,0xff5040,26,14,{fl:.25});signAt(0,-11.68,3.1,-8,3,Math.PI/2,false);signAt(1,-11.68,3.1,-18,3.2,Math.PI/2,true);light(-10.6,3,-18,0x50ff9a,12,9,{fl:.3});signAt(2,-11.68,3.1,-46,3.2,Math.PI/2,false);signAt(3,-11.68,3.1,-55,2.8,Math.PI/2,false);plate(16,-11.62,2.7,-66.5,2.4,Math.PI/2);plate(16,-11.62,2.6,1.2,2.2,Math.PI/2);plate(17,-11.62,2.6,-39.2,2.2,Math.PI/2);plate(19,11.62,2.6,1.4,2.2,-Math.PI/2);plate(20,11.62,2.7,-27.2,2.4,-Math.PI/2);plate(17,11.62,2.7,-20.2,2.2,-Math.PI/2);signAt(23,-11.62,4.6,-73,4.4,Math.PI/2,false);
-  signAt(4,11.68,3.1,-6,3.4,-Math.PI/2,false);signAt(5,11.68,3.1,-15,3,-Math.PI/2,true);light(10.6,3,-15,0xff80b0,9,8,{fl:.6});signAt(6,11.68,3.1,-32,3,-Math.PI/2,false);signAt(7,11.68,3.1,-41,2.6,-Math.PI/2,false);signAt(21,11.68,3.1,-50,3,-Math.PI/2,false);
+  collide(12.1,-88.5,.4,3,0,20);collide(12.1,-57.7,.4,1,0,20);box('metal',12.1,3.65,-73,.3,.3,30,{col:0x44484a});box('plaster',12.05,4.4,-73,.5,1.6,30.4,{c:1,col:0xb0a894});
+  signAt(10,10.7,4.6,-73,9,-Math.PI/2,true,1.5);light(10.4,3.9,-73,0xff5040,26,14,{fl:.25});signAt(0,-11.68,3.1,-8,3,Math.PI/2,false);signAt(1,-11.68,3.1,-18,3.2,Math.PI/2,true);light(-10.6,3,-18,0x50ff9a,12,9,{fl:.3});signAt(2,-11.68,3.1,-46,3.2,Math.PI/2,false);signAt(3,-11.68,3.1,-55,2.8,Math.PI/2,false);signAt(8,-11.68,3.1,-72,3.2,Math.PI/2,false);
+  signAt(4,11.68,3.1,-6,3.4,-Math.PI/2,false);signAt(5,11.68,3.1,-15,3,-Math.PI/2,true);light(10.6,3,-15,0xff80b0,9,8,{fl:.6});signAt(6,11.68,3.1,-32,3,-Math.PI/2,false);signAt(7,11.68,3.1,-41,2.6,-Math.PI/2,false);signAt(8,11.68,3.1,-50,3,-Math.PI/2,false);
   // nəqliyyat
   car('lada',-4.4,-9,1.75,0x8c1f1a);car('opel',4.6,-13,-1.5,0x3a5f86,{lights:0});car('lada',8.6,-24.5,1.45,0xc9c1a6,{flat:0,roll:.03});car('opelS',1.8,-24,-.5,0x2c2c2e,{burnt:1});fireAt(1.4,.8,-24.2,1.15);decal('burn',1.8,-24,6,6);
   car('lada',-5.2,-28,1.5,0xd8d4ca);car('van',-3.8,-40.2,.35,0xe4e4e0);car('bus',4.2,-47,.42,0x9a7a2c);uaz(9.4,-39,1.6,0x8f9188);uaz(-8.8,-50,1.5,0xc0461a);car('lada',-1.5,-58,2.6,0x35507a,{burnt:1});fireAt(-1.2,.75,-58.2,1);decal('burn',-1.5,-58,5,5);
   car('opelS',5.2,-64,1.2,0x7c1f22);car('lada',-6.5,-68,-1.3,0xb6a36a);car('opelS',-4.2,-80,.6,0xdedcd6);car('lada',5,-83,1.9,0x5c2b24,{burnt:1});
   fireAt(5.2,.75,-83.1,.9);
   // şimal sədd
-  W('con',-9.6,-91.9,9.6,-91.9,0,1.5,.5,{col:0x8d867b});rubble(-6,-91,4,40,1.5);rubble(5,-91,4.6,46,1.9);collide(-6,-91.3,9,1.8,0,3);collide(6,-91.3,10,1.8,0,3);doubleGate(-92.6);minaret(-16.6,-45,22);for(const q of ARCHZ)streetArch(q);box('con',2,1.3,-90.4,4.4,.3,2.6,{rx:.5,rz:.1,col:0x7f786e});
-  signAt(15,0,3.4,-92.45,3.4,0,true);signAt(9,0,7.3,-92.4,5.2,0,true);light(0,5.6,-90.6,0xffb468,20,13,{fl:.12});light(-7,.9,-78,0xffa858,14,11);light(-10.6,2.6,-49,0xffa858,9,9);light(10.6,2.7,-28,0xffa858,9,9);
+  W('con',-12,-92.3,12,-92.3,0,3,.6,{col:0x8d867b});rubble(-6,-91,5,60,3.4);rubble(5,-91,6,70,4.2);collide(-6,-91.3,9,1.8,0,3);collide(6,-91.3,10,1.8,0,3);facade(-12.5,-93.5,1,0,0,1,25,5,{hole:[[0,8,0,1],[2,5,2,4]],open:[[-1,30]],dark:1});box('con',2,2.6,-90.4,7,.3,3.6,{rx:.6,rz:.1,col:0x7f786e});
+  signAt(15,0,2.2,-89.6,4.4,0,true);
   lamp(-7.6,-6,0,true);lamp(7.6,-19,Math.PI,true,{fl:.35});lamp(-7.6,-31,0,false,{tilt:-.12});lamp(7.6,-43.8,Math.PI,true);lamp(-7.6,-55.5,0,false);lamp(-7.6,-73.5,0,true,{fl:.2});lamp(7.6,-54.5,Math.PI,false,{tilt:.35});lamp(7.7,-86,Math.PI,true);
-  tree(-10.3,-13);tree(10.3,-28.6,.9);tree(-10.2,-44,1.1);tree(-10.3,-64.2);tree(10.4,-53,.9);tree(-10.3,-85);
+  tree(-10.3,-13);tree(10.3,-28.6,.9);tree(-10.2,-44,1.1);tree(-10.3,-61);tree(10.4,-53,.9);tree(-10.3,-85);
   dumpster(10.6,-9,1.57);trash(10,-10.8,5);dumpster(-10.8,-24,1.57);trash(-10.4,-26,4);dumpster(-10.8,-78,1.57,0x4d5a66);trash(10.3,-36,5);
   sandbags(-4.6,-20.5,4,.1);sandbags(5.6,-34.5,4.4,-.15);sandbags(-7.5,-64.6,3,.9);barrel(-1.9,-20.2,0x8a3a20);barrel(3,-35,0x3a5a7a);barrel(9.8,-67,0x7a6a30);
   rubble(-9.8,-17.5,1.9,34,1);rubble(10,-46,2.2,40,1.2);rubble(-10,-52.6,1.4,20,.7);rubble(-9.4,-88,2.4,30,1.4);
@@ -312,20 +333,19 @@ function buildWorld(){
   {const x=66,z=-108.6,y=-4;rbox('metal',x,y+.62,z,2.2,1,1.05,.05,{col:0xb0861c});rbox('metal',x,y+1.18,z,2.0,.12,.95,.03,{col:0x2f3232});for(let i=0;i<7;i++)box('black',x-.9+i*.14,y+.7,z+.53,.05,.6,.02);cyl('metal',x+.8,y+1.5,z-.2,.06,.6,{s:8,col:0x333333});rbox('metal',x+.62,y+.75,z+.55,.5,.5,.06,.02,{col:0x2f3232});cyl('emRed',x+.5,y+.86,z+.59,.035,.02,{rx:1.57});collide(x,z,2.2,1.05,y,y+1.3)}
   DOORS.gate=door(88,-112,8,.16,2.8,0x7b8083,-4,true);
   // çıxış enişi
-  {const L=Math.hypot(19,4),a=Math.atan2(4,19);box('road',88,-2.03,-122,8,.1,L,{rx:a,uv:.22});box('roadDry',88,-4.05,-112.2,8,.1,.8);W('conIn',83.85,-132.2,83.85,-112,-4.2,1,.3,{col:pc});W('conIn',92.15,-132.2,92.15,-112,-4.2,1,.3,{col:pc});fortWall(60,-131.8,83.8,-131.8,8,1.2,{f:[-1]});fortWall(92.2,-131.8,116,-131.8,8,1.2,{f:[-1]});collide(71.8,-131.8,24,.8,0,12);collide(104.1,-131.8,24,.8,0,12);roofHouse(72,-122,22,17,10.5,-1);roofHouse(104,-122,22,17,11.5,-1)}
+  {const L=Math.hypot(19,4),a=Math.atan2(4,19);box('road',88,-2.03,-122,8,.1,L,{rx:a,uv:.22});box('roadDry',88,-4.05,-112.2,8,.1,.8);W('conIn',83.85,-132.2,83.85,-112,-4.2,1,.3,{col:pc});W('conIn',92.15,-132.2,92.15,-112,-4.2,1,.3,{col:pc});for(const x of[70,104])box('plaster',x,4,-131.6,28,8,.6,{col:0x9a9284});collide(71.8,-131.8,24,.8,0,12);collide(104.1,-131.8,24,.8,0,12);box('office',71.6,12.5,-122,24,25,18.2,{uv:1/28});box('office',104.4,16.5,-122,24,33,18.2,{uv:1/28})}
   // arxa plandakı qüllələr
-  for(const[x,z,W_,h,d]of[[-46,-138,20,38,20],[46,-144,18,34,18]])box('office',x,h/2,z,W_,h,d,{uv:1/28,skip:['1-']}); // qala divarının o tayı: yeni şəhər
-  for(const[x,z,w,d,h]of[[-24,-52,12,10,13],[24,-32,12,10,14],[74,-204,20,12,15],[104,-206,22,12,16]])roofHouse(x,z,w,d,h);maidenTower(131,-163);roofHouse(128,-139,18,14,9.5,-1);
+  for(const[x,z,W_,h,d]of[[-7,-122,20,52,20],[19,-128,18,38,18],[-34,-112,20,44,20],[74,-218,22,46,18],[108,-222,24,62,20],[40,-180,18,48,24],[-40,-22,18,58,22],[38,-8,20,50,18]])box('office',x,h/2,z,W_,h,d,{uv:1/28,skip:['1-']})
   // === 5. Xəstəxana həyəti ===
-  for(let x=60;x<116;x+=8)for(let z=-188;z<-132;z+=8)box('cob',x+4,-.05,z+4,8,.1,8,{uv:.5,skip:['0+','0-','1-','2+','2-']});
-  facade(60,-186,1,0,0,1,20,7,{});facade(96,-186,1,0,0,1,20,7,{hole:[[3,4,1,3]]});facade(80,-186,1,0,0,1,16,7,{open:[[-1,17]]});collide(69.8,-186.4,20.4,.8,0,20);collide(106.2,-186.4,20.4,.8,0,20);
+  for(let x=60;x<116;x+=8)for(let z=-188;z<-132;z+=8)box('road',x+4,-.05,z+4,8,.1,8,{uv:.22,skip:['0+','0-','1-','2+','2-']});
+  facade(60,-186,1,0,0,1,20,5,{col:0xc4c8c2});facade(96,-186,1,0,0,1,20,5,{col:0xc4c8c2,hole:[[3,4,1,3]]});facade(80,-186,1,0,0,1,16,5,{col:0xc4c8c2,open:[[-1,17]]});collide(69.8,-186.4,20.4,.8,0,20);collide(106.2,-186.4,20.4,.8,0,20);
   facade(60,-132,0,-1,1,0,54,4,{col:0xa39a8e,hole:[[6,8,1,2]]});collide(59.6,-159,.8,55,0,20);
   // giriş vestibülü
   floor('tile',80,-196,96,-186,.0,6,.5);ceil('conIn',79.8,-196.2,96.2,-185.6,3.6,{col:0x9a9a96});W('plasterIn',80,-196.1,96,-196.1,0,3.6,.3,{col:0xaab4b2});W('plasterIn',79.9,-196,79.9,-186,0,3.6,.3,{col:0xaab4b2});W('plasterIn',96.1,-196,96.1,-186,0,3.6,.3,{col:0xaab4b2});for(const x of[80.6,84.4,91.6,95.4])box('metal',x,1.8,-186,.14,3.6,.14,{c:1,col:0xb0b5b5});for(const x of[82.5,93.5]){box('glassT',x,1.7,-186,3.6,3.2,.03);collide(x,-186,3.6,.2,0,3.2,0,{see:1})}
   box('plain',88,.55,-193.4,5,1.1,.8,{c:1,col:0x8ea09c});tube(88,3.4,-190,0,18,.55);box('con',88,3.75,-183.4,18,.35,5.6,{c:1,col:0xb0aea6});for(const x of[80.4,95.6])cyl('con',x,1.8,-181.2,.22,3.6,{col:0xb0aea6}),collide(x,-181.2,.45,.45,0,3.6);
   signAt(11,88,4.35,-180.55,7,0,true,1.0);light(88,3.4,-179.2,0xff3020,24,13);signAt(12,88,8.3,-184.3,12,0,true,1.7);light(88,6.5,-181,0xdfe8ff,24,17);
   // şərq hasarı
-  for(let z=-184;z<-132;z+=4){box('con',116,.4,z+2,.4,.8,4,{col:0x8b867d});for(let k=0;k<12;k++)box('metal',116,1.7,z+.2+k*.33,.03,1.9,.03,{col:0x4a4f50});box('metal',116,2.6,z+2,.05,.05,4,{col:0x4a4f50})}collide(116,-159,.5,54,0,3,0,{see:1});plate(18,115.72,3.4,-163,3,-Math.PI/2);box('pave',88,.012,-181.6,16,.03,8.4,{uv:.5,col:0xd8d2c8,skip:['1-']});
+  for(let z=-184;z<-132;z+=4){box('con',116,.4,z+2,.4,.8,4,{col:0x8b867d});for(let k=0;k<12;k++)box('metal',116,1.7,z+.2+k*.33,.03,1.9,.03,{col:0x4a4f50});box('metal',116,2.6,z+2,.05,.05,4,{col:0x4a4f50})}collide(116,-159,.5,54,0,3,0,{see:1});box('office',131,14,-159,18,28,58,{uv:1/28});box('pave',88,.012,-181.6,16,.03,8.4,{uv:.5,col:0xd8d2c8,skip:['1-']});
   // helikopter meydançası
   decal('H',88,-160,17,17,0,.0);for(let i=0;i<10;i++){const a=i/10*6.283;cyl('emGreen',88+Math.cos(a)*8.8,.06,-160+Math.sin(a)*8.8,.08,.1)}
   car('van',74,-176,.5,0xe8e8e4);car('van',103,-177,2.6,0xe8e8e4);uaz(66,-140,1.2,0x3f4a2a);car('opelS',109,-141,-1.1,0x22262c,{burnt:1});fireAt(109,.8,-141,1);decal('burn',109,-141,6,6);car('opel',65.5,-166,1.6,0x6a2a26);car('bus',111.4,-162,1.57,0x3a6a86);

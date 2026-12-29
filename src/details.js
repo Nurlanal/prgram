@@ -1,7 +1,7 @@
 // =====================================================================
 //  XIRDA DETALLAR: divar yazıları, otaqlı pəncərələr, zibil, kabel, boru
 // =====================================================================
-const GRAF=['KÖMƏK EDİN|#c9c2b4','GERİ DÖN!|#a3201a','ONLAR EŞİDİR|#a3201a','QIZ QALASI →|#c9c2b4','SU YOXDUR|#2f6f9a','BİZ BURDAYIQ|#c9c2b4','SƏS SALMA|#111315','İÇƏRİ GİRMƏ|#a3201a'];
+const GRAF=['KÖMƏK EDİN|#c9c2b4','GERİ DÖN!|#a3201a','ONLAR EŞİDİR|#a3201a','XƏSTƏXANA →|#c9c2b4','SU YOXDUR|#2f6f9a','BİZ BURDAYIQ|#c9c2b4','SƏS SALMA|#111315','İÇƏRİ GİRMƏ|#a3201a'];
 function grafAtlas(){return canvasTex(1024,1024,g=>{ // 2×8 xana: 0-7 yazı, 8-15 ləkə və işarələr
   let s=5;const R=()=>(s=(s*16807)%2147483647)/2147483647;const cell=(i,f)=>{g.save();g.beginPath();g.rect(i%2*512,(i>>1)*128,512,128);g.clip();g.translate(i%2*512,(i>>1)*128);f();g.restore()};
   GRAF.forEach((t,i)=>cell(i,()=>{const[tx,c]=t.split('|');g.fillStyle=g.strokeStyle=c;let z=84;do{g.font=`700 ${z}px SMFont,sans-serif`;z-=2}while(g.measureText(tx).width>440);g.textBaseline='middle';let x=30;g.shadowColor=c;g.shadowBlur=9;for(const ch of tx){const w=g.measureText(ch).width;g.save();g.translate(x+w/2,58+(R()-.5)*9);g.rotate((R()-.5)*.13);g.globalAlpha=.86;g.fillText(ch,-w/2,0);g.restore();if(R()<.4&&ch!==' '){g.globalAlpha=.7;g.shadowBlur=2;g.fillRect(x+w*(.3+R()*.4),78,2.5,14+R()*30);g.shadowBlur=9}x+=w+2}
@@ -74,7 +74,7 @@ function buildDetails(){detailMats();const HP=Math.PI/2;
   // divar yazıları — dükan jalüzləri üzərində
   const T=[1,0,2,6,7,5,4,3];let t=0;SHUT.forEach((s,i)=>{const n=V3(0,0,.012).applyAxisAngle(V3(0,1,0),s[2]);const X=s[0]+n.x,Z=s[1]+n.z;if(!inBounds(X+n.x*90,Z+n.z*90))return;if(i%3===0)graf(T[t++%8],X,1.75+sr(-.25,.3),Z,2.6,s[2]);else if(i%3===1)graf(12,X,2.35,Z,2.7,s[2],1.1);else if(i%6===2)graf(8,X,1.8,Z,2.4,s[2])});
   // şimal sədd, sığınacaq, market, dayanacaq, vestibül
-  graf(3,-6.6,.95,-91.63,3.6,0);graf(7,6.4,.95,-91.63,3.6,0);graf(14,-2,.8,-91.62,3,0,1.4);graf(3,-9.6,1.9,3.79,3.4,Math.PI);
+  graf(3,-7.8,1.9,-91.98,3.6,0);graf(7,7.2,1.8,-91.98,3.6,0);graf(14,-2,1.4,-91.97,4,0,2.6);graf(3,-9.6,1.9,3.79,3.4,Math.PI);
   graf(10,3.98,1.55,6.2,1.5,-HP);graf(5,3.98,2.2,11.2,2,-HP);graf(9,-3.6,1.5,4.17,1.5,0);graf(11,-5.98,2.45,10.6,3,HP,1.1);
   graf(6,30,2.2,-87.93,3.4,0);graf(9,38.4,1.35,-64.12,1.7,Math.PI);graf(11,20,3.6,-87.93,6,0,1.8);graf(11,35,3.6,-58.07,6,Math.PI,1.8);graf(13,41.98,1.7,-72,2.6,-HP);graf(2,41.98,2.3,-79,3,-HP);
   for(const z of[-78,-96,-106])graf(z===-96?12:11,60.21,-1.6,z,5,HP,1.6);graf(0,60.21,-2.2,-73,3,HP);graf(7,99.79,-2.2,-84,3.2,-HP);graf(3,75,-2.1,-111.79,4,0);graf(9,95,-2.5,-111.79,2,0);graf(11,70,-1.6,-66.21,7,Math.PI,1.5);graf(13,90,-2.3,-66.21,3,Math.PI);graf(1,84.01,-1.0,-121,3,HP);
@@ -88,16 +88,16 @@ function buildDetails(){detailMats();const HP=Math.PI/2;
   shards(10.7,-73,2.2,130,.5);shards(13.3,-73,2,90,.6);shards(-10.6,-12,1.4,46);shards(10.6,-30,1.6,60);shards(-10.4,-47,1.5,50);shards(1.8,-24,2.6,60);shards(-1.5,-58,2.5,50);shards(4.2,-49,2.6,60);shards(5.2,-64,1.8,36);shards(82.5,-185,1.8,70);shards(93.5,-185,1.8,70);shards(109,-141,2.6,50);shards(88,-83.5,2.4,46);shards(72.2,-100,1.8,30);
   // küçə zibili
   debris(-11.6,-7.6,-90,1,64);debris(7.6,11.6,-90,1,64);debris(-6.6,6.6,-88,-2,34);debris(-21,-13,-37.4,-33.6,12);debris(13,21,-25.4,-21.6,12);debris(14,41,-87,-59,34);debris(62,98,-110,-68,34);debris(62,114,-184,-134,44);debris(82,94,-195,-187,10);debris(-5,3,5,12.4,7);
-  for(const[x,z]of[[-10.3,-13],[10.3,-28.6],[-10.2,-44],[-10.3,-64.2],[10.4,-53],[-10.3,-85],[63.4,-147],[63.2,-174],[113,-172],[113.4,-150]])leaves(x,z,2.6,60);for(const s of[-1,1])for(let z=-88;z<0;z+=8)leaves(s*6.6,z,.7,12);
+  for(const[x,z]of[[-10.3,-13],[10.3,-28.6],[-10.2,-44],[-10.3,-61],[10.4,-53],[-10.3,-85],[63.4,-147],[63.2,-174],[113,-172],[113.4,-150]])leaves(x,z,2.6,60);for(const s of[-1,1])for(let z=-88;z<0;z+=8)leaves(s*6.6,z,.7,12);
   for(const[x,z]of[[1.2,-9],[-2.6,-33],[2.2,-53],[-1.8,-75],[84,-139],[96,-176]])manhole(x,z);
   for(const[x,z]of[[-9.6,-3],[-9.5,-3.6],[10.7,-60],[62.5,-90],[98.6,-92.5],[98.4,-93.2],[112,-138],[66,-181]])tyre(x,z);tyre(-9.55,-3.3,.32);
   trolley(14.6,-70,.4);trolley(9.6,-76.5,2.2,1);trolley(31.5,-65.6,1.2,1);trolley(68.6,-79.4,.8);trolley(-8.4,-70.4,1.9,1);
   // fasad boyu qaz borusu, kabellər, elektrik qutuları
-  pipeRun(-12,-63.8,-38.2,3.42,0xa8841c);pipeRun(-12,-32.8,3.6,3.42,0xa8841c);pipeRun(12,-20.8,3.6,3.42,0xa8841c);pipeRun(12,-57.4,-26.2,3.42,0xa8841c);
+  pipeRun(-12,-92,-64.2,3.42,0xa8841c);pipeRun(-12,-63.8,-38.2,3.42,0xa8841c);pipeRun(-12,-32.8,3.6,3.42,0xa8841c);pipeRun(12,-20.8,3.6,3.42,0xa8841c);pipeRun(12,-57.4,-26.2,3.42,0xa8841c);
   for(const s of[-1,1])for(let z=-90;z<2;z+=9){if(s>0&&z<-58)continue;const X=s*11.86;wire(sag(V3(X,6.3,z),V3(X,6.1,z+9),.35));wire(sag(V3(X,6.4,z),V3(X,6.2,z+9),.55));if(((z+90)/9)%2===0){rbox('metal',s*11.8,1.35,z+1.2,.16,.62,.44,.02,{col:0x5d6a66});wire([V3(X,1.6,z+1.2),V3(X,3.3,z+1.2),V3(X,6.2,z+1)],.02)}}
-  for(const z of[-20,-46,-70]){wire(sag(V3(-11.8,8.8,z),V3(11.8,8.2,z+5),1.3,12));wire(sag(V3(-11.8,9,z),V3(11.8,8.3,z+5.2),1.6,12))}
+  for(const z of[-20,-46,-70]){wire(sag(V3(-11.8,12,z),V3(11.8,10.6,z+5),1.6,12));wire(sag(V3(-11.8,12.2,z),V3(11.8,10.7,z+5.2),1.9,12))}
   // damlar: antena, su çəni
-  for(const[x,z,h]of[[-14,-10,10],[-14,-24,10],[-14,-56,13],[14,-8,10],[14,-40,13]]){cyl('metal',x,h+1.6,z,.03,3.2,{s:5,col:0x3a3c3e});for(let k=0;k<5;k++)box('metal',x,h+2+k*.24,z,.02,.02,1.2-k*.18,{col:0x3a3c3e});cyl('metal',x,h+.9,z+4,.8,1.6,{s:14,col:0x55605c})}
+  for(const[x,z,h]of[[-14,-10,21],[-14,-24,21],[-14,-52,27],[-14,-72,21],[14,-8,21],[14,-40,24]]){cyl('metal',x,h+1.6,z,.03,3.2,{s:5,col:0x3a3c3e});for(let k=0;k<5;k++)box('metal',x,h+2+k*.24,z,.02,.02,1.2-k*.18,{col:0x3a3c3e});cyl('metal',x,h+.9,z+4,.8,1.6,{s:14,col:0x55605c})}
   // skamya, yol nişanı, sərhəd lenti
   const bench=(x,z,ry)=>{const y=groundY(x,z);for(let i=0;i<4;i++){const d=V3(0,0,-.18+i*.12).applyAxisAngle(V3(0,1,0),ry);box('wood',x+d.x,y+.45,z+d.z,1.7,.035,.09,{ry,col:0x7d6040})}for(let i=0;i<3;i++){const d=V3(0,0,-.25).applyAxisAngle(V3(0,1,0),ry);box('wood',x+d.x,y+.62+i*.13,z+d.z,1.7,.09,.03,{ry,col:0x7d6040})}for(const s of[-.65,.65]){const d=V3(s,0,0).applyAxisAngle(V3(0,1,0),ry);box('metal',x+d.x,y+.22,z+d.z,.05,.44,.42,{ry,col:0x2c3032})}collide(x,z,1.7,.5,y,y+.5,ry)};
   bench(-11.3,-29,HP);bench(11.3,-48,-HP);bench(-11.3,-58,HP);bench(61.2,-156,HP);bench(61.2,-161,HP);

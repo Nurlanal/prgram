@@ -28,6 +28,7 @@ function initAudio(){
   B.step=[0,1,2,3].map(i=>step(260+i*50,1.3));B.stepIn=[0,1,2,3].map(i=>step(380+i*70,.15));
   B.hit=synth(22050,.22,(a,n,sr)=>{const l=new LP(700,sr),b=new BP(1500,2,sr);for(let i=0;i<n;i++){const t=i/sr;a[i]=l.p(nz())*Math.exp(-t*30)*2+b.p(nz()*(Math.random()<.3?2:.2))*Math.exp(-t*24)}});
   B.head=synth(22050,.34,(a,n,sr)=>{const l=new LP(1200,sr),b=new BP(800,2,sr);for(let i=0;i<n;i++){const t=i/sr;a[i]=l.p(nz())*Math.exp(-t*20)*2+b.p(nz()*(Math.random()<.12?5:0))*Math.exp(-t*11)*1.5}});
+  B.burst=synth(22050,.9,(a,n,sr)=>{const l=new LP(210,sr),m=new LP(1300,sr),b=new BP(620,2,sr);for(let i=0;i<n;i++){const t=i/sr;a[i]=l.p(nz())*Math.exp(-t*13)*6+m.p(nz())*Math.exp(-t*20)*1.6+b.p(nz()*(Math.random()<.1?6:0))*Math.exp(-t*4.5)*1.3*Math.min(1,t*14)}});
   B.punch=synth(22050,.25,(a,n,sr)=>{const l=new LP(300,sr);for(let i=0;i<n;i++){const t=i/sr;a[i]=l.p(nz())*Math.exp(-t*24)*3+Math.sin(2*Math.PI*70*t)*Math.exp(-t*22)}});
   B.swing=synth(22050,.32,(a,n,sr)=>{const b=new BP(800,1.4,sr);for(let i=0;i<n;i++){const u=i/n;if(i%32===0)b.set(500+1400*Math.sin(u*Math.PI),1.5);a[i]=b.p(nz())*Math.sin(u*Math.PI)**2}});
   B.clang=synth(22050,.5,(a,n,sr)=>{for(let i=0;i<n;i++){const t=i/sr;for(const[f,d]of[[620,9],[1480,13],[2310,17],[3170,24]])a[i]+=Math.sin(2*Math.PI*f*t)*Math.exp(-t*d);a[i]+=nz()*Math.exp(-t*90)}});

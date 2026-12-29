@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="az"><head><meta charset="utf-8">
 <title>Son Müqavimət</title>
-<meta name="claude:search" content="Son Müqavimət is a playable 3D first-person zombie survival shooter demo in Azerbaijani. Fight with three AI teammates through rainy night-time Baku, from a safe room through the walled Old City (Icherisheher), a supermarket and an underground car park to the square by the Maiden Tower helicopter. Works with touch controls on Android and with keyboard and mouse.">
+<meta name="claude:search" content="Son Müqavimət is a playable 3D first-person zombie survival shooter demo in Azerbaijani. Fight with three AI teammates through a rainy abandoned city at night, from a safe room through a street, supermarket and underground car park to a hospital courtyard helicopter. Works with touch controls on Android and with keyboard and mouse.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0a0c0d">
 <style>
@@ -49,6 +49,7 @@ h2{font-weight:700;font-size:clamp(32px,6vmin,56px);line-height:1}
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 44px;max-width:900px}.keys div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid rgba(236,229,214,.14)}.keys b{color:#fff;white-space:nowrap}
 /* HUD */
 #hud{position:absolute;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px rgba(0,0,0,.9)}#hud.on{display:block}#hud.hide{display:none}
+#spl{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 #hurt{position:absolute;inset:0;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,transparent 38%,rgba(170,14,2,.75))}
 .bar{height:9px;background:rgba(0,0,0,.55);overflow:hidden}.bar u{display:block;height:100%;transform-origin:0 50%;background:var(--bone)}
 #vit{position:absolute;left:26px;bottom:22px;width:250px}#vit .t{display:flex;align-items:baseline;justify-content:space-between}#hpv{font-size:46px;line-height:.95;font-weight:700}#hpb{background:#dfe8d2}#vit.low #hpb{background:var(--sig)}#vit.low #hpv{color:#ff7a55}#vit .bar+.t{margin-top:6px}#vit .st{height:5px}#stb{background:#8fb7c9}
@@ -83,7 +84,7 @@ h2{font-weight:700;font-size:clamp(32px,6vmin,56px);line-height:1}
 </style></head>
 <body><div id="stage">
 <canvas id="c"></canvas>
-<div id="hud"><div id="hurt"></div><canvas id="rad" width="260" height="260"></canvas><div id="cr"><i></i><i></i><i></i><i></i><i></i></div><div id="dot"></div><div id="hm"></div><div id="wp"><i></i><div id="wpd"></div></div>
+<div id="hud"><canvas id="spl"></canvas><div id="hurt"></div><canvas id="rad" width="260" height="260"></canvas><div id="cr"><i></i><i></i><i></i><i></i><i></i></div><div id="dot"></div><div id="hm"></div><div id="wp"><i></i><div id="wpd"></div></div>
 <div id="vit"><div class="t"><span>Sağlamlıq</span><b id="hpv">100</b></div><div class="bar"><u id="hpb"></u></div><div class="t"><span>Dözümlülük</span></div><div class="bar st"><u id="stb"></u></div></div>
 <div id="mates"><div class="mate" id="m0"><b>Murad</b><em></em><div class="bar"><u></u></div></div><div class="mate" id="m1"><b>Elvin</b><em></em><div class="bar"><u></u></div></div><div class="mate" id="m2"><b>Aysel</b><em></em><div class="bar"><u></u></div></div></div>
 <div id="task"><span>Cari tapşırıq</span><div id="obj"></div><div id="ser"><span id="sert"></span><div class="bar"><u id="serb"></u></div></div><div id="timer"><div id="timt"></div><div class="bar"><u id="timb"></u></div></div></div>
@@ -122,7 +123,7 @@ h2{font-weight:700;font-size:clamp(32px,6vmin,56px);line-height:1}
 <section class="scr" id="over"><h1>Sən həlak oldun!</h1><div class="stat" id="ostat"></div><div class="row"><button class="btn p" data-a="restart">Yenidən başla</button><button class="btn" data-a="ck">Son nəzarət nöqtəsi</button><button class="btn" data-a="menu">Əsas menyu</button></div></section>
 <section class="scr" id="win"><h1>Təxliyə uğurla başa çatdı!<small>Demo tamamlandı</small></h1><div class="stat" id="wstat"></div><div class="row"><button class="btn p" data-a="restart">Yenidən başla</button><button class="btn" data-a="menu">Əsas menyu</button></div></section>
 <div id="fps" hidden></div>
-<div id="load"><h1>Son<br>Müqavimət</h1><p class="lead">Bakı, İçərişəhər. Qədim qalanı yoluxmuşlar ələ keçirib. Komandanla birlikdə Qız Qalası meydanına çat və təxliyə helikopterini gözlə.</p><p id="ldt">Yüklənir</p><div class="bar"><u id="ldb"></u></div></div>
+<div id="load"><h1>Son<br>Müqavimət</h1><p class="lead">Şəhəri yoluxmuşlar ələ keçirib. Komandanla birlikdə xəstəxananın həyətinə çat və təxliyə helikopterini gözlə.</p><p id="ldt">Yüklənir</p><div class="bar"><u id="ldb"></u></div></div>
 </div>
 <!--DATA-->
 <script>/*THREE*/</script>

@@ -47,7 +47,7 @@ function buildProps(){
   p('city:FireHydrant',-7.75,-57,W);p('city:BusStop',-10.85,-70,W);p('city:TrashCanLarge',-11.2,-66.4);p('side:Bike',-9.3,-75.6,.7,{rx:-1.5,y:.2});p('city:Tarp',-10.6,-82.2,.3);
   // --- şərq səkisi
   p('side:Bench',11.45,-3.6,E);p('city:TrashCommercial',11.5,-5.5);p('city:ParkingMeter',7.45,-14.6,W,{nc:1});p('city:Utility',11.35,-18.4,E);p('city:TrashCanLarge',11.3,-13.2);p('city:PostBarrier',7.5,-31.2,W);p('city:PostBox',11.4,-32.9,E);p('city:ParkingMeter',7.45,-51.5,W,{nc:1});
-  p('city:TrashCommercial',11.4,-55.6);p('city:PostBarrier2',7.5,-64,W);p('city:PostBarrier',7.5,-78.6,W);p('city:ParkBenchShort',11.2,-79.2,0);p('side:Bin',11.3,-80.6,0,{s:1.3});p('side:Tree',9.6,-65.6,0,{s:.8});p('side:Leaves',9.4,-65.2,0,{s:.75,nc:1,y:.0});
+  p('city:TrashCommercial',11.4,-55.6);p('city:PostBarrier2',7.5,-61.4,W);p('city:PostBarrier',7.5,-78.6,W);p('city:ParkBenchShort',11.2,-79.2,0);p('side:Bin',11.3,-80.6,0,{s:1.3});p('side:Tree',9.6,-65.6,0,{s:.8});p('side:Leaves',9.4,-65.2,0,{s:.75,nc:1,y:.0});
   // --- yol
   p('city:Crossing',-6.3,-5.4,0);p('city:Crossing',.3,-6.6,.5,{rx:-1.5,y:.16,nc:1});p('city:Manhole',2.5,-30.2,.4,{nc:1});p('city:Manhole',-2.8,-52.6,1,{nc:1});p('city:StormDrain',6.4,-28.6,0,{nc:1});p('city:Drain',-6.4,-13.5,0,{nc:1});p('city:StormDrain',-6.4,-46.5,0,{nc:1});p('city:Drain',6.4,-60,0,{nc:1});
   // --- xiyabanlar

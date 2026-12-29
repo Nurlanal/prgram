@@ -3,7 +3,7 @@
 Brauzerdə işləyən 3D birinci şəxs zombi sağqalma oyunu (Three.js + WebGL). `index.html` faylını açmaq kifayətdir: internet lazım deyil.
 
 - `src/` — oyun kodu (dünya, səs, effektlər, personajlar, silahlar, oyun məntiqi, interfeys)
-- Məkan: Bakı, İçərişəhər. `src/oldcity.js` — əhəngdaşı evlər, şüşəbəndlər, tağlar, qala divarı, Qoşa Qala qapısı, minarə, Qız Qalası (real abidələrdən ilhamlanıb; küçə planı oyuna uyğundur, dəqiq xəritə deyil)
+- `src/gore.js` — qopan əzalar, ət və qan parçaları, iş geyimli yoluxmuşun partlayışı (`BOOM` modeli yalnız şəxsi yığımdadır)
 - `assets/` — personaj modelləri və şrift
 - `tools/build.py` — hamısını tək `index.html` faylına yığır
 - `tools/chars.py`, `tools/mhp.py` — personaj modellərini MakeHuman məlumatından hazırlayan alətlər (yollar yerli mühitə görədir)
