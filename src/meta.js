@@ -4,16 +4,17 @@
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // ---------- avtomatik yaddaş ----------
 const SV={last:null};
-function saveRun(){if(!G.save||G.ck<1)return;SV.last=G.save;LS.set('sm-save',{v:1,ck:G.ck,save:G.save,diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]});contBtn()}
-function clearRun(){LS.del('sm-save');contBtn()}
-function contBtn(){const s=LS.get('sm-save'),b=$('bCont');if(!b)return;b.hidden=!s;if(s)$('mCt').textContent=STG[s.ck].n}
+const SK=()=>SH.on?'sm-shelter':'sm-save';
+function saveRun(){if(!G.save||G.ck%10<1||SH.on&&SH.done)return;SV.last=G.save;LS.set(SK(),{v:1,ck:G.ck,save:G.save,diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]});contBtn()}
+function clearRun(){LS.del(SK());contBtn()}
+function contBtn(){const s=LS.get('sm-save'),b=$('bCont');if(!b)return;b.hidden=!s;if(s)$('mCt').textContent=STG[s.ck].n;const h=LS.get('sm-shelter');$('mSh').textContent=h&&STG[h.ck]?'Davam et: '+STG[h.ck].n:'Market · Aptek · 9-cu mərtəbə';$('bShN').hidden=!h}
 function menuInfo(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),k=Object.keys(ACH);$('mLv').textContent=l;$('mLn').textContent=lvName(l);$('mXp').textContent=PROF.xp+' / '+b;$('mXb').style.transform=`scaleX(${clamp((PROF.xp-a)/(b-a))})`;$('mKl').textContent=PROF.kills;$('mWn').textContent=PROF.wins;$('mAc').textContent=k.filter(q=>PROF.ach[q]).length+' / '+k.length+' açılıb'}
-function contRun(){const s=LS.get('sm-save');if(!s||s.v!==1||!STG[s.ck])return clearRun();initAudio();for(const k in s.save.ammo){const a=s.save.ammo[k];if(k==='pistol')a.r=Infinity;else a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;G.ck=s.ck;SET.diff=s.diff;Object.assign(G,s.s);NT.got=new Set(s.n);startAt(s.ck);noteVis()}
+function contRun(sh){SH.on=sh===1?1:0;const s=LS.get(SK());if(!s||s.v!==1||!STG[s.ck])return clearRun();initAudio();for(const k in s.save.ammo){const a=s.save.ammo[k];if(k==='pistol')a.r=Infinity;else a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;G.ck=s.ck;SET.diff=s.diff;Object.assign(G,s.s);NT.got=new Set(s.n);startAt(s.ck);noteVis()}
 // ---------- təcrübə ----------
 const PROF=Object.assign({xp:0,kills:0,wins:0,ach:{}},LS.get('sm-prof',{}));
 const LVN=['Sağ qalan','Gözətçi','Döyüşçü','Kəşfiyyatçı','Veteran','Komandir','Əfsanə'],lvl=()=>1+Math.floor(Math.sqrt(PROF.xp/180)),lvXp=l=>180*(l-1)*(l-1),lvName=l=>LVN[Math.min(LVN.length-1,(l-1)/2|0)];
 const PERK=[[2,'Oyuna 1 Molotovla başla'],[3,'Oyuna 2 ilk yardım dəsti ilə başla'],[5,'Oyuna 2 Molotovla başla'],[7,'Bütün silahlara ehtiyat sursat +50%']];
-const ACH={kill1:['İlk zərbə','İlk yoluxmuşu məhv et'],head10:['Dəqiq əl','Bir oyunda 10 başa atəş'],ray:['Yanar-10','Seriya mükafatını qazan'],bru:['Nəhəng ovçusu','Nəhəngi məhv et'],boom:['Təhlükəsiz məsafə','İş geyimli yoluxmuşu 6 metrdən uzaqda öldür'],rev:['Yoldaşlıq','Komanda yoldaşını qaldır'],notes:['Arxivçi','Bütün qeydləri tap'],win:['Təxliyə','Missiyanı tamamla'],clean:['Yaralanmadan','Bir dəfə də yıxılmadan qalib gəl'],hard:['Dəmir iradə','Çətin səviyyədə qalib gəl'],k500:['Təmizləyici','Cəmi 500 yoluxmuş məhv et']};
+const ACH={kill1:['İlk zərbə','İlk yoluxmuşu məhv et'],head10:['Dəqiq əl','Bir oyunda 10 başa atəş'],ray:['Yanar-10','Seriya mükafatını qazan'],bru:['Nəhəng ovçusu','Nəhəngi məhv et'],boom:['Təhlükəsiz məsafə','İş geyimli yoluxmuşu 6 metrdən uzaqda öldür'],rev:['Yoldaşlıq','Komanda yoldaşını qaldır'],notes:['Arxivçi','Bütün qeydləri tap'],win:['Təxliyə','Missiyanı tamamla'],shel:['Sığınacaq','Komandanı 9-cu mərtəbədəki mənzilə çatdır'],clean:['Yaralanmadan','Bir dəfə də yıxılmadan qalib gəl'],hard:['Dəmir iradə','Çətin səviyyədə qalib gəl'],k500:['Təmizləyici','Cəmi 500 yoluxmuş məhv et']};
 let profT=0;const saveProf=()=>{profT=1};
 function addXP(n){const a=lvl();PROF.xp+=n;saveProf();const b=lvl();if(b>a){const p=PERK.find(q=>q[0]===b);toast('Səviyyə '+b+' — '+lvName(b),p?p[1]:'Təcrübə artır')}}
 function ach(k){if(PROF.ach[k])return;PROF.ach[k]=1;addXP(50);toast('Nailiyyət: '+ACH[k][0],ACH[k][1])}
@@ -58,4 +59,4 @@ function layInit(){const T=$('touch');let d=null;const pt=e=>rot?[e.clientY,inne
 const buzz=ms=>{if(TOUCH&&SET.vib!==false)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 window.__pause=()=>{if(G.mode==="play")pause()};
 // Android tətbiqində "geri" düyməsi
-window.__back=()=>{if(LAY.on)return layClose();if(G.mode==='play')pause();else if(G.mode==='pause'&&cur==='pause')resume();else if(['weap','sett','ctrl','exit','achv'].includes(cur))back();else if(cur==='menu')go('exit')};
+window.__back=()=>{if(LAY.on)return layClose();if(G.mode==='play')pause();else if(G.mode==='pause'&&(cur==='pause'||cur==='inv'))resume();else if(['weap','sett','ctrl','exit','achv'].includes(cur))back();else if(cur==='menu')go('exit')};

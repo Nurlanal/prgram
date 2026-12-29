@@ -15,7 +15,7 @@ const GDMG=8,GCAP=44;
 function updGore(dt){const m=_gm,I_=GORE.I;let any=false;
   for(let i=0;i<GORE.N;i++){const c=GORE.C[i];if(c.l<=0)continue;any=true;c.l-=dt;if(!c.dn){c.v.y-=9.8*dt;c.p.addScaledVector(c.v,dt);c.r.addScaledVector(c.w,dt);
       if(c.hz&&G.mode==='play'){const dx=c.p.x-P.p.x,dz=c.p.z-P.p.z,dy=c.p.y-P.p.y;if(dx*dx+dz*dz<.17&&dy>0&&dy<(P.crouch||P.down?1.2:1.75)){bloodOn(c.hz);c.l=0}}
-      const g=groundY(c.p.x,c.p.z)+c.s*.5;if(c.l>0&&c.p.y<g){c.p.y=g;c.dn=true;c.hz&&Math.random()<.3&&FX.pool(c.p.x,c.p.z,c.p.y,.28);if(c.s<.033)c.l=Math.min(c.l,.4)}}
+      const g=groundY(c.p.x,c.p.z,c.p.y-.3)+c.s*.5;if(c.l>0&&c.p.y<g){c.p.y=g;c.dn=true;c.hz&&Math.random()<.3&&FX.pool(c.p.x,c.p.z,c.p.y,.28);if(c.s<.033)c.l=Math.min(c.l,.4)}}
     const k=c.l<=0?0:c.s*Math.min(1,c.l*2.5);gqq.setFromEuler(_ge.set(c.r.x,c.r.y,c.r.z));m.compose(c.p,gqq,gss.set(k,c.dn?k*.6:k,k));I_.setMatrixAt(i,m)}
   if(any)I_.instanceMatrix.needsUpdate=true;}
 const _gm=new THREE.Matrix4(),_ge=new THREE.Euler();

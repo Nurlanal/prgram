@@ -16,6 +16,10 @@ Brauzerdə işləyən 3D birinci şəxs zombi sağqalma oyunu (Three.js + WebGL)
 
 Lisenziyalar: Three.js (MIT); personajların əsas şəbəkəsi, geyim və saç — MakeHuman (CC0); şrift — Barlow Condensed (OFL). Səki daşı (PavingStones152) və ofis fasadı (Facade023B) — ambientCG (CC0). Asfalt (asphalt_02), suvaq (damaged_plaster) və kafel (floor_tiles_06) — Poly Haven (CC0). UAZ: «Red Expedition (UAZ Hunter)» — tafooR, [Sketchfab](https://sketchfab.com/3d-models/red-expedition-uaz-hunter-01de3d58f22c4f34b056c03cadb4e7d0), CC BY 4.0, dəyişdirilib (`assets/models/SOURCE.txt`; müəllif qeydi əsas menyuda qalmalıdır). Silahlar, digər maşınlar, xəritə, qalan teksturalar və səslər bu layihə üçün kodla yaradılıb. Ana xarakter — “Cyberpunk character”, 4d_Bob; zombilər — “Zombie”, pxltiger, “Zombie”, DJMaesen, “Zombie Woman”, samsikua; təcili yardım — “Ambulance”, mk2design; Zaporojets — “Car Scene”, toivo; küçə əşyaları — “Sidewalk”, Kadre (hamısı CC BY 4.0, dəyişdirilib; bağlantılar `assets/characters/SOURCE.txt` və `assets/models/SOURCE.txt` fayllarında).
 
+## Sığınacaq missiyası
+
+Menyudakı «Sığınacaq missiyası» ayrıca kampaniyadır: market (8 qida, 4 su) → aptek (2 ilk yardım, 4 bint, 2 dərman) → 9 mərtəbəli bina (yalnız pilləkənlə) → mənzilin qapısını bağlayıb kilidləmək → dincəlmək, yemək, yatmaq → səhər. Aclıq, susuzluq, yorğunluq, ortaq çanta (hər kəsə 8 kq) və avtomatik yadda saxlama var. Çanta: I / Tab və ya telefonda çanta düyməsi. Kod: `src/tower.js`, `src/shelter.js`.
+
 ## Android APK
 
 `android/` — oyunu tam oflayn göstərən kiçik Java tətbiqi (WebView, Android 7+, üfüqi, tam ekran, internet icazəsi yoxdur).

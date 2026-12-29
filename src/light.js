@@ -6,7 +6,7 @@ const LM={S:2048,R:8,E:10,on:false,mats:['road','roadDry','con','conIn','plaster
 const BK_U={a:{value:null},b:{value:null},va:{value:null},vb:{value:null},sky:{value:new THREE.Color()},fire:{value:new THREE.Vector3()},on:{value:0}};
 LM.baked=l=>!l.off&&!l.dyn&&(!l.fl||l.fl<=.3);
 // namizəd dördbucaqlar: qutu üzləri, sahəsi kifayət qədər böyük olanlar
-function lmQuads(){const Q_=[];for(const b of BK.values()){if(!LM.mats.includes(b.mat)||!b.q)continue;for(const q of b.q){const P=k=>[b.p[(q+k)*3],b.p[(q+k)*3+1],b.p[(q+k)*3+2]],o=P(0),a=P(1),c=P(3),eu=a.map((v,i)=>v-o[i]),ev=c.map((v,i)=>v-o[i]),lu=Math.hypot(...eu),lv=Math.hypot(...ev);if(lu*lv<.2||Math.min(lu,lv)<.12)continue;Q_.push({b,q,o,eu,ev,lu,lv,n:[b.n[q*3],b.n[q*3+1],b.n[q*3+2]]})}}return Q_}
+function lmQuads(){const Q_=[];for(const b of BK.values()){if(!LM.mats.includes(b.mat)||!b.q||b.fl>=0)continue;for(const q of b.q){const P=k=>[b.p[(q+k)*3],b.p[(q+k)*3+1],b.p[(q+k)*3+2]],o=P(0),a=P(1),c=P(3),eu=a.map((v,i)=>v-o[i]),ev=c.map((v,i)=>v-o[i]),lu=Math.hypot(...eu),lv=Math.hypot(...ev);if(lu*lv<.2||Math.min(lu,lv)<.12)continue;Q_.push({b,q,o,eu,ev,lu,lv,n:[b.n[q*3],b.n[q*3+1],b.n[q*3+2]]})}}return Q_}
 // sinif: 0 görünmür, 1 uzaq, 2 orta, 3 yaxın → teksel sıxlığı
 function lmPack(Q_,cls){const S=LM.S,L=[];Q_.forEach((q,i)=>{const c=cls[i];if(!c)return;const d=LM.R/[0,4,2,1][c],f=v=>Math.max(2,Math.min(S>>1,Math.ceil(Math.round(v*d*64)/64)+1));q.w=f(q.lu);q.h=f(q.lv);q.id=i;L.push(q)});
   L.sort((a,b)=>b.h-a.h||b.w-a.w||a.id-b.id);let x=0,y=0,r=0;for(const q of L){if(x+q.w+1>S){x=0;y+=r+1;r=0}q.x=x;q.y=y;x+=q.w+1;r=Math.max(r,q.h)}LM.h=y+r;return L}
