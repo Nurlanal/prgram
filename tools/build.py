@@ -1,10 +1,27 @@
 """src/ + assets/ + vendor/ -> index.html (one self-contained file). Run: python3 tools/build.py
 assets/private/ varsa (repoya qoyulmayan modellər), əlavə olaraq son-muqavimet.html — tam versiya — yazılır."""
 import base64
+import gzip
 import json
+import re
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding='utf8')
+def Z(i, b):
+    """mətn/ikilik blok; sıxılma sərfəlidirsə, raw-deflate + base64 (data-z)"""
+    b = b.encode() if isinstance(b, str) else b
+    z = gzip.compress(b, 9, mtime=0)[10:-8]
+    return f'<script type="text/plain" id="d-{i}" data-z="{len(b)}">{base64.b64encode(z).decode()}</script>\n'
+def ZJ(i, t):
+    """json: içindəki base64 massivlər əvvəlcə ikiliyə açılır (başlıq + ikilik), sonra sıxılır"""
+    bl = []
+    def f(m):
+        b = base64.b64decode(m.group(1)); bl.append(b); return f'"\x01{len(bl) - 1}"'
+    h = re.sub(r'"([A-Za-z0-9+/]{400,}={0,2})"', f, t).encode()
+    if not bl:
+        return Z(i, t)
+    H = json.dumps([len(h)] + [len(b) for b in bl]).encode()
+    return Z(i, H + b'\n' + h + b''.join(bl)).replace('data-z', 'data-j="1" data-z', 1)
 faces = ''
 for w in (500, 700):
     for sub in ('latin', 'latin-ext'):
@@ -14,24 +31,24 @@ for w in (500, 700):
 names = 'z0 z1 z2 z3 z4 z5 z6 scr crw bru murad elvin aysel hero hand'.split()
 P = R / 'assets/private'
 mates = 'murad elvin aysel'.split()
-data = ''.join(f'<script type="application/json" id="d-{n}">{rd(f"assets/characters/{n}.json")}</script>\n' for n in names if n not in mates)
-MATE = lambda d: ''.join(f'<script type="application/json" id="d-{n}">{rd(f"assets/{d}/{n}.json" if (R / f"assets/{d}/{n}.json").exists() else f"assets/characters/{n}.json")}</script>\n' for n in mates)
+data = ''.join(ZJ(n, rd(f'assets/characters/{n}.json')) for n in names if n not in mates)
+MATE = lambda d: ''.join(ZJ(n, rd(f"assets/{d}/{n}.json" if (R / f"assets/{d}/{n}.json").exists() else f"assets/characters/{n}.json")) for n in mates)
 for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c floor-n floor-o pave-c pave-n pave-o office-c office-e office-o'), ('models', 'zaz-c zaz-n zaz-o amb-c amb-n uaz-c uaz-n uaz-o side-c side-n side-a')):
     for n in ns.split():
         f = R / f'assets/{d}/{n}.webp'
         if f.exists():
             data += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()}</script>\n'
-J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n'
+J = lambda i, p: ZJ(i, rd(p))
 data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
-B = lambda i, p: f'<script type="text/plain" id="d-{i}">{base64.b64encode((R / p).read_bytes()).decode()}</script>\n'
+B = lambda i, p: Z(i, (R / p).read_bytes())
 data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details market props light audio fx gore tower actors motion hands weapons viewmodel voice game meta shelter minimap'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world cars details market props light audio fx gore tower actors motion hands weapons viewmodel voice game meta shelter minimap'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode((R / 'assets/ui/load.webp').read_bytes()).decode()).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     for n in 'lma lmb lva lvb'.split():
         extra += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((light / f"{n}.webp").read_bytes()).decode()}</script>\n'
-    extra += f'<script type="application/json" id="d-lmeta">{(light / "lmeta.json").read_text()}</script>\n'
+    extra += Z('lmeta', (light / 'lmeta.json').read_text())
     h = base.replace('<!--DATA-->', data + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')

@@ -2,7 +2,7 @@
 // side: "Sidewalk" — Kadre, CC BY 4.0. city: "City Props Collection volume 1" — TampaJoey, Sketchfab Standard;
 // city faylları repoda yoxdur (lisenziya icazə vermir), olmayanda həmin əşyalar sadəcə qoyulmur.
 const PROP={g:{},size:{}};
-function propLoad(id,mats){const e=$('d-'+id);if(!e)return false;const D=JSON.parse(e.textContent);e.remove();
+function propLoad(id,mats){const e=$('d-'+id);if(!e)return false;const D=djson(id);
   for(const k in D.m){const s=D.m[k],B=(x,T)=>new T(b64(x).buffer),g=new THREE.BufferGeometry(),p=B(s.p,Int16Array),P=new Float32Array(p.length);for(let i=0;i<p.length;i++)P[i]=p[i]/(s.s||6000);g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(B(s.n,Int8Array),3,true));g.setAttribute('uv',new THREE.BufferAttribute(B(s.u,Uint16Array),2,true));g.setIndex(new THREE.BufferAttribute(B(s.i,Uint16Array),1));const n=id+':'+k.replace('~','').split('|')[0];(PROP.g[n]??=[]).push([mats[k.endsWith('~')?1:0],g]);if(D.size[k]&&!PROP.size[n])PROP.size[n]=D.size[k]}
   return D}
 const PCOL={'city:PostBarrier':0xc4beb2,'city:PostBarrier2':0xc4beb2,'city:Utility':0xcfcabc,'city:ParkBenchLong':0xc8b4aa,'side:Leaves':0xc8b8a0,'side:Tree':0xd6cab4,'side:Bin':0xc8c0b4,'city:ConcreteBench':0xd6d0c6};

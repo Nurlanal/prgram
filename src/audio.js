@@ -77,7 +77,7 @@ function sound(name,pos,g=1,o={}){const c=AU.ctx;if(!c||c.state!=='running'||AU.
   if(pos){const p=c.createPanner();p.panningModel=Q.hrtf?'HRTF':'equalpower';p.distanceModel='inverse';p.refDistance=o.ref||3.5;p.rolloffFactor=o.vo?.35:1.1;if(p.positionX){p.positionX.value=pos.x;p.positionY.value=pos.y;p.positionZ.value=pos.z}else p.setPosition(pos.x,pos.y,pos.z);q.connect(p);out=p}
   out.connect(o.vo?AU.vc:AU.sfx);if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;s.start();return{s,q,p:out}}
 // oyunçu yıxılanda kömək çağırışı (hazır səs yazısı; fayl yoxdursa, sintez olunmuş qışqırıq)
-function loadHelp(){const e=$('d-help');if(!e)return;const b=b64buf(e.textContent);e.remove();AU.ctx.decodeAudioData(b).then(x=>{AU.b.help=x}).catch(()=>{})}
+function loadHelp(){const e=$('d-help');if(!e)return;const b=dbuf('help').buffer;AU.ctx.decodeAudioData(b).then(x=>{AU.b.help=x}).catch(()=>{})}
 // zombi səsləri: istifadəçinin göndərdiyi yazılar sintez olunmuş səsləri əvəz edir
 function loadZs(){const e=$('d-zs');if(!e)return;const d=JSON.parse(e.textContent),N={};e.remove();for(const k in d){const n=k.replace(/\d+$/,'');AU.ctx.decodeAudioData(b64buf(d[k])).then(x=>{(N[n]??=[]).push(x);AU.b[n]=N[n]}).catch(()=>{})}}
 let helpS=null;
