@@ -1,0 +1,17 @@
+#!/bin/bash
+# APK yığımı (Ubuntu/Debian): sudo apt install android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange default-jdk
+# İstifadə: android/build.sh [oyun.html]   → android/build/son-muqavimet.apk
+set -euo pipefail
+D=$(cd "$(dirname "$0")" && pwd); GAME=$(realpath "${1:-$D/../index.html}"); cd "$D"
+JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
+B=build; rm -rf $B/obj $B/assets $B/*.apk; mkdir -p $B/obj $B/assets; cp "$GAME" $B/assets/index.html
+javac -nowarn --release 8 -cp "$JAR" -d $B/obj $(find src -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
+dalvik-exchange --dex --output=$B/classes.dex $B/obj 2>&1 | grep -v ^Picked || true
+aapt package -f -M AndroidManifest.xml -S res -A $B/assets -I "$JAR" -0 arsc -F $B/raw.apk
+(cd $B && aapt add raw.apk classes.dex >/dev/null)
+zipalign -f -p 4 $B/raw.apk $B/aligned.apk
+# imza açarı yalnız bu kompüterdə qalır (git-ə düşmür); yeniləmə üçün eyni açarı saxla
+KEY=${KEYSTORE:-key.jks}; PASS=${KEYPASS:-sonmuqavimet}
+[ -f "$KEY" ] || keytool -genkeypair -keystore "$KEY" -storepass "$PASS" -keypass "$PASS" -alias game -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Son Muqavimet" 2>/dev/null
+apksigner sign --ks "$KEY" --ks-pass "pass:$PASS" --out $B/son-muqavimet.apk $B/aligned.apk
+rm -f $B/raw.apk $B/aligned.apk $B/*.idsig; ls -l $B/son-muqavimet.apk

@@ -20,7 +20,7 @@ for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c
 J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n'
 data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('side', 'assets/models/side.json')
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details props light audio fx gore actors motion weapons game'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details props light audio fx gore actors motion weapons game meta'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     for n in 'lma lmb lva lvb'.split():

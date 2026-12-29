@@ -12,7 +12,7 @@ const env=(a,r)=>u=>Math.min(1,u/a)*Math.pow(Math.max(0,1-u),r);
 function initAudio(){
   if(AU.ctx){AU.ctx.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   AU.ctx=new C();const c=AU.ctx;AU.master=c.createGain();AU.comp=c.createDynamicsCompressor();AU.comp.threshold.value=-14;AU.comp.ratio.value=5;AU.comp.release.value=.18;AU.master.connect(AU.comp).connect(c.destination);
-  AU.sfx=c.createGain();AU.sfx.connect(AU.master);AU.amb=c.createGain();AU.amb.connect(AU.master);AU.music=c.createGain();AU.music.connect(AU.master);
+  AU.sfx=c.createGain();AU.sfx.gain.value=SET.sfx;AU.sfx.connect(AU.master);AU.amb=c.createGain();AU.amb.connect(AU.master);AU.music=c.createGain();AU.music.connect(AU.master);
   AU.rev=c.createConvolver();const ir=c.createBuffer(2,c.sampleRate*1.8,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k),l=new LP(3000,c.sampleRate);for(let i=0;i<d.length;i++)d[i]=l.p(nz())*Math.pow(1-i/d.length,3.2)}AU.rev.buffer=ir;AU.wet=c.createGain();AU.wet.gain.value=.22;AU.wet.connect(AU.rev).connect(AU.master);setVol();
   const B=AU.b;
   B.pistol=gunBuf({d:.5,lp:6500,c:60,b:26,t:9,s:170,sub:.8});B.smg=gunBuf({d:.32,lp:8000,c:85,b:38,t:14,s:200,sub:.5});B.rifle=gunBuf({d:.75,lp:7000,c:48,b:20,t:6,s:140,sub:1.1});B.shotgun=gunBuf({d:1.1,lp:4500,c:26,b:11,t:4.5,s:110,sub:1.7});

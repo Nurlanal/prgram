@@ -23,7 +23,7 @@ function limbFly(q,l,vx,vy,vz){const c=q.r.k.cut&&q.r.k.cut[l];if(!c)return;cons
   o.g.position.copy(c.o).multiplyScalar(s).applyQuaternion(gqq).add(gpp);o.g.quaternion.copy(gqq);o.g.scale.setScalar(s);o.m.geometry=c.g;o.m.material=q.r.k.gm;o.m.position.copy(c.c).negate();o.ax=c.ax;o.r=c.r;o.g.visible=true;o.v.set(vx,vy,vz);o.w.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize();o.sp=rnd(5,13);o.l=11;o.rest=0;o.tr=.7}
 const stumpR={head:.062,'arm.L':.058,'arm.R':.058,'leg.L':.088,'leg.R':.088};
 function sever(q,l,dir,pw=1){q.cut||=[];if(q.gone||q.cut.includes(l)||!q.r.k.cut?.[l])return;const b=q.r.B[GLB[l]],sd=l.endsWith('L')?1:l.endsWith('R')?-1:0;if(b.scale.x<.5)return;bonePos(b,gvv);const x=gvv.x,y=gvv.y,z=gvv.z,c=Math.cos(q.yaw)*sd,s=-Math.sin(q.yaw)*sd,dx=dir?dir.x:0,dz=dir?dir.z:0;
-  limbFly(q,l,dx*2.6*pw+c*1.5+rnd(-.7,.7),rnd(1.6,3.6)*pw,dz*2.6*pw+s*1.5+rnd(-.7,.7));q.cut.push(l);b.scale.setScalar(.001);
+  limbFly(q,l,dx*2.6*pw+c*1.5+rnd(-.7,.7),rnd(1.6,3.6)*pw,dz*2.6*pw+s*1.5+rnd(-.7,.7));q.cut.push(l);PROF.cut=(PROF.cut||0)+1;if(PROF.cut>=30)ach('tear');b.scale.setScalar(.001);
   const m=new THREE.Mesh(GORE.st,GORE.sm);m.position.copy(b.position);m.scale.setScalar(stumpR[l]);b.parent.add(m);(q.stp||=[]).push(m);(q.jet||=[]).push(m);q.jt=1.5;
   FX.blood(x,y,z,16,dir);for(let i=0;i<4;i++)chunk(gpp.set(x,y,z),gvv.set(dx*2+rnd(-1.6,1.6),rnd(.8,3.2),dz*2+rnd(-1.6,1.6)),rnd(.018,.04),rnd(4,7))}
 // ağır silah: məsafə yaxın olduqca daha çox əza qopur

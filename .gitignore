@@ -2,3 +2,6 @@
 .bake/
 assets/private/
 son-muqavimet.html
+android/build/
+android/*.jks
+!android/res/**
