@@ -1,0 +1,48 @@
+// =====================================================================
+//  EKRAN: mini-xəritə, böyük xəritə, silah kartları, komanda əmrləri
+// =====================================================================
+const MNM={img:{},t:0,f:getComputedStyle(document.body).fontFamily};
+// keçid torundan (NAV) xəritə şəkli: yol açıq, divar və maneələr tünd, kənarı işıqlı xətt
+function mapImg(L){if(MNM.img[L]!==undefined)return MNM.img[L];const w=L?29:NAV.w,h=L?52:NB,k=3,c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d'),d=g.createImageData(w,h),any=0;
+  for(let z=0;z<h;z++)for(let x=0;x<w;x++){const j=L?(NB+1+z)*NAV.w+(L-1)*29+x:z*NAV.w+x,o=(z*w+x)*4;d.data[o]=255;d.data[o+3]=NAV.walk[j]?255:0;any|=NAV.walk[j]}
+  if(!any)return MNM.img[L]=null;g.putImageData(d,0,0);const b=document.createElement('canvas');b.width=w*k;b.height=h*k;g=b.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(c,0,0,w*k,h*k);d=g.getImageData(0,0,w*k,h*k);const D=d.data;
+  for(let i=0;i<D.length;i+=4){const a=D[i+3];if(a>150){D[i]=104;D[i+1]=120;D[i+2]=116;D[i+3]=225}else if(a>70){D[i]=206;D[i+1]=222;D[i+2]=214;D[i+3]=235}else D[i+3]=0}
+  g.putImageData(d,0,0);return MNM.img[L]={c:b,x:L?TX:NAV.x0,z:L?TZ:NAV.z0,w:w*NAV.cs,h:h*NAV.cs}}
+const mmL=()=>P.p.y>2&&inTow(P.p.x,P.p.z,P.p.y)?towL(P.p.x,P.p.z,P.p.y):0;
+// s — piksel/metr, (cx,cz) — mərkəz, r — dönmə
+function drawMap(g,W,H,s,cx,cz,r,u,big){const L=mmL(),co=Math.cos(r),si=Math.sin(r),to=(x,z)=>{const a=(x-cx)*s,b=(z-cz)*s;return[W/2+a*co-b*si,H/2+a*si+b*co]};
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.fillStyle='rgba(14,24,27,.74)';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.rotate(r);g.scale(s,s);g.translate(-cx,-cz);
+  const B=mapImg(0),F=L?mapImg(L):null;if(F)g.globalAlpha=.3;g.drawImage(B.c,B.x,B.z,B.w,B.h);g.globalAlpha=1;if(F)g.drawImage(F.c,F.x,F.z,F.w,F.h);g.restore();
+  const m=u*9,cl=([x,y])=>{const ax=x-W/2,ay=y-H/2,k=Math.max(Math.abs(ax)/(W/2-m),Math.abs(ay)/(H/2-m),1);return[W/2+ax/k,H/2+ay/k,k>1]};
+  if(big){g.font=`700 ${13*u}px ${MNM.f}`;g.textAlign='center';g.textBaseline='middle';for(const[t,x,z]of[['Təhlükəsiz otaq',18,3],['Tərk edilmiş küçə',0,-50],['Ulduz Market',30,-73],['Aptek',-19,-6],['Yaşayış binası',-18,-51],['Yeraltı dayanacaq',84,-89],['Xəstəxana həyəti',88,-159]]){const[a,b]=to(x,z);g.lineWidth=3.5*u;g.strokeStyle='rgba(6,14,17,.9)';g.strokeText(t,a,b);g.fillStyle='#eef6f3';g.fillText(t,a,b)}}
+  for(const q of Z){if(q.dead||!q.alert||Math.abs(q.p.y-P.p.y)>2.6||q.p.distanceTo(P.p)>34)continue;const[x,y]=to(q.p.x,q.p.z);if(x<0||y<0||x>W||y>H)continue;g.fillStyle=q.t==='bru'?'#ffb020':'#ff3b26';g.beginPath();g.arc(x,y,(q.t==='bru'?4.4:2.9)*u,0,7);g.fill()}
+  const w=G.stage>=0?STG[G.stage].w():null;if(w){const[x,y]=cl(to(w[0],w[2])),q=5.4*u;g.fillStyle='#ff4e21';g.strokeStyle='#1a0800';g.lineWidth=1.4*u;g.beginPath();g.moveTo(x,y-q);g.lineTo(x+q,y);g.lineTo(x,y+q);g.lineTo(x-q,y);g.closePath();g.fill();g.stroke()}
+  g.font=`700 ${10*u}px ${MNM.f}`;g.textAlign='center';g.textBaseline='middle';M.forEach((o,i)=>{if(!o.r.root.visible)return;const[x,y]=cl(to(o.p.x,o.p.z));g.fillStyle=o.down?'#ff3b26':o.d.col;g.strokeStyle='#0b1214';g.lineWidth=1.4*u;g.beginPath();g.arc(x,y,6*u,0,7);g.fill();g.stroke();g.fillStyle='#0b1214';g.fillText(o.down?'!':i+1,x,y+.6*u)});
+  const[x,y]=to(P.p.x,P.p.z);g.save();g.translate(x,y);g.rotate(r-P.yaw);g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.moveTo(0,0);g.arc(0,0,30*u,-Math.PI/2-.55,-Math.PI/2+.55);g.fill();g.fillStyle='#fff';g.strokeStyle='#0b1214';g.lineWidth=1.3*u;g.beginPath();g.moveTo(0,-7*u);g.lineTo(5*u,5.4*u);g.lineTo(0,2.6*u);g.lineTo(-5*u,5.4*u);g.closePath();g.fill();g.stroke();g.restore()}
+const zoneName=()=>{const L=mmL();return G.zone==='tower'?(L+1)+'-ci mərtəbə'.replace('-ci',['-ci','-ci','-cü','-cü','-ci','-cı','-ci','-ci','-cu'][L]):({safe:'Təhlükəsiz otaq',market:'Ulduz Market',ramp1:'Dayanacağa eniş',park:'Yeraltı dayanacaq',lobby:'Xəstəxana',aptek:'Aptek'})[G.zone]||(P.p.z<-111?'Xəstəxana həyəti':'Tərk edilmiş küçə')};
+function mmFit(){const c=$('mmc'),b=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round((rot?b.height:b.width)*d),h=Math.round((rot?b.width:b.height)*d);if(w&&(c.width!==w||c.height!==h)){c.width=w;c.height=h}MNM.d=d}
+function updMap(){if(G.frame%3)return;const c=$('mmc');if(G.frame%60===0||!MNM.d)mmFit();const u=MNM.d*(TOUCH?.92:1.15);drawMap(c.getContext('2d'),c.width,c.height,c.height/38,P.p.x,P.p.z,P.yaw,u);const n=zoneName();if(n!==MNM.n){MNM.n=n;$('mmn').textContent=n}}
+// böyük xəritə: oyun fasilədə, bütün ərazi (irəli istiqamət sağa)
+function mapOpen(){if(G.mode!=='play'||SH.sleep||P.down)return;G.mode='pause';relInput();unlock();show('map');mapBig()}
+function mapBig(){const c=$('bmc'),e=c.parentNode,d=Math.min(2,devicePixelRatio||1),w=e.clientWidth,h=e.clientHeight,X0=-26,X1=119,Z0=-190,Z1=22,s=Math.min(w/(Z1-Z0),h/(X1-X0));c.width=(Z1-Z0)*s*d;c.height=(X1-X0)*s*d;c.style.width=(Z1-Z0)*s+'px';c.style.height=(X1-X0)*s+'px';drawMap(c.getContext('2d'),c.width,c.height,s*d,(X0+X1)/2,(Z0+Z1)/2,Math.PI/2,d*clamp(s/1.9,.85,1.5),true);$('mpo').textContent=$('obj').textContent;$('mpz').textContent=zoneName()}
+
+// ---------- silah kartları: şəkillər oyunun öz modellərindən çəkilir ----------
+const ICO={};
+function gunIcons(){const R=renderer,W=256,H=96,rt=new THREE.WebGLRenderTarget(W,H,{samples:4}),S=new THREE.Scene(),C=new THREE.OrthographicCamera(-1,1,1,-1,.01,10),mt=new THREE.MeshLambertMaterial({color:0xc9cfcc,side:THREE.DoubleSide}),l=new THREE.DirectionalLight(0xffffff,2.6),px=new Uint8Array(W*H*4),cc=new THREE.Color(),ca=R.getClearAlpha(),ac=R.autoClear,sh=R.shadowMap.autoUpdate;R.getClearColor(cc);l.position.set(2,3,1);S.add(l,new THREE.AmbientLight(0xffffff,1.1));S.overrideMaterial=mt;
+  R.shadowMap.autoUpdate=false;R.autoClear=true;for(const k of WORDER){const g=worldGun(k).group,o=new THREE.Group();o.add(g);if(k==='axe')g.rotation.x=-Math.PI/2+.25;S.add(o);o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),c=b.getCenter(V3()),z=b.getSize(V3()),f=Math.max(z.z/W,z.y/H)*.505;C.left=-W*f;C.right=W*f;C.top=H*f;C.bottom=-H*f;C.updateProjectionMatrix();C.position.set(c.x+4,c.y,c.z);C.lookAt(c.x,c.y,c.z);
+    R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,C);R.readRenderTargetPixels(rt,0,0,W,H,px);S.remove(o);const v=document.createElement('canvas');v.width=W;v.height=H;const q=v.getContext('2d'),d=q.createImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((H-1-y)*W+x)*4,j=(y*W+x)*4,a=px[i+3];for(let n=0;n<3;n++)d.data[j+n]=a?255*Math.pow(Math.min(1,px[i+n]/a),.4545):0;d.data[j+3]=a}q.putImageData(d,0,0);if(k==='molotov'||k==='med'){const e=document.createElement('canvas');e.width=e.height=H;e.getContext('2d').drawImage(v,-(W-H)/2,0);ICO[k]=e.toDataURL()}else ICO[k]=v.toDataURL()}
+  R.setRenderTarget(null);R.setClearColor(cc,ca);R.autoClear=ac;R.shadowMap.autoUpdate=sh;rt.dispose();mt.dispose()}
+function drawSlots(){if(!ICO.pistol)gunIcons();const cur=P.next||P.w,it=k=>k==='med'||k==='molotov',L=WORDER.filter(k=>P.own[k]&&!(it(k)&&P.ammo[k].m<1)).sort((a,b)=>it(a)-it(b)),key=L.join()+cur;const e=$('slots');
+  if(key!==MNM.k){MNM.k=key;e.replaceChildren(...L.map(k=>{const b=document.createElement('button'),i=document.createElement('img'),t=document.createElement('span');b.dataset.w=k;b.className=(k===cur?'on ':'')+(it(k)?'it':'');b.setAttribute('aria-label',WP[k].n);i.src=ICO[k];i.alt='';b.append(i,t);if(!TOUCH){const s=document.createElement('i');s.textContent=WP[k].slot;b.append(s)}return b}))}
+  for(const b of e.children){const k=b.dataset.w,W=WP[k],A=P.ammo[k],on=k===cur,t=it(k)?'×'+A.m:W.melee||!on?'':(A.m===Infinity?'∞':A.m+' / '+(A.r===Infinity?'∞':A.r));if(b.children[1].textContent!==t)b.children[1].textContent=t;b.classList.toggle('low',on&&!it(k)&&!W.melee&&A.m<=Math.min(W.mag,99)*.25)}}
+
+// ---------- komanda əmrləri ----------
+function squad(c){$('cmd').classList.remove('open');$('bCm').classList.remove('on');if(G.mode!=='play'||P.down)return;const up=M.filter(m=>!m.down&&m.r.root.visible);if(!up.length)return HUD.note('Əmri yerinə yetirəcək yoldaş yoxdur');
+  if(c==='heal'){if(P.hp>=99)return HUD.note('Sağlamlığın tamdır');if(G.alone)return HUD.note('Yoldaşlar uzaqdadır');const m=up.filter(m=>m.med>0&&!m.act&&!m.rest).sort((a,b)=>a.p.distanceTo(P.p)-b.p.distanceTo(P.p))[0];if(!m)return HUD.note('Yoldaşlarda dərman qalmayıb');m.act={k:'heal',s:P,f:1};m.at=0;HUD.note(m.name+' sənə kömək edir')}
+  else if(c==='hold'){if(SH.safe||up.some(m=>m.rest))return HUD.note('Komanda artıq təhlükəsiz yerdədir');G.cmd='hold';for(const m of up)m.hx=[m.p.x,m.p.z];HUD.note('Komanda burada gözləyir')}
+  else{G.cmd=null;HUD.note('Komanda səni izləyir')}
+  sound('radio',null,.16,{rev:0})}
+function muteUI(){const m=!(SET.vx>0);$('bMu').classList.toggle('mut',m);$('bMu').setAttribute('aria-label',m?'Danışıq səslərini aç':'Danışıq səslərini bağla')}
+function muteVo(){if(SET.vx>0){MNM.vx=SET.vx;SET.vx=0}else SET.vx=MNM.vx||1;setVol();SEG.rX&&SEG.rX();saveSet();muteUI();HUD.note(SET.vx?'Danışıq səsləri açıqdır':'Danışıq səsləri bağlıdır')}
+function hudInit(){const s=$('slots'),f=e=>{const b=e.target.closest('[data-w]');if(b&&G.mode==='play'){equip(b.dataset.w);HUD.dirty=1}};s.addEventListener('touchstart',e=>{e.preventDefault();f(e)},{passive:false});s.addEventListener('mousedown',e=>{e.stopPropagation();f(e)});
+  const m=$('mm');m.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();mapOpen()},{passive:false});m.addEventListener('mousedown',e=>{e.stopPropagation();mapOpen()});addEventListener('resize',()=>{MNM.d=0;if(cur==='map')mapBig()});muteUI()}

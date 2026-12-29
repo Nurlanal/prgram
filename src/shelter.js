@@ -66,7 +66,7 @@ STG[15]={n:'5. Təhlükəsiz otaq',s:[-15.75,-43.2,-2.4,24],o:()=>{if(SH.morn)re
 const say=(k,i,t,d=3.4)=>{if(SH.say[k])return false;SH.say[k]=1;if(i<0)HUD.say(P.name,t,d,'#ffe9c0');else HUD.say(M[i].name,t,d,M[i].d.col);vox(t);sound('radio',null,.10,{rev:0});return true};
 // cihazda Azərbaycan səsi varsa, replikalar səslənir; altyazı həmişə görünür
 function vox(t){if(VO.cur)return;try{const v=speechSynthesis.getVoices().find(v=>/^az/i.test(v.lang));if(!v||SET.sfx<=0)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.volume=clamp(SET.vol*SET.sfx);speechSynthesis.speak(u)}catch(e){}}
-function shEnter(s,ck){G.stage=s;G.tm=0;if(!ck)G.ck=Math.max(G.ck,s);HUD.zone(STG[s].n);HUD.dirty=1;SH.calm=s===10||s===15;
+function shEnter(s,ck){G.cmd=null;G.stage=s;G.tm=0;if(!ck)G.ck=Math.max(G.ck,s);HUD.zone(STG[s].n);HUD.dirty=1;SH.calm=s===10||s===15;
   if(s===10){HUD.say('','Ərzaq və dərman tapıb hündür binada sığınacaq qurmalısınız. Əvvəlcə silahlan.',7);return}
   if(s===11){if(!DOORS.safe.open)openDoor(DOORS.safe);ambient(-11,11,-50,-14,8);ambient(-11,11,-88,-52,5);ambient(15,41,-86,-60,4)}
   if(s===12){ambient(-10,10,-58,-20,6);if(!ck)say('t3',2,'Aptekə də baş çəkməliyik.')}

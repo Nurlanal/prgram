@@ -48,7 +48,9 @@ function fxOver(){const n=SET.sh;if(n===0)Q.shadow=0;else if(n)Q.shadow=n;if(SET
   const sz=SET.q==='ultra'?4096:TOUCH||n===1?1024:2048;if(moon.shadow.mapSize.x!==sz){moon.shadow.mapSize.set(sz,sz);moon.shadow.map?.dispose();moon.shadow.map=null;const f=Math.max(512,sz>>1);flash.shadow.mapSize.set(f,f);flash.shadow.map?.dispose();flash.shadow.map=null}}
 // ---------- düymə yerləşdirmə ----------
 const LAY={on:false,back:null};
-function layApply(){const L=SET.lay||{};for(const b of $('touch').querySelectorAll('button')){const o=L[b.id];b.style.translate=o?`${o[0]*W0}px ${o[1]*H0}px`:''}$('touch').style.setProperty('--op',SET.op??1)}
+// düymə düzülüşü dəyişib: köhnə sürüşdürmələr yeni yerlərə uyğun deyil
+if(SET.lv!==2){SET.lay={};SET.lv=2}DEF.lv=2;
+function layApply(){const u=Math.min(1.3,Math.max(.8,H0/360)),z={s:.74,m:.8,l:.86}[SET.bs]||.74;$('touch').style.setProperty('--p',(u*z).toFixed(3));const L=SET.lay||{};for(const b of $('touch').querySelectorAll('button')){const o=L[b.id];b.style.translate=o?`${o[0]*W0}px ${o[1]*H0}px`:''}$('touch').style.setProperty('--op',SET.op??1)}
 function layOpen(){LAY.on=true;LAY.md=G.mode;$(cur)?.classList.remove('on');$('touch').classList.add('on','edit');$('layb').classList.add('on')}
 function layClose(){LAY.on=false;$('touch').classList.remove('edit');$('layb').classList.remove('on');show('sett');saveSet()}
 function layInit(){const T=$('touch');let d=null;const pt=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
@@ -59,7 +61,7 @@ function layInit(){const T=$('touch');let d=null;const pt=e=>rot?[e.clientY,inne
 const buzz=ms=>{if(TOUCH&&SET.vib!==false)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 window.__pause=()=>{if(G.mode==="play")pause()};
 // Android tətbiqində "geri" düyməsi
-window.__back=()=>{if(LAY.on)return layClose();if(G.mode==='play')pause();else if(G.mode==='pause'&&(cur==='pause'||cur==='inv'))resume();else if(['weap','sett','ctrl','exit','achv'].includes(cur))back();else if(cur==='menu')go('exit')};
+window.__back=()=>{if(LAY.on)return layClose();if(G.mode==='play')pause();else if(G.mode==='pause'&&['pause','inv','map'].includes(cur))resume();else if(['weap','sett','ctrl','exit','achv'].includes(cur))back();else if(cur==='menu')go('exit')};
 
 // ---------- parametrlər: tablar, sıfırlama, canlı statistika ----------
 const TAB={t:'gen',s:'scr'};
