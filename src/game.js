@@ -4,7 +4,8 @@
 const $=s=>document.getElementById(s);
 const TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart'in window&&navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches);
 const PRE={low:{shadow:0,cull:95,lights:2,partK:.5,rain:800,maxZ:14,post:0,lodD:9,refl:0,vol:0,pr:1,hrtf:false,msaa:0},med:{shadow:1,cull:105,lights:4,partK:.8,rain:1800,maxZ:20,post:1,lodD:13,refl:1,vol:1,pr:1.5,hrtf:false,msaa:TOUCH?0:4},high:{shadow:2,cull:135,lights:6,partK:1.15,rain:3200,maxZ:26,post:2,lodD:20,refl:2,vol:2,pr:2,hrtf:true,msaa:4}};
-const SET={q:'auto',sens:1,vol:.8,mus:.6,inv:false,diff:1,fps:false,fov:74,adapt:true,assist:true};
+const SET={q:'auto',sens:1,vol:.8,mus:.6,inv:false,diff:1,fps:false,fov:74,adapt:true,assist:true,bs:'s'};
+const BS={s:.74,m:.88,l:1.05},btnSize=()=>{const k=BS[SET.bs]||BS.s,t=$('touch').style;t.setProperty('--k',k);t.setProperty('--j',.25+.75*k)};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('sm-set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('sm-set',JSON.stringify(SET))}catch(e){}};
 let qDrop=0,slow=0;const autoQ=()=>['low','med','high'][Math.max(0,['low','med','high'].indexOf(autoQ0())-qDrop)];
@@ -289,7 +290,7 @@ function buildUI(){
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){initAudio();sound('beep',null,.18,{rev:0});act[b.dataset.a]?.()}const w=e.target.closest('#wl button');if(w)pickW(w.dataset.w)});
   $('wl').replaceChildren(...WORDER.map(k=>{const b=document.createElement('button');b.dataset.w=k;b.textContent=WP[k].n;return b}));
   const seg=(id,opts,get,set)=>{const e=$(id),dr=()=>[...e.children].forEach((b,i)=>b.setAttribute('aria-pressed',opts[i][0]===get()));e.replaceChildren(...opts.map(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{set(v);saveSet();dr()};return b}));dr()};
-  seg('sQ',[['auto','Avtomatik'],['low','Aşağı'],['med','Orta'],['high','Yüksək']],()=>SET.q,v=>{SET.q=v;applyQ()});seg('sD',DIFF.map((d,i)=>[i,d.n]),()=>SET.diff,v=>SET.diff=v);const yn=[[true,'Açıq'],[false,'Bağlı']];seg('sA',yn,()=>SET.adapt,v=>{SET.adapt=v;scaleR=1;resize()});seg('sF',yn,()=>SET.fps,v=>{SET.fps=v;$('fps').hidden=!v});seg('sI',yn,()=>SET.inv,v=>SET.inv=v);seg('sH',yn,()=>SET.assist,v=>SET.assist=v);
+  seg('sQ',[['auto','Avtomatik'],['low','Aşağı'],['med','Orta'],['high','Yüksək']],()=>SET.q,v=>{SET.q=v;applyQ()});seg('sD',DIFF.map((d,i)=>[i,d.n]),()=>SET.diff,v=>SET.diff=v);const yn=[[true,'Açıq'],[false,'Bağlı']];seg('sA',yn,()=>SET.adapt,v=>{SET.adapt=v;scaleR=1;resize()});seg('sF',yn,()=>SET.fps,v=>{SET.fps=v;$('fps').hidden=!v});seg('sB',[['s','Kiçik'],['m','Orta'],['l','Böyük']],()=>SET.bs,v=>{SET.bs=v;btnSize()});btnSize();$('rowB').hidden=!TOUCH;seg('sI',yn,()=>SET.inv,v=>SET.inv=v);seg('sH',yn,()=>SET.assist,v=>SET.assist=v);
   for(const[id,k,f]of[['rS','sens'],['rV','vol',setVol],['rM','mus',setVol],['rF','fov']]){const e=$(id);e.value=SET[k];const o=e.nextElementSibling,sh=()=>o.textContent=k==='fov'?SET[k]+'°':Math.round(SET[k]*100)+'%';sh();e.oninput=()=>{SET[k]=+e.value;sh();f&&f();saveSet()}}$('fps').hidden=!SET.fps;$('rowA').hidden=!TOUCH;
   // klaviatura + siçan
   const kd={KeyW:1,KeyS:1,KeyA:1,KeyD:1,ArrowUp:1,ArrowDown:1,ArrowLeft:1,ArrowRight:1};const ax=()=>{const k=I.keys;I.mx=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0);I.mz=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0)};
@@ -325,7 +326,7 @@ function tick(dt){G.frame++;if(G.mode==='pause'||G.mode==='off')return;U.time.va
       // qarşılıqlı əlaqə
       const it=interactables(),e=$('int');if(it&&!P.down){e.classList.add('on');$('intt').textContent=it[1];$('bIn').classList.add('av');if(I.int){if(it[3]){ih+=dt;P.slow=.1;HUD.prog(it[1].split(' (')[0].split(' — ')[0],ih/it[3]);if(ih>=it[3]){ih=0;I.int=false;it[2]()}}else{I.int=false;it[2]()}}else ih=0}else{e.classList.remove('on');$('bIn').classList.remove('av');ih=0}
       for(const i of ITEMS)if(!i.got){if(i.t==='ammo'&&Math.abs(i.x-P.p.x)<1.1&&Math.abs(i.z-P.p.z)<1.1&&Math.abs(i.y-P.p.y)<1.6)take(i);if(G.frame%30===0)i.g.visible=i.g.position.distanceTo(cam.position)<38}
-      if(TOUCH&&G.frame%4===0){cam.getWorldDirection(fwd);HUD.onZ=!!hitZ(cam.position,fwd,32,null,.12)}HUD.upd(dt)}}
+      if(TOUCH&&G.frame%4===0){$('bMe').classList.toggle('off',P.ammo.med.m<1||(P.hp>=100&&P.w!=='med'&&!M.some(m=>!m.down&&m.hp<75)));cam.getWorldDirection(fwd);HUD.onZ=!!hitZ(cam.position,fwd,32,null,.12)}HUD.upd(dt)}}
   else if(G.mode==='cine'){updCine(dt);updZ(dt)}else if(G.mode==='menu')menuCam(dt);else if(G.mode==='over'){P.eye+=(.18-P.eye)*dt*3;cam.position.y=P.p.y+P.eye;cam.rotation.z+=(1.1-cam.rotation.z)*dt*2;flash.intensity*=.98;updZ(dt)}
   updDoors(dt);updLights(dt);updFX(dt);zoneFx(dt)}
 // ---------- yükləmə ----------
