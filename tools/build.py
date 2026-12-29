@@ -22,7 +22,7 @@ J = lambda i, p: f'<script type="application/json" id="d-{i}">{rd(p)}</script>\n
 data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
 P = R / 'assets/private'
 game = '\n'.join(rd(f'src/{f}.js') for f in 'chars world cars details market props light audio fx gore tower actors motion hands weapons voice game meta shelter'.split())
-base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
+base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*LOADIMG*/', 'data:image/webp;base64,' + base64.b64encode((R / 'assets/ui/load.webp').read_bytes()).decode()).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     for n in 'lma lmb lva lvb'.split():
         extra += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((light / f"{n}.webp").read_bytes()).decode()}</script>\n'
