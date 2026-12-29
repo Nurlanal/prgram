@@ -1,5 +1,5 @@
 // =====================================================================
-//  Sıxılmış məlumat bloklarının oxunuşu (tools/build.py: raw-deflate + base64)
+//  Sıxılmış məlumat bloklarının oxunuşu (tools/build.py: raw-deflate + base85)
 // =====================================================================
 const b64u=s=>{s=s.trim();if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const a=atob(s),n=a.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=a.charCodeAt(i);return u};
 function inflate(S,size){const O=new Uint8Array(size);let ip=0,op=0,bb=0,bn=0;const LB=[],LE=[],DB=[],DE=[],ORD=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
@@ -14,6 +14,9 @@ function inflate(S,size){const O=new Uint8Array(size);let ip=0,op=0,bb=0,bn=0;co
   return O}
 // blokun baytları / mətni / json-u; element oxunandan sonra silinir (keep=1 saxlayır)
 const dEl=id=>document.getElementById('d-'+id);
-function dbuf(id,keep){const e=dEl(id);if(!e)return null;const u=e.dataset.z?inflate(b64u(e.textContent),+e.dataset.z):b64u(e.textContent);if(!keep)e.remove();return u}
+// base85: 5 simvol = 4 bayt (base64-dən 6% yığcam); '<' '>' '&' əvəzinə ',' ':' '.'
+const B85=(()=>{const t=new Uint8Array(128),a='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%.()*+-;,=:?@^_`{|}~';for(let i=0;i<85;i++)t[a.charCodeAt(i)]=i;return t})();
+function b85u(s){let n=s.length,p=0;while(n&&s.charCodeAt(n-1)<33)n--;while(s.charCodeAt(p)<33)p++;const u=new Uint8Array((n-p)/5*4);for(let o=0;p<n;){const v=(((B85[s.charCodeAt(p)]*85+B85[s.charCodeAt(p+1)])*85+B85[s.charCodeAt(p+2)])*85+B85[s.charCodeAt(p+3)])*85+B85[s.charCodeAt(p+4)];p+=5;u[o++]=v>>>24;u[o++]=v>>>16;u[o++]=v>>>8;u[o++]=v}return u}
+function dbuf(id,keep){const e=dEl(id);if(!e)return null;const u=e.dataset.z?inflate(b85u(e.textContent),+e.dataset.z):b64u(e.textContent);if(!keep)e.remove();return u}
 function djson(id){const e=dEl(id);if(!e)return null;const z=e.dataset.z,j=e.dataset.j;if(!z){const t=e.textContent;e.remove();return JSON.parse(t)}const u=dbuf(id),td=new TextDecoder();if(!j)return JSON.parse(td.decode(u));
   const k=u.indexOf(10),H=JSON.parse(td.decode(u.subarray(0,k)));let o=k+1+H[0];const B=[];for(let i=1;i<H.length;i++){B.push(u.slice(o,o+H[i]));o+=H[i]}return JSON.parse(td.decode(u.subarray(k+1,k+1+H[0])),(q,v)=>typeof v==='string'&&v.charCodeAt(0)===1?B[+v.slice(1)]:v)}

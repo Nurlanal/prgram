@@ -7,11 +7,12 @@ import re
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding='utf8')
+T85 = str.maketrans('<>&', ',:.')
 def Z(i, b):
-    """mətn/ikilik blok; sıxılma sərfəlidirsə, raw-deflate + base64 (data-z)"""
+    """mətn/ikilik blok; sıxılma sərfəlidirsə, raw-deflate + base85 (data-z)"""
     b = b.encode() if isinstance(b, str) else b
     z = gzip.compress(b, 9, mtime=0)[10:-8]
-    return f'<script type="text/plain" id="d-{i}" data-z="{len(b)}">{base64.b64encode(z).decode()}</script>\n'
+    return f'<script type="text/plain" id="d-{i}" data-z="{len(b)}">{base64.b85encode(z + bytes(-len(z) % 4)).decode().translate(T85)}</script>\n'
 def ZJ(i, t):
     """json: içindəki base64 massivlər əvvəlcə ikiliyə açılır (başlıq + ikilik), sonra sıxılır"""
     bl = []
@@ -65,6 +66,8 @@ def write(name, extra, light):
         h = h.replace('--ld:url(/*LOADIMG*/);/*SLIDEV*/', ''.join(f'--s{i}:url({b64(f)});' for i, f in enumerate(sl)) + '--ld:var(--s1);')
         h = h.replace('<!--SLIDES-->', '<style>#load:before{display:none}</style>' + ''.join(f'<i class="sl" style="background-image:var(--s{i})"></i>' for i in range(n))
             + "<script>(()=>{let k=0;try{k=+localStorage.getItem('sm-sl')||0;localStorage.setItem('sm-sl',(k+3)%%%d)}catch(e){}document.querySelectorAll('#load .sl').forEach((e,i)=>e.style.animationDelay=((i-k+%d)%%%d*1.6-.5)+'s')})()</script>" % (n, n, n))
+        if (P / 'loadmus.mp3').exists():
+            h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + rd('src/loadmus.js') + '</script>', 1)
     h = h.replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
