@@ -16,7 +16,7 @@ def ZJ(i, t):
     """json: içindəki base64 massivlər əvvəlcə ikiliyə açılır (başlıq + ikilik), sonra sıxılır"""
     bl = []
     def f(m):
-        b = base64.b64decode(m.group(1)); bl.append(b); return f'"\x01{len(bl) - 1}"'
+        b = base64.b64decode(m.group(1)); bl.append(b); return f'"\\u0001{len(bl) - 1}"'
     h = re.sub(r'"([A-Za-z0-9+/]{400,}={0,2})"', f, t).encode()
     if not bl:
         return Z(i, t)
