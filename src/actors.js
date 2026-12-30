@@ -22,14 +22,14 @@ const ZT={
   crw:{hp:48,bl:3,sp:[2,2.6],dmg:12,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
   bru:{hp:1150,sp:[3.5,3.9],dmg:26,r:.5,reach:2.2,cd:1.7,h:2.45,kit:['bru'],sc:[1,1]}};
 const Z=[];const FREE={};
-function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;scene.add(lazyMx(r.root));FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',3)}
+function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;headRig(r);scene.add(lazyMx(r.root));FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',3)}
 let zid=0;
 function spawnZ(t,x,z,o={}){const gy=groundY(x,z,o.y);const F=FREE[t];if(!F||!F.length){// ən köhnə cəsədi təkrar istifadə et
     const i=Z.findIndex(q=>q.dead&&q.t===t&&q.dt>1.5);if(i<0)return null;recycle(Z[i],i)}
   if(!FREE[t].length)return null;const T=ZT[t],r=FREE[t].splice(Math.random()*FREE[t].length|0,1)[0];const s=rnd(...T.sc);r.root.visible=true;r.root.scale.setScalar(s);r.B.head.scale.setScalar(1);r.root.position.set(x,gy,z);
   const q={id:zid++,t,T,r,p:V3(x,gy,z),v:V3(),yaw:rnd(6.28),hp:T.hp*(t==='bru'?DDA.k*.35+.65:1),sp:rnd(...T.sp),ph:rnd(6.28),alert:!!o.alert,dead:false,dt:0,atk:-1,cd:rnd(.6),think:rnd(.4),tgt:null,see:false,stag:0,hx:0,hy:0,burn:0,vo:rnd(1,6),idle:rnd(9),gait:rnd()<.75?1:0,scr:0,scd:0,y:gy,dir:{x:0,z:1},style:rnd(),mv:0,stuck:0,lx:x,lz:z,crouch:0};
   mInit(q);q.wk=t==='crw'?rnd(.5,.75):t==='bru'?1.5:clamp(mSpd(q,q.m.w)*rnd(1.6,2),.8,1.2);q.nd=rnd(12,18);q.hunt=q.nt=0;q.r.root.rotation.y=q.yaw;Z.push(q);return q}
-function recycle(q,i){if(q.am){q.r.mesh.material=q.m0;q.r.mesh.castShadow=Q.shadow>0;q.am=null}q.r.root.visible=false;FREE[q.t].push(q.r);Z.splice(i,1)}
+function recycle(q,i){if(q.am){q.r.mesh.material=q.m0;q.r.mesh.castShadow=Q.shadow>0;q.am=null}headClear(q.r);q.r.root.visible=false;FREE[q.t].push(q.r);Z.splice(i,1)}
 const liveZ=()=>{let n=0;for(const q of Z)if(!q.dead)n++;return n};
 // iki temp: görməyəndə ləng səndələyir, adamı görəndə qısa donur, hönkürür və üstünə qaçır; gözdən itirəndə 6 s sonra yenə yavaşıyır
 function huntZ(q){if(q.boss)return;if(!(q.hunt>0)){q.nt=rnd(.18,.42);if(q.p.distanceTo(P.p)<26&&!(huntZ.t>G.time)){huntZ.t=G.time+.5;sound('snarl',q.p,1,{ref:4})}}q.hunt=6;q.alert=true}
@@ -89,7 +89,7 @@ function ashUpd(q,dt){const u=q.am.userData.u,k=clamp((q.dt-.18)/1.25),h=u.uH.va
   if(k>.45&&!q.pl){q.pl=1;FX.pile(q.p.x,q.p.z,q.t==='bru'?1.7:1,q.p.y)}}
 // zərər. part: 0 gövdə, 1 baş, 2 ayaq
 // güllə: adi yoluxmuş düz 3 güllədən (oyunçu) ölür, komanda gülləsi də bu həddi keçmir
-function hurtZ(q,d,dir,part,src,quiet,bul){if(q.dead)return;if(q.ash){ashZ(q,dir);G.onKill(q,src,part);return}q.hp-=bul&&q.T.bl?(src===P?q.T.hp/q.T.bl+.01:Math.min(d,q.T.hp/q.T.bl)):d;q.alert=true;if(!q.boss)q.hunt=6;if(!quiet){const k=clamp(d/40)*(q.t==='bru'?.25:1);q.hx+=k*(part===1?1.2:.7);q.hy+=rnd(-.6,.6)*k;if(d>16&&q.t!=='bru'){q.stag=Math.max(q.stag,part===2?.5:.28);if(q.scr>0&&Math.random()<.3)q.scr=0}if(dir){q.v.x+=dir.x*k*2.4;q.v.z+=dir.z*k*2.4}}
+function hurtZ(q,d,dir,part,src,quiet,bul){if(q.dead)return;if(q.ash){ashZ(q,dir);G.onKill(q,src,part);return}if(part===1&&dir&&bul!==undefined&&(q.t!=='bru'||q.hp-d<(q.mx||q.T.hp)*.35))headHit(q,dir);q.hp-=bul&&q.T.bl?(src===P?q.T.hp/q.T.bl+.01:Math.min(d,q.T.hp/q.T.bl)):d;q.alert=true;if(!q.boss)q.hunt=6;if(!quiet){const k=clamp(d/40)*(q.t==='bru'?.25:1);q.hx+=k*(part===1?1.2:.7);q.hy+=rnd(-.6,.6)*k;if(d>16&&q.t!=='bru'){q.stag=Math.max(q.stag,part===2?.5:.28);if(q.scr>0&&Math.random()<.3)q.scr=0}if(dir){q.v.x+=dir.x*k*2.4;q.v.z+=dir.z*k*2.4}}
   if(q.hp<=0){q.dead=true;q.dt=0;q.scr=0;q.f1=rnd();q.f2=rnd();q.fs=rnd(-1,1);q.crumple=part===1&&Math.random()<.7||Math.random()<.2;q.back=dir?(dir.x*Math.sin(q.yaw)+dir.z*Math.cos(q.yaw)<0):Math.random()<.5;if(q.r.k.name===BOOM)boomZ(q);if(part===1&&d>70&&bul&&q.t!=='bru'){sound('head',q.p,1);FX.blood(q.p.x,q.p.y+q.T.h*.93,q.p.z,18,dir)}
     ragInit(q,dir,part,dir?(bul?2.1:4.2)*(q.t==='bru'?.3:1):0);sound(q.t==='bru'?'roar':'zdie',q.p,.9);FX.pool(q.p.x+rnd(-.3,.3),q.p.z+rnd(-.3,.3),q.p.y,q.t==='bru'?2:1.2);G.onKill(q,src,part)}}
 // şüa ilə yoluxmuşun kəsişməsi (baş kürəsi, gövdə və ayaq kapsulları)
