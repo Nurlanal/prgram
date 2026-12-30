@@ -188,10 +188,10 @@ function raycast(o,d,max,sight){ // DDA ilə heş hüceyrələri boyunca
 const _d=V3();function los(a,b){_d.subVectors(b,a);const l=_d.length();if(l<.01)return true;_d.multiplyScalar(1/l);return !raycast(a,_d,l-.05,true)}
 
 // ---------- naviqasiya şəbəkəsi + axın sahəsi (flow field) ----------
-const NAV={x0:-70,z0:-198,cs:.5,w:378,h:484,walk:null,cost:null,lk:new Map()};
+const NAV={x0:-70,z0:-198,cs:.5,w:378,h:484,mi:0,mk:0,ub:null,walk:null,cost:null,lk:new Map()};
 function buildNav(){const{w,h,cs,x0,z0}=NAV;NAV.walk=new Uint8Array(w*h);NAV.cost=new Uint8Array(w*h);const p={x:0,z:0};
-  for(let k=0;k<NB;k++)for(let i=0;i<w;i++){const x=x0+(i+.5)*cs,z=z0+(k+.5)*cs;if(inBounds(x,z))navCell(k*w+i,x,z,inTow(x,z)?towC(x,z,0):groundY(x,z))}
-  if(CITY.on){navCliff();navSeal()}for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);NAV.lk.clear();
+  for(let k=NAV.mk;k<NAV.mk+430;k++)for(let i=NAV.mi;i<NAV.mi+378;i++){const x=x0+(i+.5)*cs,z=z0+(k+.5)*cs;if(inBounds(x,z))navCell(k*w+i,x,z,inTow(x,z)?towC(x,z,0):groundY(x,z))}
+  if(CITY.on){navCliff();navSeal()}if(NAV.ub){NAV.walk.set(NAV.ub.W);NAV.cost.set(NAV.ub.C)}for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);NAV.lk.clear();
   // pilləkənin son pilləsi ↔ yuxarı mərtəbənin dəhlizi
   for(let L=0;L<9;L++)for(let c=0;c<52;c++){const z=-63.75+c*.5;if(z<TS.bz0||z>TS.bz1)continue;const lo=towI(L,-17.75,z),up=towI(L,-17.25,z);if(!NAV.walk[lo]&&!NAV.walk[up])continue;NAV.walk[lo]&&(NAV.walk[lo]=2);NAV.walk[up]&&(NAV.walk[up]=2);NAV.lk.set(lo,L<8?towI(L+1,-17.25,z):-1);NAV.lk.set(up,L>0?towI(L-1,-17.75,z):-1)}}
 // şəhər, meydan və metroda oyunçunun çata bilmədiyi boşluqlar (bina içi) bağlanır
@@ -199,7 +199,7 @@ function buildNav(){const{w,h,cs,x0,z0}=NAV;NAV.walk=new Uint8Array(w*h);NAV.cos
 function navCliff(){const w=NAV.w,W=NAV.walk,B=[];for(let z=-112.75;z<-98.5;z+=.5)for(let x=-22.75;x<44;x+=.5){const j=navB(x,z);if(!W[j])continue;const y=groundY(x,z);for(const[a,b]of[[.5,0],[-.5,0],[0,.5],[0,-.5]]){const k=navB(x+a,z+b);if(W[k]&&Math.abs(groundY(x+a,z+b)-y)>.6){B.push(j);break}}}for(const j of B)W[j]=0}
 function navSeal(){const w=NAV.w,W=NAV.walk,S=new Uint8Array(w*NB),q=[];for(const[x,z]of[[20,-151],[-40,-155],[75,-155],[15,-105.2]]){let j=navB(x,z);for(let r=0;r<12&&!W[j];r++)j=navB(x+r*.5*(r%2?1:-1),z+(r%3-1)*.5);if(W[j]&&!S[j]){S[j]=1;q.push(j)}}
   while(q.length){const i=q.pop();for(const d of[1,-1,w,-w]){const j=i+d;if(j>=0&&j<w*NB&&W[j]&&!S[j]){S[j]=1;q.push(j)}}}
-  for(let k=0;k<NB;k++)for(let i=0;i<w;i++){const j=k*w+i;if(W[j]&&!S[j]){const x=NAV.x0+(i+.5)*.5,z=NAV.z0+(k+.5)*.5;if(inCity(x,z)||inMet(x,z)||x>60&&z<-132)W[j]=0}}}
+  for(let k=NAV.mk;k<NAV.mk+430;k++)for(let i=NAV.mi;i<NAV.mi+378;i++){const j=k*w+i;if(W[j]&&!S[j]){const x=NAV.x0+(i+.5)*.5,z=NAV.z0+(k+.5)*.5;if(inCity(x,z)||inMet(x,z)||x>60&&z<-132)W[j]=0}}}
 let NB=430;const TX=-24,TZ=-64;
 // mərtəbə (L) üzrə xana nömrəsi
 const towI=(L,x,z)=>{const i=Math.floor((x-TX)*2),k=Math.floor((z-TZ)*2);return L<1?navB(x,z):(NB+1+k)*NAV.w+(L-1)*29+i};
@@ -211,7 +211,7 @@ const nvX=j=>{const k=j/NAV.w|0;return k<NB?NAV.x0+(j%NAV.w+.5)*NAV.cs:TX+(j%NAV
 function nvN(i,dx,dz){if(NAV.walk[i]===2){const x=nvX(i);if(dx===1&&x<-17.5||dx===-1&&x>-17.5){if(dz)return 0;const j=NAV.lk.get(i);return j===undefined||j<0?0:j}}return i+dx+dz*NAV.w}
 const navI=(x,z,y)=>{const L=y>1&&inTow(x,z,y)?towL(x,z,y):0;return L?towI(L,x,z):navB(x,z)};
 const navB=(x,z)=>{const i=Math.floor((x-NAV.x0)/NAV.cs),k=Math.floor((z-NAV.z0)/NAV.cs);return i<0||k<0||i>=NAV.w||k>=NB?-1:k*NAV.w+i};
-class Field{constructor(){this.d=new Uint16Array(Math.max(NAV.w*NAV.h,IC.w*IC.h));this.q=Array.from({length:32},()=>new Int32Array(16384));this.n=new Int32Array(32)}
+class Field{constructor(){this.d=new Uint16Array(NAV.w*NAV.h);this.q=Array.from({length:32},()=>new Int32Array(16384));this.n=new Int32Array(32)}
   compute(x,z,maxD=420,y){const{walk,cost,w}=NAV,D=this.d;D.fill(65535);let s=navI(x,z,y);if(s<0)return;if(!walk[s]){let b=-1,bd=99;for(let a=-4;a<=4;a++)for(let c=-4;c<=4;c++){const j=s+a*w+c;if(walk[j]&&a*a+c*c<bd){bd=a*a+c*c;b=j}}if(b<0)return;s=b}
     // Dial alqoritmi: 32 dairəvi vedrə; düz addım 5, çəp addım 7
     const Bq=this.q,N=this.n;N.fill(0);D[s]=0;Bq[0][N[0]++]=s;let left=1;const nb=[1,-1,w,-w,w+1,w-1,-w+1,-w-1],ndx=[1,-1,0,0,1,-1,1,-1],ndz=[0,0,1,-1,1,1,-1,-1];

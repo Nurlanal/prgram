@@ -34,15 +34,15 @@ function buildCity(W,floor,ceil){const PI=Math.PI,HP=PI/2,has=pkHas('acity'),T=(
   for(const z of[-164.8,-162.6])box('con',60,.45,z,.7,.9,2,{c:1,col:0x9a958a,ry:0});
   signAt(15,60.3,2.6,-172,4,HP,false);signAt(15,59.7,2.6,-172,4,-HP,false);
   // --- binalar
-  const cols=[];if(has){const A=T(3.9,-155);for(const[k,o]of[['f1'],['f2'],['f3'],['f5'],['f6'],['ou',{ds:1}],['rs',{ds:1}],['ru',{ds:1}],['ca',{ds:1}],['al',{a:.42,ds:1}]]){const g=cPut('acity',k,cMat('ac-'+k,o),A,{ns:k==='al',nb:k==='al'||k==='rs'});if(k!=='al')cols.push(g)}}
+  const cols=[];if(has){const A=T(3.9,-155);for(const[k,o]of[['f1'],['f2'],['f3'],['f5'],['f6'],['ou',{ds:1}],['rs',{ds:1}],['ru',{ds:1}],['ca',{ds:1}],['al',{a:.42,ds:1}]]){const g=cPut('acity',k,cMat('ac-'+k,o),A,{ns:k==='al',nb:k==='al'||k==='rs'});if(g)icOpen(g);if(k!=='al')cols.push(g)}}
   else{for(const[x,z,w,d,h]of[[2.5,-158,10,3.4,7.4],[32,-170,16,12,10],[-5.2,-160.4,7,6,9.5],[26.8,-178,5,14,9]]){box('office',x,h/2,z,w,h,d,{uv:1/28});collide(x,z,w,d,0,h)}cw(-1,-186.2,25.4,-186.2)}
-  // qala darvazası arxasına keçilmir
+  // darvazanın tayları sökülüb: arxadakı küçə Qoşa Qala qapısına çıxır
   // xəritədən kənara aparan boşluqlar bağlıdır
   collide(89,-187,24,1,0,30);collide(-11.5,-125,9,.9,0,30);
-  collide(12,-186.4,27,.6,0,9);collide(33,-166.6,18,.8,0,9);collide(25.6,-176,.6,20,0,9);
+  collide(4.7,-186.4,12.4,.6,0,9);collide(22.2,-186.4,6.4,.6,0,9);collide(33,-166.6,18,.8,0,9);collide(25.6,-176,.6,20,0,9);
   const cs=(p,b,M,o={})=>{const nm=p+':'+b,g=cPut('cset',nm,cMat('cs-'+p,o),M);cPut('cset',p+'G:'+b,cMat('cs-'+p+'G',{t:'cs-'+p,em:o.em??1.1}),M,{ns:1,nb:1});if(g)cols.push(g);return g},put=(b,ps,x,z,ry,w,d,h,s=1)=>{if(pkHas('cset'))for(const p of ps)cs(p,b,T(x,z,ry,s));else{box('office',x,h/2,z,Math.abs(Math.sin(ry))>.5?d:w,h,Math.abs(Math.sin(ry))>.5?w:d,{uv:1/28});collide(x,z,Math.abs(Math.sin(ry))>.5?d:w,Math.abs(Math.sin(ry))>.5?w:d,0,h)}};
   put('par',['pr','fi'],50.5,-175,0,18.4,21,20.6);put('fila',['fi'],-15.5,-172,HP,18.4,20.6,14);put('laun',['la'],-4,-134.4,PI,18,18,9);put('filb',['fi'],53.6,-134.1,PI,18.6,18.6,17.5);put('pawn',['pa'],-23.2,-133.9,PI,18.4,17.6,15.4);
-  if(pkHas('cset')){cs('bb','bask',T(.2,-174,0,.58),{ds:1});W('plaster',-5.2,-161,5.3,-161,0,6,.4,{col:0x8f897e});for(const[p,b,x,z,r]of[['pj','proj',16,-206,0],['ff','fish',126,-159,-HP],['cl','clin',56,-200,0]])cs(p,b,T(x,z,r))}else box('office',131,14,-159,18,28,58,{uv:1/28});
+  if(pkHas('cset')){cs('bb','bask',T(.2,-174,0,.58),{ds:1});W('plaster',-5.2,-161,5.3,-161,0,6,.4,{col:0x8f897e});for(const[p,b,x,z,r]of[['pj','proj',-3,-214,-HP],['ff','fish',126,-159,-HP],['cl','clin',56,-200,0]])cs(p,b,T(x,z,r))}else box('office',131,14,-159,18,28,58,{uv:1/28});
   // yaşayış binası ("Russian Apartment Building" — uliana, CC BY 4.0)
   if(pkHas('apt')){const M=T(22,-140.1,HP),c=(x,y,z)=>Math.abs(z)<16.8,A={t:'apt-pal'};for(const[k,m,o]of[['gran',cMat('apt-gran',{r:.8})],['lime',cMat('apt-lime',{n:'apt-limen'})],['stone',cMat('apt-stone')],['roof',cMat('apt-roof')],['flat',cMat('apt-pal',{ds:1})],['glass',MAT.glass,{ns:1}],['glow',cMat('apt-glow',{...A,em:.85,ec:0xffd9a0}),{ns:1,nb:1}]]){const g=cPut('apt',k,m,M,{clip:k==='gran'||k==='flat'?c:null,...o});if(['gran','lime','stone','flat'].includes(k))cols.push(g)}}
   // xəstəxana ("hospital building" — waqasofficial93, CC BY 4.0)

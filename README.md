@@ -54,4 +54,4 @@ WebGL 2 lazımdır, Android System WebView yenilənmiş olmalıdır.
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
-İçərişəhər ərazisi (`src/icheri.js`): bina konturları və küçələr © OpenStreetMap contributors, ODbL 1.0 (Overture Maps vasitəsilə); hündürlük və fasadlar təxminidir.
+İçərişəhər ərazisi (`src/icheri.js`): bina konturları və küçələr © OpenStreetMap contributors, ODbL 1.0 (Overture Maps vasitəsilə); hündürlük və fasadlar təxminidir. Ərazi əsas xəritəyə birləşib (Qoşa Qala qapısı), plan 180° dönüb.
