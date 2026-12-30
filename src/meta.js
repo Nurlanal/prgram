@@ -4,7 +4,7 @@
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // ---------- avtomatik yaddaş ----------
 const SV={last:null};
-const SK=()=>SH.on?'sm-shelter':'sm-save';
+const SK=()=>EN.on?'sm-endl':SH.on?'sm-shelter':'sm-save';
 function saveRun(){if(!G.save||G.ck%10<1||SH.on&&SH.done)return;SV.last=G.save;LS.set(SK(),{v:1,t:Date.now(),ck:G.ck,save:G.save,diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]});contBtn()}
 function clearRun(){LS.del(SK());contBtn()}
 // ən son yazılan hissə davam etdirilir: şəhər və ya sığınacaq

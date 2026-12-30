@@ -74,8 +74,10 @@ function buildCity(W,floor,ceil){const PI=Math.PI,HP=PI/2,has=pkHas('acity'),T=(
   // zombiləri doğulmağa qoymayan qapalı həcmlər
   CITY.solid.push([40.4,60,-186,-164.6],[-13,5.2,-143.3,-125],[2,41,-143.4,-126],[44,63,-143.3,-124])}
 
+// stansiya modelinin şərq divarı küçədən gələn dəhlizin ağzını örtürdü: həmin üçbucaqlar atılır (yanları öz divarlarımız bağlayır)
+function metOpen(g){const p=g.attributes.position,I=g.index.array,o=[];for(let i=0;i<I.length;i+=3){let x0=1e9,x1=-1e9,a=0,z0=1e9,z1=-1e9;for(let k=0;k<3;k++){const x=p.getX(I[i+k]),z=p.getZ(I[i+k]);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}if(x0>37.2&&x1<38&&x1-x0<.5&&z1>-105.7&&z0<-102.2)continue;o.push(I[i],I[i+1],I[i+2])}g.setIndex(o)}
 function buildMetro(W,ceil){const PI=Math.PI,HP=PI/2,full=pkHas('metro'),pc=0x9b978e,M=TR(7.6,-6,-107.5,-HP);
-  if(full){for(const k of['co','c4','c5','pf','ps','fu','tr'])cPut('metro',k,cMat('mt-'+k,{ds:1,em:k[0]==='c'&&k!=='co'?.30:.20,r:.7}),M,{met:1,k:'metro',ns:1,bc:0x80807a});cPut('metro','gl',MAT.glassT,M,{met:1,k:'metro',ns:1,nb:1});for(const[x,z,w,d]of djson('metro-col'))collide(7.6-z,-107.5+x,d,w,-6.2,-2.9,0,w*d<.1?{see:1}:{})}
+  if(full){for(const k of['co','c4','c5','pf','ps','fu','tr']){const g=cPut('metro',k,cMat('mt-'+k,{ds:1,em:k[0]==='c'&&k!=='co'?.30:.20,r:.7}),M,{met:1,k:'metro',ns:1,bc:0x80807a});if(k==='co'&&g)metOpen(g)}cPut('metro','gl',MAT.glassT,M,{met:1,k:'metro',ns:1,nb:1});for(const[x,z,w,d]of djson('metro-col'))collide(7.6-z,-107.5+x,d,w,-6.2,-2.9,0,w*d<.1?{see:1}:{})}
   else{const f=(m,x0,z0,x1,z1,y)=>{for(let x=x0;x<x1;x+=6)box(m,x+Math.min(3,(x1-x)/2),y-.05,(z0+z1)/2,Math.min(6,x1-x),.1,z1-z0,{uv:.5,skip:['0+','0-','1-','2+','2-']})};f('tile',-22.8,-112.1,37.7,-99.1,-6);ceil('conIn',-22.9,-112.2,37.8,-99,-2,{col:0x77736c});for(let x=-18;x<20;x+=9)box('conIn',x,-4,-104,.7,4,.7,{c:1,col:0xa29e95})
     {const L=Math.hypot(12,1.8);box('conIn',27.3,-5.15,-103.95,L,.1,3.5,{rz:Math.atan2(1.8,12),col:pc});box('conIn',35.5,-4.25,-103.95,4.4,.1,3.5,{col:pc})}}
   // görünməyən sərhədlər
