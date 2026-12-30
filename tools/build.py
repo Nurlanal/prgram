@@ -65,8 +65,8 @@ def write(name, extra, light):
     if sl:
         n = len(sl)
         h = h.replace('--ld:url(/*LOADIMG*/);/*SLIDEV*/', ''.join(f'--s{i}:url({b64(f)});' for i, f in enumerate(sl)) + '--ld:var(--s1);')
-        h = h.replace('<!--SLIDES-->', '<style>#load:before{display:none}</style>' + ''.join(f'<i class="sl" style="background-image:var(--s{i})"></i>' for i in range(n))
-            + "<script>(()=>{let k=0;try{k=+localStorage.getItem('sm-sl')||0;localStorage.setItem('sm-sl',(k+3)%%%d)}catch(e){}document.querySelectorAll('#load .sl').forEach((e,i)=>e.style.animationDelay=((i-k+%d)%%%d*4.5-1.4)+'s')})()</script>" % (n, n, n))
+        h = h.replace('<!--SLIDES-->', '<style>#load:before{display:none}#load .sl{animation-duration:%gs}@keyframes sld{0%%{opacity:0;transform:scale(1.07)}%.2f%%{opacity:1}%.2f%%{opacity:1}%.2f%%{opacity:0;transform:none}100%%{opacity:0;transform:none}}</style>' % (n * 4.5, 140 / (n * 4.5), 590 / (n * 4.5), 730 / (n * 4.5)) + ''.join(f'<i class="sl" style="background-image:var(--s{i})"></i>' for i in range(n))
+            + "<script>(()=>{let k=0;try{k=+localStorage.getItem('sm-sl2')||0;localStorage.setItem('sm-sl2',(k+3)%%%d)}catch(e){}document.querySelectorAll('#load .sl').forEach((e,i)=>e.style.animationDelay=((i-k+%d)%%%d*4.5-1.4)+'s')})()</script>" % (n, n, n))
         if (P / 'loadmus.mp3').exists():
             h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + rd('src/loadmus.js') + '</script>', 1)
     if name.endswith('yoxla.html'):
