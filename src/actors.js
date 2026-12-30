@@ -17,18 +17,18 @@ class Rig{
 }
 // ---------------- YOLUXMUŞLAR ----------------
 const ZT={
-  n:{hp:62,bl:3,sp:[4,4.9],dmg:6,r:.33,reach:1.35,cd:1.0,h:1.75,kit:['z0','z1','z2','z3','z4','z5','z6','z7','z8','z9','za','zb','zc','zd','ze','zf'],sc:[.95,1.06]},
+  n:{hp:62,bl:3,sp:[4,4.9],dmg:6,r:.33,reach:1.35,cd:1.0,h:1.75,kit:['z0','z1','z2','z3','z4','z5','z6','z7','z8','z9','za','zb','zc','zd','ze','zf','zg'],sc:[.95,1.06]},
   scr:{hp:130,bl:5,sp:[3.8,4.4],dmg:6,r:.33,reach:1.5,cd:1.1,h:2.05,kit:['scr'],sc:[.95,1]},
   crw:{hp:48,bl:3,sp:[2,2.6],dmg:12,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
   bru:{hp:1150,sp:[3.5,3.9],dmg:26,r:.5,reach:2.2,cd:1.7,h:2.45,kit:['bru'],sc:[1,1]}};
 const Z=[];const FREE={};
-function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;headRig(r);scene.add(lazyMx(r.root));FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',3)}
+function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;headRig(r);scene.add(lazyMx(r.root));FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,k==='zg'?N*2:N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',3)}
 let zid=0;
 function spawnZ(t,x,z,o={}){const gy=groundY(x,z,o.y);const F=FREE[t];if(!F||!F.length){// ən köhnə cəsədi təkrar istifadə et
     const i=Z.findIndex(q=>q.dead&&q.t===t&&q.dt>1.5);if(i<0)return null;recycle(Z[i],i)}
   if(!FREE[t].length)return null;const T=ZT[t],r=FREE[t].splice(Math.random()*FREE[t].length|0,1)[0];const s=rnd(...T.sc);r.root.visible=true;r.root.scale.setScalar(s);r.B.head.scale.setScalar(1);r.root.position.set(x,gy,z);
   const q={id:zid++,t,T,r,p:V3(x,gy,z),v:V3(),yaw:rnd(6.28),hp:T.hp*(t==='bru'?DDA.k*.35+.65:1),sp:rnd(...T.sp),ph:rnd(6.28),alert:!!o.alert,dead:false,dt:0,atk:-1,cd:rnd(.6),think:rnd(.4),tgt:null,see:false,stag:0,hx:0,hy:0,burn:0,vo:rnd(1,6),idle:rnd(9),gait:rnd()<.75?1:0,scr:0,scd:0,y:gy,dir:{x:0,z:1},style:rnd(),mv:0,stuck:0,lx:x,lz:z,crouch:0};
-  mInit(q);q.wk=t==='crw'?rnd(.5,.75):t==='bru'?1.5:clamp(mSpd(q,q.m.w)*rnd(1.6,2),.8,1.2);q.nd=rnd(12,18);q.hunt=q.nt=0;q.r.root.rotation.y=q.yaw;Z.push(q);return q}
+  if(t==='n')gaitZ(q);mInit(q);q.wk=q.cw?rnd(.5,.75):t==='crw'?rnd(.5,.75):t==='bru'?1.5:clamp(mSpd(q,q.m.w)*rnd(1.6,2),.8,1.2);if(q.gt==='sham')q.wk=rnd(.55,.75);else if(q.gt==='drag')q.wk=rnd(.6,.8);q.nd=rnd(12,18);q.hunt=q.nt=0;q.r.root.rotation.y=q.yaw;Z.push(q);return q}
 function recycle(q,i){if(q.am){q.r.mesh.material=q.m0;q.r.mesh.castShadow=Q.shadow>0;q.am=null}headClear(q.r);q.r.root.visible=false;FREE[q.t].push(q.r);Z.splice(i,1)}
 const liveZ=()=>{let n=0;for(const q of Z)if(!q.dead)n++;return n};
 // iki temp: görməyəndə ləng səndələyir, adamı görəndə qısa donur, hönkürür və üstünə qaçır; gözdən itirəndə 6 s sonra yenə yavaşıyır
@@ -77,7 +77,7 @@ function animZ(q,dt){const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.pos
   q.hx*=Math.exp(-dt*9);q.hy*=Math.exp(-dt*9);const br=Math.sin(q.dt*1.7+q.id);
   if(q.dead){deathZ(q,dt);return}
   R.position.set(q.p.x,q.p.y,q.p.z);R.rotation.y=q.yaw;setE(B.jaw,q.scr>0?.55:q.atk>=0?.42:.14+.08*br);
-  if(q.t==='crw')crawlZ(q,dt);else mocapZ(q,dt)}
+  if(q.t==='crw'||q.cw)crawlZ(q,dt);else mocapZ(q,dt)}
 // kül: donur, közərir, yuxarıdan aşağı ovulub tökülür
 const ASH={m:[],i:0};
 function initAsh(){for(let i=0;i<10;i++){const u={uK:{value:0},uH:{value:V3()},uN:U.noise},m=new THREE.MeshStandardMaterial({color:0x4a4541,roughness:1,side:THREE.DoubleSide});m.userData.u=u;
@@ -98,7 +98,7 @@ function segDist(o,d,a,b){ // şüa–parça ən yaxın məsafə → [dist,t]
   const ux=d.x,uy=d.y,uz=d.z,vx=b.x-a.x,vy=b.y-a.y,vz=b.z-a.z,wx=o.x-a.x,wy=o.y-a.y,wz=o.z-a.z,B_=ux*vx+uy*vy+uz*vz,C=vx*vx+vy*vy+vz*vz,D=ux*wx+uy*wy+uz*wz,E=vx*wx+vy*wy+vz*wz,den=C-B_*B_;let s=den>1e-6?clamp((E-B_*D)/den):0;let t=Math.max(0,B_*s-D);const px=wx+ux*t-vx*s,py=wy+uy*t-vy*s,pz=wz+uz*t-vz*s;return[Math.sqrt(px*px+py*py+pz*pz),t]}
 const bonePos=(b,o)=>o.setFromMatrixPosition(b.matrixWorld);
 function hitZ(o,d,max,skip,assist=0){let best=null,bt=max,part=0;for(const q of Z){if(q.dead||skip&&skip.includes(q))continue;const dx=q.p.x-o.x,dy=q.p.y+1-o.y,dz=q.p.z-o.z,t=dx*d.x+dy*d.y+dz*d.z;if(t<-1.5||t>bt+1.5)continue;const ex=o.x+d.x*t-q.p.x,ey=o.y+d.y*t-q.p.y-1,ez=o.z+d.z*t-q.p.z;if(ex*ex+ey*ey+ez*ez>(q.boss?10:4))continue;
-    const B=q.r.B,m=q.boss?1.95:q.t==='bru'?1.55:1;bonePos(B.head,hb);const up=q.t==='crw'?0:.09*m;hb.y+=up;let r=segDist(o,d,hb,_a.copy(hb).addScalar(.001));if(r[0]<.155*m+assist&&r[1]<bt){bt=r[1];best=q;part=1;continue}
+    const B=q.r.B,m=q.boss?1.95:q.t==='bru'?1.55:1;bonePos(B.head,hb);const up=q.t==='crw'||q.cw?0:.09*m;hb.y+=up;let r=segDist(o,d,hb,_a.copy(hb).addScalar(.001));if(r[0]<.155*m+assist&&r[1]<bt){bt=r[1];best=q;part=1;continue}
     bonePos(B.root,pb);bonePos(B.neck,kb_);r=segDist(o,d,pb,kb_);const td=r[0]/m,tt=r[1];if(r[0]<.24*m+assist&&r[1]<bt){bt=r[1];best=q;part=0}
     for(const k of['L','R']){bonePos(B['upperleg.'+k],pb);bonePos(B['foot.'+k],kb_);r=segDist(o,d,pb,kb_);if(!(best===q&&part===0)&&r[0]<.13*m+assist*.5&&r[1]<bt){bt=r[1];best=q;part=2}
       // qol: bazu və said (parçalanmış said daha vurulmur); gövdənin arxasında qalan qol sayılmır
@@ -120,7 +120,7 @@ function mateSay(m,t,d=2.6){if(m.say>0)return false;m.say=rnd(5,9);HUD.say(m.nam
 const L_={kill:['Birini vurdum!','Yaxşı atış!','Düşdü!','Yerə sərdim!'],many:['Çoxdurlar!','Hər tərəfdən gəlirlər!','Arxanı qoru!'],rl:['Daraq dəyişirəm!','Yüklənirəm!'],back:['Diqqət, arxandadır!','Arxaya bax!'],bru:['Nəhəng gəlir! Məsafə saxla!','Başına atəş açın!'],low:['Yaralanmışam...','Dərman lazımdır!']};
 // Qrupdan uzaqlaşma: ən yaxın ayaqda olan yoldaş 12 m-dən uzaqdırsa, oyunçu təkdir — onu heç kim qorumur (9 m-ə qayıdanda bitir)
 function updAlone(){if(SH.safe||M.some(m=>m.rest))return G.alone=false;if(P.down)return;let d=1e9;for(const m of M)if(!m.down)d=Math.min(d,m.p.distanceTo(P.p));const a=d<1e9&&d>(G.alone?9:12);if(a&&!G.alone&&G.time-(G.aloneT??-99)>15){G.aloneT=G.time;HUD.note('Qrupdan uzaqlaşdın — səni qoruyan yoxdur')}G.alone=a}
-function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14||M.every(m=>m.down||!m.hx||Math.hypot(m.p.x-P.p.x,m.p.z-P.p.z)>45))){G.cmd=null;HUD.note('Komanda səni izləyir')}const revT=G.surv.find(s=>s.down&&!s.beingRev&&!(s.isP&&G.alone)),hot=G.alone&&(P.down||Z.some(q=>!q.dead&&q.alert&&q.p.distanceToSquared(P.p)<196));
+function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14&&G.stage<20||M.every(m=>m.down||!m.hx||Math.hypot(m.p.x-P.p.x,m.p.z-P.p.z)>45))){G.cmd=null;HUD.note('Komanda səni izləyir')}const revT=G.surv.find(s=>s.down&&!s.beingRev&&!(s.isP&&G.alone)),hot=G.alone&&(P.down||Z.some(q=>!q.dead&&q.alert&&q.p.distanceToSquared(P.p)<196));
   for(const m of M){if(!m.r.root.visible||m.ride)continue;m.t+=dt;m.say-=dt;if(m.av&&m.av.on&&!m.down){m.v.set(0,0,0);m.fl.visible=false;m.rl=0;m.mag=m.d.mag;animM(m,dt);continue}if(m.uni){uniGo(m,dt);continue}if(m.rest){restM(m,dt);continue}m.ft-=dt;m.think-=dt;m.rec*=Math.exp(-dt*12);m.fT-=dt;m.fl.visible=m.fT>0;
     if(m.down){m.v.set(0,0,0);m.hp=0;m.act=null;animM(m,dt);continue}
     if(m.hp<45&&m.hp>0&&m.med<=0&&G.nearZ===0)m.hp=Math.min(45,m.hp+dt*1.2);
@@ -136,16 +136,16 @@ function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14||M.every(m
       else{const s=a.s;gx=s.p.x;gz=s.p.z;stop=1.1;run=true;useF=s.isP;const D=Math.hypot(gx-m.p.x,gz-m.p.z);if(a.k==='rev'&&!s.down||a.k==='heal'&&(P.hp>(a.f?98:60)||P.down)||s.isP&&G.alone){if(s.beingRev===m)s.beingRev=null;m.act=null}
         else if(D<1.5){m.at+=dt;if(s.isP)HUD.prog(a.k==='rev'?m.name+' səni qaldırır':m.name+' yaranı sarıyır',m.at/(a.k==='rev'?3.6:2.6));if(m.at>(a.k==='rev'?3.6:2.6)){if(a.k==='rev'){G.revive(s,m)}else{P.hp=Math.min(100,P.hp+50);m.med--;sound('med',null,.8);HUD.say(m.name,'Hazırdır. İrəli!',2,m.d.col)}s.beingRev=null;m.act=null}}else m.at=Math.max(0,m.at-dt)}}
     else{const y=P.yaw,ox=m.d.off[0],oz=m.d.off[1];const fx=P.p.x+Math.cos(y)*ox+Math.sin(y)*oz,fz=P.p.z-Math.sin(y)*ox+Math.cos(y)*oz;const j=navI(fx,fz,P.p.y),fl=Math.abs(P.p.y-m.p.y)>1.2;if(!fl&&pd<7&&j>=0&&NAV.walk[j]&&directFree(m.p,{x:fx,y:P.p.y,z:fz})){gx=fx;gz=fz;stop=.5;useF=false}else{gx=P.p.x;gz=P.p.z;stop=fl?0:2.6}run=pd>6||P.sprint;if(G.alone&&P.down){gx=m.p.x;gz=m.p.z}if(m.av){gx=m.av.x??m.p.x;gz=m.av.z??m.p.z;stop=.6;useF=false;run=true}if(G.cmd==='hold'&&m.hx){gx=m.hx[0];gz=m.hx[1];stop=.6;useF=false;run=false}
-      if(m.tz&&threat<(m.tz.t==='bru'?5.5:1.9)){gx=m.p.x*2-m.tz.p.x;gz=m.p.z*2-m.tz.p.z;useF=false;stop=0;run=true}}
+      if(m.tz&&!m.mel&&threat<(m.tz.t==='bru'?5.5:1.9)){gx=m.p.x*2-m.tz.p.x;gz=m.p.z*2-m.tz.p.z;useF=false;stop=0;run=true}}
     if(hot||G.cmd==='hold')m.stk=0;else if(!m.act&&(pd>30||Math.abs(m.p.y-P.p.y)>8)&&FLOW.at(m.p.x,m.p.z,m.p.y)>330){m.stk+=dt;if(m.stk>2.5)mateWarp(m,i)}else if(pd>9&&m.v.length()<.25){m.stk+=dt;if(m.stk>5)mateWarp(m,i)}else m.stk=0;
-    let dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),sp=0;let lF=null;if(m.lk&&!m.act&&!m.tz&&(lF=m.lk.F,gx=m.lk[0],gz=m.lk[1],dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),stop=.3,useF=false,run=false,1));if(D>stop){if(lF?D>.7&&lF.dir(m.p.x,m.p.z,m.dir,m.p.y):useF&&(D>1.6||Math.abs(P.p.y-m.p.y)>1.2)&&FLOW.dir(m.p.x,m.p.z,m.dir,m.p.y)){dx=m.dir.x;dz=m.dir.z}else{dx/=D;dz/=D}sp=run?(G.alone&&!m.act&&!m.tz?4.3:5.4):clamp(D*1.6,1.2,3.4)}
+    let dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),sp=0;let lF=null;if(m.lk&&!m.act&&(!m.tz||m.hb)&&(lF=m.lk.F,gx=m.lk[0],gz=m.lk[1],dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),stop=.3,useF=false,run=!!m.hb,1));if(D>stop){if(lF?D>.7&&lF.dir(m.p.x,m.p.z,m.dir,m.p.y):useF&&(D>1.6||Math.abs(P.p.y-m.p.y)>1.2)&&FLOW.dir(m.p.x,m.p.z,m.dir,m.p.y)){dx=m.dir.x;dz=m.dir.z}else{dx/=D;dz/=D}sp=run?(G.alone&&!m.act&&!m.tz?4.3:5.4):clamp(D*1.6,1.2,3.4)}
     if(m.act&&m.act.k==='self')sp=0;let sx=0,sz=0;for(const w of G.surv){if(w===m)continue;const ex=m.p.x-w.p.x,ez=m.p.z-w.p.z,d=Math.hypot(ex,ez);if(d<.95&&d>1e-3&&!(m.act&&m.act.s===w)){sx+=ex/d*(.95-d)*5;sz+=ez/d*(.95-d)*5}}
     m.v.x+=((sp?dx*sp:0)+sx-m.v.x)*Math.min(1,dt*8);m.v.z+=((sp?dz*sp:0)+sz-m.v.z)*Math.min(1,dt*8);m.p.x+=m.v.x*dt;m.p.z+=m.v.z*dt;resolve(m.p,.32,m.p.y,1.6);const gy=supportY(m.p.x,m.p.z,m.p.y,.05);m.p.y+=clamp(gy-m.p.y,-dt*8,dt*6);m.moving=m.v.length()>1;
     // atəş
     m.cr+=((m.act&&m.act.k!=='self'&&m.at>0||m.act&&m.act.k==='self'?1:0)-m.cr)*Math.min(1,dt*7);
     if(m.rl>0){m.rl-=dt;if(m.rl<=0){m.mag=m.d.mag;sound('magIn',m.p,.5)}}
-    const T=m.tz;if(T&&!T.dead&&!(m.act&&m.at>0)){const ey=m.p.y+1.4,ty=T.p.y+T.T.h*(T.t==='crw'?.5:.66),ex=T.p.x-m.p.x,ez=T.p.z-m.p.z,H=Math.hypot(ex,ez),ay=Math.atan2(ex,ez),ap=Math.atan2(ty-ey,H);m.aimY=turn(m.aimY,ay,dt*9);m.aimP+=(ap-m.aimP)*Math.min(1,dt*9);let da=Math.abs(((ay-m.aimY+9.42478)%6.28318)-3.14159);
-      if(da<.12&&m.ft<=0&&m.rl<=0){if(m.mag<=0){m.rl=2;sound('magOut',m.p,.5);if(Math.random()<.35)mateSay(m,pick(L_.rl),1.6)}else mateFire(m)}}
+    const T=m.tz;if(T&&!T.dead&&!(m.act&&m.at>0)){const ey=m.p.y+1.4,ty=T.p.y+T.T.h*(T.t==='crw'||T.cw?.5:.66),ex=T.p.x-m.p.x,ez=T.p.z-m.p.z,H=Math.hypot(ex,ez),ay=Math.atan2(ex,ez),ap=Math.atan2(ty-ey,H);m.aimY=turn(m.aimY,ay,dt*9);m.aimP+=(ap-m.aimP)*Math.min(1,dt*9);let da=Math.abs(((ay-m.aimY+9.42478)%6.28318)-3.14159);
+      if(da<.12&&m.ft<=0&&m.rl<=0){if(m.mag<=0){m.rl=2;sound('magOut',m.p,.5);if(Math.random()<.35)mateSay(m,pick(L_.rl),1.6)}else if(!m.mel)mateFire(m)}}
     else{m.aimY=turn(m.aimY,m.v.length()>.6?Math.atan2(m.v.x,m.v.z):m.act&&m.act.s?Math.atan2(m.act.s.p.x-m.p.x,m.act.s.p.z-m.p.z):P.yaw+Math.PI+Math.sin(m.t*.4+i*2)*.9,dt*4);m.aimP+=(-.25-m.aimP)*Math.min(1,dt*4);if(m.mag<m.d.mag*.5&&m.rl<=0){m.rl=2}}
     animM(m,dt);if(m.pk>0)pickM(m,dt)}}
 function mateWarp(m,i){for(let k=0;k<40;k++){const a=rnd(6.28),d=rnd(4,11),x=P.p.x+Math.cos(a)*d,z=P.p.z+Math.sin(a)*d,y=groundY(x,z,P.p.y),j=navI(x,z,P.p.y);if(j<0||!NAV.walk[j]||FLOW.d[j]>200)continue;eyeA.set(x,y+1.2,z);cam.getWorldDirection(_b);_a.copy(eyeA).sub(cam.position).normalize();if(_a.dot(_b)>.45&&los(cam.position,eyeA))continue;m.p.set(x,y,z);m.stk=0;m.v.set(0,0,0);return}}
@@ -164,7 +164,7 @@ function animM(m,dt){const r=m.r,B=r.B,R=r.root;const far=m.p.distanceTo(cam.pos
   m.ph+=dt*(1.15+sp*.42)*Math.PI*(lf<-.4?-1:1)*mv;const p=m.ph,s=Math.sin(p),c=Math.cos(p),A=lerp(.36,.74,run)*mv*(Math.abs(sd)>Math.abs(lf)?.5:1),kn=x=>.14+m.cr*0+lerp(.6,1.2,run)*mv*Math.pow(Math.max(0,x),1.25);
   let hL=A*s+.12,hR=-A*s+.05,kL=kn(Math.cos(p+.3)),kR=kn(-Math.cos(p+.3));const cr=m.cr;hL=lerp(hL,1.5,cr);kL=lerp(kL,1.6,cr);hR=lerp(hR,.1,cr);kR=lerp(kR,1.65,cr);
   B.root.position.set(r.r0.x,r.r0.y+r.ground(hL,kL,hR,kR)*(1-cr)-cr*.46+run*.035*Math.abs(c)*mv,r.r0.z);
-  const br=Math.sin(m.t*1.6)*.015,ln=.08+run*.2+cr*.35;r.torso(ln*.4,clamp(sd*.16,-.5,.5)*mv-.25*(1-run),Math.sin(p)*.03*mv,ln*.6+br-m.rec*.05,-clamp(sd*.16,-.5,.5)*mv+.1,0,-ln*.55-m.aimP*.6,.12,.06);r.legs(hL,kL,hR,kR,.07);
+  const br=Math.sin(m.t*1.6)*.015,ln=.08+run*.2+cr*.35;r.torso(ln*.4,clamp(sd*.16,-.5,.5)*mv-.25*(1-run),Math.sin(p)*.03*mv,ln*.6+br-m.rec*.05,-clamp(sd*.16,-.5,.5)*mv+.1,0,-ln*.55-m.aimP*.6,.12,.06);r.legs(hL,kL,hR,kR,.07);{const w=m===HERO?legW(m):0;if(w>0)heroLegs(m,w)}
   // çiyin mövqeləri (model məkanı)
   shPos(r);
   const low=m.act&&m.at>0?1:0,busy=m.rl>0?Math.sin(clamp(1-m.rl/2)*Math.PI):0;const up=m.tz&&!low?1:0;m.up=(m.up??0)+(up-(m.up??0))*Math.min(1,dt*7);const u=m.up,g=m.g.group;

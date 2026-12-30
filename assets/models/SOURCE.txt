@@ -54,3 +54,7 @@ Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikli
 tile-c.webp, tile-n.webp: "Puddled Wet Tiles - PBR Seamless" — -Arthur-
 Mənbə: https://sketchfab.com/3d-models/puddled-wet-tiles-pbr-seamless-af423f3529dc4317a0963afd45f668b5
 Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, üçbucaq sayı və teksturalar kiçildilib, hissələr birləşdirilib.
+
+town.json, town.webp, town-b.webp: "City" — Voxelatio (https://sketchfab.com/voxelatio)
+Mənbə: https://sketchfab.com/3d-models/city-262c1e8e50254d58aaac0c9c2d166511
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, yalnız oyunda görünən hissə, teksturalar kiçildilib, bloklara bölünüb (tools/town/).

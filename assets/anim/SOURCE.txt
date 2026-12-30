@@ -3,3 +3,8 @@ Kliplər: 120_22, 91_25, 91_24, 104_41, 16_35, 02_03, 35_17, 09_01, 137_32, 56_0
 Mənbə: http://mocap.cs.cmu.edu (BVH: https://github.com/una-dinosauria/cmu-mocap)
 The data used in this project was obtained from mocap.cs.cmu.edu.
 The database was created with funding from NSF EIA-0196217.
+
+extra.json — Sketchfab modellərinin hərəkətləri (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), oyunun 22 sümüklü skeletinə köçürülüb (tools/mocap/extra.py):
+w4: "ZOMBIE 3D MODEL FREE BY Oscar Creativo" — https://sketchfab.com/3d-models/none-91acad22f1454b108d585782242f0314
+h0: "NPC walking" — syu_hada — https://sketchfab.com/3d-models/npc-walking-6605943bab5c4cb6a566f4e0c6b32a8c
+g0, k0–k3: "WATCH THIS SHADOW GANGSTER" — OldTÜRK34 — https://sketchfab.com/3d-models/watch-this-shadow-gangster-1b58f47c81264fd7a488a96b8af19762

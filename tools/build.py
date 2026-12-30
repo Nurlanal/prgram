@@ -30,7 +30,7 @@ for w in (500, 700):
         d = base64.b64encode((R / f'assets/fonts/s-{w}-{sub}.woff2').read_bytes()).decode()
         r = 'U+0-FF,U+131,U+2000-206F,U+2190-2193' if sub == 'latin' else 'U+100-130,U+132-24F,U+259'
         faces += f"@font-face{{font-family:SMFont;font-weight:{w};src:url(data:font/woff2;base64,{d}) format('woff2');unicode-range:{r}}}\n"
-names = 'z0 z1 z2 z3 z4 z5 z6 scr crw bru murad elvin aysel hero hand'.split()
+names = 'z0 z1 z2 z3 z4 z5 z6 zg scr crw bru murad elvin aysel hero hand'.split()
 P = R / 'assets/private'
 mates = 'murad elvin aysel'.split()
 OLDZ = 'z0 z1 z2 z3'.split()  # köhnə yaradılmış zombilər: şəxsi tərtibdə yerlərini hazır modellər tutur
@@ -42,15 +42,16 @@ for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c
         if f.exists():
             data += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode(f.read_bytes()).decode()}</script>\n'
 J = lambda i, p: ZJ(i, rd(p))
-data += J('mocap', 'assets/anim/mocap.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
+data += J('mocap', 'assets/anim/mocap.json') + J('extra', 'assets/anim/extra.json') + J('uaz', 'assets/models/uaz.json') + J('amb', 'assets/models/amb.json') + J('zaz', 'assets/models/zaz.json') + J('side', 'assets/models/side.json')
 B = lambda i, p: Z(i, (R / p).read_bytes())
 IM = lambda i, p: f'<script type="text/plain" data-im id="d-{i}">data:image/webp;base64,{base64.b64encode((R / p).read_bytes()).decode()}</script>\n'
 # açıq lisenziyalı yeni modellər (CC BY 4.0)
 data += ''.join(J(n, f'assets/models/{n}.json') for n in 'cor shvan bus hosp apt kit heli'.split())
 data += ''.join(IM(n, f'assets/models/{n}.webp') for n in 'cor-c cor-o shvan-c shvan-o bus-c bus-o hosp-a hosp-b hosp-n apt-gran apt-lime apt-limen apt-pal apt-roof apt-stone kit-arch kit-fix kit-fur kit-prop kit-yard heli-c tile-c tile-n'.split())
 data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
+TOWN = J('town', 'assets/models/town.json') + IM('town-a', 'assets/models/town.webp') + IM('town-b', 'assets/models/town-b.webp')
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis town gait'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
@@ -95,10 +96,14 @@ if (P / 'forma.json').exists():
     vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
     vj = f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-vo';e.textContent=JSON.stringify({json.dumps(vo)});document.body.append(e)}})()\n" if vo else ''
     vj += f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-sn';e.textContent=JSON.stringify({SN});document.body.append(e)}})()\n"
+    # şəhər mərkəzi də (əsas HTML-də yer yoxdur)
+    for i, a, b in re.findall(r'<script type="text/plain"(?: data-im)? id="d-([\w-]+)"([^>]*)>([^<]*)</script>', TOWN):
+        im = i != 'town'
+        vj += f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-{i}';Object.assign(e.dataset,{json.dumps({'im': ''} if im else dict(re.findall(r'data-(\w+)="([^"]*)"', a)))});e.textContent={json.dumps(b)};document.body.append(e)}})()\n"
     (P / 'forma.js').write_text(bd + f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n" + vj)
 VAR = next((v for v in ('yoxla', 'atis') if v in sys.argv), None)
 if not VAR:
-    write('index.html', MATE('characters') + f'<script type="text/plain" id="d-sn">{SN}</script>\n', R / 'assets/light')
+    write('index.html', MATE('characters') + TOWN + f'<script type="text/plain" id="d-sn">{SN}</script>\n', R / 'assets/light')
 if (P / 'city.json').exists():
     x = MATE('private') + J('city', 'assets/private/city.json') + (J('xtra', 'assets/private/xtra.json') if (P / 'xtra.json').exists() else '') + ''.join(f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((P / f"{n}.webp").read_bytes()).decode()}</script>\n' for n in ('city-c', 'city-n', 'flora', 'atm-c', 'gun-c', 'gun-n', 'gun-o', 'rust-c', 'rust-n', 'rust-o', 'vw-c', 'vw-n', 'vw-o') if (P / f'{n}.webp').exists())
     x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'z9', 'za', 'zb', 'zc', 'zd', 'ze', 'zf', 'rust', 'vw') if (P / f'{n}.json').exists())
