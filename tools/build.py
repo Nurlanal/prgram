@@ -74,6 +74,8 @@ def write(name, extra, light):
         h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + rd('src/loadmus.js') + '</script>', 1)
     if name.endswith('yoxla.html'):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/demo.js')).replace('<title>Dirəniş', '<title>Dirəniş – yoxlama')
+    if name.endswith('atis.html'):
+        h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/range.js')).replace('<title>Dirəniş', '<title>Dirəniş – atış meydanı')
     # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
     if name != 'index.html' and (P / 'menu.webm').exists():
         h = h.replace('<!--MVID-->', f'<div id="mv" style="background-image:url({b64(P / "menu-bg.webp")})"><video id="mvid" muted loop playsinline preload="auto" disablepictureinpicture poster="{b64(P / "menu-poster.webp")}"><source src="assets/private/menu.webm" type="video/webm"><source src="assets/private/menu.mp4" type="video/mp4"></video></div>', 1)
@@ -94,7 +96,8 @@ if (P / 'forma.json').exists():
     vj = f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-vo';e.textContent=JSON.stringify({json.dumps(vo)});document.body.append(e)}})()\n" if vo else ''
     vj += f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-sn';e.textContent=JSON.stringify({SN});document.body.append(e)}})()\n"
     (P / 'forma.js').write_text(bd + f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n" + vj)
-if 'yoxla' not in sys.argv:
+VAR = next((v for v in ('yoxla', 'atis') if v in sys.argv), None)
+if not VAR:
     write('index.html', MATE('characters') + f'<script type="text/plain" id="d-sn">{SN}</script>\n', R / 'assets/light')
 if (P / 'city.json').exists():
     x = MATE('private') + J('city', 'assets/private/city.json') + (J('xtra', 'assets/private/xtra.json') if (P / 'xtra.json').exists() else '') + ''.join(f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((P / f"{n}.webp").read_bytes()).decode()}</script>\n' for n in ('city-c', 'city-n', 'flora', 'atm-c', 'gun-c', 'gun-n', 'gun-o', 'rust-c', 'rust-n', 'rust-o', 'vw-c', 'vw-n', 'vw-o') if (P / f'{n}.webp').exists())
@@ -109,5 +112,5 @@ if (P / 'city.json').exists():
         x += '<script type="text/plain" id="d-zs">' + json.dumps({f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'zsnd').glob('*.mp3'))}) + '</script>\n'
     if (P / 'help.mp3').exists():
         x += f'<script type="text/plain" id="d-help">{base64.b64encode((P / "help.mp3").read_bytes()).decode()}</script>\n'
-    # `build.py yoxla`: zombisiz yoxlama demosu
-    write('son-muqavimet-yoxla.html' if 'yoxla' in sys.argv else 'son-muqavimet.html', x, P / 'light' if (P / 'light/lmeta.json').exists() else R / 'assets/light')
+    # `build.py yoxla`: zombisiz yoxlama demosu; `build.py atis`: atış meydanı
+    write(f'son-muqavimet-{VAR}.html' if VAR else 'son-muqavimet.html', x, P / 'light' if (P / 'light/lmeta.json').exists() else R / 'assets/light')
