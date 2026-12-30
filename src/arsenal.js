@@ -3,7 +3,7 @@
 //  hər yuvada bir silah daşınır: yenisini götürəndə köhnəsi yerə qoyulur
 // =====================================================================
 const ARS={};{
-const R={dmg:36,head:2.6,rof:.1,auto:true,spread:.018,ads:.004,rec:[.017,.007],rl:2.2,range:120,noise:40,snd:'rifle'},PI_={dmg:34,head:2.6,rof:.14,auto:false,spread:.012,ads:.003,rec:[.022,.007],rl:1.5,range:60,noise:26,snd:'pistol'},SN={dmg:240,head:3,rof:1.25,auto:false,spread:.05,ads:.0006,rec:[.055,.014],rl:2.6,range:200,noise:46,snd:'rifle',sr:.72,bolt:1,heavy:1,zoom:15},SH={dmg:17,pel:9,head:1.6,rof:.28,auto:false,spread:.055,ads:.042,rec:[.055,.016],rl:.5,range:32,noise:42,snd:'shotgun',shell:true},ML={melee:true,dmg:85,rof:.72};
+const R={dmg:36,head:2.6,rof:.1,auto:true,spread:.018,ads:.004,rec:[.017,.007],rl:2.2,range:120,noise:40,snd:'rifle'},PI_={dmg:34,head:2.6,rof:.14,auto:false,spread:.012,ads:.003,rec:[.022,.007],rl:1.5,range:60,noise:26,snd:'pistol'},SN={dmg:240,head:3,rof:1.25,auto:false,spread:.05,ads:.0006,rec:[.055,.014],rl:2.6,range:200,noise:46,snd:'sniper',sr:.95,bolt:1,heavy:1,zoom:15},SH={dmg:17,pel:9,head:1.6,rof:.28,auto:false,spread:.055,ads:.042,rec:[.055,.016],rl:.5,range:32,noise:42,snd:'shotgun',shell:true},ML={melee:true,dmg:85,rof:.72};
 // k:[ad, növ, yuva, əsas, {fərqlər}, tutacaq[x0,x1,y0,y1], maqazin[x0,x1,y]|0, ön əl[x0,x1,y], lülə y, nişan y, təsvir, göstəricilər]
 const A={
  AK47:['AK-47','Avtomat',2,R,{mag:30,dmg:40,rof:.1,rec:[.022,.010],sr:.9},[57,65,12,25],[35,50,27],[20,37,30],30,35.5,'Güclü və etibarlı. Geri təpməsi hiss olunur.',[80,72,68,48]],
@@ -16,7 +16,7 @@ const A={
  M249:['M249','Pulemyot',2,R,{mag:100,res:100,max:300,rof:.075,spread:.028,ads:.010,rl:4.2,rec:[.014,.010],sr:.92},[58,63,5,15],[43,50,20],[25,41,19],24,31.5,'100 patronluq qutu. Doldurulması uzundur.',[72,88,50,42]],
  AWP:['AWP','Snayper',9,SN,{mag:5,res:20,max:40},[91,97,2,11],[78,85,8],[55,66,10.5],11,18.7,'Bir güllə, bir hədəf. Nişan alanda optika açılır.',[100,12,100,30]],
  M24:['M24','Snayper',9,SN,{mag:5,res:20,max:40,rl:.75,shell:true},[80,86,4,15],0,[48,62,18],21,27,'Patronlar bir-bir doldurulur.',[96,14,98,34]],
- M82B:['Barrett M82','Ağır snayper',9,SN,{mag:10,res:20,max:40,rof:.55,bolt:0,dmg:400,rec:[.085,.024],sr:.6,rl:3},[74,80,0,13],[62,73,14],[42,56,16],17,24,'Ən güclü tüfəng. Yarıavtomat atəş.',[100,30,95,12]],
+ M82B:['Barrett M82','Ağır snayper',9,SN,{mag:10,res:20,max:40,rof:.55,bolt:0,dmg:400,rec:[.085,.024],sr:.84,rl:3},[74,80,0,13],[62,73,14],[42,56,16],17,24,'Ən güclü tüfəng. Yarıavtomat atəş.',[100,30,95,12]],
  KAR98K:['Kar98k','Snayper',9,SN,{mag:5,res:20,max:40,rl:.7,shell:true,zoom:20,sr:.8},[84,89,8,17],0,[44,62,18],21,25.5,'Köhnə, amma ölümcül.',[92,16,94,36]],
  M1014:['M1014','Yarıavtomat ov tüfəngi',3,SH,{mag:7,res:28,max:56},[70,76,2,15],0,[28,46,18],23,26.7,'Pompasız, ardıcıl atəş.',[92,55,35,26]],
  M1873:['Qısa lüləli qoşalülə','Ov tüfəngi',3,SH,{mag:2,res:20,max:40,rof:.2,spread:.075,ads:.06,dmg:20,rl:.6,range:20,noEj:1},[37,45,1,13],0,[5,22,11.5],15.5,18,'İki lülə. Çox yaxından atəş aç.',[100,30,15,18]],

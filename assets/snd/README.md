@@ -1,0 +1,15 @@
+# Səslərin mənbələri (hamısı CC0, OpenGameArt.org)
+- rifle, pistol, smg, shotgun, sniper — The Free Firearm Sound Library (/content/the-free-firearm-sound-library)
+- sup — Silencers by Emopreben (/content/silencers-by-emopreben)
+- magOut, magIn, bolt, pump, shell — Gun Reload Sounds (/content/gun-reload-sounds)
+- step, stepIn — Fantozzi's Footsteps (/content/fantozzis-footsteps-grasssand-stone)
+- hit, punch — Impact, qubodup (/content/impact)
+- clang, glass — 75 CC0 breaking/falling/hit SFX (/content/75-cc0-breaking-falling-hit-sfx)
+- roar — Big Scary Troll Sounds (/content/big-scary-troll-sounds), CC0 Deep Monster Roar (/content/cc0-deep-monster-roar)
+- scream — 80 CC0 creature SFX (/content/80-cc0-creature-sfx)
+- slam — Muffled Distant Explosion, NenadSimic (/content/muffled-distant-explosion)
+- heli — Helicopter Sounds (/content/helicopter-sounds)
+- rain, rainIn — Rain (loopable) (/content/rain-loopable)
+- boss — Heavy Boss Battle 1 (/content/heavy-boss-battle-1)
+
+Emal: `tools/snd.py`

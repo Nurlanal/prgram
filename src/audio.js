@@ -1,5 +1,5 @@
 // =====================================================================
-//  SƏS: bütün səslər kodla sintez olunur (WebAudio)
+//  SƏS: əvvəlcə sintez olunur, sonra assets/snd-dəki real yazılar (d-sn) onların yerinə keçir
 // =====================================================================
 const AU={ctx:null,b:{},vol:.8,mus:.6,n:0};
 function synth(sr,dur,fn){const n=sr*dur|0,a=new Float32Array(n);fn(a,n,sr);let m=0;for(let i=0;i<n;i++){const v=Math.abs(a[i]);if(v>m)m=v}if(m>0)for(let i=0;i<n;i++)a[i]*=.95/m;const b=AU.ctx.createBuffer(1,n,sr);b.copyToChannel(a,0);return b}
@@ -14,10 +14,10 @@ function initAudio(){
   AU.ctx=new C();const c=AU.ctx;AU.master=c.createGain();AU.comp=c.createDynamicsCompressor();AU.comp.threshold.value=-14;AU.comp.ratio.value=5;AU.comp.release.value=.18;AU.lim=c.createDynamicsCompressor();AU.lim.threshold.value=-3;AU.lim.knee.value=2;AU.lim.ratio.value=20;AU.lim.attack.value=.002;AU.lim.release.value=.12;AU.lim.connect(c.destination);AU.bed=c.createGain();AU.master.connect(AU.comp).connect(AU.bed).connect(AU.lim);
   AU.vox=c.createGain();AU.vc=c.createDynamicsCompressor();AU.vc.threshold.value=-22;AU.vc.ratio.value=4;AU.vc.attack.value=.004;AU.vc.release.value=.15;AU.vc.connect(AU.vox).connect(AU.lim);
   AU.sfx=c.createGain();AU.sfx.gain.value=SET.sfx;AU.sfx.connect(AU.master);AU.amb=c.createGain();AU.amb.connect(AU.master);AU.music=c.createGain();AU.music.connect(AU.master);
-  AU.rev=c.createConvolver();const ir=c.createBuffer(2,c.sampleRate*1.8,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k),l=new LP(3000,c.sampleRate);for(let i=0;i<d.length;i++)d[i]=l.p(nz())*Math.pow(1-i/d.length,3.2)}AU.rev.buffer=ir;AU.wet=c.createGain();AU.wet.gain.value=.22;AU.wet.connect(AU.rev).connect(AU.master);setVol();loadHelp();loadZs();loadVoices();
+  AU.rev=c.createConvolver();const ir=c.createBuffer(2,c.sampleRate*1.8,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k),l=new LP(3000,c.sampleRate);for(let i=0;i<d.length;i++)d[i]=l.p(nz())*Math.pow(1-i/d.length,3.2)}AU.rev.buffer=ir;AU.wet=c.createGain();AU.wet.gain.value=.22;AU.wet.connect(AU.rev).connect(AU.master);setVol();loadHelp();loadZs();loadVoices();loadSn();
   const B=AU.b;
   B.pistol=gunBuf({d:.5,lp:6500,c:60,b:26,t:9,s:170,sub:.8});B.smg=gunBuf({d:.32,lp:8000,c:85,b:38,t:14,s:200,sub:.5});B.rifle=gunBuf({d:.75,lp:7000,c:48,b:20,t:6,s:140,sub:1.1});B.shotgun=gunBuf({d:1.1,lp:4500,c:26,b:11,t:4.5,s:110,sub:1.7});
-  B.sup=gunBuf({d:.26,lp:2400,c:130,b:55,t:18,s:115,sub:.3});B.ray=synth(44100,.55,(a,n,sr)=>{const l=new LP(2600,sr);let p=0,p2=0;for(let i=0;i<n;i++){const t=i/sr,f=180+1500*Math.exp(-t*17);p+=2*Math.PI*f/sr;p2+=2*Math.PI*(f*1.507+30*Math.sin(t*190))/sr;a[i]=(Math.sin(p+1.8*Math.sin(p2))*Math.exp(-t*9)+Math.sin(2*Math.PI*58*t)*Math.exp(-t*12)*.9+l.p(nz())*Math.exp(-t*22)*1.4)*Math.min(1,t*600)}});
+  B.sniper=B.rifle;B.pump=B.slam=null;B.sup=gunBuf({d:.26,lp:2400,c:130,b:55,t:18,s:115,sub:.3});B.ray=synth(44100,.55,(a,n,sr)=>{const l=new LP(2600,sr);let p=0,p2=0;for(let i=0;i<n;i++){const t=i/sr,f=180+1500*Math.exp(-t*17);p+=2*Math.PI*f/sr;p2+=2*Math.PI*(f*1.507+30*Math.sin(t*190))/sr;a[i]=(Math.sin(p+1.8*Math.sin(p2))*Math.exp(-t*9)+Math.sin(2*Math.PI*58*t)*Math.exp(-t*12)*.9+l.p(nz())*Math.exp(-t*22)*1.4)*Math.min(1,t*600)}});
   B.ash=synth(22050,1.3,(a,n,sr)=>{const h=new BP(3200,1.1,sr),l=new LP(380,sr);for(let i=0;i<n;i++){const t=i/sr;a[i]=h.p(nz()*(Math.random()<.08?3:.5))*Math.min(1,t*30)*Math.exp(-t*2.6)*1.5+l.p(nz())*Math.exp(-t*9)*2.4}});
   B.rayUp=synth(44100,1.1,(a,n,sr)=>{let p=0;for(let i=0;i<n;i++){const t=i/sr,u=i/n;p+=2*Math.PI*(150+850*u*u)/sr;a[i]=(Math.sin(p)+.5*Math.sin(p*2.01)+.3*Math.sin(p*3.02))*Math.min(1,u*8)*Math.pow(1-u,.8)}});
   const click=(f,d,g)=>synth(44100,d,(a,n,sr)=>{const b=new BP(f,7,sr),b2=new BP(f*2.3,9,sr);for(let i=0;i<n;i++){const t=i/sr,x=nz()*Math.exp(-t*g);a[i]=b.p(x)+b2.p(x)*.7}});
@@ -67,21 +67,24 @@ function initAudio(){
   B.mPad=synth(SR,D,(a,n,sr)=>{const ch=[[38,45,50,53],[38,44,50,56],[36,43,51,55],[37,44,49,52]];const l=new LP(620,sr);for(let i=0;i<n;i++){const t=i/sr;let v=0;for(let c=0;c<4;c++){let d=t-c*2.4;if(d<-.6)d+=D;if(d>2.4+.6&&c===3)d-=D;const e=clamp((d+.6)/1.2)*clamp((3.0-d)/1.2);if(e<=0)continue;for(const m of ch[c]){const f=hz(m);v+=e*(((t*f)%1)-((t*f*1.006)%1)+.4*Math.sin(6.283*f*2*t+Math.sin(t*4)))}}a[i]=l.p(v)}});
   B.mPulse=synth(SR,D,(a,n,sr)=>{const sq=[38,38,38,41,38,38,37,38,38,38,43,38,36,36,37,37],l=new LP(520,sr);for(let i=0;i<n;i++){const t=i/sr,s=Math.floor(t/(bt/2)),d=t-s*bt/2,f=hz(sq[(s>>1)%16]-(s%2?0:12));a[i]=l.p(((t*f)%1<.5?1:-1)*Math.exp(-d*9))+.05*nz()*Math.exp(-d*60)*(s%2)}});
   B.mDrum=synth(SR,D,(a,n,sr)=>{const K=[1,0,0,1,0,0,1,0,1,0,0,1,0,1,1,1],l=new LP(1400,sr);const st=[50,51,50,53,50,51,56,55];for(let i=0;i<n;i++){const t=i/sr,s=Math.floor(t/(bt/2)),d=t-s*bt/2;let v=0;if(K[s%16])v+=Math.sin(2*Math.PI*(46*d+22*(1-Math.exp(-d*30))/3))*Math.exp(-d*9)*1.6;if(s%4===2)v+=l.p(nz())*Math.exp(-d*14)*1.1;v+=nz()*Math.exp(-d*70)*.12;const f=hz(st[(Math.floor(t/bt))%8]+12);v+=(((t*f)%1)-.5)*.32*Math.exp(-(t%(bt/2))*7)*(.6+.4*Math.sin(t*50));a[i]=Math.tanh(v)}});
-  const loop=(b,dst,g,rate=1)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=rate;const q=c.createGain();q.gain.value=g;s.connect(q).connect(dst);s.start();return q.gain};
-  AU.L={calm:loop(B.mCalm,AU.music,0),breath:loop(B.breath,AU.sfx,0),rain:loop(B.rain,AU.amb,.0),rainIn:loop(B.rainIn,AU.amb,.0),pad:loop(B.mPad,AU.music,.0),pulse:loop(B.mPulse,AU.music,0),drum:loop(B.mDrum,AU.music,0),fire:loop(B.fire,AU.amb,0),heart:loop(B.heart,AU.sfx,0)};
+  const loop=(b,dst,g,rate=1)=>{const s=c.createBufferSource();s.buffer=b;s.loop=true;if(b.lp){s.loopStart=b.lp[0];s.loopEnd=b.lp[1]}s.playbackRate.value=rate;const q=c.createGain();q.gain.value=g;s.connect(q).connect(dst);s.start();return q.gain};
+  AU.loop=loop;AU.L={calm:loop(B.mCalm,AU.music,0),breath:loop(B.breath,AU.sfx,0),rain:loop(B.rain,AU.amb,.0),rainIn:loop(B.rainIn,AU.amb,.0),pad:loop(B.mPad,AU.music,.0),pulse:loop(B.mPulse,AU.music,0),drum:loop(B.mDrum,AU.music,0),fire:loop(B.fire,AU.amb,0),heart:loop(B.heart,AU.sfx,0)};
 }
 function setVol(){if(!AU.ctx)return;AU.master.gain.value=AU.vol;AU.vox.gain.value=AU.vol*(SET.vx??1)*1.7;AU.music.gain.value=AU.mus*.55}
 const _ls={t:0};
 // danışıq zamanı qalan bütün səslər geri çəkilir, sonra yumşaq qayıdır
 function duck(on,k=.1){if(!AU.bed)return;const g=AU.bed.gain,t=AU.ctx.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(on?k:1,t,on?.05:.35)}
 function sound(name,pos,g=1,o={}){const c=AU.ctx;if(!c||c.state!=='running'||AU.n>34&&!o.vo)return null;let b=AU.b[name];if(Array.isArray(b))b=pick(b);if(!b)return null;let d=0;if(pos){d=pos.distanceTo(cam.position);if(d>(o.max||70))return null}
-  const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=(o.rate||1)*rnd(.95,1.05);const q=c.createGain();q.gain.value=g;s.connect(q);let out=q;
+  const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=(o.rate||1)*rnd(.95,1.05);const q=c.createGain();q.gain.value=g*(b.sn||1);s.connect(q);let out=q;
   if(pos){const p=c.createPanner();p.panningModel=Q.hrtf?'HRTF':'equalpower';p.distanceModel='inverse';p.refDistance=o.ref||3.5;p.rolloffFactor=o.vo?.35:1.1;if(p.positionX){p.positionX.value=pos.x;p.positionY.value=pos.y;p.positionZ.value=pos.z}else p.setPosition(pos.x,pos.y,pos.z);q.connect(p);out=p}
-  out.connect(o.vo?AU.vc:AU.sfx);if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;s.start(0,o.at||0);return{s,q,p:out}}
+  out.connect(o.vo?AU.vc:AU.sfx);if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;if(o.loop&&b.lp){s.loopStart=b.lp[0];s.loopEnd=b.lp[1]}s.start(0,o.at||0);return{s,q,p:out}}
 // oyunçu yıxılanda kömək çağırışı (hazır səs yazısı; fayl yoxdursa, sintez olunmuş qışqırıq)
 function loadHelp(){const e=$('d-help');if(!e)return;const b=dbuf('help').buffer;AU.ctx.decodeAudioData(b).then(x=>{AU.b.help=x}).catch(()=>{})}
 // zombi səsləri: istifadəçinin göndərdiyi yazılar sintez olunmuş səsləri əvəz edir
 function loadZs(){const e=$('d-zs');if(!e)return;const d=JSON.parse(e.textContent),N={};e.remove();for(const k in d){const n=k.replace(/\d+$/,'');AU.ctx.decodeAudioData(b64buf(d[k])).then(x=>{(N[n]??=[]).push(x);AU.b[n]=N[n]}).catch(()=>{})}}
+// real CC0 yazıları (assets/snd): ad_1, ad_2… variantlarından hər dəfə biri təsadüfi səslənir; təkrarlananlar .1 s-dən fırlanır
+const SNLEN={rain:14,rainIn:14,heli:3,boss:57.6},SNG={rifle:1.9,pistol:1.9,smg:1.5,shotgun:2.1,sniper:1.7};
+function loadSn(){const e=$('d-sn');if(!e)return;const d=JSON.parse(e.textContent),N={};e.remove();for(const k in d){const n=k.replace(/_\d+$/,'');AU.ctx.decodeAudioData(b64buf(d[k])).then(x=>{if(SNLEN[n]){x.lp=[.1,.1+SNLEN[n]];AU.b[n]=x;if(n!=='heli'){const o=AU.L[n],g=AU.loop(x,n==='boss'?AU.music:AU.amb,0);AU.L[n]=g;if(o)o.setTargetAtTime(0,AU.ctx.currentTime,.4)}}else{x.sn=SNG[n];(N[n]??=[]).push(x);AU.b[n]=N[n]}}).catch(()=>{})}}
 let helpS=null;
 function callHelp(){helpOff();const h=sound('help',null,1.1,{rate:1,vo:1});if(!h){sound('hurt',null,.9);return}helpS=h;duck(1,.2);h.s.playbackRate.value=1;h.s.addEventListener('ended',()=>{if(helpS===h){helpS=null;duck(0)}})}
 function helpOff(){if(!helpS)return;const h=helpS,t=AU.ctx.currentTime;helpS=null;duck(0);h.q.gain.setTargetAtTime(0,t,.08);try{h.s.stop(t+.5)}catch(e){}}

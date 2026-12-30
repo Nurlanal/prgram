@@ -82,6 +82,8 @@ def write(name, extra, light):
     h = h.replace('<!--MVID-->', '').replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
+# real səs yazıları (CC0): açıq yığımda HTML-də, şəxsi yığımda forma.js-də
+SN = json.dumps({f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((R / 'assets/snd').glob('*.mp3'))})
 # hərbi forma ayrıca faylda: assets/private/forma.js özünü <script id="d-forma"> kimi əlavə edir
 if (P / 'forma.json').exists():
     m = re.match(r'<script type="text/plain" id="d-forma"([^>]*)>(.*)</script>', ZJ('forma', rd('assets/private/forma.json')), re.S)
@@ -90,9 +92,10 @@ if (P / 'forma.json').exists():
     # dublyaj da buradadır: əsas HTML 32 MiB həddinə sığsın
     vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
     vj = f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-vo';e.textContent=JSON.stringify({json.dumps(vo)});document.body.append(e)}})()\n" if vo else ''
+    vj += f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-sn';e.textContent=JSON.stringify({SN});document.body.append(e)}})()\n"
     (P / 'forma.js').write_text(bd + f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n" + vj)
 if 'yoxla' not in sys.argv:
-    write('index.html', MATE('characters'), R / 'assets/light')
+    write('index.html', MATE('characters') + f'<script type="text/plain" id="d-sn">{SN}</script>\n', R / 'assets/light')
 if (P / 'city.json').exists():
     x = MATE('private') + J('city', 'assets/private/city.json') + (J('xtra', 'assets/private/xtra.json') if (P / 'xtra.json').exists() else '') + ''.join(f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((P / f"{n}.webp").read_bytes()).decode()}</script>\n' for n in ('city-c', 'city-n', 'flora', 'atm-c', 'gun-c', 'gun-n', 'gun-o', 'rust-c', 'rust-n', 'rust-o', 'vw-c', 'vw-n', 'vw-o') if (P / f'{n}.webp').exists())
     x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'z9', 'za', 'zb', 'zc', 'zd', 'ze', 'zf', 'rust', 'vw') if (P / f'{n}.json').exists())
