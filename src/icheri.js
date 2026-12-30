@@ -135,4 +135,4 @@ function icBuild(){const t0=performance.now(),j=IC.j,cs=IC.cs,q10=a=>{const L=[]
 const ICD={w:1.05,f:1.15,g:1,a:.62,p:.3};
 function icVis(){const c=cam.position,D=Q.cull*(AD.k>2?.85:1.2),on=CT.on&&CT.ich;for(const m of IC.m){const s=m.geometry.boundingSphere;m.visible=on&&Math.hypot(s.center.x+IC.OX-c.x,s.center.z-c.z)-s.radius<D*ICD[m.userData.ich]}}
 // yer adı: abidə, yoxsa ən yaxın küçə
-function icName(){const x=P.p.x,z=P.p.z;if(G.frame-(IC.nf||-99)<24)return IC.nn;IC.nf=G.frame;let n=null,d=26;for(const l of IC.lab){const e=Math.hypot(l[1]-x,l[2]-z);if(e<d){d=e;n=l[0]}}if(!n){const s=IC.near(x-IC.OX,z,1);n=s[0]<11?IC.j.n[s[1].n]:'İçərişəhər'}return IC.nn=n}
+function icName(){const x=P.p.x,z=P.p.z;if(G.frame-(IC.nf||-99)<24)return IC.nn;IC.nf=G.frame;let n=null,d=26;for(const l of IC.lab){const e=Math.hypot(l[1]-x,l[2]-z);if(e<d){d=e;n=l[3]==='metro'?'İçərişəhər metrosu':l[0]}}if(!n){const s=IC.near(x-IC.OX,z,1);n=s[0]<11?IC.j.n[s[1].n]:'İçərişəhər'}return IC.nn=n}

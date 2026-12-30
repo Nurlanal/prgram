@@ -8356,7 +8356,7 @@ function icBuild(){const t0=performance.now(),j=IC.j,cs=IC.cs,q10=a=>{const L=[]
 const ICD={w:1.05,f:1.15,g:1,a:.62,p:.3};
 function icVis(){const c=cam.position,D=Q.cull*(AD.k>2?.85:1.2),on=CT.on&&CT.ich;for(const m of IC.m){const s=m.geometry.boundingSphere;m.visible=on&&Math.hypot(s.center.x+IC.OX-c.x,s.center.z-c.z)-s.radius<D*ICD[m.userData.ich]}}
 // yer adı: abidə, yoxsa ən yaxın küçə
-function icName(){const x=P.p.x,z=P.p.z;if(G.frame-(IC.nf||-99)<24)return IC.nn;IC.nf=G.frame;let n=null,d=26;for(const l of IC.lab){const e=Math.hypot(l[1]-x,l[2]-z);if(e<d){d=e;n=l[0]}}if(!n){const s=IC.near(x-IC.OX,z,1);n=s[0]<11?IC.j.n[s[1].n]:'İçərişəhər'}return IC.nn=n}
+function icName(){const x=P.p.x,z=P.p.z;if(G.frame-(IC.nf||-99)<24)return IC.nn;IC.nf=G.frame;let n=null,d=26;for(const l of IC.lab){const e=Math.hypot(l[1]-x,l[2]-z);if(e<d){d=e;n=l[3]==='metro'?'İçərişəhər metrosu':l[0]}}if(!n){const s=IC.near(x-IC.OX,z,1);n=s[0]<11?IC.j.n[s[1].n]:'İçərişəhər'}return IC.nn=n}
 
 // =====================================================================
 //  ŞƏHƏR MƏRKƏZİ — metro tunelindən girilən sərbəst ərazi (missiya yoxdur)
@@ -8499,7 +8499,8 @@ const ENT={
  boss:{r:3,t:()=>'Qəssabı məhv et: başına atəş aç',go(t){t.z=6},w:()=>BOSS.q?{x:BOSS.q.p.x,y:BOSS.q.p.y+3,z:BOSS.q.p.z}:null,upd(t,dt){if(t.z>0){t.z-=dt;if(t.z<=0){t.s=1;BOSS.want=1}return}return t.kill}}};
 const _es=V3();function enSee(p,h,r){_es.set(p.x,p.y+h,p.z).sub(cam.position);const D=_es.length();if(D>r)return false;aimDir(fwd);return D<.9||_es.dot(fwd)/D>.6}
 // ---------- axın ----------
-function enNew(){const n=EN.n,city=n%4===2&&(n%8===2&&IC.j?'i':CT.j?'t':IC.j&&'i'),boss=n%8===7;let K=boss?['boss']:city?['clear','sup','def']:['clear','sup','def','del'];if(!boss)K=K.filter(k=>k!==EN.last);const k=EN.last=pick(K),t={k,city:!boss&&city||false};
+// hər oyuna giriş İçərişəhərdə başlayır: növbə 3 tapşırıq İçərişəhər, 2 əsas xəritə, 1 mərkəz, 2 əsas; boss əsas xəritəni gözləyir
+function enNew(){const n=EN.n,c=EN.k++%8;if(n%8===7)EN.bp=1;const city=c<3&&IC.j?'i':c===5&&CT.j&&'t',boss=!city&&!!EN.bp;if(boss)EN.bp=0;let K=boss?['boss']:city?['clear','sup','def']:['clear','sup','def','del'];if(!boss)K=K.filter(k=>k!==EN.last);const k=EN.last=pick(K),t={k,city:!boss&&city||false};
   const L=enL(t.city).filter(p=>p[0]!==EN.lp),p=pick(L);EN.lp=p[0];t.raw=p;t.p={n:p[0],x:p[1],z:p[2],y:p[3]||0};EN.t=t;ENT[k].go(t);if(t.city===ctAt())enPlace(t);enSay(ENL[t.p.n]&&!boss&&ENL[t.p.n]);enSay(ENR[k]);sound('radio',null,.5);HUD.zone('Tapşırıq '+(n+1));HUD.dirty=1}
 // yer yalnız oyunçu həmin xəritədə olanda dəqiqləşir (yol xəritəsi başqadır); çatılmayan nöqtə dəyişdirilir
 function enPlace(t){t.ok=1;if(t.k==='boss')return;const F=t.f=enF();F.compute(P.p.x,P.p.z,6500,P.p.y);let p=enPt(t.raw);if(F.at(p.x,p.z,p.y)>65000||enD(p)<14){const L=enL(t.city).map(enPt).filter(q=>F.at(q.x,q.z,q.y)<65000&&enD(q)>=14);if(L.length)p=pick(L);else p={n:'baza',x:P.p.x,y:P.p.y,z:P.p.z}}t.p=p;if(t.k==='del'){t.f2=F;F.compute(p.x,p.z,6500,p.y)}ENT[t.k].pos?.(t);t.f=t.f2=null}
@@ -8523,9 +8524,9 @@ const enSave=()=>{const s=LS.get('sm-endl');return s&&s.v===1&&s.save&&s.save.en
 function enStart(){initAudio();G.tour=SH.on=0;const s=enSave(),c=G.mode==='swin'||G.mode==='win'?G.save:null;EN.go=1;if(s){for(const k in s.save.ammo){const a=s.save.ammo[k];a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;Object.assign(G,s.s);NT.got=new Set(s.n)}else if(c)G.save={...c,sh:null,clk:9,it:ITEMS.map(()=>false),en:null};else G.save=null;G.ck=5;startAt(5);noteVis()}
 function enBtn(){const e=$('mEn'),s=enSave();if(e)e.textContent=s?'Gün '+s.save.en.day:PROF.day?'Rekord: gün '+PROF.day:''}
 {const cp=checkpoint;checkpoint=function(){cp();if(EN.on)G.save.en={n:EN.n,day:EN.day,tot:EN.tot||0}};
- const sa=startAt;startAt=function(s){const on=s===5;EN.on=on?1:0;EN.go=0;EN.t=null;enHide();const e=on&&G.save&&G.save.en,fresh=on&&!G.save;if(on)Object.assign(EN,{n:e?e.n:0,day:e?e.day:1,tot:e?e.tot:0,w:9,last:'',hx:30});EN.md=on?enMod():null;sa(s);if(!on)return;
+ const sa=startAt;startAt=function(s){const on=s===5;EN.on=on?1:0;EN.go=0;EN.t=null;enHide();const e=on&&G.save&&G.save.en,fresh=on&&!G.save;if(on)Object.assign(EN,{n:e?e.n:0,day:e?e.day:1,tot:e?e.tot:0,w:9,last:'',hx:30,k:0,bp:0});EN.md=on?enMod():null;sa(s);if(!on)return;
    if(fresh){Object.assign(P.own,{rifle:1,smg:1,med:1,molotov:1});P.ammo.med.m=Math.max(2,P.ammo.med.m);P.ammo.molotov.m=Math.max(1,P.ammo.molotov.m);P.w='rifle';SH.clk=9;DN.n=-1}
-   dayUpd(0);checkpoint();if(EN.n){enSay(ENR.xos);enSayMod()}else enSay(ENR.ilk)};
+   dayUpd(0);checkpoint();if(IC.j){ctTo(true,true);const q=[P,...M];for(const m of q)m.p.x+=7;FLOW.compute(P.p.x,P.p.z,75,0);cullChunks()}if(EN.n){enSay(ENR.xos);enSayMod()}else enSay(ENR.ilk)};
  const tm=toMenu;toMenu=function(){tm();EN.on=0;EN.t=null;enHide();enBtn()};
  const um=updMission;updMission=function(dt){um(dt);if(EN.on)enUpd(dt)};
  const it=interactables;interactables=function(){const t=EN.on&&EN.t&&EN.t.ok&&EN.t.city===ctAt()&&!P.drv&&!P.down?ENT[EN.t.k].int?.(EN.t):null;return t?[1,t[0],t[1],t[2]]:it()};
