@@ -121,4 +121,4 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
   // odluq parıltısı
   const f=P.flT>0;VM.flash.visible=VM.flash2.visible=f;if(f){VM.root.updateMatrixWorld();_b.copy(d.muzzle).applyMatrix4(g.matrix.compose(g.position,g.quaternion,g.scale));VM.flash.position.copy(_b);VM.flash2.position.copy(_b);VM.flash2.position.z-=.12}
 }
-function eject(){const v=VM.guns[P.w];v.g.updateWorldMatrix(true,false);_a.copy(v.d.eject).applyMatrix4(v.g.matrixWorld);_b.set(1,.4,.15).applyQuaternion(cam.quaternion);FX.shell(_a,_b.multiplyScalar(rnd(1.5,2.4)),!!WP[P.w].pel)}
+function eject(){const v=VM.guns[P.w];v.g.updateWorldMatrix(true,false);if(TP.on)heroPt(v.d.eject,_a);else _a.copy(v.d.eject).applyMatrix4(v.g.matrixWorld);_b.set(1,.4,.15).applyQuaternion(cam.quaternion);FX.shell(_a,_b.multiplyScalar(rnd(1.5,2.4)),!!WP[P.w].pel)}
