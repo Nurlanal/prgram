@@ -16,7 +16,7 @@ function dmHome(s){G.tour=0;SH.on=1;G.save=SV.last=null;startAt(s)}
 {const u=updM;updM=dt=>{if(DM.i===4&&G.cmd==='hold')for(const m of M)if(m.v.length()<.2){m.yaw=m.aimY=Math.atan2(P.p.x-m.p.x,P.p.z-m.p.z);m.aimP=0}u(dt)}}
 const DEMO=[
  ['Yükləmə ekranı','6 şəkil növbə ilə, musiqi, irəliləyiş zolağı',()=>location.reload()],
- ['Əsas menyu','5 kart və alt düymələr S25 ekranına sığır',()=>{toMenu();dmMenu()}],
+ ['Əsas menyu','Video fon, siyahı və alt düymələr S25 ekranına sığır',()=>{toMenu();dmMenu()}],
  ['Tərk edilmiş küçə','Asfalt, fasad və səki toxumaları, işıqlar',()=>{dmCity();dmAt(-1,-10,1,-50)}],
  ['Ulduz Market','Qaranlıq market: fənərlə gəz',()=>{dmCity();dmAt(14.5,-73,40,-73)}],
  ['Komanda','Murad, Elvin və Ayselin yeni görünüşü',()=>{dmCity();dmAt(0,-146,0,-150,{front:1})}],
@@ -40,7 +40,7 @@ function dmMenu(){G.save=SV.last=null;$('bCont').hidden=$('bShN').hidden=false;$
 #demo{background:rgba(6,10,14,.93);z-index:9;padding:10px max(20px,env(safe-area-inset-left)) 10px;justify-content:flex-start;gap:6px}#demo h2{margin:0;font-size:26px}#demo p{margin:0;color:var(--dim);font-size:16px}#dmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px}#dmg button{min-height:56px;text-align:left;padding:5px 9px;background:rgba(24,40,58,.9);border-left:4px solid var(--sig);color:#fff}#dmg b{display:block;font-size:16px;line-height:1.1}#dmg span{display:block;font-size:13px;line-height:1.15;color:var(--dim);margin-top:2px}`;document.head.append(st);
   const b=document.createElement('div');b.id='dmb';b.innerHTML='<button id="dmp" aria-label="Əvvəlki yer">‹</button><button id="dml"><span id="dmn"></span></button><button id="dmx" aria-label="Növbəti yer">›</button><div id="dmt"></div>';$('mm').after(b);
   const s=document.createElement('section');s.className='scr';s.id='demo';s.innerHTML='<h2>Nəyi yoxlayaq?</h2><p>Zombi yoxdur, canın azalmır. Oyunda yuxarıdakı ‹ › düymələri ilə yerdən yerə keç.</p><div id="dmg">'+DEMO.map((d,i)=>`<button data-dm="${i}"><b>${i+1}. ${d[0]}</b><span>${d[1]}</span></button>`).join('')+'</div>';$('pause').after(s);
-  document.querySelector('#menu .ttl small').textContent='YOXLAMA DEMOSU · ZOMBİSİZ';
+  document.querySelector('#menu small i').textContent='Yoxlama · zombisiz';
   const tap=(e,f)=>{e.addEventListener('touchstart',v=>{v.preventDefault();v.stopPropagation();f()},{passive:false});e.addEventListener('mousedown',v=>{v.stopPropagation();f()})};
   tap($('dmp'),()=>dmGo(DM.i-1<1?DEMO.length-1:DM.i-1));tap($('dmx'),()=>dmGo(DM.i+1>=DEMO.length?1:DM.i+1));
   DM.list=()=>{relInput();unlock();if(G.mode==='play')G.mode='pause';show('demo')};tap($('dml'),()=>DM.list());

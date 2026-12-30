@@ -331,7 +331,13 @@ function fillStats(id){const t=G.time|0;$(id).replaceChildren(...[['Vaxt',(t/60|
 
 // ---------- menyular ----------
 let cur=null;const stack=[];
-function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);cur=id;$('fps').style.visibility=id==='sett'?'hidden':'';$('hud').classList.toggle('on',id===null&&(G.mode==='play'||G.mode==='cine'));$('touch').classList.toggle('on',TOUCH&&id===null&&G.mode==='play');if(id==='weap')pickW(selW);else{SHOW.g&&(SHOW.g.visible=false);if(G.mode==='menu'){HERO.r.root.visible=true;for(const m of M)m.r.root.visible=true}}if(id){const b=$(id).querySelector('button:not([hidden])');if(b&&I.kb)b.focus({preventScroll:true})}}
+// menyu videosu (yalnız tam versiyada): menyuda oynayır, silah səhnəsində və oyunda dayanır; açılmasa canlı 3D səhnə qalır
+const MV={v:$('mvid'),w:false,on:false,tap:!!window.AndroidApp};
+if(MV.v){MV.v.querySelector('source:last-of-type').addEventListener('error',()=>{MV.v=null;MV.on=false;$('mv').remove()});for(const e of['pointerdown','keydown'])addEventListener(e,()=>{MV.tap=true;setTimeout(mvUpd,0)},true);document.addEventListener('visibilitychange',()=>mvUpd())}
+function mvUpd(){const v=MV.v;if(!v)return;const on=G.mode==='menu'&&cur!=='weap';if(on!==MV.on){MV.on=on;$('mv').classList.toggle('on',on)}const w=on&&!document.hidden&&$('load').classList.contains('gone');
+  if(w){v.volume=clamp(AU.vol*AU.mus*1.6);const m=!MV.tap||v.volume<=0;if(v.muted!==m)v.muted=m}
+  if(w!==MV.w){MV.w=w;if(w)v.play().catch(()=>{if(MV.w){v.muted=true;MV.tap=false;v.play().catch(()=>{})}});else v.pause()}}
+function show(id){for(const e of document.querySelectorAll('.scr'))e.classList.toggle('on',e.id===id);cur=id;$('fps').style.visibility=id==='sett'?'hidden':'';$('hud').classList.toggle('on',id===null&&(G.mode==='play'||G.mode==='cine'));$('touch').classList.toggle('on',TOUCH&&id===null&&G.mode==='play');if(id==='weap')pickW(selW);else{SHOW.g&&(SHOW.g.visible=false);if(G.mode==='menu'){HERO.r.root.visible=true;for(const m of M)m.r.root.visible=true}}if(id){const b=$(id).querySelector('button:not([hidden])');if(b&&I.kb)b.focus({preventScroll:true})}mvUpd()}
 const SHOW={g:null,m:{}};let selW='rifle';
 function pickW(k){selW=k;const W=WP[k];$('wd').textContent=W.d;$('wt').textContent=W.tp;$('wh').textContent=W.n;const lab=['Zərər','Atəş sürəti','Dəqiqlik','Çeviklik'];$('ws').hidden=k==='med';$('ws').replaceChildren(...lab.map((l,i)=>{const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('i'),u=document.createElement('u');s.textContent=l;u.style.width=W.st[i]+'%';b.append(u);d.append(s,b);return d}));for(const b of $('wl').children)b.classList.toggle('on',b.dataset.w===k);
   if(!SHOW.g){SHOW.g=new THREE.Group();cam.add(SHOW.g);const l=new THREE.PointLight(0xffe2c0,7,5,1.4);l.position.set(-.6,.8,.7);SHOW.g.add(l);SHOW.sp=new THREE.Group();SHOW.g.add(SHOW.sp)}SHOW.g.visible=true;for(const m of M)m.r.root.visible=G.mode!=='menu';if(G.mode==='menu')HERO.r.root.visible=false;for(const q in SHOW.m)SHOW.m[q].visible=false;if(!SHOW.m[k]){const g=worldGun(k,1).group;g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.material=VM.fix(o.material)}});const b=new THREE.Box3().setFromObject(g),c=b.getCenter(V3()),s=b.getSize(V3()),h=new THREE.Group();g.position.sub(c);h.add(g);h.scale.setScalar(.62/Math.max(s.x,s.y,s.z));SHOW.sp.add(h);SHOW.m[k]=h}SHOW.m[k].visible=true}
@@ -344,7 +350,7 @@ function toMenu(){unlock();if(G.save&&G.save!==SV.last)saveRun();SH.on=0;shReset
 // menyuda komanda qəhrəmanın yanında dayanır: solda Murad, sağda Elvin, ən sağda Aysel
 const CREW=[[-.74,-.62,.34],[.80,-.55,-.22],[1.48,-.95,-.36]];
 function menuCrew(){M.forEach((m,i)=>{const c=CREW[i];Object.assign(m,{down:false,act:null,tz:null,rl:0,rec:0,cr:0,hp:100,rest:null,ride:0,aimP:-.32-.04*i,yaw:c[2],aimY:c[2]});m.v.set(0,0,0);m.p.set(HERO.p.x+c[0],0,HERO.p.z+c[1]);m.r.root.visible=true;m.g.group.visible=true;m.fl.visible=false})}
-function menuCam(dt){const t=U.time.value,F=38,H=HERO.p;cam.position.set(H.x+.16+Math.sin(t*.13)*.16,1.16+Math.sin(t*.21)*.03,H.z+3.95);cam.up.set(0,1,0);cam.lookAt(H.x+.08+Math.sin(t*.13)*.03,.93,H.z);flash.position.set(-1.5,1.3,.2);flash.target.position.set(0,-.05,-3.4);flash.intensity=30;
+function menuCam(dt){const t=U.time.value,F=38,H=HERO.p;cam.position.set(H.x-.42+Math.sin(t*.13)*.16,1.16+Math.sin(t*.21)*.03,H.z+3.95);cam.up.set(0,1,0);cam.lookAt(H.x-.50+Math.sin(t*.13)*.03,.93,H.z);flash.position.set(-1.5,1.3,.2);flash.target.position.set(0,-.05,-3.4);flash.intensity=30;
   // arxadan isti kontur işığı, ayaq altında tüstü, havada qığılcım
   FX.ml.position.set(H.x+1.3,2.6,H.z-1.5);FX.ml.intensity=9;if(Math.random()<dt*9*Q.partK)FX.ember(H.x+rnd(-3,3),rnd(0,1.6),H.z+rnd(-3,.9));if(Math.random()<dt*2.2*Q.partK)FX.smoke(H.x+rnd(-1.6,1.6),.05,H.z+rnd(-1.6,-.5));
   if(Math.abs(cam.fov-F)>.01){cam.fov=F;cam.updateProjectionMatrix();FX.uH.value=RH()/(2*Math.tan(F*Math.PI/360))}P.dyaw=P.dpit=0;HERO.t+=dt;animM(HERO,dt);if(HERO.r.root.visible)for(const m of M){m.t+=dt;animM(m,dt)}for(const q of Z){q.dt+=dt;q.mv=0;animZ(q,dt)}if(SHOW.g&&SHOW.g.visible){SHOW.g.position.set(W0/H0>1.5?.42:.3,.04,-1);SHOW.sp.rotation.set(.10+Math.sin(t*.4)*.12,1.57+Math.sin(t*.55)*.5,0);VMB.value=1.5}}
@@ -400,7 +406,7 @@ function dropQ(t){const c=SET.q==='auto'?autoQ():SET.q;SET.q=c==='ultra'?'high':
 function frame(t){requestAnimationFrame(frame);if(SET.lim&&t-last<1000/SET.lim-2)return;const fT=SET.lim?1250/SET.lim:0;let raw=(t-last)/1000;last=t;if(raw<=0||raw>1)raw=.016;const dt=Math.min(.05,raw);
   fa_+=(raw*1000-fa_)*.06;ftAdd(raw);if(SET.fps&&++fc%20===0){const q=ftGet();$('fps').textContent=q[0]+' FPS · 1%: '+q[1]+' · '+renderer.info.render.calls+' · '+Math.round(scaleR*100)+'%'+(AD.k?'−'+AD.k:'')}
   if(SET.adapt&&G.mode==='play'&&!window.__test)adapt(raw);
-  tick(dt);updMeta(dt);if(G.mode!=='off'&&(G.mode!=='pause'||pf_++%6===0))draw(dt);whiteGuard();if(cur==='sett')settInfo()}
+  mvUpd();tick(dt);updMeta(dt);if(MV.on)return;if(G.mode!=='off'&&(G.mode!=='pause'||pf_++%6===0))draw(dt);whiteGuard();if(cur==='sett')settInfo()}
 function tick(dt){G.frame++;if(G.mode==='pause'||G.mode==='off')return;U.time.value+=dt;
   if(G.mode==='play'){G.time+=dt;if(lockFail&&!locked&&I.ex!==undefined){if(I.ex<.04)I.lx-=900*dt;if(I.ex>.96)I.lx+=900*dt}G.noise*=Math.exp(-dt*2.2);G.surv=M.some(m=>m.ride||m.av&&m.av.on)?[P,...M.filter(m=>!m.ride&&!(m.av&&m.av.on))]:[P,...M];if(SH.on)shPre(dt);updPlayer(dt);updRay(dt);updHero(dt);if(G.mode!=='play')return;flw-=dt;if(flw<0){flw=.33;FLOW.compute(P.p.x,P.p.z,P.p.y>2||G.zone==='tower'?260:75,P.p.y)}updM(dt);avUpd(dt);updZ(dt);director.upd(dt);updMission(dt);updThrown(dt);if(G.mode==='play'){updVM(dt);handAct(dt);
       // qarşılıqlı əlaqə
@@ -410,7 +416,7 @@ function tick(dt){G.frame++;if(G.mode==='pause'||G.mode==='off')return;U.time.va
       tpCam(dt);
       if(TOUCH&&G.frame%4===0){cam.getWorldDirection(fwd);HUD.onZ=!!hitZ(cam.position,fwd,32,null,.12)}HUD.upd(dt)}}
   if(G.frame%30===0)for(const i of ITEMS)if(!i.got)i.g.visible=i.g.position.distanceTo(cam.position)<38;
-  if(G.mode==='cine'){if(TP.on){tpStop();HERO.r.root.visible=false}updCine(dt);updZ(dt)}else if(G.mode==='menu')menuCam(dt);else if(G.mode==='over'&&TP.on){HERO.down=true;animM(HERO,dt);cam.position.y+=dt*.12;flash.intensity*=.98;updZ(dt)}else if(G.mode==='over'){P.eye+=(.18-P.eye)*dt*3;cam.position.y=P.p.y+P.eye;cam.rotation.z+=(1.1-cam.rotation.z)*dt*2;flash.intensity*=.98;updZ(dt)}
+  if(G.mode==='cine'){if(TP.on){tpStop();HERO.r.root.visible=false}updCine(dt);updZ(dt)}else if(G.mode==='menu'){if(!MV.on)menuCam(dt)}else if(G.mode==='over'&&TP.on){HERO.down=true;animM(HERO,dt);cam.position.y+=dt*.12;flash.intensity*=.98;updZ(dt)}else if(G.mode==='over'){P.eye+=(.18-P.eye)*dt*3;cam.position.y=P.p.y+P.eye;cam.rotation.z+=(1.1-cam.rotation.z)*dt*2;flash.intensity*=.98;updZ(dt)}
   updDoors(dt);updTow(dt);updLights(dt);updFX(dt);zoneFx(dt);dayFx();shHud()}
 // ---------- yükləmə ----------
 const JS=djson;
