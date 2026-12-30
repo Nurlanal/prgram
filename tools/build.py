@@ -87,7 +87,10 @@ if (P / 'forma.json').exists():
     m = re.match(r'<script type="text/plain" id="d-forma"([^>]*)>(.*)</script>', ZJ('forma', rd('assets/private/forma.json')), re.S)
     at = dict(re.findall(r'data-(\w+)="([^"]*)"', m[1]))
     bd = f"window.BAGD={(P / 'bags.json').read_text()};\n" if (P / 'bags.json').exists() else ''
-    (P / 'forma.js').write_text(bd + f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n")
+    # dublyaj da buradadır: əsas HTML 32 MiB həddinə sığsın
+    vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
+    vj = f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-vo';e.textContent=JSON.stringify({json.dumps(vo)});document.body.append(e)}})()\n" if vo else ''
+    (P / 'forma.js').write_text(bd + f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n" + vj)
 if 'yoxla' not in sys.argv:
     write('index.html', MATE('characters'), R / 'assets/light')
 if (P / 'city.json').exists():
@@ -95,9 +98,6 @@ if (P / 'city.json').exists():
     x += ''.join(J(n, f'assets/private/{n}.json') for n in ('xtr2', 'z7', 'z8', 'z9', 'za', 'zb', 'zc', 'zd', 'ze', 'zf', 'rust', 'vw') if (P / f'{n}.json').exists())
     x += ''.join(J(n, f'assets/private/{n}.json') for n in 'zil scl gcl a200 acity cset metro metro-col zaf grz dan guns amv'.split())
     x += ''.join(IM(f.stem, f'assets/private/{f.name}') for f in sorted(P.glob('*.webp')) if re.match(r'(zil|scl|gcl|a200)-|ac-|cs-|mt-|zaf-p|grz-c|dan-c|amv-c|g-', f.name))
-    vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
-    if vo:
-        x += f'<script type="text/plain" id="d-vo">{json.dumps(vo)}</script>\n'
     x += ''.join(IM('u-' + f.stem, f'assets/private/ico/{f.name}') for f in sorted((P / 'ico').glob('*.webp')))
     x += ''.join(B(i, f'assets/private/{f}') for i, f in (('lan', 'lantern.glb'),) if (P / f).exists())
     if (P / 'flare.webp').exists():

@@ -21,7 +21,7 @@ const uniSave=()=>LS.set('sm-bag',UNI.s);
 // ana xarakterin bədənini dəyişir: silahlar, təbəqə və görünürlük yeni bədənə keçir
 function uniWear(on){const h=HERO;if(!h||!h.forma)return;const n=on?h.forma:h.suit,o=h.r;if(n===o)return;n.root.visible=o.root.visible;o.root.visible=false;n.root.position.copy(o.root.position);n.root.rotation.copy(o.root.rotation);for(const g of new Set([h.g,...Object.values(h.gs||{})]))n.root.add(g.group);h.r=n;heroLayer(h.lay||0);shLegs()}
 function uniReset(){if(!UNI.g)return;UNI.t=0;M[0].uni=0;UNI.g.visible=!UNI.s.got;uniWear(UNI.s.got&&UNI.s.on);gearCalc()}
-function updUni(dt){if(!UNI.g||UNI.s.got)return;const m=M[0];UNI.g.visible=Math.hypot(P.p.x-UNI.x,P.p.z-UNI.z)<40;if(m.uni||G.stage%10||m.down||m.ride||m.rest||!m.r.root.visible)return;UNI.t+=dt;if(UNI.t>2.2){m.uni=1;m.ut=0;m.uk=0;m.act=null;m.tz=null;HUD.say(m.name,'Burada hərbi forma var. Sənin üçün götürürəm.',2.8,m.d.col)}}
+function updUni(dt){if(!UNI.g||UNI.s.got)return;const m=M[0];UNI.g.visible=Math.hypot(P.p.x-UNI.x,P.p.z-UNI.z)<40;if(m.uni||G.stage%10||m.down||m.ride||m.rest||!m.r.root.visible)return;UNI.t+=dt;if(UNI.t>2.2&&!VO.cur){m.uni=1;m.ut=0;m.uk=0;m.act=null;m.tz=null;HUD.say(m.name,'Burada hərbi forma var. Sənin üçün götürürəm.',2.8,m.d.col)}}
 function uniGo(m,dt){m.ut+=dt;m.fl.visible=false;m.rl=0;const dx=UNI.x-.12-m.p.x,dz=UNI.z+.78-m.p.z,D=Math.hypot(dx,dz);
   if(m.down||P.p.distanceTo(m.p)>22){m.uni=0;UNI.t=0;return}
   if(!m.uk&&(D<.16||m.ut>9)){m.uk=1;m.ut=0}
