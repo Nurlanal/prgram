@@ -1,0 +1,4 @@
+const ok=(n,c,x='')=>console.log((c?'OK  ':'XƏTA')+' '+n+' · '+x);
+await p.evaluate(()=>{pause=()=>{}});
+let r=await p.evaluate(()=>{document.querySelector('[data-a=wave]').click();for(let i=0;i<20;i++){step(1);P.hp=100}return[G.wave,G.stage,SH.camp|0,SH.on|0,DOORS.metro.open,Z.length,G.mode]});ok("dalğa rejimi",r[0]&&!r[2]&&r[6]==='play'&&r[5]>0,r.join());
+for(const s of[1,3,4,13,14,15]){r=await p.evaluate(s=>{toMenu();SH.on=s>9?1:0;SH.camp=0;G.wave=0;startAt(20);G.save={own:{...P.own,rifle:1},ammo:JSON.parse(JSON.stringify(P.ammo)),w:'rifle',it:ITEMS.map(()=>false),sh:shSnap(),res:[],clk:19};toMenu();G.save={own:{pistol:1,rifle:1},ammo:JSON.parse(JSON.stringify(P.ammo)),w:'rifle',it:[],sh:null};SH.on=s>9?1:0;if(SH.on)G.save.sh=shSnap();startAt(s);for(let i=0;i<6;i++){step(1);P.hp=100}return[G.stage,SH.camp,SH.on,G.mode,P.p.x.toFixed(0),P.p.z.toFixed(0),$('obj').textContent]},s);ok('mərhələ '+s,r[0]===s&&!r[1]&&r[3]==='play',r.join(' | '))}

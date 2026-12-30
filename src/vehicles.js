@@ -80,7 +80,7 @@ function carHit(c,s){if(s<2.5||c.ht>G.time)return;const hv=s>6;c.ht=G.time+(hv?.
 const AV_SAY=['Zirehli maşın! Qülləyə qalxıram!','Burada ağır texnika var, atəşə mən keçirəm!'],avS=V3(),avD=V3();
 const avSeat=(a,o)=>o.set(.42,1.72,-.62).applyAxisAngle(_u.set(0,1,0),a.ty).add(cc_.set(0,0,-.75)).applyAxisAngle(_u,a.ry).add(a.p);
 function avOff(a){const m=a.m;if(!m)return;a.m=null;m.av=null;a.cd=G.time+9;a.f.visible=false;const s=Math.sin(a.ry),k=Math.cos(a.ry);for(const[x,z]of[[0,-5],[2.2,0],[-2.2,0],[0,5]]){const q={x:a.p.x+k*x+s*z,z:a.p.z-s*x+k*z};if(!inBounds(q.x,q.z))continue;resolve(q,.35,0,1.6);m.p.set(q.x,groundY(q.x,q.z),q.z);break}m.v.set(0,0,0);m.stk=0;m.tz=null}
-function avUpd(dt){for(const a of VEH.av){const d=a.p.distanceTo(P.p),o=!SH.on&&Math.abs(P.p.y)<1.5&&!VEH.on;a.fT=(a.fT||0)-dt;a.f.visible=a.fT>0;a.rec*=Math.exp(-dt*9);a.gm.position.z=-a.rec*.14;
+function avUpd(dt){for(const a of VEH.av){const d=a.p.distanceTo(P.p),o=!shq()&&Math.abs(P.p.y)<1.5&&!VEH.on;a.fT=(a.fT||0)-dt;a.f.visible=a.fT>0;a.rec*=Math.exp(-dt*9);a.gm.position.z=-a.rec*.14;
     if(!a.m){if(o&&d<19&&a.cd<G.time&&G.cmd!=='hold'){let b=null,bd=24;for(const m of M){if(m.down||m.act||m.ride||m.av||m.rest)continue;const q=m.p.distanceTo(a.p)-(m.d.k==='elvin'?6:0);if(q<bd){bd=q;b=m}}if(b){a.m=b;b.av={a,on:false,t:0};b.say=0;mateSay(b,pick(AV_SAY),3)}}continue}
     const m=a.m,v=m.av;if(!v||m.down||d>34||!o||G.cmd==='hold'&&!v.on){avOff(a);continue}
     if(!v.on){v.t+=dt;const s=Math.sin(a.ry),k=Math.cos(a.ry),x=a.p.x-s*4.7,z=a.p.z-k*4.7;v.x=x;v.z=z;if(m.p.distanceTo(a.p)<5.2||v.t>7){v.on=true;m.v.set(0,0,0);sound('metalDoor',a.p,.6);m.yaw=m.aimY=a.ry}continue}

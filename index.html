@@ -195,7 +195,7 @@ body:has(#touch.drv) #task{top:78px}body:has(#touch.drv) #obj{font-size:12px}bod
 <div id="fade"></div><div id="clk"></div>
 <section class="scr" id="menu">
 <small>Ana menyu<i>Demo V1.0</i></small><h1>Dirəniş</h1>
-<ul><li><button class="play" data-a="start">Başla</button></li><li><button data-a="cont" id="bCont" hidden>Davam et<span id="mCt"></span></button></li><li><button data-a="wave">Dalğa rejimi<span id="mWv"></span></button></li><li><button data-a="bag">Çanta</button></li></ul>
+<ul><li><button class="play" data-a="start">Başla</button></li><li><button data-a="cont" id="bCont" hidden>Davam et<span id="mCt"></span></button></li><li hidden><button data-a="ch2" id="bCh2">2-ci fəsil</button></li><li><button data-a="wave">Dalğa rejimi<span id="mWv"></span></button></li><li><button data-a="bag">Çanta</button></li></ul>
 <footer><div class="pf"><button class="lvl" data-a="achv" aria-label="Səviyyə və nailiyyətlər"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="5"/><path d="M2 22c0-6 4-8.500 10-8.500s10 2.500 10 8.500z"/></svg><b id="mLv">1</b><i id="mLn"></i><em id="mXp"></em></button><div class="ldk" aria-hidden="true"><span>// Səs zombiləri cəlb edir // Qrupdan uzaqlaşsan, səni qoruyan olmaz // Fənər qaranlıqda yolu göstərir // Darağı təhlükəsiz yerdə dəyiş // Maşın siqnalı bütün küçəni oyadır </span><span>// Səs zombiləri cəlb edir // Qrupdan uzaqlaşsan, səni qoruyan olmaz // Fənər qaranlıqda yolu göstərir // Darağı təhlükəsiz yerdə dəyiş // Maşın siqnalı bütün küçəni oyadır </span></div></div>
 <nav><button data-a="set"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/></svg></i>Parametrlər</button><button data-a="ctl"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.500v4M5 12.500h4M15.500 11.500h.01M18 13.500h.01"/></svg></i>İdarəetmə</button><button data-a="achv"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.500a3.500 3.500 0 0 0 4 4M17 6h3.500a3.500 3.500 0 0 1-4 4M12 14v4M8 20.500h8"/></svg></i>Nailiyyətlər</button><button data-a="exit"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg></i>Çıxış</button></nav></footer></section>
 <section class="scr" id="about"><h2>Müəlliflər</h2><p class="lead cred">Modellər (Sketchfab, CC BY 4.0, dəyişdirilib): «Cyberpunk character» — 4d_Bob · «Zombie» — pxltiger · «Zombie» — DJMaesen · «Zombie Woman» — samsikua · «Red Expedition (UAZ Hunter)» — tafooR · «Sidewalk» — Kadre · «Ambulance» — mk2design · «Car Scene» — toivo · «Colt M4A1 Carbine» — 8sianDude · «M4A1 Animated Low Poly» — sycgff (atəş hərəkəti) · «Gloves for fps game» — bobeer · «fps animated carbine» — DJMaesen · «Service Pistol» — Mateusz Sadek (Poly Haven, CC0) · «Remington 870 (PBR|GR)» — tris.blend · «Toyota Corola» — danieljorge435 · «Shvan '92» — Daniel Zhabotinsky · «MH-6 Little Bird Low Poly» — Muhamad Mirza Arrafi · «Abandoned Horror City – Night Street For Game» — PolyNeast · «hospital building» — waqasofficial93 · «Russian Apartment Building (Night Scene)» — uliana · «Khrushchevka Kitchen: Just Stepped Out for Bread» — artem5763 · «Puddled Wet Tiles – PBR Seamless» — -Arthur-<span id="credNC"> · CC BY-NC 4.0: «Old Rusty Car» — Renafox · «Police Car – Belgian VW Transporter» — Mickael Boitte · «Storm Lantern» — Whale Development Studios · «Mercedes A 200 L» — Ddiaz Design (CC BY-NC-SA 4.0) · «Apocalypse Geared Survivor Female» — CatBYTE Studio/K3NMA · «Tara» — freenomad (CC BY 4.0) · «ZiL-131» — HexForge və «Market AL_DANUBE» — sherif shawky (Sketchfab Standard) · Zombi səsləri (freesound.org): paulmorek, crocytc, misterkidx, silentbob530 · Linza parıltısı: Texturelabs</span> · Hərəkət yazıları: mocap.cs.cmu.edu (NSF EIA-0196217)</p><div class="row"><button class="btn p" data-a="back">Geri</button></div></section>
@@ -260,8 +260,8 @@ body:has(#touch.drv) #task{top:78px}body:has(#touch.drv) #obj{font-size:12px}bod
 <section class="scr" id="bye"><h2>Oyun bağlandı</h2><p class="lead">Bu səhifəni bağlaya bilərsən.</p><div class="row"><button class="btn p" data-a="again">Əsas menyuya qayıt</button></div></section>
 <section class="scr" id="bag"><header><button data-a="back" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Çanta</h2></header><div class="bgs" id="bgL"></div><div id="bgM" aria-hidden="true"></div><div class="bgs" id="bgR"></div><footer><b id="bgN"></b><p id="bgD"></p><button id="bgB" hidden></button></footer></section>
 <section class="scr" id="achv"><h2 id="lvh"></h2><div class="bar lv"><u id="lvb"></u></div><p class="lead" id="lvx"></p><div class="ach" id="lvp"></div><h3>Nailiyyətlər <span id="mAc"></span></h3><div class="ach" id="acl"></div><div class="row"><button class="btn p" data-a="back">Geri</button></div></section>
-<section class="scr" id="over"><h1 id="overh">Sən həlak oldun!</h1><div class="stat" id="ostat"></div><div class="row"><button class="btn p" data-a="restart">Yenidən başla</button><button class="btn" data-a="ck">Son nəzarət nöqtəsi</button><button class="btn" data-a="menu">Əsas menyu</button></div></section>
-<section class="scr" id="win"><h1>Helikopter getdi, biz qaldıq</h1><p class="lead" id="winx"></p><div class="stat" id="wstat"></div><div class="row"><button class="btn p" data-a="next">Davam et: sığınacaq</button><button class="btn" data-a="restart">Yenidən başla</button><button class="btn" data-a="menu">Əsas menyu</button></div></section>
+<section class="scr" id="over"><h1 id="overh">Sən həlak oldun!</h1><div class="stat" id="ostat"></div><div class="row"><button class="btn p" data-a="ck">Son nəzarət nöqtəsi</button><button class="btn" data-a="restart">Yenidən başla</button><button class="btn" data-a="menu">Əsas menyu</button></div></section>
+<section class="scr" id="win"><h1>MİSSİYA TAMAMLANDI</h1><p class="lead" id="winx"></p><div class="stat" id="wstat"></div><div class="row"><button class="btn p" data-a="next">2-ci fəsil: hündür bina</button><button class="btn" data-a="restart">Yenidən başla</button><button class="btn" data-a="menu">Əsas menyu</button></div></section>
 <section class="scr" id="map"><div class="mpc"><canvas id="bmc"></canvas></div><aside><h2 id="mpz"></h2><p id="mpo"></p><ul><li><i class="me"></i>Sən</li><li><i style="background:#c8d08a">1</i>Murad</li><li><i style="background:#ff9d78">2</i>Elvin</li><li><i class="c3">3</i>Aysel</li><li><i class="ob"></i>Tapşırıq</li><li><i class="zb"></i>Səni görən yoluxmuş</li></ul><button class="cls" data-a="resume">Xəritəni bağla</button></aside></section>
 <section class="scr" id="inv"><h2>Ortaq çanta</h2><p class="lead" id="ivm"></p><div id="ivb"></div><div id="ivl"></div><div class="row"><button class="btn p" data-a="resume">Bağla</button></div></section>
 <section class="scr" id="swin"><h1>Missiya tamamlandı</h1><p class="lead" id="swx"></p><div class="stat" id="sstat"></div><div class="row"><button class="btn p" data-a="wave">Radionu qoru</button><button class="btn" data-a="menu">Əsas menyu</button><button class="btn" data-a="stay">Mənzildə qal</button></div></section>
@@ -5563,7 +5563,7 @@ function carHit(c,s){if(s<2.5||c.ht>G.time)return;const hv=s>6;c.ht=G.time+(hv?.
 const AV_SAY=['Zirehli maşın! Qülləyə qalxıram!','Burada ağır texnika var, atəşə mən keçirəm!'],avS=V3(),avD=V3();
 const avSeat=(a,o)=>o.set(.42,1.72,-.62).applyAxisAngle(_u.set(0,1,0),a.ty).add(cc_.set(0,0,-.75)).applyAxisAngle(_u,a.ry).add(a.p);
 function avOff(a){const m=a.m;if(!m)return;a.m=null;m.av=null;a.cd=G.time+9;a.f.visible=false;const s=Math.sin(a.ry),k=Math.cos(a.ry);for(const[x,z]of[[0,-5],[2.2,0],[-2.2,0],[0,5]]){const q={x:a.p.x+k*x+s*z,z:a.p.z-s*x+k*z};if(!inBounds(q.x,q.z))continue;resolve(q,.35,0,1.6);m.p.set(q.x,groundY(q.x,q.z),q.z);break}m.v.set(0,0,0);m.stk=0;m.tz=null}
-function avUpd(dt){for(const a of VEH.av){const d=a.p.distanceTo(P.p),o=!SH.on&&Math.abs(P.p.y)<1.5&&!VEH.on;a.fT=(a.fT||0)-dt;a.f.visible=a.fT>0;a.rec*=Math.exp(-dt*9);a.gm.position.z=-a.rec*.14;
+function avUpd(dt){for(const a of VEH.av){const d=a.p.distanceTo(P.p),o=!shq()&&Math.abs(P.p.y)<1.5&&!VEH.on;a.fT=(a.fT||0)-dt;a.f.visible=a.fT>0;a.rec*=Math.exp(-dt*9);a.gm.position.z=-a.rec*.14;
     if(!a.m){if(o&&d<19&&a.cd<G.time&&G.cmd!=='hold'){let b=null,bd=24;for(const m of M){if(m.down||m.act||m.ride||m.av||m.rest)continue;const q=m.p.distanceTo(a.p)-(m.d.k==='elvin'?6:0);if(q<bd){bd=q;b=m}}if(b){a.m=b;b.av={a,on:false,t:0};b.say=0;mateSay(b,pick(AV_SAY),3)}}continue}
     const m=a.m,v=m.av;if(!v||m.down||d>34||!o||G.cmd==='hold'&&!v.on){avOff(a);continue}
     if(!v.on){v.t+=dt;const s=Math.sin(a.ry),k=Math.cos(a.ry),x=a.p.x-s*4.7,z=a.p.z-k*4.7;v.x=x;v.z=z;if(m.p.distanceTo(a.p)<5.2||v.t>7){v.on=true;m.v.set(0,0,0);sound('metalDoor',a.p,.6);m.yaw=m.aimY=a.ry}continue}
@@ -6503,12 +6503,12 @@ function buildMates(){for(const d of MATES){const r=new Rig(KIT[d.k]);scene.add(
 let HERO=null;
 function buildHero(){const r=new Rig(KIT.hero);scene.add(r.root);const g=worldGun('rifle');r.root.add(g.group);r.root.visible=false;HERO={d:{},r,g,p:V3(),v:V3(),yaw:0,aimY:0,aimP:0,down:false,ph:0,rl:0,act:null,at:0,rec:0,cr:0,t:2,tz:null}}
 function heroLayer(n){HERO.lay=n;HERO.r.root.traverse(o=>o.layers.set(n))}
-function updHero(dt){const h=HERO;if(!h)return;{const l=P.drv||TP.on&&!TP.tight?0:2;if(h.lay!==l)heroLayer(l)}if(P.drv){if(SH.legs)SH.legs.visible=false;return}const on=(Q.refl>0||SH.on||TP.on)&&(!P.down||TP.on)&&!(P.sit&&P.sit.bed);h.r.root.visible=on;if(!on)return;h.p.copy(P.p);h.v.copy(P.v);h.yaw=h.aimY=P.yaw+Math.PI;h.aimP=P.pit;h.tz=P;h.rl=P.rl>0?1:0;h.t+=dt;h.down=false;if(h.fl)h.fl.visible=false;if(TP.on)heroTP(h,dt);else if(h.g.group.visible!==!SH.safe||h.gk!==P.w){heroGun(P.w);h.g.group.visible=!SH.safe}if(SH.on&&!TP.on)h.p.addScaledVector(_a.set(Math.sin(P.yaw),0,Math.cos(P.yaw)),P.sit?.02:.16);animM(h,dt);if(P.sit){const c=MO.c.s0;mSample(c,h.t*14,false,WA,PA);poseBlend(h.r,1)}if(SH.legs){SH.legs.visible=!!SH.on&&!TP.on;SH.legs.layers.set(0)}}
+function updHero(dt){const h=HERO;if(!h)return;{const l=P.drv||TP.on&&!TP.tight?0:2;if(h.lay!==l)heroLayer(l)}if(P.drv){if(SH.legs)SH.legs.visible=false;return}const on=(Q.refl>0||shq()||TP.on)&&(!P.down||TP.on)&&!(P.sit&&P.sit.bed);h.r.root.visible=on;if(!on)return;h.p.copy(P.p);h.v.copy(P.v);h.yaw=h.aimY=P.yaw+Math.PI;h.aimP=P.pit;h.tz=P;h.rl=P.rl>0?1:0;h.t+=dt;h.down=false;if(h.fl)h.fl.visible=false;if(TP.on)heroTP(h,dt);else if(h.g.group.visible!==!SH.safe||h.gk!==P.w){heroGun(P.w);h.g.group.visible=!SH.safe}if(shq()&&!TP.on)h.p.addScaledVector(_a.set(Math.sin(P.yaw),0,Math.cos(P.yaw)),P.sit?.02:.16);animM(h,dt);if(P.sit){const c=MO.c.s0;mSample(c,h.t*14,false,WA,PA);poseBlend(h.r,1)}if(SH.legs){SH.legs.visible=!!shq()&&!TP.on;SH.legs.layers.set(0)}}
 function mateSay(m,t,d=2.6){if(m.say>0)return false;m.say=rnd(5,9);HUD.say(m.name,t,d,m.d.col);sound('radio',null,.12,{rev:0});return true}
 const L_={kill:['Birini vurdum!','Yaxşı atış!','Düşdü!','Yerə sərdim!'],many:['Çoxdurlar!','Hər tərəfdən gəlirlər!','Arxanı qoru!'],rl:['Daraq dəyişirəm!','Yüklənirəm!'],back:['Diqqət, arxandadır!','Arxaya bax!'],bru:['Nəhəng gəlir! Məsafə saxla!','Başına atəş açın!'],low:['Yaralanmışam...','Dərman lazımdır!']};
 // Qrupdan uzaqlaşma: ən yaxın ayaqda olan yoldaş 12 m-dən uzaqdırsa, oyunçu təkdir — onu heç kim qorumur (9 m-ə qayıdanda bitir)
 function updAlone(){if(SH.safe||M.some(m=>m.rest))return G.alone=false;if(P.down)return;let d=1e9;for(const m of M)if(!m.down)d=Math.min(d,m.p.distanceTo(P.p));const a=d<1e9&&d>(G.alone?9:12);if(a&&!G.alone&&G.time-(G.aloneT??-99)>15){G.aloneT=G.time;HUD.note('Qrupdan uzaqlaşdın — səni qoruyan yoxdur')}G.alone=a}
-function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14||M.every(m=>m.down||!m.hx||Math.hypot(m.p.x-P.p.x,m.p.z-P.p.z)>45))){G.cmd=null;HUD.note('Komanda səni izləyir')}const revT=G.surv.find(s=>s.down&&!s.beingRev&&!(s.isP&&G.alone)),hot=G.alone&&(P.down||Z.some(q=>!q.dead&&q.alert&&q.p.distanceToSquared(P.p)<196));
+function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14&&G.stage<20||M.every(m=>m.down||!m.hx||Math.hypot(m.p.x-P.p.x,m.p.z-P.p.z)>45))){G.cmd=null;HUD.note('Komanda səni izləyir')}const revT=G.surv.find(s=>s.down&&!s.beingRev&&!(s.isP&&G.alone)),hot=G.alone&&(P.down||Z.some(q=>!q.dead&&q.alert&&q.p.distanceToSquared(P.p)<196));
   for(const m of M){if(!m.r.root.visible||m.ride)continue;m.t+=dt;m.say-=dt;if(m.av&&m.av.on&&!m.down){m.v.set(0,0,0);m.fl.visible=false;m.rl=0;m.mag=m.d.mag;animM(m,dt);continue}if(m.uni){uniGo(m,dt);continue}if(m.rest){restM(m,dt);continue}m.ft-=dt;m.think-=dt;m.rec*=Math.exp(-dt*12);m.fT-=dt;m.fl.visible=m.fT>0;
     if(m.down){m.v.set(0,0,0);m.hp=0;m.act=null;animM(m,dt);continue}
     if(m.hp<45&&m.hp>0&&m.med<=0&&G.nearZ===0)m.hp=Math.min(45,m.hp+dt*1.2);
@@ -6526,7 +6526,7 @@ function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14||M.every(m
     else{const y=P.yaw,ox=m.d.off[0],oz=m.d.off[1];const fx=P.p.x+Math.cos(y)*ox+Math.sin(y)*oz,fz=P.p.z-Math.sin(y)*ox+Math.cos(y)*oz;const j=navI(fx,fz,P.p.y),fl=Math.abs(P.p.y-m.p.y)>1.2;if(!fl&&pd<7&&j>=0&&NAV.walk[j]&&directFree(m.p,{x:fx,y:P.p.y,z:fz})){gx=fx;gz=fz;stop=.5;useF=false}else{gx=P.p.x;gz=P.p.z;stop=fl?0:2.6}run=pd>6||P.sprint;if(G.alone&&P.down){gx=m.p.x;gz=m.p.z}if(m.av){gx=m.av.x??m.p.x;gz=m.av.z??m.p.z;stop=.6;useF=false;run=true}if(G.cmd==='hold'&&m.hx){gx=m.hx[0];gz=m.hx[1];stop=.6;useF=false;run=false}
       if(m.tz&&threat<(m.tz.t==='bru'?5.5:1.9)){gx=m.p.x*2-m.tz.p.x;gz=m.p.z*2-m.tz.p.z;useF=false;stop=0;run=true}}
     if(hot||G.cmd==='hold')m.stk=0;else if(!m.act&&(pd>30||Math.abs(m.p.y-P.p.y)>8)&&FLOW.at(m.p.x,m.p.z,m.p.y)>330){m.stk+=dt;if(m.stk>2.5)mateWarp(m,i)}else if(pd>9&&m.v.length()<.25){m.stk+=dt;if(m.stk>5)mateWarp(m,i)}else m.stk=0;
-    let dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),sp=0;let lF=null;if(m.lk&&!m.act&&!m.tz&&(lF=m.lk.F,gx=m.lk[0],gz=m.lk[1],dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),stop=.3,useF=false,run=false,1));if(D>stop){if(lF?D>.7&&lF.dir(m.p.x,m.p.z,m.dir,m.p.y):useF&&(D>1.6||Math.abs(P.p.y-m.p.y)>1.2)&&FLOW.dir(m.p.x,m.p.z,m.dir,m.p.y)){dx=m.dir.x;dz=m.dir.z}else{dx/=D;dz/=D}sp=run?(G.alone&&!m.act&&!m.tz?4.3:5.4):clamp(D*1.6,1.2,3.4)}
+    let dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),sp=0;let lF=null;if(m.lk&&!m.act&&(!m.tz||m.hb)&&(lF=m.lk.F,gx=m.lk[0],gz=m.lk[1],dx=gx-m.p.x,dz=gz-m.p.z,D=Math.hypot(dx,dz),stop=.3,useF=false,run=!!m.hb,1));if(D>stop){if(lF?D>.7&&lF.dir(m.p.x,m.p.z,m.dir,m.p.y):useF&&(D>1.6||Math.abs(P.p.y-m.p.y)>1.2)&&FLOW.dir(m.p.x,m.p.z,m.dir,m.p.y)){dx=m.dir.x;dz=m.dir.z}else{dx/=D;dz/=D}sp=run?(G.alone&&!m.act&&!m.tz?4.3:5.4):clamp(D*1.6,1.2,3.4)}
     if(m.act&&m.act.k==='self')sp=0;let sx=0,sz=0;for(const w of G.surv){if(w===m)continue;const ex=m.p.x-w.p.x,ez=m.p.z-w.p.z,d=Math.hypot(ex,ez);if(d<.95&&d>1e-3&&!(m.act&&m.act.s===w)){sx+=ex/d*(.95-d)*5;sz+=ez/d*(.95-d)*5}}
     m.v.x+=((sp?dx*sp:0)+sx-m.v.x)*Math.min(1,dt*8);m.v.z+=((sp?dz*sp:0)+sz-m.v.z)*Math.min(1,dt*8);m.p.x+=m.v.x*dt;m.p.z+=m.v.z*dt;resolve(m.p,.32,m.p.y,1.6);const gy=supportY(m.p.x,m.p.z,m.p.y,.05);m.p.y+=clamp(gy-m.p.y,-dt*8,dt*6);m.moving=m.v.length()>1;
     // atəş
@@ -7163,7 +7163,7 @@ function mergeTint(L){let nv=0,ni=0;for(const[g]of L){nv+=g.attributes.position.
 
 // Görünən, amma içindən keçilə bilən əşyalar (uçuq, arabacıq, nərə, sütun) üçün toqquşma qutuları: [x,z,en,dərinlik].
 // Səhnənin görünən üçbucaqları ilə toqquşma siyahısının müqayisəsindən çıxarılıb.
-const SOLID=[[9.45,-46.65,3.3,0.3],[9.45,-46.95,2.7,0.3],[9.6,-46.05,3.0,0.9],[8.85,-45.45,0.9,0.3],[9.9,-47.25,1.8,0.3],[9.6,-47.55,0.6,0.3],[10.5,-47.55,0.6,0.3],[10.5,-45.3,0.6,0.6],[10.65,-44.85,0.3,0.3],[4.8,-156.15,2.4,0.3],[6.3,-156.45,0.6,0.3],[6.6,-156.75,0.6,0.3],[1.8,-156.15,1.2,0.3],[-32.55,-150.0,0.3,0.6],[-32.25,-149.7,0.3,0.6],[-29.1,-172.5,0.6,0.6],[-52.8,-112.8,0.6,0.6],[-40.2,-125.1,0.6,0.6],[37.35,-103.95,0.3,2.7],[15.75,-106.8,0.3,0.6],[16.2,-106.65,0.6,0.3],[16.35,-106.95,0.3,0.3],[16.05,-100.35,0.9,0.3],[15.75,-99.9,0.3,0.6],[16.2,-99.75,0.6,0.3],[16.35,-100.05,0.3,0.3],[20.85,-106.8,0.3,0.6],[21.3,-106.65,0.6,0.3],[21.45,-106.95,0.3,0.3],[21.15,-100.35,0.9,0.3],[20.85,-99.9,0.3,0.6],[21.3,-99.75,0.6,0.3],[21.45,-100.05,0.3,0.3],[26.1,-106.95,0.6,0.9],[26.1,-100.05,0.6,0.9],[31.05,-107.25,0.9,0.3],[30.75,-106.8,0.3,0.6],[31.2,-106.65,0.6,0.3],[31.35,-106.95,0.3,0.3],[31.05,-100.35,0.9,0.3],[30.75,-99.9,0.3,0.6],[31.2,-99.75,0.6,0.3],[31.35,-100.05,0.3,0.3],[36.15,-107.25,0.9,0.3],[35.85,-106.8,0.3,0.6],[36.3,-106.65,0.6,0.3],[36.45,-106.95,0.3,0.3],[36.15,-100.35,0.9,0.3],[35.85,-99.9,0.3,0.6],[36.3,-99.75,0.6,0.3],[36.45,-100.05,0.3,0.3],[-7.65,-89.25,6.3,0.3],[-8.25,-88.8,5.1,0.6],[-8.85,-88.35,3.9,0.3],[-9.15,-87.9,2.7,0.6],[-9.15,-87.45,2.1,0.3],[-9.6,-89.55,0.6,0.3],[-9.15,-87.15,1.5,0.3],[-9.15,-86.85,0.3,0.3],[-7.2,-89.55,3.6,0.3],[-7.65,-89.85,1.5,0.3],[-6.0,-89.85,1.2,0.3],[-6.0,-88.35,0.6,0.3],[-4.95,-88.95,0.9,0.3],[-4.8,-89.55,0.6,0.3],[-4.95,-88.65,0.3,0.3],[-0.6,-89.55,6.0,0.3],[-2.85,-89.25,1.5,0.3],[-3.3,-88.95,0.6,0.3],[0.0,-89.85,4.8,0.3],[0.6,-89.25,4.2,0.3],[0.0,-88.95,3.0,0.3],[-9.45,-29.25,2.7,0.9],[-9.9,-28.5,1.8,0.6],[-9.3,-29.85,2.4,0.3],[-9.15,-30.15,2.1,0.3],[-9.0,-30.45,1.8,0.3],[-9.6,-28.05,0.6,0.3],[-8.4,-28.65,0.6,0.3],[-8.25,-28.35,0.3,0.3],[5.7,-87.9,0.6,0.6],[5.85,-87.45,0.3,0.3],[7.05,-87.6,0.9,0.6],[7.2,-87.15,0.6,0.3],[8.25,-89.4,1.5,0.6],[8.55,-89.85,1.5,0.3],[8.7,-88.95,0.6,0.3],[-8.4,-69.9,0.6,1.2],[-7.95,-69.75,0.3,0.9],[9.75,-76.2,0.9,0.6],[9.75,-76.65,0.3,0.3],[10.05,-75.75,0.9,0.3],[10.05,-75.45,0.3,0.3],[10.35,-76.05,0.3,0.3],[34.35,-67.35,0.9,0.9],[34.35,-68.1,0.3,0.6],[34.8,-67.95,0.6,0.3],[113.25,-183.0,2.7,0.6],[112.8,-181.05,1.8,0.3],[112.8,-183.6,1.2,0.6],[113.4,-181.5,2.4,0.6],[112.95,-184.2,0.9,0.6],[114.0,-182.55,3.0,0.3],[113.55,-182.1,2.1,0.6],[112.95,-180.75,0.9,0.3],[113.85,-183.45,0.9,0.3],[114.15,-181.05,0.3,0.3],[115.05,-182.85,0.9,0.3],[115.05,-182.25,0.3,0.3],[102.9,-153.6,1.2,0.6],[102.75,-153.0,0.9,0.6],[103.2,-154.35,1.2,0.3],[103.05,-154.05,0.9,0.3],[103.05,-154.8,0.3,0.6],[103.5,-154.65,0.6,0.3],[84.45,-177.45,2.1,0.3],[84.75,-177.75,2.1,0.3],[84.3,-177.15,1.2,0.3],[84.0,-176.85,0.6,0.3],[85.05,-178.05,1.5,0.3],[85.2,-178.35,0.6,0.3],[85.8,-177.15,0.6,0.3],[69.3,-150.45,0.6,0.9],[67.65,-150.15,0.9,0.3],[67.35,-149.85,0.3,0.3],[90.3,-179.85,2.4,0.3],[90.45,-179.55,2.1,0.3],[89.85,-179.25,0.9,0.3],[90.6,-180.15,1.8,0.3],[91.35,-180.45,0.3,0.3],[92.1,-175.95,0.6,0.3],[92.4,-176.4,0.6,0.6],[92.85,-176.1,0.3,0.6],[93.15,-175.8,0.3,0.6],[93.45,-175.05,0.9,0.3],[93.15,-174.75,0.3,0.3],[93.45,-175.5,0.3,0.6],[93.75,-175.35,0.3,0.3],[78.75,-147.3,0.9,0.6],[78.9,-147.75,0.6,0.3],[14.7,-70.05,1.2,0.3],[14.55,-69.75,0.9,0.3],[14.25,-69.45,0.3,0.3],[14.85,-70.35,0.9,0.3],[68.7,-79.65,1.2,0.3],[68.25,-79.2,0.3,0.6],[68.7,-79.95,0.6,0.3],[68.7,-79.05,0.6,0.3],[69.0,-79.35,0.6,0.3],[8.85,-66.75,0.3,0.3],[9.6,-66.15,1.8,0.3],[9.15,-67.05,0.3,0.3],[9.15,-66.45,0.3,0.3],[10.35,-66.45,0.3,0.3],[10.35,-65.85,0.3,0.3],[8.25,-65.25,0.9,0.3],[8.25,-65.55,0.3,0.3],[9.0,-64.95,1.8,0.3],[8.4,-64.5,0.6,0.6],[8.85,-65.55,0.3,0.3],[8.85,-64.35,0.3,0.3],[9.15,-64.65,0.3,0.3],[9.9,-64.35,1.2,0.3],[10.05,-65.25,0.3,0.3],[10.05,-64.65,0.3,0.3],[10.2,-64.05,0.6,0.3],[10.05,-63.75,0.3,0.3]];
+const SOLID=[[9.45,-46.65,3.3,0.3],[9.45,-46.95,2.7,0.3],[9.6,-46.05,3.0,0.9],[8.85,-45.45,0.9,0.3],[9.9,-47.25,1.8,0.3],[9.6,-47.55,0.6,0.3],[10.5,-47.55,0.6,0.3],[10.5,-45.3,0.6,0.6],[10.65,-44.85,0.3,0.3],[4.8,-156.15,2.4,0.3],[6.3,-156.45,0.6,0.3],[6.6,-156.75,0.6,0.3],[1.8,-156.15,1.2,0.3],[-32.55,-150.0,0.3,0.6],[-32.25,-149.7,0.3,0.6],[-29.1,-172.5,0.6,0.6],[-52.8,-112.8,0.6,0.6],[-40.2,-125.1,0.6,0.6],[15.75,-106.8,0.3,0.6],[16.2,-106.65,0.6,0.3],[16.35,-106.95,0.3,0.3],[16.05,-100.35,0.9,0.3],[15.75,-99.9,0.3,0.6],[16.2,-99.75,0.6,0.3],[16.35,-100.05,0.3,0.3],[20.85,-106.8,0.3,0.6],[21.3,-106.65,0.6,0.3],[21.45,-106.95,0.3,0.3],[21.15,-100.35,0.9,0.3],[20.85,-99.9,0.3,0.6],[21.3,-99.75,0.6,0.3],[21.45,-100.05,0.3,0.3],[26.1,-106.95,0.6,0.9],[26.1,-100.05,0.6,0.9],[31.05,-107.25,0.9,0.3],[30.75,-106.8,0.3,0.6],[31.2,-106.65,0.6,0.3],[31.35,-106.95,0.3,0.3],[31.05,-100.35,0.9,0.3],[30.75,-99.9,0.3,0.6],[31.2,-99.75,0.6,0.3],[31.35,-100.05,0.3,0.3],[36.15,-107.25,0.9,0.3],[35.85,-106.8,0.3,0.6],[36.3,-106.65,0.6,0.3],[36.45,-106.95,0.3,0.3],[36.15,-100.35,0.9,0.3],[35.85,-99.9,0.3,0.6],[36.3,-99.75,0.6,0.3],[36.45,-100.05,0.3,0.3],[-7.65,-89.25,6.3,0.3],[-8.25,-88.8,5.1,0.6],[-8.85,-88.35,3.9,0.3],[-9.15,-87.9,2.7,0.6],[-9.15,-87.45,2.1,0.3],[-9.6,-89.55,0.6,0.3],[-9.15,-87.15,1.5,0.3],[-9.15,-86.85,0.3,0.3],[-7.2,-89.55,3.6,0.3],[-7.65,-89.85,1.5,0.3],[-6.0,-89.85,1.2,0.3],[-6.0,-88.35,0.6,0.3],[-4.95,-88.95,0.9,0.3],[-4.8,-89.55,0.6,0.3],[-4.95,-88.65,0.3,0.3],[-0.6,-89.55,6.0,0.3],[-2.85,-89.25,1.5,0.3],[-3.3,-88.95,0.6,0.3],[0.0,-89.85,4.8,0.3],[0.6,-89.25,4.2,0.3],[0.0,-88.95,3.0,0.3],[-9.45,-29.25,2.7,0.9],[-9.9,-28.5,1.8,0.6],[-9.3,-29.85,2.4,0.3],[-9.15,-30.15,2.1,0.3],[-9.0,-30.45,1.8,0.3],[-9.6,-28.05,0.6,0.3],[-8.4,-28.65,0.6,0.3],[-8.25,-28.35,0.3,0.3],[5.7,-87.9,0.6,0.6],[5.85,-87.45,0.3,0.3],[7.05,-87.6,0.9,0.6],[7.2,-87.15,0.6,0.3],[8.25,-89.4,1.5,0.6],[8.55,-89.85,1.5,0.3],[8.7,-88.95,0.6,0.3],[-8.4,-69.9,0.6,1.2],[-7.95,-69.75,0.3,0.9],[9.75,-76.2,0.9,0.6],[9.75,-76.65,0.3,0.3],[10.05,-75.75,0.9,0.3],[10.05,-75.45,0.3,0.3],[10.35,-76.05,0.3,0.3],[34.35,-67.35,0.9,0.9],[34.35,-68.1,0.3,0.6],[34.8,-67.95,0.6,0.3],[113.25,-183.0,2.7,0.6],[112.8,-181.05,1.8,0.3],[112.8,-183.6,1.2,0.6],[113.4,-181.5,2.4,0.6],[112.95,-184.2,0.9,0.6],[114.0,-182.55,3.0,0.3],[113.55,-182.1,2.1,0.6],[112.95,-180.75,0.9,0.3],[113.85,-183.45,0.9,0.3],[114.15,-181.05,0.3,0.3],[115.05,-182.85,0.9,0.3],[115.05,-182.25,0.3,0.3],[102.9,-153.6,1.2,0.6],[102.75,-153.0,0.9,0.6],[103.2,-154.35,1.2,0.3],[103.05,-154.05,0.9,0.3],[103.05,-154.8,0.3,0.6],[103.5,-154.65,0.6,0.3],[84.45,-177.45,2.1,0.3],[84.75,-177.75,2.1,0.3],[84.3,-177.15,1.2,0.3],[84.0,-176.85,0.6,0.3],[85.05,-178.05,1.5,0.3],[85.2,-178.35,0.6,0.3],[85.8,-177.15,0.6,0.3],[69.3,-150.45,0.6,0.9],[67.65,-150.15,0.9,0.3],[67.35,-149.85,0.3,0.3],[90.3,-179.85,2.4,0.3],[90.45,-179.55,2.1,0.3],[89.85,-179.25,0.9,0.3],[90.6,-180.15,1.8,0.3],[91.35,-180.45,0.3,0.3],[92.1,-175.95,0.6,0.3],[92.4,-176.4,0.6,0.6],[92.85,-176.1,0.3,0.6],[93.15,-175.8,0.3,0.6],[93.45,-175.05,0.9,0.3],[93.15,-174.75,0.3,0.3],[93.45,-175.5,0.3,0.6],[93.75,-175.35,0.3,0.3],[78.75,-147.3,0.9,0.6],[78.9,-147.75,0.6,0.3],[14.7,-70.05,1.2,0.3],[14.55,-69.75,0.9,0.3],[14.25,-69.45,0.3,0.3],[14.85,-70.35,0.9,0.3],[68.7,-79.65,1.2,0.3],[68.25,-79.2,0.3,0.6],[68.7,-79.95,0.6,0.3],[68.7,-79.05,0.6,0.3],[69.0,-79.35,0.6,0.3],[8.85,-66.75,0.3,0.3],[9.6,-66.15,1.8,0.3],[9.15,-67.05,0.3,0.3],[9.15,-66.45,0.3,0.3],[10.35,-66.45,0.3,0.3],[10.35,-65.85,0.3,0.3],[8.25,-65.25,0.9,0.3],[8.25,-65.55,0.3,0.3],[9.0,-64.95,1.8,0.3],[8.4,-64.5,0.6,0.6],[8.85,-65.55,0.3,0.3],[8.85,-64.35,0.3,0.3],[9.15,-64.65,0.3,0.3],[9.9,-64.35,1.2,0.3],[10.05,-65.25,0.3,0.3],[10.05,-64.65,0.3,0.3],[10.2,-64.05,0.6,0.3],[10.05,-63.75,0.3,0.3]];
 // giriş və qapı ağızları bağlanmasın deyə hər qutu yarı-hündür maneədir: üstündən baxmaq və atəş açmaq olur
 function solidFix(){for(const[x,z,w,d]of SOLID){const y=groundY(x,z);collide(x,z,w,d,y,y+1.5,0,{see:1})}}
 
@@ -7398,7 +7398,7 @@ function updPlayer(dt){if(P.drv)return carUpd(dt);P.t+=dt;P.flT-=dt;P.ft-=dt;P.b
   const sp=Math.hypot(P.v.x,P.v.z);P.moving=sp>1;if(P.ground&&sp>.6){P.stepA+=sp*dt;const st=P.sprint?2.2:1.65;if(P.stepA>st){P.stepA=0;sound(G.indoor?'stepIn':'step',null,P.crouch?.12:P.sprint?.42:.26,{rev:0});G.noise=Math.max(G.noise,(P.sprint?11:P.crouch?1:5)*GK.step)}}
   // kamera
   const eye=P.down?.5:P.sit?P.sit.eye:P.crouch?1.06:1.66;P.eye+=(eye-P.eye)*Math.min(1,dt*10);const mv=clamp(sp/4)*(P.ground?1:0),b=VM.bobT;P.shake*=Math.exp(-dt*8);cam.position.set(P.p.x,P.p.y+P.eye+Math.abs(Math.sin(b))*.028*mv-VM.land*.10,P.p.z);cam.position.x+=Math.cos(P.yaw)*Math.cos(b)*.016*mv;cam.position.z-=Math.sin(P.yaw)*Math.cos(b)*.016*mv;P.roll=(P.roll||0)+((P.down?.32:-I.mx*.012*mv)-(P.roll||0))*Math.min(1,dt*6);const j=P.shake*.02;cam.rotation.set(P.pit+rnd(-j,j),P.yaw+rnd(-j,j),P.roll+Math.cos(b)*.0035*mv+rnd(-j,j),'YXZ');bodyCam(dt,mv,b);
-  const bf=TP.on?SET.fov*.84:SH.on?fov105():SET.fov,tf=lensFov(lerp(bf+P.sprint*(SH.on?0:4),WP[P.w].ads!==undefined?WP[P.w].zoom&&VM.ads>.6?WP[P.w].zoom:WP[P.w].opt||54:bf,VM.ads));P.fov=(P.fov||SET.fov)+(tf-(P.fov||SET.fov))*Math.min(1,dt*12);if(Math.abs(cam.fov-P.fov)>.02){cam.fov=P.fov;cam.updateProjectionMatrix();FX.uH.value=RH()/(2*Math.tan(cam.fov*Math.PI/360))}
+  const bf=TP.on?SET.fov*.84:shq()?fov105():SET.fov,tf=lensFov(lerp(bf+P.sprint*(shq()?0:4),WP[P.w].ads!==undefined?WP[P.w].zoom&&VM.ads>.6?WP[P.w].zoom:WP[P.w].opt||54:bf,VM.ads));P.fov=(P.fov||SET.fov)+(tf-(P.fov||SET.fov))*Math.min(1,dt*12);if(Math.abs(cam.fov-P.fov)>.02){cam.fov=P.fov;cam.updateProjectionMatrix();FX.uH.value=RH()/(2*Math.tan(cam.fov*Math.PI/360))}
   flash.intensity+=((P.flash?76*(P.fd??1)*(G.zone==='market'?.8:G.zone==='aptek'?.4:G.zone==='tower'?.75:1):0)-flash.intensity)*Math.min(1,dt*30);
   VMB.value=.05+.3*flash.intensity/76;if(G.frame%3===0){cam.getWorldDirection(fwd);const h=raycast(cam.position,fwd,14,true);let D=h?h.t:14;for(const S of[Z,M])for(const q of S){_a.copy(q.p).sub(P.p);const l=_a.length();const cs=(_a.x*fwd.x+_a.z*fwd.z)/l;if(l>.3&&cs>.86){if(l<D)D=l;if(S===M&&l<5&&cs>.95)D=Math.min(D,5.5*Math.pow(l/5,3.6))}}P.fd=clamp(D/5.5,.08,1)}
   updWeapon(dt)}
@@ -7458,11 +7458,11 @@ function openDoor(d){if(d.open)return;d.open=1;d.c.on=false;sound('metalDoor',V3
 function closeDoors(){for(const k in DOORS){const d=DOORS[k];if(d.mg){d.mg.visible=true;d.g.visible=false}d.open=0;d.t=0;d.c.on=true;d.g.position.set(d.x,d.y,d.z);d.g.rotation.y=0;if(d.shutter)d.g.children.forEach((c,i)=>{c.position.y=(i+.5)*d.h/14;c.visible=true})}}
 function updDoors(dt){for(const k in DOORS){const d=DOORS[k];if(!d.open||d.t>=1)continue;if(d.mg&&d.mg.visible){d.mg.visible=false;d.g.visible=true}d.t=Math.min(1,d.t+dt/(d.shutter?3.4:k==='safe'?.7:1.5));if(d.shutter)d.g.children.forEach((c,i)=>{const y=(i+.5)*d.h/14+d.t*(d.h-.15);c.position.y=Math.min(y,d.h-.05);c.visible=y<d.h+.1});else if(k==='safe'){const a=-1.75*(d.t*d.t*(3-2*d.t));d.g.rotation.y=a;d.g.position.set(d.x-.8+Math.cos(a)*.8,d.y,d.z-Math.sin(a)*.8)}else d.g.position.z=d.z+d.t*3.9}}
 function interactables(){if(P.drv)return Math.abs(P.drv.v)<2.5?[1,'Maşından düş',()=>carExit()]:null;const L=[];aimDir(fwd);const chk=(x,y,z,r,txt,fn,hold)=>{_a.set(x,y,z).sub(cam.position);const D=_a.length();if(D>r)return;_a.multiplyScalar(1/Math.max(D,.01));const a=_a.dot(fwd);if(a<.62&&D>.9)return;L.push([a-D*.08,txt,fn,hold])};
-  {const c=VEH.c;if(!SH.on&&c&&c.p.distanceTo(P.p)<4){const s=Math.sin(c.yaw),k=Math.cos(c.yaw),q=clamp((P.p.x-c.p.x)*-s+(P.p.z-c.p.z)*-k,-1.6,1.6);chk(c.p.x-s*q,1,c.p.z-k*q,2.6,'Maşına min və sür',carEnter)}}
+  {const c=VEH.c;if(!shq()&&c&&c.p.distanceTo(P.p)<4){const s=Math.sin(c.yaw),k=Math.cos(c.yaw),q=clamp((P.p.x-c.p.x)*-s+(P.p.z-c.p.z)*-k,-1.6,1.6);chk(c.p.x-s*q,1,c.p.z-k*q,2.6,'Maşına min və sür',carEnter)}}
   for(const m of M)if(m.down&&!m.beingRev)chk(m.p.x,m.p.y+.4,m.p.z,2.3,m.name+' — qaldır (basıb saxla)',()=>G.revive(m,P),3);
   for(const it of ITEMS)if(!it.got&&Math.abs(it.y-P.p.y)<2.4)chk(it.x,it.y+.1,it.z,2.3,INAME[it.t]+' — götür',()=>take(it));
   NT.L.forEach((n,i)=>{if(!NT.got.has(i)&&Math.abs(n[1]-P.p.y)<2)chk(n[0],n[1],n[2],2.4,'Qeydi oxu',()=>readNote(i))});
-  prInter(chk);const s=G.stage;if(s===0||s===10)chk(-.8,1.2,4,2.3,'Qapını aç',()=>{enter(s+1);});if(SH.on)shInter(chk);
+  prInter(chk);const s=G.stage;if(s%10===0)chk(-.8,1.2,4,2.3,'Qapını aç',()=>{enter(s+1);});if(SH.on)shInter(chk);
   if(s===2)chk(42,1.3,-83.2,2.6,G.key?'Arxa qapını aç':'Qapı kilidlidir — açar lazımdır',()=>{if(G.key)enter(3);else{sound('dry',null,.6);HUD.note('Açar işçi otağındadır')}});
   if(s===3&&G.ev.gen===undefined)chk(66.6,-3.1,-108,2.6,'Generatoru işə sal (basıb saxla)',()=>{G.ev.gen=0;sound('gen',V3(66,-3,-108.6),1.3,{loop:true,ref:6});for(const l of LIGHTS)if(l.p.y<-1&&l.i<15&&l.p.z>-100)l.fl=.05;director.horde(12);director.spawn('bru');mateSay(M[1],'İşlədi! Darvaza yavaş açılır, dözün!',3);HUD.dirty=1},1.6);
   if(s===4&&!G.wave&&G.ev.radio===undefined)chk(80,1,-146,2.4,'Helikopteri çağır (basıb saxla)',()=>{G.ev.radio=0;HUD.say('Radio','“Qartal-1” eşidir. Doxsan saniyəyə oradayıq. Meydançanı təmiz saxlayın.',5,'#ffcb7a');sound('radio',null,.7);director.horde(12);HUD.dirty=1},1.2);
@@ -7570,7 +7570,7 @@ function unlock(){try{document.pointerLockElement&&document.exitPointerLock()}ca
 function goFull(){try{const e=document.documentElement;if(!document.fullscreenElement&&e.requestFullscreen)e.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{const w=locked;locked=document.pointerLockElement===$('c');if(locked){lockFail=false;if(G.mode!=='play'){unlock();return}}if(w&&!locked&&G.mode==='play')pause()});document.addEventListener('pointerlockerror',()=>{lockFail=true});
 function buildUI(){
-  const act={start(){initAudio();G.tour=SH.on=0;startAt(0)},tour(){initAudio();SH.on=0;G.tour=1;G.save=SV.last=null;startAt(4)},resume,restart(){initAudio();if(G.wave)return waveStart();G.tour=0;SH.on?shRestart():startAt(0)},ck(){G.wave?waveStart():startAt(G.ck)},wave(){waveStart()},next(){contRun(1)},upg(){upOpen()},upl(){upStep(-1)},upr(){upStep(1)},weap(){go('weap')},bag(){go('bag')},set(){go('sett')},ctl(){go('ctrl')},cont:()=>contRun(),shel(){initAudio();G.tour=0;const h=LS.get('sm-shelter');if(h)return contRun(1);SH.on=1;startAt(10)},sheln(){initAudio();G.tour=0;SH.on=1;startAt(10)},stay(){G.mode='play';show(null);lock()},achv(){achScreen();go('achv')},cred(){go('about')},lay:layOpen,exit(){go('exit')},back,menu:toMenu,quit(){if(window.AndroidApp)return AndroidApp.exit();toMenu();G.mode='off';show('bye');AU.ctx&&AU.ctx.suspend()},again(){AU.ctx&&AU.ctx.resume();toMenu()},full(){if(document.fullscreenElement)document.exitFullscreen();else goFull()}};
+  const act={start(){initAudio();startAt(20)},tour(){initAudio();SH.on=0;G.tour=1;G.save=SV.last=null;startAt(4)},resume,restart(){initAudio();if(G.wave)return waveStart();G.tour=0;G.stage>=20?startAt(20):SH.on?shRestart():startAt(20)},ck(){G.wave?waveStart():startAt(G.ck)},wave(){waveStart()},next(){contRun(1)},upg(){upOpen()},upl(){upStep(-1)},upr(){upStep(1)},weap(){go('weap')},bag(){go('bag')},set(){go('sett')},ctl(){go('ctrl')},cont:()=>contRun(),ch2(){shRestart()},shel(){initAudio();G.tour=0;const h=LS.get('sm-shelter');if(h)return contRun(1);SH.on=1;startAt(10)},sheln(){initAudio();G.tour=0;SH.on=1;startAt(10)},stay(){G.mode='play';show(null);lock()},achv(){achScreen();go('achv')},cred(){go('about')},lay:layOpen,exit(){go('exit')},back,menu:toMenu,quit(){if(window.AndroidApp)return AndroidApp.exit();toMenu();G.mode='off';show('bye');AU.ctx&&AU.ctx.suspend()},again(){AU.ctx&&AU.ctx.resume();toMenu()},full(){if(document.fullscreenElement)document.exitFullscreen();else goFull()}};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){initAudio();sound('beep',null,.18,{rev:0});act[b.dataset.a]?.()}const w=e.target.closest('#wl button');if(w)pickW(w.dataset.w)});
   $('wl').replaceChildren(...WORDER.map(k=>{const b=document.createElement('button');b.dataset.w=k;b.textContent=WP[k].n;return b}));
   // 3-dən çox seçim açılan siyahı, qalanı yan-yana düymələr olur
@@ -7647,14 +7647,16 @@ boot();
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // ---------- avtomatik yaddaş ----------
 const SV={last:null};
-const SK=()=>SH.on?'sm-shelter':'sm-save';
+const SK=()=>SH.camp?'sm-camp':SH.on?'sm-shelter':'sm-save';
 function saveRun(){if(!G.save||G.ck%10<1||SH.on&&SH.done)return;SV.last=G.save;LS.set(SK(),{v:1,t:Date.now(),ck:G.ck,save:G.save,diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]});contBtn()}
 function clearRun(){LS.del(SK());contBtn()}
 // ən son yazılan hissə davam etdirilir: şəhər və ya sığınacaq
-const contSrc=()=>{const a=LS.get('sm-save'),b=LS.get('sm-shelter');return b&&(!a||(b.t||0)>(a.t||0))?[b,1]:[a,0]};
+const contSrc=()=>{const a=LS.get('sm-camp'),b=LS.get('sm-shelter');return b&&(!a||(b.t||0)>(a.t||0))?[b,1]:[a,2]};
+// köhnə yaddaş yeni kampaniyaya köçürülür: oyunçu başlanğıc sığınacağa qaytarılmır
+function campMig(){const mv=(k,m)=>{const s=LS.get(k);if(!s||!s.save||!m[s.ck])return;const c=LS.get('sm-camp');if(!c||(c.t||0)<(s.t||0)){s.ck=m[s.ck];s.save.st=s.ck>22?{key:1,gate:s.ck>23?1:0,park:1}:{};LS.set('sm-camp',s)}LS.del(k)};mv('sm-save',{1:21,2:22,3:23,4:24});mv('sm-shelter',{11:21,12:21});const z=LS.get('sm-shelter0');if(z&&z.ck<13)LS.del('sm-shelter0')}
 function contBtn(){const s=contSrc()[0],b=$('bCont');if(!b)return;b.hidden=!s;if(s)$('mCt').textContent=STG[s.ck].n;}
 function menuInfo(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),k=Object.keys(ACH);$('mLv').textContent=l;$('mLn').textContent=lvName(l);$('mXp').textContent=PROF.xp+' / '+b;$('mAc').textContent=k.filter(q=>PROF.ach[q]).length+' / '+k.length+' açılıb'}
-function contRun(sh){G.tour=0;SH.on=sh===1||sh===undefined&&contSrc()[1]?1:0;const s=LS.get(SK());if(!s||s.v!==1||!STG[s.ck])return clearRun();initAudio();for(const k in s.save.ammo){const a=s.save.ammo[k];if(k==='pistol')a.r=Infinity;else a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;G.ck=s.ck;SET.diff=s.diff;Object.assign(G,s.s);NT.got=new Set(s.n);startAt(s.ck);noteVis()}
+function contRun(sh){G.tour=0;{const c=sh??contSrc()[1];SH.camp=c===2?1:0;SH.on=c?1:0}const s=LS.get(SK());if(!s||s.v!==1||!STG[s.ck])return clearRun();initAudio();for(const k in s.save.ammo){const a=s.save.ammo[k];if(k==='pistol')a.r=Infinity;else a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;G.ck=s.ck;SET.diff=s.diff;Object.assign(G,s.s);NT.got=new Set(s.n);startAt(s.ck);noteVis()}
 // ---------- təcrübə ----------
 const PROF=Object.assign({xp:0,kills:0,wins:0,ach:{}},LS.get('sm-prof',{}));
 const LVN=['Sağ qalan','Gözətçi','Döyüşçü','Kəşfiyyatçı','Veteran','Komandir','Əfsanə'],lvl=()=>1+Math.floor(Math.sqrt(PROF.xp/180)),lvXp=l=>180*(l-1)*(l-1),lvName=l=>LVN[Math.min(LVN.length-1,(l-1)/2|0)];
@@ -7782,14 +7784,16 @@ function bagInit(){const e=$('bag');document.querySelector('#menu [data-a=bag]')
 // =====================================================================
 //  SIĞINACAQ MİSSİYASI: market → aptek → 9-cu mərtəbə → təhlükəsiz otaq → səhər
 // =====================================================================
-const SH={on:0,calm:0,mix:0,day:0,clk:20,items:null,bags:[],col:{},hun:80,thi:80,fat:15,act:null,seen:{},say:{}};
+const SH={on:0,camp:0,calm:0,mix:0,day:0,clk:20,items:null,bags:[],col:{},hun:80,thi:80,fat:15,act:null,seen:{},say:{}};
 // ad, çəki (kq), qrup, təsir
 const SI={
  bread:{n:'Çörək',w:.5,g:'food',hun:30},can:{n:'Konserv',w:.5,g:'food',hun:38},bis:{n:'Peçenye',w:.3,g:'food',hun:20},cho:{n:'Şokolad',w:.2,g:'food',hun:16,fat:-6},
  wat:{n:'Su şüşəsi',w:1,g:'water',thi:48},enr:{n:'Enerji içkisi',w:.4,g:'extra',thi:18,fat:-28,st:100},
  kit:{n:'İlk yardım çantası',w:1,g:'kit',hp:70},ban:{n:'Bint',w:.1,g:'ban',hp:28},med:{n:'Dərman qutusu',w:.2,g:'med',hp:18,fat:-8},pai:{n:'Ağrıkəsici',w:.1,g:'extra2',hp:12,reg:20}};
+// kampaniyada (camp) çanta və əşya sistemi işləyir, amma baxış bucağı, işıq və saat əsas oyundakı kimi qalır
+const shq=()=>SH.on&&!SH.camp;
 const NEED1=[['food','Qida',8],['water','Su',4]],NEED2=[['kit','İlk yardım',2],['ban','Bint',4],['med','Dərman',2]],BAGW=8;
-const shN=()=>G.stage===11?NEED1:G.stage===12?NEED2:null;
+let shN=()=>G.stage===11?NEED1:G.stage===12?NEED2:null;
 const cnt=g=>SH.col[g]||0,left=()=>(shN()||[]).filter(([g,,n])=>cnt(g)<n),nd=()=>(shN()||[]).map(([g,t,n])=>t+' '+Math.min(n,cnt(g))+'/'+n).join(' · ');
 const bagW=b=>{let w=0;for(const k in b)w+=SI[k].w*b[k];return w},total=k=>SH.bags.reduce((a,b)=>a+(b[k]||0),0),totG=g=>{let n=0;for(const k in SI)if(SI[k].g===g)n+=total(k);return n};
 function takeFrom(k,who=0){for(const i of[who,0,1,2,3])if(SH.bags[i][k]>0){SH.bags[i][k]--;return true}return false}
@@ -7806,21 +7810,22 @@ function simesh(k,v=0){const s=SG[k+v]??=(()=>{const L=(key,c,pts)=>[whiteC(pgeo
   const g=uvBox(.30,.20,.11,45);return[g,MAT.med]})();const m=new THREE.Mesh(s[0],s[1]);m.castShadow=Q.shadow>1;return m}
 // məhsulların yerləri: gedilə bilən nöqtədən rəfə şüa atılır, əşya rəfin ön kənarına qoyulur
 function shItems(){if(SH.items)return;SH.items=[];let sd=4711;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,o=V3(),d=V3(),S=[];
-  const scan=(x0,x1,z0,z1,fy,lv,ok,ks,sp)=>{const spots=[];for(let n=0;n<9000&&spots.length<ks.length;n++){const x=x0+Math.floor(R()*(x1-x0)*2)/2+.25,z=z0+Math.floor(R()*(z1-z0)*2)/2+.25,j=navI(x,z);if(j<0||!NAV.walk[j])continue;const a=(R()*4|0)*Math.PI/2;d.set(Math.round(Math.sin(a)),0,Math.round(Math.cos(a)));const y=fy+lv[R()*lv.length|0];o.set(x,y+.08,z);const h=raycast(o,d,.95);if(!h||!h.c||!ok(h.c))continue;const X=x+d.x*(h.t+.055),Z=z+d.z*(h.t+.055),c=h.c,dx=X-c.x,dz=Z-c.z,l=Math.abs(dx*c.c-dz*c.s);if(l>c.hx-.15)continue;if(spots.some(s=>Math.hypot(s.x-X,s.z-Z)<sp))continue;spots.push({x:X,y,z:Z,sx:x,sz:z,ry:Math.atan2(-d.x,-d.z)})}
+  const scan=(x0,x1,z0,z1,fy,lv,ok,ks,sp)=>{const spots=[];for(let n=0;n<9000&&spots.length<ks.length;n++){const x=x0+Math.floor(R()*(x1-x0)*2)/2+.25,z=z0+Math.floor(R()*(z1-z0)*2)/2+.25,j=navI(x,z);if(j<0||!NAV.walk[j])continue;const a=(R()*4|0)*Math.PI/2;d.set(Math.round(Math.sin(a)),0,Math.round(Math.cos(a)));const y=fy+lv[R()*lv.length|0];o.set(x,y+.08,z);const h=raycast(o,d,.95);if(!h||!h.c||!ok(h.c))continue;const X=x+d.x*(h.t+.055),Z=z+d.z*(h.t+.055),c=h.c,dx=X-c.x,dz=Z-c.z,l=Math.abs(dx*c.c-dz*c.s);if(l>c.hx-.15)continue;if([...spots,...SH.items].some(s=>Math.abs(s.y-y)<.2&&Math.hypot(s.x-X,s.z-Z)<sp||spots.includes(s)&&Math.hypot(s.x-X,s.z-Z)<sp))continue;spots.push({x:X,y,z:Z,sx:x,sz:z,ry:Math.atan2(-d.x,-d.z)})}
     spots.forEach((s,i)=>SH.items.push({k:ks[i],v:i,...s,sy:fy}))};
   const mix=o=>{const a=[];for(const k in o)for(let i=0;i<o[k];i++)a.push(k);for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
   scan(14,41,-87,-59,0,[.558,.938,1.298],c=>c.y1<2.1&&c.y1>1.95&&[.47,.26].some(v=>Math.abs(c.hz-v)<.012),mix({bread:4,can:6,bis:4,cho:3,wat:8,enr:3}),1.5);
   scan(-22,-13,-22,-13.5,.12,[.853,1.213],c=>Math.abs(c.hz-.17)<.01&&c.y1>2.2,mix({kit:4,ban:7,med:5,pai:3}),.42);
   // mənzillərdəki qalıqlar
   for(const[L,S_,k]of[[1,0,'can'],[2,1,'wat'],[4,0,'bis'],[5,1,'ban'],[7,0,'cho'],[6,1,'can']]){const Z=S_?-47.75+7.35:-54.25-7.35;SH.items.push({k,v:L,x:-13.75,y:TB[L]+.768,z:Z,sx:-13.75,sz:Z,sy:TB[L],ry:L,home:1})}
+  scan(-22,-13,-22,-13.5,.12,[.853,1.213],c=>Math.abs(c.hz-.17)<.01&&c.y1>2.2,mix({kit:4}),.36);
   for(const it of SH.items){it.m=simesh(it.k,it.v);it.m.position.set(it.x,it.y,it.z);it.m.rotation.y=it.ry+(it.v%3-1)*.2;const g=new THREE.Sprite(GLOW['s'+SI[it.k].g]??=(()=>{const m=GLOW.ammo.clone();m.color.set({food:0xffc070,water:0x70c8ff}[SI[it.k].g]||0x70ffa8);m.opacity=.36;return m})());g.scale.setScalar(.36);g.position.y=.08;it.m.add(g);it.m.visible=false;scene.add(it.m)}}
 // ---------- yaddaş ----------
-const shSnap=()=>({bags:SH.bags.map(b=>({...b})),col:{...SH.col},hun:SH.hun,thi:SH.thi,fat:SH.fat,clk:SH.clk,got:SH.items.map(i=>i.got?1:0)});
+let shSnap=()=>({bags:SH.bags.map(b=>({...b})),col:{...SH.col},hun:SH.hun,thi:SH.thi,fat:SH.fat,clk:SH.clk,got:SH.items.map(i=>i.got?1:0)});
 function shReset(){Object.assign(SH,{calm:0,mix:0,safe:0,act:null,locked:0,sleep:0,morn:0,want:null,done:0,kn:0,kt:0,sitT:0,talk:4,ti:-1});P.low=0;P.sit=null;SH.day=0;document.body.classList.toggle('sh',!!SH.on);for(const m of M){m.rest=m.lk=null;m.pk=0;m.g.group.visible=true;if(m.bp)m.bp.visible=!!SH.on||m.bp===m.bag;if(m.pr)m.pr.visible=false}for(const b of SH.floorBags||[])b.visible=false;if(SH.food)SH.food.visible=false;if(SH.pm)SH.pm.visible=false;for(const l of TLT)if(l.dl)l.kill=1;if(SH.items)for(const i of SH.items)i.m.visible=false;HD.L&&(HD.L.g.visible=HD.R.g.visible=true)}
 function shLoad(s){shInit();shReset();const q=s>10&&G.save&&G.save.sh;Object.assign(SH,q?{bags:q.bags.map(b=>({...b})),col:{...q.col},hun:q.hun,thi:q.thi,fat:q.fat,clk:q.clk}:{bags:[{},{},{},{}],col:{},hun:80,thi:80,fat:15,clk:20});SH.items.forEach((i,k)=>{i.got=q?!!q.got[k]:false;i.res=null});for(const it of ITEMS)if(it.t==='key'){it.got=true;it.g.visible=false}
   SH.seen={};SH.say={};SH.rooms={};SH.did={};SH.flo=new Set();SH.reg=0;SH.dn=0;SH.auto=0;for(const m of M)Object.assign(m,{hun:75,thi:75,nx:rnd(2,5),seq:0});
-  for(const d of SDOORS){d.lock=0;const on=d===DOORS.balc||d===DOORS.shelter?0:d===DOORS.entry?(s>=14?1:0):(d.o.no*5%7<3?1:0);d.open=d.t=on;d.c.on=!on}
-  if(s>=14)towEnc(8,2);if(s===15){SH.rooms={m:1,y:1,h:1,e:1};SH.locked=1;DOORS.shelter.lock=1}}
+  for(const d of SDOORS){d.lock=0;const on=d===DOORS.balc||d===DOORS.shelter?0:d===DOORS.entry?(s>=14&&s<20?1:0):(d.o.no*5%7<3?1:0);d.open=d.t=on;d.c.on=!on}
+  if(s>=14&&s<20)towEnc(8,2);if(s===15){SH.rooms={m:1,y:1,h:1,e:1};SH.locked=1;DOORS.shelter.lock=1}}
 const NOPOS=[[-15.25,-49.6],[-16.2,-52.6],[-14.2,-52.8]];
 function shInit(){if(SH.init)return;SH.init=1;shItems();
   // kürək çantaları
@@ -7862,7 +7867,7 @@ function towSpawn(){if(Math.random()<.62)return null;const L=towL(P.p.x,P.p.z,P.
 // ---------- əsas yenilənmə ----------
 function updShelter(dt){G.tm+=dt;const s=G.stage,p=P.p,z=G.zone;
   // saat və işıq
-  if(!SH.sleep&&!SH.morn)SH.clk=(SH.clk+dt/170)%24;const h=SH.clk;SH.day=h>12?1-sstep(18.4,20.4,h):sstep(5.4,7.2,h);
+  if(!SH.camp){if(!SH.sleep&&!SH.morn)SH.clk=(SH.clk+dt/170)%24;const h=SH.clk;SH.day=h>12?1-sstep(18.4,20.4,h):sstep(5.4,7.2,h)}
   // aclıq, susuzluq, yorğunluq
   if(s>10&&!SH.sleep){const k=SH.safe?.15:1,sp=P.sprint?1.8:1;SH.hun=Math.max(0,SH.hun-dt*.045*k*sp);SH.thi=Math.max(0,SH.thi-dt*.060*k*sp);SH.fat=clamp(SH.fat+(SH.safe?-dt*(P.sit?1.1:.35):dt*(P.sprint?.10:.028)),0,100);
     if(SH.hun<=0||SH.thi<=0){SH.dn+=dt;if(SH.dn>4){SH.dn=0;if(P.hp>12&&!P.down){P.hp-=2;HUD.note(SH.thi<=0?'Susuzluqdan zəifləyirsən — su iç':'Aclıqdan zəifləyirsən — nəsə ye')}}}
@@ -7870,8 +7875,8 @@ function updShelter(dt){G.tm+=dt;const s=G.stage,p=P.p,z=G.zone;
     if(SH.reg>0){SH.reg-=dt;P.hp=Math.min(100,P.hp+dt)}if(SH.safe&&!P.down)P.hp=Math.min(100,P.hp+dt*(SH.hun>40&&SH.thi>40?.5:.12))}
   for(const i of SH.items){if(SH.act&&SH.act.it===i)continue;if(G.frame%20===0||i.got)i.m.visible=!i.got&&Math.hypot(i.x-p.x,i.z-p.z)<24&&Math.abs(i.y-p.y)<4}
   // axtarışda yoldaşlar kömək edir
-  const zn=s===11&&z==='market'||s===12&&z==='aptek',L=left();
-  if(zn&&L.length)for(const m of M)mateSeek(m,dt,L);else if(s<14)for(const m of M)if(m.lk){m.lk.it&&(m.lk.it.res=null);m.lk=null}
+  const zn=(s===11||s===22)&&z==='market'||(s===12||s===21)&&z==='aptek',L=left();
+  if(zn&&L.length)for(const m of M)mateSeek(m,dt,L);else if(s<14||s>19&&s<25)for(const m of M)if(m.lk){m.lk.it&&(m.lk.it.res=null);m.lk=null}
   if(s===11){if(p.z<-36)say('t1',0,'Uşaqlar, qabaqda market var!');if(!SH.seen.al&&p.z<-50){SH.seen.al=1;director.horde(6)}if(z==='market'){if(G.tm>1)say('t2',1,'Yemək və su götürün, bizə lazım olacaq.');if(!SH.seen.mk){SH.seen.mk=1;checkpoint()}}if(!L.length&&!SH.act){if(!SH.seen.h1){SH.seen.h1=1;director.horde(8)}enter(12)}}
   else if(s===12){if(!L.length&&!SH.act)enter(13)}
   else if(s===13){if(z==='tower'){const f=towL(p.x,p.z,p.y);if(G.tm>1)say('t5',1,'Lift işləmir, pilləkənlə qalxmalıyıq.');if(!SH.flo.has(f)){SH.flo.add(f);if(f)HUD.note(f+1+'-ci mərtəbə'.replace('ci',['ci','ci','cü','cü','ci','cı','ci','ci','cu'][f]));if(f<8&&Math.random()<.8)towEnc(f+1,1+(Math.random()<.45?1:0));if(f===4){director.q+=3;mateSay(M[2],'Aşağıdan səs gəlir... Tez olun!')}else if(f===0)towEnc(1,1);if(f===6)sound('scream',V3(p.x-6,p.y+4,p.z-6),.7)}if(f===8&&stR(p.x,p.z)<0){say('t6',2,'Axırıncı mərtəbəyə çatdıq!');enter(14)}}}
@@ -7933,7 +7938,7 @@ function shInter(chk){if(isBusy()||SH.sleep)return;const s=G.stage;
   for(const i of SH.items)if(!i.got&&Math.abs(i.y-P.p.y)<2)chk(i.x,i.y+.06,i.z,2.0,SI[i.k].n+' — götür',()=>grab(i));
   if(P.sit){chk(...cam.position.toArray().map((v,k)=>v+fwd.getComponent(k)*.6),2,SH.did.sh&&!SH.did.ea&&totG('food')?'Yemək ye':SH.did.sh&&!SH.did.dr&&total('wat')?'Su iç':'Qalx',()=>{if(SH.did.sh&&!SH.did.ea&&totG('food'))useItem(bestFood());else if(SH.did.sh&&!SH.did.dr&&total('wat'))useItem('wat');else standUp()});return}
   for(const d of SDOORS){if(Math.abs(d.y-P.p.y)>1.2)continue;if(d===DOORS.shelter&&SH.locked)continue;const my=d===DOORS.shelter;if(my&&!d.open&&s===14&&allIn()&&inHome(P.p)&&roomN()===4){chk(d.x,d.y+1.3,d.z,2.2,'Qapını kilidlə (basıb saxla)',()=>doAct('lock',d),.5);continue}
-    chk(d.x,d.y+1.1,d.z,2.1,my&&s<14?'Sığınacaq mənzili — əvvəl tapşırığı bitir':d.open?'Qapını bağla':'Qapını aç',()=>{if(my&&s<14)return;if(d.open){if([P,...M].some(q=>Math.abs(q.p.y-d.y)<1.5&&Math.hypot(q.p.x-d.x,q.p.z-d.z)<.62)||Z.some(q=>!q.dead&&Math.abs(q.p.y-d.y)<1.5&&Math.hypot(q.p.x-d.x,q.p.z-d.z)<.8))return HUD.note('Qapının ağzı boş deyil');if(my&&s===14&&inHome(P.p)){if(!allIn())return HUD.note('Hamı içəri girməyib');if(Z.some(q=>!q.dead&&inHome(q.p)))return HUD.note('Mənzildə yoluxmuş var!')}}doAct('door',d)})}
+    chk(d.x,d.y+1.1,d.z,2.1,my&&(s<14||s>19)?'Sığınacaq mənzili — əvvəl tapşırığı bitir':d.open?'Qapını bağla':'Qapını aç',()=>{if(my&&(s<14||s>19))return;if(d.open){if([P,...M].some(q=>Math.abs(q.p.y-d.y)<1.5&&Math.hypot(q.p.x-d.x,q.p.z-d.z)<.62)||Z.some(q=>!q.dead&&Math.abs(q.p.y-d.y)<1.5&&Math.hypot(q.p.x-d.x,q.p.z-d.z)<.8))return HUD.note('Qapının ağzı boş deyil');if(my&&s===14&&inHome(P.p)){if(!allIn())return HUD.note('Hamı içəri girməyib');if(Z.some(q=>!q.dead&&inHome(q.p)))return HUD.note('Mənzildə yoluxmuş var!')}}doAct('door',d)})}
   if(s===15){chk(-15.25,24.5,-39.1,2.2,'Kresloda otur',()=>sitDown({x:-15.25,z:-39.2,yaw:0,eye:1.18,ex:[-15.25,-40.25]}));chk(-13.05,24.5,-40,1.9,'Stul arxasında otur',()=>sitDown({x:-13.1,z:-40,yaw:HP,eye:1.2,ex:[-12.85,-39.1]}));
     if(!SH.did.sh)chk(-13.75,24.75,-40,2.3,'Yeməkləri paylaş (basıb saxla)',shareFood,1.2);else if(!SH.did.ea&&totG('food'))chk(-13.75,24.75,-40,2.3,'Yemək ye',()=>useItem(bestFood()));else if(!SH.did.dr&&total('wat'))chk(-13.75,24.75,-40,2.3,'Su iç',()=>useItem('wat'));
     if(!SH.morn)chk(-20.75,24.6,-39.7,2.4,'Çarpayıda yat',()=>{const t=tasks();if(t.length)return HUD.note('Əvvəlcə: '+t.map(x=>x[1]).join(', '));startSleep()});
@@ -7977,7 +7982,7 @@ function shWin(){PROF.wins++;addXP(500);ach('shel');if(!P.downs)ach('clean');LS.
 // 105° üfüqi baxış bucağı (balıqgözü linzanın payı nəzərə alınır)
 function fov105(){const K=lensK(),a=cam.aspect,q=a*a/(a*a+1),e=K?(1+K*q)/(1+K):1;return 2*Math.atan(Math.tan(52.5*Math.PI/180)/(e*a*(K?1.27:1)))*180/Math.PI}
 // ---------- səma və gün işığı ----------
-function dayFx(){const d=SH.day*SH.day*(SH.on?1:G.zone==='market'?0:G.zk??1);if(sky)sky.mat.uniforms.uD.value=SH.day;if(d<=.0005){if(SH.dl){SH.dl=0;moon.color.copy(SH.mc)}return}SH.mc??=moon.color.clone();SH.dl=1;if(!SH.on)return dayOut(d);BK_U.sky.value.lerp(_dc.setRGB(1.9,1.85,2.1),d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.80,.62),d);moon.intensity*=1+d*1.6;hemi.intensity*=1+d*3.5;scene.fog.color.lerp(_dc.setRGB(.115,.105,.115),d);scene.fog.density*=1-.6*d;scene.environmentIntensity*=1+d}
+function dayFx(){const d=SH.day*SH.day*(shq()?1:G.zone==='market'?0:G.zk??1);if(sky)sky.mat.uniforms.uD.value=SH.day;if(d<=.0005){if(SH.dl){SH.dl=0;moon.color.copy(SH.mc)}return}SH.mc??=moon.color.clone();SH.dl=1;if(!shq())return dayOut(d);BK_U.sky.value.lerp(_dc.setRGB(1.9,1.85,2.1),d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.80,.62),d);moon.intensity*=1+d*1.6;hemi.intensity*=1+d*3.5;scene.fog.color.lerp(_dc.setRGB(.115,.105,.115),d);scene.fog.density*=1-.6*d;scene.environmentIntensity*=1+d}
 // şəhərdə buludlu gündüz: göy işığı güclənir, lampa və alov zəif görünür, duman açıq boz olur
 function dayOut(d){BK_U.sky.value.lerp(_dc.setRGB(5.2,5.3,5.6),d);BK_U.fire.value.multiplyScalar(1-.6*d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.93,.84),d);moon.intensity*=1+d*3.2;hemi.intensity*=1+d*7;scene.fog.color.lerp(_dc.setRGB(.27,.29,.32),d);scene.fog.density*=1-.58*d;scene.environmentIntensity*=1+d*1.6}
 const _dc=new THREE.Color();
@@ -7988,7 +7993,7 @@ function invDraw(){const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.c
   $('ivm').textContent='Toxluq '+Math.round(SH.hun)+' · Su balansı '+Math.round(SH.thi)+' · Yorğunluq '+Math.round(SH.fat)+' · Sağlamlıq '+Math.ceil(P.hp);
   const L=Object.keys(SI).filter(k=>total(k));$('ivl').replaceChildren(...(L.length?L.map(k=>{const S=SI[k],d=mk('div'),e=[S.hun&&'+'+S.hun+' toxluq',S.thi&&'+'+S.thi+' su',S.hp&&'+'+S.hp+' sağlamlıq',S.fat&&S.fat+' yorğunluq',S.reg&&'20 san bərpa'].filter(Boolean).join(', ');const a=mk('button','btn p','İstifadə et'),b=mk('button','btn','Yoldaşa ver');a.onclick=()=>{resume();useItem(k)};b.onclick=()=>{giveItem(k);invDraw()};const t=mk('div','it');t.append(mk('b','',S.n+' ×'+total(k)),mk('span','',e));d.append(t,a,b);return d}):[mk('p','lead','Çanta boşdur. Market və aptekdən əşya topla.')]))}
 // ---------- HUD ----------
-function shHud(){if(G.frame%10)return;document.body.classList.toggle('safe',!!(SH.on&&SH.safe));const e=$('srv');e.hidden=!SH.on||G.stage<11;if(e.hidden)return;for(const[i,v,bad]of[['sHu',SH.hun,SH.hun<25],['sTh',SH.thi,SH.thi<25],['sFa',100-SH.fat,SH.fat>75]]){const b=$(i);b.style.transform=`scaleX(${v/100})`;b.parentNode.parentNode.classList.toggle('low',bad)}$('sCl').textContent=clkT();$('bBg').hidden=false}
+function shHud(){if(G.frame%10)return;document.body.classList.toggle('safe',!!(SH.on&&SH.safe));const e=$('srv');e.hidden=!SH.on||G.stage<11||G.stage===20;if(e.hidden)return;for(const[i,v,bad]of[['sHu',SH.hun,SH.hun<25],['sTh',SH.thi,SH.thi<25],['sFa',100-SH.fat,SH.fat>75]]){const b=$(i);b.style.transform=`scaleX(${v/100})`;b.parentNode.parentNode.classList.toggle('low',bad)}$('sCl').textContent=clkT();$('bBg').hidden=false}
 
 // =====================================================================
 //  EKRAN: mini-xəritə, böyük xəritə, silah kartları, komanda əmrləri
@@ -8084,14 +8089,14 @@ function upOpen(){if(G.mode==='pause'&&upAble(P.w))UPG.k=P.w;go('upg');upDraw()}
 const upStep=d=>{const L=upList();UPG.k=L[(L.indexOf(UPG.k)+d+L.length)%L.length];upDraw()};
 
 // ---------- gündüz və gecə ----------
-function dayUpd(dt){if(!SH.on){SH.clk=(SH.clk+dt/(G.wave?20:80))%24;const h=SH.clk;SH.day=(h>12?1-sstep(18.2,20.2,h):sstep(5.4,7.2,h))*.74;const n=SH.day<.25?1:0;if(DN.n!==n){if(DN.n>=0)HUD.note(n?'Gecə düşdü: zombilər sürətləndi':'Səhər açıldı: zombilər zəiflədi');DN.n=n}}
-  NK.sp=lerp(1.08,.80,SH.day);NK.dmg=lerp(1.12,.72,SH.day);if(!SH.on&&G.frame%15===0){const t=clkT();if(t!==DN.t)$('mmk').textContent=DN.t=t;$('mmk').hidden=false;$('mmk').className=SH.day<.25?'n':''}else if(SH.on)$('mmk').hidden=true}
+function dayUpd(dt){if(!shq()){SH.clk=(SH.clk+dt/(G.wave?20:80))%24;const h=SH.clk;SH.day=(h>12?1-sstep(18.2,20.2,h):sstep(5.4,7.2,h))*.74;const n=SH.day<.25?1:0;if(DN.n!==n){if(DN.n>=0)HUD.note(n?'Gecə düşdü: zombilər sürətləndi':'Səhər açıldı: zombilər zəiflədi');DN.n=n}}
+  NK.sp=lerp(1.08,.80,SH.day);NK.dmg=lerp(1.12,.72,SH.day);if(!shq()&&G.frame%15===0){const t=clkT();if(t!==DN.t)$('mmk').textContent=DN.t=t;$('mmk').hidden=false;$('mmk').className=SH.day<.25?'n':''}else if(shq())$('mmk').hidden=true}
 const DN={n:-1,t:''};
 
 // ---------- boss: Qəssab ----------
 const BOSS={q:null,want:0,mat:null,rk:[],k:0};
 function bossSpawn(){let q=director.spawn('bru');if(!q&&BOSS.k++>40)q=spawnZ('bru',88,-179,{alert:true});if(!q)return false;BOSS.k=0;BOSS.want=0;const n=G.wave?G.wave.n:0;q.T={...ZT.bru,hp:3600,h:3.05,r:.6,reach:2.7,dmg:22,cd:1.9};q.boss=1;q.hp=q.mx=(3900+n*160)*(SET.diff===2?1.35:SET.diff?1:.75);q.T.hp=q.mx;q.sp0=3.1;q.r.root.scale.setScalar(1.26);q.m0b=q.r.mesh.material;q.r.mesh.material=BOSS.mat;BOSS.q=q;q.ab=4;q.ct=0;q.ph3=q.ph6=0;q.lost=0;
-  sound('roar',q.p,2,{ref:16,max:200,rate:.72});G.wave||HUD.say('Radio','Meydançada nəhəng var, enə bilmirik! Əvvəlcə onu dayandırın!',4.5,'#ffcb7a');HUD.zone('Qəssab');return true}
+  sound('roar',q.p,2,{ref:16,max:200,rate:.72});G.wave||SH.camp||HUD.say('Radio','Meydançada nəhəng var, enə bilmirik! Əvvəlcə onu dayandırın!',4.5,'#ffcb7a');HUD.zone('Qəssab');return true}
 {const rc=recycle;recycle=function(q,i){if(q.boss){q.r.mesh.material=q.m0b;if(BOSS.q===q&&!q.dead)BOSS.want=1;if(BOSS.q===q)BOSS.q=null}rc(q,i)}}
 const bossOn=()=>BOSS.want||BOSS.q&&!BOSS.q.dead;
 function bossWave(p,R,D){for(let i=0;i<26*Q.partK;i++){const a=i/26*6.283;FX.N.add(p.x+Math.cos(a)*.8,p.y+.25,p.z+Math.sin(a)*.8,Math.cos(a)*R*1.7,rnd(.4,1.6),Math.sin(a)*R*1.7,rnd(.6,1.1),{c:[.24,.22,.19],s0:.35,s1:1.5,a:.3,g:0,dr:2})}sound('slam',p,1.5,{ref:9});sound('punch',p,1.4,{ref:9,rate:.6});
@@ -8113,13 +8118,13 @@ const RES={L:[ // ad, model, rəng, x, z, y, missiya (0 əsas, 1 sığınacaq), 
  ['Leyla','aysel',0xb89a88,37.8,-62.5,undefined,0,'Marketdə iki gün gizləndim. Məni də aparın!'],['Kamran','elvin',0x9fb0c8,97,-69.5,undefined,0,'Elə bilirdim, heç kim gəlməyəcək.'],['Rəşid','murad',0xc4a884,14,-104,-5.4,0,'Metronun qapısını özüm bağlamışdım. Sağ olun!'],['Nigar','aysel',0x9aa8b4,106.5,-172,undefined,0,'Mən burada tibb bacısıyam. Sizinlə gəlirəm.'],
  ['Tural','elvin',0xb8b090,-20,-20,.2,1,'Aptekdə təkcə mən qalmışam.'],['Səbinə','aysel',0xc0a0a8,-13.75,-40.4,TB[2],1,'Qapını döyənin insan olduğuna inanmırdım.'],['Orxan','murad',0x98a4b0,-13.75,-40.4,TB[5],1,'Yuxarı mərtəbələr sakitdir. Gedək!']],got:new Set(),m:[]};
 function resBuild(){for(const[n,k,c]of RES.L){const K=KIT[k];if(!K){RES.m.push(null);continue}const r=new Rig(K,1),mt=K.mat.clone();mt.color.multiply(new THREE.Color(c));(K.tints??=[]).push(mt);r.mesh.material=mt;const g=worldGun('pistol');g.group.visible=false;r.root.add(g.group);r.root.visible=false;scene.add(r.root);RES.m.push({name:n,d:{},r,g,p:V3(),v:V3(),yaw:0,aimY:0,aimP:0,down:false,ph:rnd(6),rl:0,act:null,at:0,rec:0,cr:1,t:rnd(9),tz:null,dir:{x:0,z:1},stk:0,on:0,home:null})}}
-const resHere=i=>!G.wave&&!G.tour&&RES.m[i]&&RES.L[i][6]===(SH.on?1:0);
+const resHere=i=>!G.wave&&!G.tour&&RES.m[i]&&(SH.camp?RES.L[i][6]===0||i===4:RES.L[i][6]===(SH.on?1:0));
 function resReset(ids){RES.got=new Set(ids||[]);RES.m.forEach((m,i)=>{if(!m)return;const L=RES.L[i];m.on=resHere(i)&&RES.got.has(i)?1:0;m.away=0;m.r.root.visible=false;m.v.set(0,0,0);m.stk=0;m.rest=0;if(!L.s){const s=snapNav(L[3],L[4],L[5]);L.s=V3(s[0],groundY(s[0],s[1],L[5]),s[1])}if(m.on){m.cr=0;m.p.set(P.p.x+(i%3-1)*.9,P.p.y,P.p.z+1.6);resolve(m.p,.32,m.p.y,1.6);m.p.y=groundY(m.p.x,m.p.z,m.p.y)}else{m.p.copy(L.s);m.cr=1;m.yaw=m.aimY=i*1.7}})}
 function resTake(i){const m=RES.m[i];RES.got.add(i);m.on=1;PROF.res=(PROF.res||0)+1;saveProf();addXP(80);HUD.say(m.name,RES.L[i][7],3.6,'#ffd98a');sound('pick',null,.7);toast('Xilas edildi: '+m.name,'Dirənişə qoşuldu · +2 silah hissəsi');UP.p+=2;upSave();if(PROF.res>=3)ach('res3');if(G.save)G.save.res=[...RES.got]}
 function prInter(chk){if(SH.safe)return;RES.m.forEach((m,i)=>{if(m&&!m.on&&resHere(i)&&Math.abs(m.p.y-P.p.y)<2)chk(m.p.x,m.p.y+.7,m.p.z,2.4,m.name+' — xilas et (basıb saxla)',()=>resTake(i),1.2)})}
 const _ru=V3(),_rf=V3(),HSP=[[-17.6,-42.2],[-14.3,-44.6],[-19.2,-44.6]];
 function resAnim(m,dt,sit){animM(m,dt);if(sit){const c=MO.c.f0;mSample(c,m.t*14,false,WA,PA);poseBlend(m.r,1);return}const s=Math.sin(m.ph)*clamp(m.v.length()/2)*.45;for(const[k,e]of[['L',1],['R',-1]]){_ru.set(.17*e,-1,-s*e+.05);_rf.set(.05*e,-1,-s*e+.22+m.cr*.5);m.r.armDir(k,_ru,_rf)}}
-function resUpd(dt){RES.m.forEach((m,i)=>{if(!m||!resHere(i))return;m.t+=dt;const far=m.p.distanceTo(P.p);m.r.root.visible=!P.drv&&!m.away&&far<46&&(Math.abs(m.p.y-P.p.y)<7);
+function resUpd(dt){RES.m.forEach((m,i)=>{if(!m||!resHere(i)||m.hb)return;m.t+=dt;const far=m.p.distanceTo(P.p);m.r.root.visible=!P.drv&&!m.away&&far<46&&(Math.abs(m.p.y-P.p.y)<7);
   if(!m.on||SH.safe){if(SH.safe&&m.on&&!m.rest){m.rest=1;const h=snapNav(...HSP[i%3],TB[8]+.1);m.p.set(h[0],TB[8],h[1]);m.yaw=m.aimY=Math.atan2(-15.8-h[0],-41-h[1]);m.cr=0}if(m.r.root.visible){m.v.set(0,0,0);resAnim(m,dt,SH.safe&&m.on)}return}
   const k=RES.m.filter((q,j)=>q&&q.on&&j<i&&resHere(j)).length,y=P.yaw,ox=[-1.1,1.2,.1,-.6][k],oz=3+k*.5,fx=P.p.x+Math.cos(y)*ox+Math.sin(y)*oz,fz=P.p.z-Math.sin(y)*ox+Math.cos(y)*oz;let dx=fx-m.p.x,dz=fz-m.p.z,D=Math.hypot(dx,dz),sp=0;const fl=Math.abs(P.p.y-m.p.y)>1.2;
   if(far>7||fl||!directFree(m.p,{x:fx,y:P.p.y,z:fz})){if(far>2.8||fl){if(FLOW.dir(m.p.x,m.p.z,m.dir,m.p.y)){dx=m.dir.x;dz=m.dir.z}else{dx=(P.p.x-m.p.x)/far;dz=(P.p.z-m.p.z)/far}sp=far>5?5.3:3.2}}else if(D>.5){dx/=D;dz/=D;sp=clamp(D*1.6,.8,4)}
@@ -8161,13 +8166,202 @@ function prBuild(){for(const[t,x,z,y]of EXT){if(t==='qara'&&!KIT.forma)continue;
   if(KIT.forma){const m=KIT.forma.mat.clone();m.color.setRGB(.26,.28,.31);KIT.forma.tints=[m]}
   resBuild();for(const k of WORDER)if(upAble(k))upApply(k);skinSet();gearCalc()}
 {const cp=checkpoint;checkpoint=function(){cp();Object.assign(G.save,{res:[...RES.got],clk:SH.clk,arm:P.arm||0,boss:0})};
- const sa=startAt;startAt=function(s){const w=WVA;WVA=0;G.wave=null;if(!w&&s===0)G.tour=0;BOSS.q=null;BOSS.want=0;for(const r of BOSS.rk)scene.remove(r.m);BOSS.rk.length=0;const sv=s%10&&G.save||{};sa(s);P.arm=sv.arm||0;DN.n=-1;if(!SH.on)SH.clk=sv.clk??17.4;if(w){G.wave={n:0,t:12,st:0};wavePrep()}resReset(sv.res);dayUpd(0);
-   if(SH.on&&s===11&&G.tm<1&&LS.get('sm-shelter0'))HUD.say('','Helikopter getdi, Dirəniş isə qaldı. Gecə üçün baza lazımdır: ərzaq, dərman və hündür bina tapın.',7)};
+ const sa=startAt;startAt=function(s){const w=WVA;WVA=0;G.wave=null;if(!w&&s===0)G.tour=0;BOSS.q=null;BOSS.want=0;for(const r of BOSS.rk)scene.remove(r.m);BOSS.rk.length=0;const sv=s%10&&G.save||{};sa(s);P.arm=sv.arm||0;DN.n=-1;if(s<10||s>19)SH.clk=sv.clk??17.4;if(w){G.wave={n:0,t:12,st:0};wavePrep()}resReset(sv.res);dayUpd(0);
+   if(shq()&&s===11&&G.tm<1&&LS.get('sm-shelter0'))HUD.say('','Helikopter getdi, Dirəniş isə qaldı. Gecə üçün baza lazımdır: ərzaq, dərman və hündür bina tapın.',7)};
  const tm=toMenu;toMenu=function(){G.wave=null;BOSS.q=null;BOSS.want=0;tm();SH.day=0;for(const m of RES.m)if(m)m.r.root.visible=false;waveBtn();document.querySelector('#over [data-a=ck]').hidden=false};
- const mk=metaKill;metaKill=function(q,src,part){mk(q,src,part);if(!src||src===P){if(++UP.k%25===0)upPart(1);else if(UP.k%5===0)upSave()}if(q.t==='bru'){upPart(q.boss?4:1);if(q.boss){addXP(300);ach('boss');HUD.timer();HUD.zone('Qəssab məhv edildi');G.wave||HUD.say('Radio','Meydança təmizdir! Enirik!',3.5,'#ffcb7a')}}};
+ const mk=metaKill;metaKill=function(q,src,part){mk(q,src,part);if(!src||src===P){if(++UP.k%25===0)upPart(1);else if(UP.k%5===0)upSave()}if(q.t==='bru'){upPart(q.boss?4:1);if(q.boss){addXP(300);ach('boss');HUD.timer();HUD.zone('Qəssab məhv edildi');G.wave||SH.camp||HUD.say('Radio','Meydança təmizdir! Enirik!',3.5,'#ffcb7a')}}};
  const fs=fillStats;fillStats=function(id){fs(id);const w=G.wave,a=w?[['Dəf edilən dalğa',w.st?w.n-1:w.n],['Rekord',PROF.wave||0]]:RES.got.size?[['Xilas edilən',RES.got.size]]:[];for(const[x,y]of a){const d=document.createElement('div'),s=document.createElement('span'),q=document.createElement('b');s.textContent=x;q.textContent=y;d.append(s,q);w?$(id).prepend(d):$(id).append(d)}if(id==='ostat'){$('overh').textContent=w?(w.rec?'Yeni rekord!':'Radio susdu'):'Sən həlak oldun!';document.querySelector('#over [data-a=ck]').hidden=!!w}}}
 // mənzildə yoldaş gözlənilir: 15 s girə bilməyən (ilişən) yoldaş içəri keçirilir ki, qapını bağlamaq mümkün olsun
 function mateIn(dt){if(G.mode!=='play'||G.stage!==14||!inHome(P.p)||roomN()<4||allIn()){DN.mw=0;return}if((DN.mw=(DN.mw||0)+dt)>15){DN.mw=0;M.forEach((m,i)=>{if(!inHome(m.p)){const s=snapNav(-15.6+i*.9,-43.6,24);m.p.set(s[0],TB[8],s[1]);m.v.set(0,0,0);m.stk=0}})}}
 function prUpd(dt){mateIn(dt);dayUpd(dt);bossUpd(dt);resUpd(dt);if(G.wave&&G.mode==='play')waveUpd(dt);if(G.frame%6===0){const a=P.arm||0;if(a!==DN.a){DN.a=a;$('arb').parentNode.hidden=!a;$('arb').style.transform=`scaleX(${a/100})`}}}
+
+// =====================================================================
+//  KAMPANİYA — ardıcıl 6 missiya və Missiya Meneceri
+//  20 Sığınacaq → 21 Aptek → 22 Ulduz Market → 23 Silah anbarı → 24 Metro → 25 Helikopter → 2-ci fəsil (13–15: hündür bina)
+//  Yaddaş 'sm-camp' açarındadır: mərhələ, saylar, hadisələr (st) və son təhlükəsiz yer (pt).
+// =====================================================================
+const CAMP0=20,CAMP1=25;
+const NEED_K=[['kit','İlk yardım çantası',5]],NEED_F=[['food','Qida',10],['water','Su',4]],NEED_A=[['gun','Silah',2],['amm','Sursat',4]],MKILL=14,EVAC=120;
+// st — cari missiyanın yaddaşa düşən hadisələri
+const CMP={st:{},next:null,gen:null,box:[],pilot:null,hb:null,
+  // növbəti missiya yalnız əvvəlki bitəndə açılır; geri qayıdış yoxdur
+  go(s){if(!SH.camp||s!==G.stage+1||s>CAMP1)return false;this.st={key:this.st.key,gate:this.st.gate};enter(s);return true},
+  n:()=>clamp(G.stage-CAMP0+1,1,6)};
+const mTag=s=>(s-CAMP0+1)+'. ';
+const campMeet=()=>M.filter(m=>!m.down).length;
+// ---------- missiyalar ----------
+const AMO=[51,-161.6],GENP=[42.85,-4.2,-112.4],MGZ=-109.6,EXIT_M=[41.5,.8,-141];
+const inMetro=()=>P.p.y<-1&&P.p.x<44&&P.p.z<-98;
+STG[20]={n:mTag(20)+'Sığınacaq',s:[-1,10.6,0],o:'Silahları götür və küçəyə çıx',w:()=>P.own.smg||P.own.shotgun||P.own.rifle?[-.8,1.2,4.4]:[3,1.1,8.2]};
+STG[21]={n:mTag(21)+'Aptek',s:[-.8,2.4,0],o:()=>'Aptekə çat · '+nd(),w:()=>G.zone==='aptek'?nearIt():[-14,1.5,-17.75]};
+STG[22]={n:mTag(22)+'Ulduz Market',s:[-10.6,-17.75,-.6],o:()=>'Marketə çat · '+nd(),w:()=>G.zone==='market'?nearIt():P.p.z>-60?[3,1.4,Math.max(-70,P.p.z-26)]:[14,1.6,-73]};
+STG[23]={n:mTag(23)+'Silah anbarı',s:[13.9,-73,-1.57],
+  o:()=>!G.key?'İşçi otağında arxa qapının açarını tap':!DOORS.back.open?'Arxa qapını açarla aç':(P.p.z>-112?'Xəstəxana həyətinə çıx':'Silah anbarına çat · '+nd()),
+  w:()=>{const p=P.p;if(!G.key)return[41.1,1,-59.8];if(!DOORS.back.open)return[41.6,1.4,-83.2];if(p.x<60&&p.z>-98)return[61,-2.6,-83.5];if(p.z>-114&&!DOORS.gate.open)return[88,-2.6,-111];if(p.x>60&&p.z>-134)return[88,1.5,-136];if(p.x>62)return[59,1.5,-154];
+    const l=left().map(q=>q[0]);if(p.x>43&&p.z<-157&&l.length){let b=null,bd=1e9;for(const i of ITEMS){if(i.got||i.dyn||!l.includes(armKind(i)))continue;const d=Math.hypot(i.x-p.x,i.z-p.z);if(d<bd){bd=d;b=i}}if(b)return[b.x,b.y+.15,b.z]}return[AMO[0],1.5,AMO[1]]}};
+STG[24]={n:mTag(24)+'Yeraltı metro',s:[51,-157.5,1.2],
+  o:()=>{const t=CMP.st;return t.gen===undefined?'Metroya en, generatoru tap və işə sal':!t.gate2?'Qapı açılana qədər müdafiə ol':t.k<MKILL?'Yoluxmuşları təmizlə · '+Math.min(t.k,MKILL)+'/'+MKILL:t.boss?'Metrodan çıx':'Qəssabı dayandır: başına atəş aç'},
+  w:()=>{const t=CMP.st;if(!inMetro()){const e=P.p.z>-141.6&&P.p.x<44;return[41.5,e?-3:.6,e?-124:-139.6]}if(t.gen===undefined)return[GENP[0]-.85,GENP[1]+.9,GENP[2]];if(!t.gate2)return null;if(t.k<MKILL){let b=null,bd=1e9;for(const q of Z){if(q.dead||q.p.y>-2)continue;const d=q.p.distanceTo(P.p);if(d<bd){bd=d;b=q}}return b?bd>5?[b.p.x,b.p.y+2,b.p.z]:null:[P.p.x>10?0:22,-4.4,-105]}return BOSS.q&&!BOSS.q.dead?[BOSS.q.p.x,BOSS.q.p.y+3.4,BOSS.q.p.z]:null}};
+STG[25]={n:mTag(25)+'Helikopter',s:[41.5,-145,-1.5],
+  o:()=>{const t=CMP.st;if(t.radio===undefined)return'Radio ilə təxliyə helikopterini çağır';if(!HELI.landed)return'Helikopter gələnə qədər həyəti qoru · '+Math.floor(Math.min(t.radio,EVAC))+'/'+EVAC+' san';const h=hbCount();return h[0]<h[1]?'Komanda helikopterə minir · '+h[0]+'/'+h[1]+(M.some(m=>m.down)?' · yaralını qaldır':''):'Helikopterə min!'},
+  w:()=>{const t=CMP.st;if(inMetro())return EXIT_M;if(t.radio===undefined)return P.p.x<59?[60,1.5,-154]:[80,1.1,-146];if(!HELI.landed)return null;const d=M.find(m=>m.down);return d?[d.p.x,d.p.y+1.2,d.p.z]:[88,1.8,-160]}};
+{const f=shN;shN=()=>G.stage===21?NEED_K:G.stage===22?NEED_F:G.stage===23?NEED_A:f()}
+const armKind=i=>i.x<43||i.x>58||i.z>-155||i.z<-167?null:i.t==='ammo'?'amm':WP[i.t]&&!WP[i.t].use&&!WP[i.t].throw?'gun':null;
+// silah anbarında götürülənlər sayılır (yerə qoyulan köhnə silah sayılmır)
+{const tk=take;take=function(it){const was=it.got;tk(it);if(!SH.camp||G.stage!==23||was||!it.got||it.dyn)return;const k=armKind(it);if(k){SH.col[k]=cnt(k)+1;HUD.dirty=1;checkpoint()}}}
+
+// ---------- mərhələyə giriş ----------
+function campEnter(s,ck){G.cmd=null;G.stage=s;G.tm=0;if(!ck)G.ck=Math.max(G.ck,s);HUD.zone(STG[s].n);HUD.dirty=1;SH.calm=s===20;const t=CMP.st;
+  if(s===20){HUD.say('','Şəhəri yoluxmuşlar ələ keçirib. Komandanla birlikdə xəstəxananın həyətinə çat və təxliyə helikopterini gözlə.',8);setTimeout(()=>{if(G.mode==='play'&&G.stage===20)mateSay(M[0],'Masadan silah götür. Səhərə qədər burada qala bilmərik.',4)},8500);return}
+  if(s===21){if(!DOORS.safe.open)openDoor(DOORS.safe);ambient(-11,11,-50,-14,8);ambient(-21,-13,-37,-34,2);if(!ck)say('c1',2,'Aptekə də baş çəkməliyik.')}
+  if(s===22){ambient(-11,11,-88,-45,8);ambient(15,41,-86,-60,6);ambient(36.5,41,-63,-58.5,1)}
+  if(s===23){if(ck&&DOORS.back.open)ambient(62,98,-108,-68,8);if(ck&&t.gate){ambient(64,112,-182,-145,5);ambient(-6,34,-157,-145,5)}}
+  if(s===24){ambient(44,58,-157,-145,3);ambient(-20,34,-157,-145,5);if(t.gate2)ambient(-20,30,-111,-100,Math.max(4,MKILL-t.k),'n,n,n,crw')}
+  if(s===25){if(ck)ambient(64,112,-182,-145,7);else setTimeout(()=>G.mode==='play'&&G.stage===25&&inMetro()&&HUD.note('Metrodan çıx və xəstəxana həyətinə qayıt'),4200)}
+  // davam edəndə yoluxmuş oyunçunun üstündə yaranmasın
+  if(ck)for(let i=Z.length-1;i>=0;i--)if(Z[i].p.distanceTo(P.p)<11)recycle(Z[i],i);
+  if(!ck){if(s>21)sound('radio',null,.5);setTimeout(()=>G.mode==='play'&&toast('Yadda saxlanıldı',STG[s].n),s>21?1200:2500)}}
+{const f=shEnter;shEnter=function(s,ck){return s>=CAMP0?campEnter(s,ck):f(s,ck)}}
+
+// ---------- əsas yenilənmə ----------
+{const f=updMission;updMission=function(dt){if(!SH.camp)return f(dt);updShelter(dt);campUpd(dt)}}
+function campUpd(dt){const s=G.stage,p=P.p,z=G.zone,t=CMP.st,E=G.ev;
+  if(s===21){if(!t.al&&p.z<-13){t.al=1;for(let i=0;i<3;i++)setTimeout(()=>G.mode==='play'&&sound('alarm',V3(-3.8,1,-40),1,{ref:10}),i*1250);mateSay(M[1],'Maşının siqnalı! Bütün küçə eşitdi!',3);director.horde(7)}
+    if(z==='aptek'&&!SH.seen.ap){SH.seen.ap=1;checkpoint()}
+    if(!left().length&&!SH.act)CMP.go(22)}
+  else if(s===22){if(p.z<-28)say('t1',0,'Uşaqlar, qabaqda market var!');if(!t.h&&p.z<-52){t.h=1;director.spawn('scr');director.horde(6)}
+    if(z==='market'){if(G.tm>1)say('t2',1,'Yemək və su götürün, bizə lazım olacaq.');if(!SH.seen.mk){SH.seen.mk=1;checkpoint();setTimeout(()=>G.stage===22&&say('c2',2,'İçəri qaranlıqdır. Fənərləri yandırın.'),6500)}}
+    if(!left().length&&!SH.act)CMP.go(23)}
+  else if(s===23){if(z==='park'&&!t.park){t.park=1;ambient(62,98,-108,-68,8);ambient(66,96,-106,-72,2,'crw');checkpoint()}
+    if(!t.gate&&z==='park'&&p.z<-92){t.gate=1;openDoor(DOORS.gate);director.horde(9);mateSay(M[2],'Darvaza açıldı! Yuxarı, tez!',3);HUD.dirty=1;checkpoint()}
+    if(!t.yard&&p.z<-134&&p.x>62){t.yard=1;ambient(64,112,-182,-145,6);checkpoint()}
+    if(p.z<-134)cityEv(p,E);
+    if(p.x>44&&p.x<58&&p.z<-155&&p.z>-167)say('c3',0,'Silah anbarı budur! Silah və sursat götürün.');
+    if(!left().length)CMP.go(24)}
+  else if(s===24)metroUpd(dt,t);
+  else if(s===25)evacUpd(dt,t);
+  if(s>21&&s<24&&p.z<-134||s>23)cityEv(p,E);
+  // sakit anlarda avtomatik yaddaş
+  if(s>20&&(CMP.as=(CMP.as||0)+dt)>25&&!P.down&&!SH.act&&P.ground&&!G.nearZ&&!HELI.on){CMP.as=0;checkpoint()}
+  if(G.frame%20===0)campVis()}
+function campVis(){const c=cam.position;if(CMP.gen)CMP.gen.visible=Math.hypot(c.x-GENP[0],c.z-GENP[2])<40;for(const b of CMP.box)b.visible=Math.hypot(c.x-AMO[0],c.z-AMO[1])<45}
+
+// ---------- 5: metro ----------
+// yeraltındakı diri yoluxmuşlar; küçədə qalanlar say limitini tutmasın
+const metZ=()=>Z.reduce((n,q)=>n+(!q.dead&&q.p.y<-2?1:0),0),metClr=()=>{for(let i=Z.length-1;i>=0;i--)if(Z[i].p.y>-2&&Z[i].p.distanceTo(P.p)>18)recycle(Z[i],i)};
+function metroUpd(dt,t){const m=inMetro();
+  // dar enişdə axın seyrəlir ki, oyunçu generatora qədər irəliləyə bilsin
+  if(t.gen===undefined&&P.p.x<46&&P.p.z>-146&&liveZ()>=4){director.tr=Math.max(director.tr,4);director.sp=Math.max(director.sp,6)}
+  if(m&&P.p.y<-3.6){if(!t.in){t.in=1;checkpoint()}if(t.gen===undefined)say('c4',1,'Generator uzaq küncdə olmalıdır.')}
+  if(t.gen!==undefined&&!t.gate2){t.gen+=dt;HUD.timer('Darvaza açılır',1-t.gen/26,Math.max(0,26-t.gen));if(t.gen>10&&!t.h2){t.h2=1;director.horde(7)}
+    if(t.gen>=26){t.gate2=1;t.k=0;metClr();HUD.timer();openDoor(DOORS.metro);say('c5',0,'Qapı açıldı! İrəli!');ambient(-20,30,-111,-100,MKILL-2,'n,n,n,n,crw');director.spawn('scr');HUD.dirty=1;checkpoint()}}
+  if(!t.gate2)return;
+  if(t.k<MKILL){if(G.frame%60===0&&m&&metZ()+director.q<Math.min(9,MKILL-t.k)){metClr();director.horde(3)}}
+  else if(!t.boss){if(!bossOn()&&!t.won){BOSS.want=1}}
+  else if((t.out=(t.out||0)+dt)>2.5)CMP.go(25)}
+{const f=bossSpawn;bossSpawn=function(){if(!SH.camp||G.stage!==24)return f();
+  // Qəssab stansiyanın uzaq başında yaranır
+  const o=director.spawn;director.spawn=()=>{const x=P.p.x>8?-14:28;const s=snapNav(x,-104,-6);return spawnZ('bru',s[0],s[1],{alert:true,y:groundY(s[0],s[1],-6)+.1})};try{return f()}finally{director.spawn=o}}}
+{const f=metaKill;metaKill=function(q,src,part){f(q,src,part);if(!SH.camp||G.stage!==24)return;const t=CMP.st;if(q.boss){if(!t.boss){t.boss=1;t.won=1;HUD.timer();HUD.dirty=1;checkpoint()}}else if(t.gate2&&t.k<MKILL&&q.p.y<-2){t.k++;HUD.dirty=1;if(t.k===MKILL){HUD.zone('Stansiya təmizləndi');checkpoint()}}}}
+
+// ---------- 6: 120 saniyəlik müdafiə və təxliyə ----------
+const WAVES=[[4,()=>director.horde(12)],[EVAC-90,()=>HUD.say('Radio','“Qartal-1” eşidir. Doxsan saniyəyə oradayıq. Meydançanı təmiz saxlayın.',5,'#ffcb7a')],[34,()=>director.horde(10)],[52,()=>{director.spawn('scr');director.spawn('crw');director.spawn('crw')}],[66,()=>director.horde(12)],[84,()=>{director.horde(8);director.spawn('scr')}],[EVAC-20,()=>{HELI.on=true;director.horde(10);HUD.say('Radio','Sizi görürük! Enirik, on beş saniyə!',4,'#ffcb7a')}]];
+function evacUpd(dt,t){if(P.p.z<-134&&P.p.x>62)say('c6',0,'Meydança budur! Radionu tapın.');
+  if(t.radio!==undefined){if(!HELI.landed){t.radio+=dt;t.w=t.w||0;while(t.w<WAVES.length&&t.radio>WAVES[t.w][0])WAVES[t.w++][1]();HUD.timer('Helikopterin gəlişi',1-t.radio/EVAC,Math.max(0,EVAC-t.radio));if(G.frame%30===0)HUD.dirty=1}
+    if(director.tr>2.5)director.tr=2.5}
+  if(HELI.on)updHeli(dt);if(HELI.landed)hbUpd(dt)}
+// komandanın minməsi: hər kəs öz tərəfinə qaçır, dırmaşır və oturur
+const hbAll=()=>[...M,...RES.m.filter((m,i)=>m&&m.on&&resHere(i))],hbCount=()=>{const L=hbAll();return[L.filter(m=>m.hbs===3).length,L.length]},allOn=()=>hbAll().every(m=>m.hbs===3);
+// [x (ön −), oma hündürlüyü, z, baxış, bud, diz] — helikopterin öz məkanında; tərəf (z işarəsi) kameraya görə seçilir
+const HSEAT=[[-1.02,1.12,.42,-Math.PI/2,1.42,1.2],[-.78,.98,1.28,0,1.40,1.28],[1.02,.98,1.28,0,1.40,1.28],[.16,1.22,.78,0,1.42,1.36],[-1.02,1.12,-.42,-Math.PI/2,1.42,1.2]],HMID=.24;
+const hbQ=new THREE.Quaternion(),hbR=new THREE.Quaternion(),hbA=V3(),hbB=V3();
+const hSide=()=>{const h=CMP.hb;return h?h.s:1};
+const hLoc=(x,y,z,o)=>HELI.g.localToWorld(o.set(x,y,z));
+function hbStart(){HELI.g.updateMatrixWorld(true);HELI.g.worldToLocal(hbA.set(77,1,-147));const s=Math.sign(hbA.z-HMID)||1;const d=hLoc(.1,0,HMID+s*2.5,V3()),n=snapNav(d.x,d.z,0);CMP.hb={s,t:0,d:V3(n[0],0,n[1]),F:new Field()};CMP.hb.F.compute(n[0],n[1],90,0);checkpoint();
+  if(!CMP.pilot){const r=new Rig(KIT.elvin,1);r.root.visible=false;scene.add(r.root);CMP.pilot={r,g:{group:new THREE.Group()},yaw:0,t:0,hbs:3}}CMP.pilot.r.root.visible=true}
+function hbSit(m,i,k,t){const s=HSEAT[i],S=hSide(),r=m.r,B=r.B,R=r.root,e=sstep(0,1,k);if(m.bag||m.bagF)bagHide(m,1);if(m.bp&&m.bp!==m.bag)m.bp.visible=false;if(m!==HERO&&m!==CMP.pilot)layTo(m,0);m.g.group.visible=false;R.visible=true;
+  hLoc(s[0],0,HMID+S*s[2],hbA);if(k<1){hbB.copy(m.h0);hbA.lerpVectors(hbB,hbA,e);hbA.y+=Math.sin(e*Math.PI)*.22}R.position.copy(hbA);
+  hbR.setFromAxisAngle(Y1,s[3]||(S<0?Math.PI:0));hbR.premultiply(HELI.g.quaternion);if(k<1)hbR.slerpQuaternions(hbQ.setFromAxisAngle(Y1,m.hy),hbR,e);R.quaternion.copy(hbR);r.setLod(0);
+  B.root.position.set(r.r0.x,lerp(r.r0.y,s[1],e),r.r0.z);r.torso(lerp(.35,-.08,e),0,0,.06+Math.sin(t*1.3+i*2)*.008,0,0,.04,Math.sin(t*.45+i*1.9)*.4*e,0);
+  const q=Math.sin(k*Math.PI),h=lerp(.3,s[4],e),kn=lerp(.5,s[5],e);r.legs(h+q*.5,kn+q*.5,h-.05-q*.2,kn-.06,.10,.30,.30);shPos(r);
+  for(const a of['L','R']){const u=a==='L'?1:-1;if(k<1)gp.set(u*.24,lerp(1.25,s[1]+.10,e)+q*.25,.46);else gp.set(u*.15,s[1]+.10,.34);ik(r,a,gp,gt.set(u*.7,-.7,-.15));r.armDir(a,ua,fa,0,.2)}}
+// işıq kabinənin içində yox, minilən tərəfdə yuxarıdadır
+const hbLit=()=>{HELI.l.i=42;hLoc(-1.4,3.7,HMID+hSide()*3.6,HELI.l.p)};
+function hbUpd(dt){if(!CMP.hb)hbStart();hbLit();const h=CMP.hb,D=h.d;h.t+=dt;
+  M.forEach((m,i)=>{if(m.hbs===3){hbSit(m,i,1,P.t);m.p.copy(m.r.root.position);return}
+    if(m.hbs===2){m.ht+=dt;const k=clamp(m.ht/1.5);hbSit(m,i,k,P.t);m.p.copy(m.r.root.position);if(k>=1){m.hbs=3;HUD.dirty=1;sound('step',m.p,.8);if(!allOn())HUD.note('Helikopterdə: '+hbCount().join('/'))}return}
+    if(m.down){m.lk=null;m.hw=0;m.hb=0;return}if(m.act&&m.act.k==='rev')return;
+    if(m.av){const a=VEH.av.find(a=>a.m===m);a&&avOff(a)}
+    if(h.t<.5+i*.9)return;m.act=null;m.hb=1;m.lk=[D.x,D.z];m.lk.F=h.F;m.hw=(m.hw||0)+dt;
+    if(Math.hypot(m.p.x-D.x,m.p.z-D.z)<1.25||m.hw>16){if(m.hw>16)m.p.copy(D);if(M.some(q=>q.hbs===2&&q.ht<.7))return;m.lk=null;m.hb=0;m.hbs=2;m.ht=0;m.ride=1;m.tz=null;m.v.set(0,0,0);m.fl.visible=false;m.h0=m.p.clone();m.hy=m.aimY;sound('metalDoor',m.p,.35)}});
+  // xilas edilənlər salona girir
+  RES.m.forEach((m,i)=>{if(!m||!m.on||!resHere(i)||m.hbs===3)return;m.t+=dt;if(h.t<1.2+i*.7)return;m.hb=1;m.hw=(m.hw||0)+dt;const d=Math.hypot(m.p.x-D.x,m.p.z-D.z);m.r.root.visible=true;
+    if(m.hbs===2){m.ht+=dt;const k=clamp(m.ht/1.1);hLoc(.3,.55,HMID,hbA);m.p.lerpVectors(m.h0,hbA,sstep(0,1,k));m.v.set(0,0,0);m.cr=.5*k;resAnim(m,dt);if(k>=1){m.hbs=3;m.away=1;m.r.root.visible=false;HUD.dirty=1}return}
+    if(d<1.3||m.hw>18){if(m.hw>18)m.p.copy(D);m.hbs=2;m.ht=0;m.h0=m.p.clone();return}
+    let dx=(D.x-m.p.x)/d,dz=(D.z-m.p.z)/d;if(d>2.4&&h.F.dir(m.p.x,m.p.z,m.dir,m.p.y)){dx=m.dir.x;dz=m.dir.z}m.v.x+=(dx*4.8-m.v.x)*Math.min(1,dt*8);m.v.z+=(dz*4.8-m.v.z)*Math.min(1,dt*8);m.p.x+=m.v.x*dt;m.p.z+=m.v.z*dt;resolve(m.p,.3,m.p.y,1.6);m.p.y=groundY(m.p.x,m.p.z,m.p.y);m.cr*=.9;m.aimY=Math.atan2(m.v.x,m.v.z);resAnim(m,dt)});
+  hbSit(CMP.pilot,4,1,P.t+3);if(allOn())say('c7',1,'Mindik, sür!')}
+function hbOff(){CMP.hb=null;HELI.l.i=120;for(const m of[...M,HERO,...RES.m]){if(!m)continue;if(m.hbs&&m.r){m.r.root.rotation.set(0,m.yaw||0,0);if(m!==HERO||m.g)m.g.group.visible=m===HERO||M.includes(m);if(m.bag||m.bagF)bagHide(m,0);if(m.bp&&m.bp!==m.bag)m.bp.visible=!!SH.on}m.hbs=m.hw=m.hb=0;m.h0=null}if(CMP.pilot)CMP.pilot.r.root.visible=false}
+// oyunçu yalnız hamı minəndən sonra minir; helikopter boş yerlə qalxmır
+function hbBoard(){if(!allOn()){const c=hbCount(),d=M.find(m=>m.down);return HUD.note(d?d.name+' yaralıdır — əvvəl onu qaldır':'Hamı minməyib — '+c[0]+'/'+c[1])}
+  G.boarding=true;G.mode='cine';G.ct=0;G.up=0;HUD.timer();unlock();$('hud').classList.add('hide');VM.root.visible=false;P.flash=false;sound('pick',null,.6);director.q=0;
+  const h=HERO;heroLayer(0);h.p.copy(P.p);h.v.set(0,0,0);h.yaw=h.aimY=h.hy=P.yaw+Math.PI;h.h0=P.p.clone();h.hbs=2;h.down=false;h.r.root.visible=true}
+{const f=updCine;updCine=function(dt){if(!SH.camp)return f(dt);G.ct+=dt;const H=HELI,g=H.g,t=G.ct,h=HERO;const k=clamp((t-.15)/1.6);
+  if(k>=1&&h.hbs===2){h.hbs=3;sound('metalDoor',null,.6)}
+  // havaya qalxma: yalnız hamı oturandan sonra
+  if(h.hbs===3&&allOn()&&t>2.6){if(!H.dep){heliCol(false);H.dep=true;G.up=0}G.up+=dt}
+  const u=sstep(0,8,G.up||0);if(H.dep){g.position.y=u*24;g.position.x=88-u*u*26;g.position.z=-160+u*u*34;g.rotation.z=u*.12}updHeli(dt);g.updateMatrixWorld(true);hbLit();
+  M.forEach((m,i)=>hbSit(m,i,1,U.time.value));hbSit(h,3,k,U.time.value);hbSit(CMP.pilot,4,1,U.time.value+3);
+  // minərkən yaxın plan, sonra uzaqlaşan kadr
+  const w=sstep(2.2,5,t);hLoc(-1.1,1.7,HMID+hSide()*6.2,hbA);if(H.dep&&!H.c0)H.c0=hbA.clone();const a=H.c0||hbA;cam.position.set(lerp(a.x,77+u*4,w),lerp(a.y,2.2+u*5,w),lerp(a.z,-147,w));cam.up.set(0,1,0);_b.copy(g.position);_b.y+=lerp(1.3,2,w);cam.lookAt(_b);cam.position.y+=Math.sin(t*3)*.02;if(cam.fov!==52){cam.fov=52;cam.updateProjectionMatrix()}flash.intensity=0;
+  for(let i=Z.length-1;i>=0;i--)if(Z[i].p.distanceTo(cam.position)<4)recycle(Z[i],i);
+  if((G.up||0)>8&&!G.won){G.won=true;campWin();$('fade').classList.add('on');setTimeout(()=>{G.mode='win';show('win');fillStats('wstat')},1500)}}}
+// ---------- qələbə: növbəti fəsil açılır ----------
+const CH2=[-4,-76,Math.PI-.25];
+function campWin(){checkpoint();const n=RES.m.filter((m,i)=>m&&m.on&&resHere(i)).length,sv={...G.save,res:[],clk:20,camp:0,pt:CH2,sh:{...G.save.sh,col:{}}};metaWin();PROF.ch=Math.max(2,PROF.ch||1);LS.set('sm-prof',PROF);
+  const s={v:1,t:Date.now(),ck:13,save:sv,diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]};LS.set('sm-shelter',s);LS.set('sm-shelter0',s);G.save=SV.last=sv;contBtn();chBtn();
+  $('winx').textContent='Bütün komanda helikopterlə təxliyə edildi'+(n?', '+n+' nəfər xilas olundu':'')+'. 2-ci fəsil açıldı: hündür binada sığınacaq qurun.'}
+function chBtn(){const b=$('bCh2');if(b)b.parentNode.hidden=!((PROF.ch||1)>1&&LS.get('sm-shelter0'))}
+
+// ---------- qarşılıqlı əlaqə ----------
+{const f=shInter;shInter=function(chk){f(chk);if(!SH.camp||SH.act)return;const s=G.stage,t=CMP.st;
+  if(s===23&&!DOORS.back.open)chk(42,1.3,-83.2,2.6,G.key?'Arxa qapını aç':'Qapı kilidlidir — açar lazımdır',()=>{if(!G.key){sound('dry',null,.6);return HUD.note('Açar işçi otağındadır')}t.key=1;openDoor(DOORS.back);HUD.dirty=1;checkpoint()});
+  if(s===24&&t.gen===undefined)chk(GENP[0],GENP[1]+.75,GENP[2],2.6,'Generatoru işə sal (basıb saxla)',()=>{t.gen=0;CMP.snd=sound('gen',V3(...GENP),1.3,{loop:true,ref:6});genLamp(1);director.horde(9);mateSay(M[1],'İşlədi! Darvaza yavaş açılır, dözün!',3);HUD.dirty=1},1.6);
+  if(s===25&&t.radio===undefined)chk(80,1,-146,2.4,'Helikopteri çağır (basıb saxla)',()=>{checkpoint();t.radio=0;t.w=0;HUD.note('Siqnal göndərildi — '+EVAC+' saniyə dözün');sound('radio',null,.7);HUD.dirty=1},1.2);
+  if(s===25&&HELI.landed&&Math.hypot(P.p.x-88,P.p.z+160)<5.2)chk(88,1.5,-160,6.5,allOn()?'Helikopterə min':'Helikopter — hamını gözləyir',hbBoard)}}
+
+// ---------- metro qapısı, generator, silah qutuları (statik işığa toxunmur) ----------
+const genLamp=on=>{const l=CMP.lamp;if(l)l.material=on?MAT.emGreen:MAT.emRed||GM.red||GM.dark};
+function campBuild(){DOORS.metro=door(41.5,MGZ,4.0,.14,3.15,0x6f777a,-4.2,true);
+  const g=CMP.gen=new THREE.Group(),a=(w,h,d,x,y,z,m,r=.03)=>{const o=new THREE.Mesh(new THREE.RoundedBoxGeometry(w,h,d,2,Math.min(r,h/2.2,d/2.2)),m);o.position.set(x,y,z);g.add(o);return o},gr=new THREE.MeshStandardMaterial({color:0x5d6a3a,roughness:.6,metalness:.25}),dk=GM.dark,st=GM.steel;
+  a(.62,.72,1.3,0,.52,0,gr,.05);a(.70,.09,1.42,0,.10,0,dk);a(.56,.06,1.2,0,.91,0,dk);for(let i=0;i<5;i++)a(.02,.34,.05,-.315,.52,-.40+i*.10,dk,.008);a(.03,.34,.34,-.32,.60,.36,st,.01);for(const y of[.70,.58])a(.03,.04,.20,-.345,y,.36,dk,.01);CMP.lamp=a(.035,.06,.06,-.345,.86,.36,dk,.012);
+  const e=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.7,12),st);e.position.set(.12,1.2,-.45);g.add(e);for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.TorusGeometry(.10,.015,6,16,Math.PI),st);h.position.set(0,.93,s*.3);g.add(h)}
+  g.position.set(...GENP);scene.add(g);collide(GENP[0],GENP[2],.72,1.42,-4.2,-3.1);
+  // silah anbarı: tam tərtibdə otaq hazırdır, açıq tərtibdə eyni yerdə hərbi qutular durur
+  const full=ARK.length>0,wood=new THREE.MeshStandardMaterial({color:0x4a5030,roughness:.85}),kase=(x,z,y,w,h,d,ry=0)=>{const b=new THREE.Group();for(const[W,H,D,Y,m]of[[w,h*.66,d,h*.33,wood],[w*1.03,h*.32,d*1.04,h*.83,wood],[.06,h*.5,d*1.08,h*.6,dk]]){const o=new THREE.Mesh(new THREE.RoundedBoxGeometry(W,H,D,2,.018),m);o.position.y=Y;b.add(o)}b.position.set(x,y,z);b.rotation.y=ry;b.traverse(o=>o.castShadow=o.receiveShadow=true);scene.add(b);CMP.box.push(b)};
+  const put=(t,x,z,y,ry)=>{const i={t,x,z,y,ry};ITEMS.push(i);itemPut(i)};
+  if(full){for(const x of[48.6,53.4]){const s=snapNav(x,-161.2,0);put('ammo',s[0],s[1],.05)}}
+  else{for(const[x,z,w,ry]of[[48.6,-162.2,1.5,.04],[51.2,-162.5,1.6,-.05],[53.8,-162.2,1.5,.06]]){kase(x,z,0,w,.52,.72,ry);collide(x,z,w,.74,0,.55,ry);kase(x-.2,z,.52,w*.62,.34,.56,ry+.1)}
+    put('rifle',48.75,-161.9,.90,HPI);put('shotgun',51.3,-162.25,.90,HPI);put('smg',53.7,-161.95,.90,HPI);if(WP.carb)put('carb',50.7,-162.75,.90,HPI);
+    for(const[x,z]of[[49.7,-161.0],[50.6,-160.5],[52.4,-160.8],[54.6,-160.6],[47.6,-160.9]]){const s=snapNav(x,z,0);put('ammo',s[0],s[1],.02)}
+    const t=canvasTex(1024,176,q=>{q.fillStyle='#17181a';q.fillRect(0,0,1024,176);q.strokeStyle='#4a3a2c';q.lineWidth=8;q.strokeRect(6,6,1012,164);q.fillStyle='#ead9ad';q.font='700 104px SMFont,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('SİLAH ANBARI',512,98)}),b=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.58),new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.5,roughness:.7}));b.position.set(51.2,2.5,-164.28);scene.add(b);CMP.box.push(b)}
+  // stansiya divarının arxasındakı yalançı yol zolağı bağlanır: divara söykənən oyunçunu həm yoldaşlar, həm yoluxmuşlar tapsın
+  collide(7.4,-98.45,61.6,.6,-6.2,1);collide(7.4,-112.85,61.6,.8,-6.2,1);
+  genLamp(0);campVis();campMig();contBtn();chBtn()}
+{const f=prBuild;prBuild=function(){f();campBuild()}}
+
+// ---------- yaddaş və bərpa ----------
+{const f=shSnap;shSnap=()=>({...f(),camp:SH.camp?1:0})}
+{const cp=checkpoint;checkpoint=function(){cp();if(!SH.camp)return;const p=P.p,j=navI(p.x,p.z,p.y),o=G.save;o.st={...CMP.st};if(o.st.gen!==undefined&&!o.st.gate2)delete o.st.gen,delete o.st.h2;for(const k of['radio','w','out'])delete o.st[k];if(o.st.boss)o.st.out=0;if(G.key)o.st.key=1;
+  // son təhlükəsiz yer; helikopter meydançası və maşın istisnadır
+  if(P.ground&&!P.drv&&!P.down&&j>=0&&NAV.walk[j]&&Math.abs(p.y-groundY(p.x,p.z,p.y))<.4&&!(HELI.on||HELI.landed))CMP.pt=[+p.x.toFixed(2),+p.z.toFixed(2),+P.yaw.toFixed(2),+p.y.toFixed(2),G.stage];if(CMP.pt&&CMP.pt[4]===G.stage)o.pt=CMP.pt}}
+{const f=closeDoors;closeDoors=function(){f();const d=DOORS.metro,o=n=>{const q=DOORS[n];q.open=1;q.c.on=false},s=CMP.next,t=CMP.st;if(s>=CAMP0){if(s>23||s===23&&t.key&&t.park)o('back');if(s>23||t.gate)o('gate')}
+  if(d&&!(s>=CAMP0&&s<25&&!t.gate2)){d.open=1;d.t=1;d.c.on=false;d.g.visible=false;if(d.mg)d.mg.visible=false}}}
+{const f=startAt;startAt=function(s){HUD.subs.length=0;SH.camp=s>=CAMP0?1:0;if(SH.camp){SH.on=1;G.tour=0}hbOff();HELI.c0=null;const sv=s%10&&G.save||{};CMP.st=SH.camp?{...sv.st}:{};CMP.next=s;CMP.as=0;CMP.pt=null;if(CMP.snd){try{CMP.snd.s.stop()}catch(e){}CMP.snd=null}
+  const S=STG[s],o=S.s,pt=sv.pt&&(!SH.camp||sv.pt[4]===s)?sv.pt:null;if(pt)S.s=pt;try{f(s)}finally{S.s=o;CMP.next=null}
+  if(!SH.camp){genLamp(0);return}
+  G.key=!!CMP.st.key;for(const i of ITEMS)if(i.t==='key'){i.got=G.key;i.g.visible=!G.key}
+  genLamp(CMP.st.gate2||s>24?1:0);if(s>20)G.safe=G.time+3;campVis()}}
+{const f=toMenu;toMenu=function(){f();SH.camp=0;hbOff();chBtn()}}
+{const f=fillStats;fillStats=function(id){f(id);if(id!=='ostat')return;const a=document.querySelector('#over [data-a=ck]'),b=document.querySelector('#over [data-a=restart]');a.classList.toggle('p',!G.wave);b.classList.toggle('p',!!G.wave)}}
 
 </script></body></html>

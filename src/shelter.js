@@ -1,14 +1,16 @@
 // =====================================================================
 //  SIĞINACAQ MİSSİYASI: market → aptek → 9-cu mərtəbə → təhlükəsiz otaq → səhər
 // =====================================================================
-const SH={on:0,calm:0,mix:0,day:0,clk:20,items:null,bags:[],col:{},hun:80,thi:80,fat:15,act:null,seen:{},say:{}};
+const SH={on:0,camp:0,calm:0,mix:0,day:0,clk:20,items:null,bags:[],col:{},hun:80,thi:80,fat:15,act:null,seen:{},say:{}};
 // ad, çəki (kq), qrup, təsir
 const SI={
  bread:{n:'Çörək',w:.5,g:'food',hun:30},can:{n:'Konserv',w:.5,g:'food',hun:38},bis:{n:'Peçenye',w:.3,g:'food',hun:20},cho:{n:'Şokolad',w:.2,g:'food',hun:16,fat:-6},
  wat:{n:'Su şüşəsi',w:1,g:'water',thi:48},enr:{n:'Enerji içkisi',w:.4,g:'extra',thi:18,fat:-28,st:100},
  kit:{n:'İlk yardım çantası',w:1,g:'kit',hp:70},ban:{n:'Bint',w:.1,g:'ban',hp:28},med:{n:'Dərman qutusu',w:.2,g:'med',hp:18,fat:-8},pai:{n:'Ağrıkəsici',w:.1,g:'extra2',hp:12,reg:20}};
+// kampaniyada (camp) çanta və əşya sistemi işləyir, amma baxış bucağı, işıq və saat əsas oyundakı kimi qalır
+const shq=()=>SH.on&&!SH.camp;
 const NEED1=[['food','Qida',8],['water','Su',4]],NEED2=[['kit','İlk yardım',2],['ban','Bint',4],['med','Dərman',2]],BAGW=8;
-const shN=()=>G.stage===11?NEED1:G.stage===12?NEED2:null;
+let shN=()=>G.stage===11?NEED1:G.stage===12?NEED2:null;
 const cnt=g=>SH.col[g]||0,left=()=>(shN()||[]).filter(([g,,n])=>cnt(g)<n),nd=()=>(shN()||[]).map(([g,t,n])=>t+' '+Math.min(n,cnt(g))+'/'+n).join(' · ');
 const bagW=b=>{let w=0;for(const k in b)w+=SI[k].w*b[k];return w},total=k=>SH.bags.reduce((a,b)=>a+(b[k]||0),0),totG=g=>{let n=0;for(const k in SI)if(SI[k].g===g)n+=total(k);return n};
 function takeFrom(k,who=0){for(const i of[who,0,1,2,3])if(SH.bags[i][k]>0){SH.bags[i][k]--;return true}return false}
@@ -25,21 +27,22 @@ function simesh(k,v=0){const s=SG[k+v]??=(()=>{const L=(key,c,pts)=>[whiteC(pgeo
   const g=uvBox(.30,.20,.11,45);return[g,MAT.med]})();const m=new THREE.Mesh(s[0],s[1]);m.castShadow=Q.shadow>1;return m}
 // məhsulların yerləri: gedilə bilən nöqtədən rəfə şüa atılır, əşya rəfin ön kənarına qoyulur
 function shItems(){if(SH.items)return;SH.items=[];let sd=4711;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,o=V3(),d=V3(),S=[];
-  const scan=(x0,x1,z0,z1,fy,lv,ok,ks,sp)=>{const spots=[];for(let n=0;n<9000&&spots.length<ks.length;n++){const x=x0+Math.floor(R()*(x1-x0)*2)/2+.25,z=z0+Math.floor(R()*(z1-z0)*2)/2+.25,j=navI(x,z);if(j<0||!NAV.walk[j])continue;const a=(R()*4|0)*Math.PI/2;d.set(Math.round(Math.sin(a)),0,Math.round(Math.cos(a)));const y=fy+lv[R()*lv.length|0];o.set(x,y+.08,z);const h=raycast(o,d,.95);if(!h||!h.c||!ok(h.c))continue;const X=x+d.x*(h.t+.055),Z=z+d.z*(h.t+.055),c=h.c,dx=X-c.x,dz=Z-c.z,l=Math.abs(dx*c.c-dz*c.s);if(l>c.hx-.15)continue;if(spots.some(s=>Math.hypot(s.x-X,s.z-Z)<sp))continue;spots.push({x:X,y,z:Z,sx:x,sz:z,ry:Math.atan2(-d.x,-d.z)})}
+  const scan=(x0,x1,z0,z1,fy,lv,ok,ks,sp)=>{const spots=[];for(let n=0;n<9000&&spots.length<ks.length;n++){const x=x0+Math.floor(R()*(x1-x0)*2)/2+.25,z=z0+Math.floor(R()*(z1-z0)*2)/2+.25,j=navI(x,z);if(j<0||!NAV.walk[j])continue;const a=(R()*4|0)*Math.PI/2;d.set(Math.round(Math.sin(a)),0,Math.round(Math.cos(a)));const y=fy+lv[R()*lv.length|0];o.set(x,y+.08,z);const h=raycast(o,d,.95);if(!h||!h.c||!ok(h.c))continue;const X=x+d.x*(h.t+.055),Z=z+d.z*(h.t+.055),c=h.c,dx=X-c.x,dz=Z-c.z,l=Math.abs(dx*c.c-dz*c.s);if(l>c.hx-.15)continue;if([...spots,...SH.items].some(s=>Math.abs(s.y-y)<.2&&Math.hypot(s.x-X,s.z-Z)<sp||spots.includes(s)&&Math.hypot(s.x-X,s.z-Z)<sp))continue;spots.push({x:X,y,z:Z,sx:x,sz:z,ry:Math.atan2(-d.x,-d.z)})}
     spots.forEach((s,i)=>SH.items.push({k:ks[i],v:i,...s,sy:fy}))};
   const mix=o=>{const a=[];for(const k in o)for(let i=0;i<o[k];i++)a.push(k);for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
   scan(14,41,-87,-59,0,[.558,.938,1.298],c=>c.y1<2.1&&c.y1>1.95&&[.47,.26].some(v=>Math.abs(c.hz-v)<.012),mix({bread:4,can:6,bis:4,cho:3,wat:8,enr:3}),1.5);
   scan(-22,-13,-22,-13.5,.12,[.853,1.213],c=>Math.abs(c.hz-.17)<.01&&c.y1>2.2,mix({kit:4,ban:7,med:5,pai:3}),.42);
   // mənzillərdəki qalıqlar
   for(const[L,S_,k]of[[1,0,'can'],[2,1,'wat'],[4,0,'bis'],[5,1,'ban'],[7,0,'cho'],[6,1,'can']]){const Z=S_?-47.75+7.35:-54.25-7.35;SH.items.push({k,v:L,x:-13.75,y:TB[L]+.768,z:Z,sx:-13.75,sz:Z,sy:TB[L],ry:L,home:1})}
+  scan(-22,-13,-22,-13.5,.12,[.853,1.213],c=>Math.abs(c.hz-.17)<.01&&c.y1>2.2,mix({kit:4}),.36);
   for(const it of SH.items){it.m=simesh(it.k,it.v);it.m.position.set(it.x,it.y,it.z);it.m.rotation.y=it.ry+(it.v%3-1)*.2;const g=new THREE.Sprite(GLOW['s'+SI[it.k].g]??=(()=>{const m=GLOW.ammo.clone();m.color.set({food:0xffc070,water:0x70c8ff}[SI[it.k].g]||0x70ffa8);m.opacity=.36;return m})());g.scale.setScalar(.36);g.position.y=.08;it.m.add(g);it.m.visible=false;scene.add(it.m)}}
 // ---------- yaddaş ----------
-const shSnap=()=>({bags:SH.bags.map(b=>({...b})),col:{...SH.col},hun:SH.hun,thi:SH.thi,fat:SH.fat,clk:SH.clk,got:SH.items.map(i=>i.got?1:0)});
+let shSnap=()=>({bags:SH.bags.map(b=>({...b})),col:{...SH.col},hun:SH.hun,thi:SH.thi,fat:SH.fat,clk:SH.clk,got:SH.items.map(i=>i.got?1:0)});
 function shReset(){Object.assign(SH,{calm:0,mix:0,safe:0,act:null,locked:0,sleep:0,morn:0,want:null,done:0,kn:0,kt:0,sitT:0,talk:4,ti:-1});P.low=0;P.sit=null;SH.day=0;document.body.classList.toggle('sh',!!SH.on);for(const m of M){m.rest=m.lk=null;m.pk=0;m.g.group.visible=true;if(m.bp)m.bp.visible=!!SH.on||m.bp===m.bag;if(m.pr)m.pr.visible=false}for(const b of SH.floorBags||[])b.visible=false;if(SH.food)SH.food.visible=false;if(SH.pm)SH.pm.visible=false;for(const l of TLT)if(l.dl)l.kill=1;if(SH.items)for(const i of SH.items)i.m.visible=false;HD.L&&(HD.L.g.visible=HD.R.g.visible=true)}
 function shLoad(s){shInit();shReset();const q=s>10&&G.save&&G.save.sh;Object.assign(SH,q?{bags:q.bags.map(b=>({...b})),col:{...q.col},hun:q.hun,thi:q.thi,fat:q.fat,clk:q.clk}:{bags:[{},{},{},{}],col:{},hun:80,thi:80,fat:15,clk:20});SH.items.forEach((i,k)=>{i.got=q?!!q.got[k]:false;i.res=null});for(const it of ITEMS)if(it.t==='key'){it.got=true;it.g.visible=false}
   SH.seen={};SH.say={};SH.rooms={};SH.did={};SH.flo=new Set();SH.reg=0;SH.dn=0;SH.auto=0;for(const m of M)Object.assign(m,{hun:75,thi:75,nx:rnd(2,5),seq:0});
-  for(const d of SDOORS){d.lock=0;const on=d===DOORS.balc||d===DOORS.shelter?0:d===DOORS.entry?(s>=14?1:0):(d.o.no*5%7<3?1:0);d.open=d.t=on;d.c.on=!on}
-  if(s>=14)towEnc(8,2);if(s===15){SH.rooms={m:1,y:1,h:1,e:1};SH.locked=1;DOORS.shelter.lock=1}}
+  for(const d of SDOORS){d.lock=0;const on=d===DOORS.balc||d===DOORS.shelter?0:d===DOORS.entry?(s>=14&&s<20?1:0):(d.o.no*5%7<3?1:0);d.open=d.t=on;d.c.on=!on}
+  if(s>=14&&s<20)towEnc(8,2);if(s===15){SH.rooms={m:1,y:1,h:1,e:1};SH.locked=1;DOORS.shelter.lock=1}}
 const NOPOS=[[-15.25,-49.6],[-16.2,-52.6],[-14.2,-52.8]];
 function shInit(){if(SH.init)return;SH.init=1;shItems();
   // kürək çantaları
@@ -81,7 +84,7 @@ function towSpawn(){if(Math.random()<.62)return null;const L=towL(P.p.x,P.p.z,P.
 // ---------- əsas yenilənmə ----------
 function updShelter(dt){G.tm+=dt;const s=G.stage,p=P.p,z=G.zone;
   // saat və işıq
-  if(!SH.sleep&&!SH.morn)SH.clk=(SH.clk+dt/170)%24;const h=SH.clk;SH.day=h>12?1-sstep(18.4,20.4,h):sstep(5.4,7.2,h);
+  if(!SH.camp){if(!SH.sleep&&!SH.morn)SH.clk=(SH.clk+dt/170)%24;const h=SH.clk;SH.day=h>12?1-sstep(18.4,20.4,h):sstep(5.4,7.2,h)}
   // aclıq, susuzluq, yorğunluq
   if(s>10&&!SH.sleep){const k=SH.safe?.15:1,sp=P.sprint?1.8:1;SH.hun=Math.max(0,SH.hun-dt*.045*k*sp);SH.thi=Math.max(0,SH.thi-dt*.060*k*sp);SH.fat=clamp(SH.fat+(SH.safe?-dt*(P.sit?1.1:.35):dt*(P.sprint?.10:.028)),0,100);
     if(SH.hun<=0||SH.thi<=0){SH.dn+=dt;if(SH.dn>4){SH.dn=0;if(P.hp>12&&!P.down){P.hp-=2;HUD.note(SH.thi<=0?'Susuzluqdan zəifləyirsən — su iç':'Aclıqdan zəifləyirsən — nəsə ye')}}}
@@ -89,8 +92,8 @@ function updShelter(dt){G.tm+=dt;const s=G.stage,p=P.p,z=G.zone;
     if(SH.reg>0){SH.reg-=dt;P.hp=Math.min(100,P.hp+dt)}if(SH.safe&&!P.down)P.hp=Math.min(100,P.hp+dt*(SH.hun>40&&SH.thi>40?.5:.12))}
   for(const i of SH.items){if(SH.act&&SH.act.it===i)continue;if(G.frame%20===0||i.got)i.m.visible=!i.got&&Math.hypot(i.x-p.x,i.z-p.z)<24&&Math.abs(i.y-p.y)<4}
   // axtarışda yoldaşlar kömək edir
-  const zn=s===11&&z==='market'||s===12&&z==='aptek',L=left();
-  if(zn&&L.length)for(const m of M)mateSeek(m,dt,L);else if(s<14)for(const m of M)if(m.lk){m.lk.it&&(m.lk.it.res=null);m.lk=null}
+  const zn=(s===11||s===22)&&z==='market'||(s===12||s===21)&&z==='aptek',L=left();
+  if(zn&&L.length)for(const m of M)mateSeek(m,dt,L);else if(s<14||s>19&&s<25)for(const m of M)if(m.lk){m.lk.it&&(m.lk.it.res=null);m.lk=null}
   if(s===11){if(p.z<-36)say('t1',0,'Uşaqlar, qabaqda market var!');if(!SH.seen.al&&p.z<-50){SH.seen.al=1;director.horde(6)}if(z==='market'){if(G.tm>1)say('t2',1,'Yemək və su götürün, bizə lazım olacaq.');if(!SH.seen.mk){SH.seen.mk=1;checkpoint()}}if(!L.length&&!SH.act){if(!SH.seen.h1){SH.seen.h1=1;director.horde(8)}enter(12)}}
   else if(s===12){if(!L.length&&!SH.act)enter(13)}
   else if(s===13){if(z==='tower'){const f=towL(p.x,p.z,p.y);if(G.tm>1)say('t5',1,'Lift işləmir, pilləkənlə qalxmalıyıq.');if(!SH.flo.has(f)){SH.flo.add(f);if(f)HUD.note(f+1+'-ci mərtəbə'.replace('ci',['ci','ci','cü','cü','ci','cı','ci','ci','cu'][f]));if(f<8&&Math.random()<.8)towEnc(f+1,1+(Math.random()<.45?1:0));if(f===4){director.q+=3;mateSay(M[2],'Aşağıdan səs gəlir... Tez olun!')}else if(f===0)towEnc(1,1);if(f===6)sound('scream',V3(p.x-6,p.y+4,p.z-6),.7)}if(f===8&&stR(p.x,p.z)<0){say('t6',2,'Axırıncı mərtəbəyə çatdıq!');enter(14)}}}
@@ -152,7 +155,7 @@ function shInter(chk){if(isBusy()||SH.sleep)return;const s=G.stage;
   for(const i of SH.items)if(!i.got&&Math.abs(i.y-P.p.y)<2)chk(i.x,i.y+.06,i.z,2.0,SI[i.k].n+' — götür',()=>grab(i));
   if(P.sit){chk(...cam.position.toArray().map((v,k)=>v+fwd.getComponent(k)*.6),2,SH.did.sh&&!SH.did.ea&&totG('food')?'Yemək ye':SH.did.sh&&!SH.did.dr&&total('wat')?'Su iç':'Qalx',()=>{if(SH.did.sh&&!SH.did.ea&&totG('food'))useItem(bestFood());else if(SH.did.sh&&!SH.did.dr&&total('wat'))useItem('wat');else standUp()});return}
   for(const d of SDOORS){if(Math.abs(d.y-P.p.y)>1.2)continue;if(d===DOORS.shelter&&SH.locked)continue;const my=d===DOORS.shelter;if(my&&!d.open&&s===14&&allIn()&&inHome(P.p)&&roomN()===4){chk(d.x,d.y+1.3,d.z,2.2,'Qapını kilidlə (basıb saxla)',()=>doAct('lock',d),.5);continue}
-    chk(d.x,d.y+1.1,d.z,2.1,my&&s<14?'Sığınacaq mənzili — əvvəl tapşırığı bitir':d.open?'Qapını bağla':'Qapını aç',()=>{if(my&&s<14)return;if(d.open){if([P,...M].some(q=>Math.abs(q.p.y-d.y)<1.5&&Math.hypot(q.p.x-d.x,q.p.z-d.z)<.62)||Z.some(q=>!q.dead&&Math.abs(q.p.y-d.y)<1.5&&Math.hypot(q.p.x-d.x,q.p.z-d.z)<.8))return HUD.note('Qapının ağzı boş deyil');if(my&&s===14&&inHome(P.p)){if(!allIn())return HUD.note('Hamı içəri girməyib');if(Z.some(q=>!q.dead&&inHome(q.p)))return HUD.note('Mənzildə yoluxmuş var!')}}doAct('door',d)})}
+    chk(d.x,d.y+1.1,d.z,2.1,my&&(s<14||s>19)?'Sığınacaq mənzili — əvvəl tapşırığı bitir':d.open?'Qapını bağla':'Qapını aç',()=>{if(my&&(s<14||s>19))return;if(d.open){if([P,...M].some(q=>Math.abs(q.p.y-d.y)<1.5&&Math.hypot(q.p.x-d.x,q.p.z-d.z)<.62)||Z.some(q=>!q.dead&&Math.abs(q.p.y-d.y)<1.5&&Math.hypot(q.p.x-d.x,q.p.z-d.z)<.8))return HUD.note('Qapının ağzı boş deyil');if(my&&s===14&&inHome(P.p)){if(!allIn())return HUD.note('Hamı içəri girməyib');if(Z.some(q=>!q.dead&&inHome(q.p)))return HUD.note('Mənzildə yoluxmuş var!')}}doAct('door',d)})}
   if(s===15){chk(-15.25,24.5,-39.1,2.2,'Kresloda otur',()=>sitDown({x:-15.25,z:-39.2,yaw:0,eye:1.18,ex:[-15.25,-40.25]}));chk(-13.05,24.5,-40,1.9,'Stul arxasında otur',()=>sitDown({x:-13.1,z:-40,yaw:HP,eye:1.2,ex:[-12.85,-39.1]}));
     if(!SH.did.sh)chk(-13.75,24.75,-40,2.3,'Yeməkləri paylaş (basıb saxla)',shareFood,1.2);else if(!SH.did.ea&&totG('food'))chk(-13.75,24.75,-40,2.3,'Yemək ye',()=>useItem(bestFood()));else if(!SH.did.dr&&total('wat'))chk(-13.75,24.75,-40,2.3,'Su iç',()=>useItem('wat'));
     if(!SH.morn)chk(-20.75,24.6,-39.7,2.4,'Çarpayıda yat',()=>{const t=tasks();if(t.length)return HUD.note('Əvvəlcə: '+t.map(x=>x[1]).join(', '));startSleep()});
@@ -196,7 +199,7 @@ function shWin(){PROF.wins++;addXP(500);ach('shel');if(!P.downs)ach('clean');LS.
 // 105° üfüqi baxış bucağı (balıqgözü linzanın payı nəzərə alınır)
 function fov105(){const K=lensK(),a=cam.aspect,q=a*a/(a*a+1),e=K?(1+K*q)/(1+K):1;return 2*Math.atan(Math.tan(52.5*Math.PI/180)/(e*a*(K?1.27:1)))*180/Math.PI}
 // ---------- səma və gün işığı ----------
-function dayFx(){const d=SH.day*SH.day*(SH.on?1:G.zone==='market'?0:G.zk??1);if(sky)sky.mat.uniforms.uD.value=SH.day;if(d<=.0005){if(SH.dl){SH.dl=0;moon.color.copy(SH.mc)}return}SH.mc??=moon.color.clone();SH.dl=1;if(!SH.on)return dayOut(d);BK_U.sky.value.lerp(_dc.setRGB(1.9,1.85,2.1),d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.80,.62),d);moon.intensity*=1+d*1.6;hemi.intensity*=1+d*3.5;scene.fog.color.lerp(_dc.setRGB(.115,.105,.115),d);scene.fog.density*=1-.6*d;scene.environmentIntensity*=1+d}
+function dayFx(){const d=SH.day*SH.day*(shq()?1:G.zone==='market'?0:G.zk??1);if(sky)sky.mat.uniforms.uD.value=SH.day;if(d<=.0005){if(SH.dl){SH.dl=0;moon.color.copy(SH.mc)}return}SH.mc??=moon.color.clone();SH.dl=1;if(!shq())return dayOut(d);BK_U.sky.value.lerp(_dc.setRGB(1.9,1.85,2.1),d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.80,.62),d);moon.intensity*=1+d*1.6;hemi.intensity*=1+d*3.5;scene.fog.color.lerp(_dc.setRGB(.115,.105,.115),d);scene.fog.density*=1-.6*d;scene.environmentIntensity*=1+d}
 // şəhərdə buludlu gündüz: göy işığı güclənir, lampa və alov zəif görünür, duman açıq boz olur
 function dayOut(d){BK_U.sky.value.lerp(_dc.setRGB(5.2,5.3,5.6),d);BK_U.fire.value.multiplyScalar(1-.6*d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.93,.84),d);moon.intensity*=1+d*3.2;hemi.intensity*=1+d*7;scene.fog.color.lerp(_dc.setRGB(.27,.29,.32),d);scene.fog.density*=1-.58*d;scene.environmentIntensity*=1+d*1.6}
 const _dc=new THREE.Color();
@@ -207,4 +210,4 @@ function invDraw(){const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.c
   $('ivm').textContent='Toxluq '+Math.round(SH.hun)+' · Su balansı '+Math.round(SH.thi)+' · Yorğunluq '+Math.round(SH.fat)+' · Sağlamlıq '+Math.ceil(P.hp);
   const L=Object.keys(SI).filter(k=>total(k));$('ivl').replaceChildren(...(L.length?L.map(k=>{const S=SI[k],d=mk('div'),e=[S.hun&&'+'+S.hun+' toxluq',S.thi&&'+'+S.thi+' su',S.hp&&'+'+S.hp+' sağlamlıq',S.fat&&S.fat+' yorğunluq',S.reg&&'20 san bərpa'].filter(Boolean).join(', ');const a=mk('button','btn p','İstifadə et'),b=mk('button','btn','Yoldaşa ver');a.onclick=()=>{resume();useItem(k)};b.onclick=()=>{giveItem(k);invDraw()};const t=mk('div','it');t.append(mk('b','',S.n+' ×'+total(k)),mk('span','',e));d.append(t,a,b);return d}):[mk('p','lead','Çanta boşdur. Market və aptekdən əşya topla.')]))}
 // ---------- HUD ----------
-function shHud(){if(G.frame%10)return;document.body.classList.toggle('safe',!!(SH.on&&SH.safe));const e=$('srv');e.hidden=!SH.on||G.stage<11;if(e.hidden)return;for(const[i,v,bad]of[['sHu',SH.hun,SH.hun<25],['sTh',SH.thi,SH.thi<25],['sFa',100-SH.fat,SH.fat>75]]){const b=$(i);b.style.transform=`scaleX(${v/100})`;b.parentNode.parentNode.classList.toggle('low',bad)}$('sCl').textContent=clkT();$('bBg').hidden=false}
+function shHud(){if(G.frame%10)return;document.body.classList.toggle('safe',!!(SH.on&&SH.safe));const e=$('srv');e.hidden=!SH.on||G.stage<11||G.stage===20;if(e.hidden)return;for(const[i,v,bad]of[['sHu',SH.hun,SH.hun<25],['sTh',SH.thi,SH.thi<25],['sFa',100-SH.fat,SH.fat>75]]){const b=$(i);b.style.transform=`scaleX(${v/100})`;b.parentNode.parentNode.classList.toggle('low',bad)}$('sCl').textContent=clkT();$('bBg').hidden=false}
