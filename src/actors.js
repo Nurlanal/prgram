@@ -89,7 +89,7 @@ function ashUpd(q,dt){const u=q.am.userData.u,k=clamp((q.dt-.18)/1.25),h=u.uH.va
   if(k>.45&&!q.pl){q.pl=1;FX.pile(q.p.x,q.p.z,q.t==='bru'?1.7:1,q.p.y)}}
 // zərər. part: 0 gövdə, 1 baş, 2 ayaq
 // güllə: adi yoluxmuş düz 3 güllədən (oyunçu) ölür, komanda gülləsi də bu həddi keçmir
-function hurtZ(q,d,dir,part,src,quiet,bul){if(q.dead)return;if(q.ash){ashZ(q,dir);G.onKill(q,src,part);return}if(part===1&&dir&&bul!==undefined&&(q.t!=='bru'||q.hp-d<(q.mx||q.T.hp)*.35))headHit(q,dir);q.hp-=bul&&q.T.bl?(src===P?q.T.hp/q.T.bl+.01:Math.min(d,q.T.hp/q.T.bl)):d;q.alert=true;if(!q.boss)q.hunt=6;if(!quiet){const k=clamp(d/40)*(q.t==='bru'?.25:1);q.hx+=k*(part===1?1.2:.7);q.hy+=rnd(-.6,.6)*k;if(d>16&&q.t!=='bru'){q.stag=Math.max(q.stag,part===2?.5:.28);if(q.scr>0&&Math.random()<.3)q.scr=0}if(dir){q.v.x+=dir.x*k*2.4;q.v.z+=dir.z*k*2.4}}
+function hurtZ(q,d,dir,part,src,quiet,bul){if(q.dead)return;if(q.ash){ashZ(q,dir);G.onKill(q,src,part);return}if(part!==2&&dir&&bul!==undefined&&(q.t!=='bru'||q.hp-d<(q.mx||q.T.hp)*.35))wound(q,dir,part);q.hp-=bul&&q.T.bl?(src===P?q.T.hp/q.T.bl+.01:Math.min(d,q.T.hp/q.T.bl)):d;q.alert=true;if(!q.boss)q.hunt=6;if(!quiet){const k=clamp(d/40)*(q.t==='bru'?.25:1);q.hx+=k*(part===1?1.2:.7);q.hy+=rnd(-.6,.6)*k;if(d>16&&q.t!=='bru'){q.stag=Math.max(q.stag,part===2?.5:.28);if(q.scr>0&&Math.random()<.3)q.scr=0}if(dir){q.v.x+=dir.x*k*2.4;q.v.z+=dir.z*k*2.4}}
   if(q.hp<=0){q.dead=true;q.dt=0;q.scr=0;q.f1=rnd();q.f2=rnd();q.fs=rnd(-1,1);q.crumple=part===1&&Math.random()<.7||Math.random()<.2;q.back=dir?(dir.x*Math.sin(q.yaw)+dir.z*Math.cos(q.yaw)<0):Math.random()<.5;if(q.r.k.name===BOOM)boomZ(q);if(part===1&&d>70&&bul&&q.t!=='bru'){sound('head',q.p,1);FX.blood(q.p.x,q.p.y+q.T.h*.93,q.p.z,18,dir)}
     ragInit(q,dir,part,dir?(bul?2.1:4.2)*(q.t==='bru'?.3:1):0);sound(q.t==='bru'?'roar':'zdie',q.p,.9);FX.pool(q.p.x+rnd(-.3,.3),q.p.z+rnd(-.3,.3),q.p.y,q.t==='bru'?2:1.2);G.onKill(q,src,part)}}
 // şüa ilə yoluxmuşun kəsişməsi (baş kürəsi, gövdə və ayaq kapsulları)
@@ -99,8 +99,13 @@ function segDist(o,d,a,b){ // şüa–parça ən yaxın məsafə → [dist,t]
 const bonePos=(b,o)=>o.setFromMatrixPosition(b.matrixWorld);
 function hitZ(o,d,max,skip,assist=0){let best=null,bt=max,part=0;for(const q of Z){if(q.dead||skip&&skip.includes(q))continue;const dx=q.p.x-o.x,dy=q.p.y+1-o.y,dz=q.p.z-o.z,t=dx*d.x+dy*d.y+dz*d.z;if(t<-1.5||t>bt+1.5)continue;const ex=o.x+d.x*t-q.p.x,ey=o.y+d.y*t-q.p.y-1,ez=o.z+d.z*t-q.p.z;if(ex*ex+ey*ey+ez*ez>(q.boss?10:4))continue;
     const B=q.r.B,m=q.boss?1.95:q.t==='bru'?1.55:1;bonePos(B.head,hb);const up=q.t==='crw'?0:.09*m;hb.y+=up;let r=segDist(o,d,hb,_a.copy(hb).addScalar(.001));if(r[0]<.155*m+assist&&r[1]<bt){bt=r[1];best=q;part=1;continue}
-    bonePos(B.root,pb);bonePos(B.neck,kb_);r=segDist(o,d,pb,kb_);if(r[0]<.24*m+assist&&r[1]<bt){bt=r[1];best=q;part=0;continue}
-    for(const k of['L','R']){bonePos(B['upperleg.'+k],pb);bonePos(B['foot.'+k],kb_);r=segDist(o,d,pb,kb_);if(r[0]<.13*m+assist*.5&&r[1]<bt){bt=r[1];best=q;part=2}}}
+    bonePos(B.root,pb);bonePos(B.neck,kb_);r=segDist(o,d,pb,kb_);const td=r[0]/m,tt=r[1];if(r[0]<.24*m+assist&&r[1]<bt){bt=r[1];best=q;part=0}
+    for(const k of['L','R']){bonePos(B['upperleg.'+k],pb);bonePos(B['foot.'+k],kb_);r=segDist(o,d,pb,kb_);if(!(best===q&&part===0)&&r[0]<.13*m+assist*.5&&r[1]<bt){bt=r[1];best=q;part=2}
+      // qol: bazu və said (parçalanmış said daha vurulmur); gövdənin arxasında qalan qol sayılmır
+      const aw=x=>x<bt+(best===q&&(td>.13||x<tt)?.3:0);
+      bonePos(B['upperarm.'+k],pb);bonePos(B['lowerarm.'+k],kb_);r=segDist(o,d,pb,kb_);if(r[0]<.06*m&&aw(r[1])){bt=Math.min(bt,r[1]);best=q;part=k==='R'?4:3}
+      if(!(q.r.wa&&q.r.wa[k==='R'?11:3]>0)){bonePos(B['wrist.'+k],pb);r=segDist(o,d,kb_,pb);if(r[0]<.07*m&&aw(r[1])){bt=Math.min(bt,r[1]);best=q;part=k==='R'?4:3}}}}
+  if(best)(best.ip??=V3()).copy(o).addScaledVector(d,Math.max(0,bt-.12));
   return best?{q:best,t:Math.max(0,bt-.12),part}:null}
 // ---------------- KOMANDA ----------------
 const MATES=[{k:'murad',n:'Murad',gun:'rifle',dmg:17,rof:.125,mag:30,acc:.034,off:[-2,1.6],col:'#c8d08a'},{k:'elvin',n:'Elvin',gun:'shotgun',dmg:9,rof:.85,mag:8,acc:.07,pel:8,off:[2.1,1.4],col:'#ff9d78'},{k:'aysel',n:'Aysel',gun:'smg',dmg:12,rof:.09,mag:32,acc:.036,off:[.4,2.8],col:'#7fd6d0'}];
