@@ -191,10 +191,12 @@ const _d=V3();function los(a,b){_d.subVectors(b,a);const l=_d.length();if(l<.01)
 const NAV={x0:-70,z0:-198,cs:.5,w:378,h:484,walk:null,cost:null,lk:new Map()};
 function buildNav(){const{w,h,cs,x0,z0}=NAV;NAV.walk=new Uint8Array(w*h);NAV.cost=new Uint8Array(w*h);const p={x:0,z:0};
   for(let k=0;k<NB;k++)for(let i=0;i<w;i++){const x=x0+(i+.5)*cs,z=z0+(k+.5)*cs;if(inBounds(x,z))navCell(k*w+i,x,z,inTow(x,z)?towC(x,z,0):groundY(x,z))}
-  if(CITY.on)navSeal();for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);NAV.lk.clear();
+  if(CITY.on){navCliff();navSeal()}for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);NAV.lk.clear();
   // pilləkənin son pilləsi ↔ yuxarı mərtəbənin dəhlizi
   for(let L=0;L<9;L++)for(let c=0;c<52;c++){const z=-63.75+c*.5;if(z<TS.bz0||z>TS.bz1)continue;const lo=towI(L,-17.75,z),up=towI(L,-17.25,z);if(!NAV.walk[lo]&&!NAV.walk[up])continue;NAV.walk[lo]&&(NAV.walk[lo]=2);NAV.walk[up]&&(NAV.walk[up]=2);NAV.lk.set(lo,L<8?towI(L+1,-17.25,z):-1);NAV.lk.set(up,L>0?towI(L-1,-17.75,z):-1)}}
 // şəhər, meydan və metroda oyunçunun çata bilmədiyi boşluqlar (bina içi) bağlanır
+// metroda hündürlük fərqi (platforma ↔ perron yolu, 1.8 m) keçid deyil: kənar xanalar bağlanır
+function navCliff(){const w=NAV.w,W=NAV.walk,B=[];for(let z=-112.75;z<-98.5;z+=.5)for(let x=-22.75;x<44;x+=.5){const j=navB(x,z);if(!W[j])continue;const y=groundY(x,z);for(const[a,b]of[[.5,0],[-.5,0],[0,.5],[0,-.5]]){const k=navB(x+a,z+b);if(W[k]&&Math.abs(groundY(x+a,z+b)-y)>.6){B.push(j);break}}}for(const j of B)W[j]=0}
 function navSeal(){const w=NAV.w,W=NAV.walk,S=new Uint8Array(w*NB),q=[];for(const[x,z]of[[20,-151],[-40,-155],[75,-155],[15,-105.2]]){let j=navB(x,z);for(let r=0;r<12&&!W[j];r++)j=navB(x+r*.5*(r%2?1:-1),z+(r%3-1)*.5);if(W[j]&&!S[j]){S[j]=1;q.push(j)}}
   while(q.length){const i=q.pop();for(const d of[1,-1,w,-w]){const j=i+d;if(j>=0&&j<w*NB&&W[j]&&!S[j]){S[j]=1;q.push(j)}}}
   for(let k=0;k<NB;k++)for(let i=0;i<w;i++){const j=k*w+i;if(W[j]&&!S[j]){const x=NAV.x0+(i+.5)*.5,z=NAV.z0+(k+.5)*.5;if(inCity(x,z)||inMet(x,z)||x>60&&z<-132)W[j]=0}}}

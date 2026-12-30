@@ -259,7 +259,7 @@ function interactables(){if(P.drv)return Math.abs(P.drv.v)<2.5?[1,'Maşından d�
   for(const m of M)if(m.down&&!m.beingRev)chk(m.p.x,m.p.y+.4,m.p.z,2.3,m.name+' — qaldır (basıb saxla)',()=>G.revive(m,P),3);
   for(const it of ITEMS)if(!it.got&&Math.abs(it.y-P.p.y)<2.4)chk(it.x,it.y+.1,it.z,2.3,INAME[it.t]+' — götür',()=>take(it));
   NT.L.forEach((n,i)=>{if(!NT.got.has(i)&&Math.abs(n[1]-P.p.y)<2)chk(n[0],n[1],n[2],2.4,'Qeydi oxu',()=>readNote(i))});
-  prInter(chk);const s=G.stage;if(s===0||s===10)chk(-.8,1.2,4,2.3,'Qapını aç',()=>{enter(s+1);});if(SH.on)shInter(chk);
+  const s=G.stage;if(s===0||s===10)chk(-.8,1.2,4,2.3,'Qapını aç',()=>{enter(s+1);});if(SH.on)shInter(chk);
   if(s===2)chk(42,1.3,-83.2,2.6,G.key?'Arxa qapını aç':'Qapı kilidlidir — açar lazımdır',()=>{if(G.key)enter(3);else{sound('dry',null,.6);HUD.note('Açar işçi otağındadır')}});
   if(s===3&&G.ev.gen===undefined)chk(66.6,-3.1,-108,2.6,'Generatoru işə sal (basıb saxla)',()=>{G.ev.gen=0;sound('gen',V3(66,-3,-108.6),1.3,{loop:true,ref:6});for(const l of LIGHTS)if(l.p.y<-1&&l.i<15&&l.p.z>-100)l.fl=.05;director.horde(12);director.spawn('bru');mateSay(M[1],'İşlədi! Darvaza yavaş açılır, dözün!',3);HUD.dirty=1},1.6);
   if(s===4&&!G.wave&&G.ev.radio===undefined)chk(80,1,-146,2.4,'Helikopteri çağır (basıb saxla)',()=>{G.ev.radio=0;HUD.say('Radio','“Qartal-1” eşidir. Doxsan saniyəyə oradayıq. Meydançanı təmiz saxlayın.',5,'#ffcb7a');sound('radio',null,.7);director.horde(12);HUD.dirty=1},1.2);

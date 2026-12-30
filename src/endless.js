@@ -7,14 +7,13 @@ const ENP=[ // əsas xəritə: ad (hara), x, z, y
  ['Tərk edilmiş küçə',0,-34],['Ulduz Market',26,-73],['Yeraltı dayanacaq',80,-88,-3],['Xəstəxana həyəti',84,-166],['Yeni şəhər',4,-151],['Şəhər Mall meydanı',-45,-140],['Metro stansiyası',6,-105,-6],['Aptek',-19,-19,.2]];
 const ENC=[['Mərkəz: baş prospekt',455,-20],['Mərkəz: qərb küçəsi',352,40],['Mərkəz: şərq küçəsi',530,-58],['Mərkəz: cənub məhəlləsi',525,51],['Mərkəz: şimal yolu',455,-118]];
 const ENM=[{n:'Adi gün'},{n:'Qanlı gün: zombi çoxdur, təcrübə 2 qat',z:1.5,xp:2},{n:'Çığırqanlar günü: səsə diqqət et',sp:'scr'},{n:'Sürünənlər günü: ayağının altına bax',sp:'crw'},{n:'Nəhənglər günü: patronu qoru',sp:'bru'},{n:'Bolluq günü: mükafat 2 qat',rw:2}];
-const ENN=[['Aytən','aysel'],['Günay','aysel'],['Lalə','aysel'],['Fidan','aysel'],['Cavid','elvin'],['Rauf','elvin'],['Emin','elvin'],['Vüqar','murad'],['Samir','murad'],['İlqar','murad']],ENS=['Şükür, sizi gördüm! Gəlirəm.','Üç gündür burada gizlənirəm. Gedək!','Radionuzu eşitdim, bilirdim ki, gələcəksiniz.','Sağ olun. Sizdən geri qalmaram.'];
 const ENB=[80,.9,-146];                                             // Dirənişin radiosu: baza
 const enK=()=>(1+Math.min(1.3,(EN.day-1)*.07))*(EN.md?.z||1),enF=()=>EN.f??=new Field();
 // səsli replikalar: radio əvvəl yeri, sonra tapşırığı deyir (ENL: yer adı → "Hədəf: …")
 const ENL={};[['y',ENP,['tərk edilmiş küçə','Ulduz Market','yeraltı dayanacaq','xəstəxana həyəti','yeni şəhər','Şəhər Mall meydanı','metro stansiyası','aptek']],['c',ENC,['baş prospekt','qərb küçəsi','şərq küçəsi','cənub məhəlləsi','şimal yolu'].map(n=>'şəhər mərkəzi, '+n)]].forEach(([k,L,T])=>L.forEach((p,i)=>{VOT[ENL[p[0]]='Hədəf: '+T[i]+'.']='en_'+k+i}));
-const ENR={ilk:'Bura Dirənişin radiosudur. Şəhəri addım-addım geri alacağıq. İlk tapşırıq gəlir.',xos:'Xoş gəldiniz. Davam edirik.',clear:'Ora zombilərlə doludur. Oranı təmizləyin.',sup:'Yaxınlığa yardım qutuları atılıb. Zombilərdən əvvəl yığın.',def:'Ötürücünü işə salın, siqnal gedənə qədər qoruyun.',res:'Bir nəfər köməyə çağırır. Tapıb bazaya gətirin.',del:'Orada dərman var. Götürüb tez çatdırın.',boss:'Diqqət! Qəssab bu tərəfə gəlir. Hazırlaşın və onu dayandırın.',
+const ENR={ilk:'Bura Dirənişin radiosudur. Şəhəri addım-addım geri alacağıq. İlk tapşırıq gəlir.',xos:'Xoş gəldiniz. Davam edirik.',clear:'Ora zombilərlə doludur. Oranı təmizləyin.',sup:'Yaxınlığa yardım qutuları atılıb. Zombilərdən əvvəl yığın.',def:'Ötürücünü işə salın, siqnal gedənə qədər qoruyun.',del:'Orada dərman var. Götürüb tez çatdırın.',boss:'Diqqət! Qəssab bu tərəfə gəlir. Hazırlaşın və onu dayandırın.',
  bitdi:'Tapşırıq tamamlandı. Bir az dincəlin.',gec:'Gec qaldınız. Növbəti tapşırığı gözləyin.',gun:'Bir gün də sağ qaldınız.',m1:'Bu gün qanlı gündür. Zombi çoxdur.',m2:'Bu gün çığırqanlar çoxdur. Səsə diqqət edin.',m3:'Bu gün sürünənlər çoxdur. Ayağınızın altına baxın.',m4:'Bu gün nəhənglər çoxdur. Patronu qoruyun.',m5:'Bu gün bolluq günüdür. Mükafat iki qatdır.'};
-for(const k in ENR)VOT[ENR[k]]='en_'+k;ENS.forEach((t,i)=>{VOT[t]='en_'+(i+1)});for(const[n,k]of ENN)VOW[n]=k==='aysel'?'xilasq':'xilask';
+for(const k in ENR)VOT[ENR[k]]='en_'+k;
 const enSay=t=>{if(t)HUD.say('Radio',t,4,'#ffcb7a')},enSayMod=()=>{const i=ENM.indexOf(EN.md);if(i>0)enSay(ENR['m'+i])};
 const enPt=(p)=>{const s=snapNav(p[1],p[2],p[3]);return{n:p[0],x:s[0],z:s[1],y:groundY(s[0],s[1],p[3])}};
 const enD=(a,b=P.p)=>Math.hypot(a.x-b.x,a.z-b.z)+(Math.abs(a.y-b.y)>2.6?30:0);
@@ -34,10 +33,6 @@ const ENT={
  def:{r:1.3,t:t=>t.d===undefined?`${t.p.n}: siqnal ötürücüsünü işə sal`:'Ötürücünü qoru, uzaqlaşma',
   go(t){t.T=Math.min(100,40+EN.day*4)},pos(t){t.b=[enShow(0,t.p)]},int:t=>t.d===undefined&&t.b&&enSee(t.p,.25,2.4)?['Ötürücünü işə sal (basıb saxla)',()=>{t.d=0;t.h=0;sound('radio',null,.6);enHorde(9);HUD.dirty=1},1.2]:null,
   upd(t,dt){if(t.d===undefined)return;const near=enD(t.p)<24;if(near)t.d+=dt;else if((t.nt=(t.nt||0)-dt)<=0){t.nt=5;HUD.note('Ötürücüdən uzaqlaşdın, geri qayıt')}t.h+=dt;if(t.h>13){t.h=0;enHorde(6);if(EN.day>2&&Math.random()<.5)director.spawn(Math.random()<.6?'crw':'scr')}HUD.timer('Siqnal ötürülür',1-t.d/t.T,Math.max(0,t.T-t.d));return t.d>=t.T}},
- res:{r:1.4,t:t=>t.on?`${t.nm}: bazaya, radioya gətir`:`${t.p.n}: ${t.nm} səni gözləyir`,
-  go(t){const L=ENN.filter(([,k])=>RES.L.some((l,i)=>l[6]===0&&l[1]===k&&RES.m[i])),q=pick(L);t.nm=q[0];t.i=RES.L.findIndex((l,i)=>l[6]===0&&l[1]===q[1]&&RES.m[i])},
-  pos(t){const m=RES.m[t.i];Object.assign(m,{on:0,away:0,rest:0,stk:0,cr:1,name:t.nm});m.v.set(0,0,0);m.p.set(t.p.x,t.p.y,t.p.z)},arr(){enHorde(6)},w:t=>t.on?{x:ENB[0],y:ENB[1],z:ENB[2]}:t.p,
-  upd(t){const m=RES.m[t.i];if(m.on&&!t.on){t.on=1;enHorde(8);HUD.dirty=1}if(t.on&&Math.hypot(P.p.x-ENB[0],P.p.z-ENB[2])<9&&!CT.on&&m.p.distanceTo(P.p)<16){return 1}},end(t){const m=RES.m[t.i];m.on=0;m.away=1;m.r.root.visible=false}},
  del:{r:1.5,t:t=>t.st?`Dərmanı çatdır: ${t.q.n}`:`${t.p.n}: dərman qutusunu götür`,
   go(){},pos(t){const L=ENP.map(enPt).filter(p=>{const d=t.f2.at(p.x,p.z,p.y)/10;return d>45&&d<260&&p.n!==t.p.n});t.q=L.length?pick(L):{n:'baza',x:ENB[0],y:0,z:ENB[2]+1.6};t.T=t.L=Math.max(45,t.f2.at(t.q.x,t.q.z,t.q.y)/10/(2.5+Math.min(.7,EN.day*.04))+25);t.b=[enShow(0,t.p)]},
   w:t=>t.st?t.q:t.p,int:t=>!t.st&&t.b&&enSee(t.p,.25,2.3)?['Dərmanı götür',()=>{t.st=1;enSay(ENL[t.q.n]);t.b[0].g.visible=false;sound('pick',null,.8);enHorde(5);HUD.dirty=1},.5]:null,
@@ -45,7 +40,7 @@ const ENT={
  boss:{r:3,t:()=>'Qəssabı məhv et: başına atəş aç',go(t){t.z=6},w:()=>BOSS.q?{x:BOSS.q.p.x,y:BOSS.q.p.y+3,z:BOSS.q.p.z}:null,upd(t,dt){if(t.z>0){t.z-=dt;if(t.z<=0){t.s=1;BOSS.want=1}return}return t.kill}}};
 const _es=V3();function enSee(p,h,r){_es.set(p.x,p.y+h,p.z).sub(cam.position);const D=_es.length();if(D>r)return false;aimDir(fwd);return D<.9||_es.dot(fwd)/D>.6}
 // ---------- axın ----------
-function enNew(){const n=EN.n,city=CT.j&&n%4===2,boss=n%8===7;let K=boss?['boss']:city?['clear','sup','def']:['clear','sup','def','res','del'];if(!RES.m.some((m,i)=>m&&RES.L[i][6]===0))K=K.filter(k=>k!=='res');if(!boss)K=K.filter(k=>k!==EN.last);const k=EN.last=pick(K),t={k,city:!boss&&!!city};
+function enNew(){const n=EN.n,city=CT.j&&n%4===2,boss=n%8===7;let K=boss?['boss']:city?['clear','sup','def']:['clear','sup','def','del'];if(!boss)K=K.filter(k=>k!==EN.last);const k=EN.last=pick(K),t={k,city:!boss&&!!city};
   const L=(t.city?ENC:ENP).filter(p=>p[0]!==EN.lp),p=pick(L);EN.lp=p[0];t.raw=p;t.p={n:p[0],x:p[1],z:p[2],y:p[3]||0};EN.t=t;ENT[k].go(t);if(t.city===CT.on)enPlace(t);enSay(ENL[t.p.n]&&!boss&&ENL[t.p.n]);enSay(ENR[k]);sound('radio',null,.5);HUD.zone('Tapşırıq '+(n+1));HUD.dirty=1}
 // yer yalnız oyunçu həmin xəritədə olanda dəqiqləşir (yol xəritəsi başqadır); çatılmayan nöqtə dəyişdirilir
 function enPlace(t){t.ok=1;if(t.k==='boss')return;const F=t.f=enF();F.compute(P.p.x,P.p.z,6500,P.p.y);let p=enPt(t.raw);if(F.at(p.x,p.z,p.y)>65000||enD(p)<14){const L=(t.city?ENC:ENP).map(enPt).filter(q=>F.at(q.x,q.z,q.y)<65000&&enD(q)>=14);if(L.length)p=pick(L);else p={n:'baza',x:P.p.x,y:P.p.y,z:P.p.z}}t.p=p;if(t.k==='del'){t.f2=F;F.compute(p.x,p.z,6500,p.y)}ENT[t.k].pos?.(t);t.f=t.f2=null}
@@ -66,13 +61,13 @@ STG[5]={n:'Dirəniş davam edir',s:[88,-129,0],o:()=>{const t=EN.t;return'Gün '
  w:()=>{const t=EN.t;if(!t)return null;if(t.city!==CT.on)return CT.on?[CTP.out[0],1.4,CTP.out[1]]:[CTP.in[0],-4,CTP.in[1]];const p=(ENT[t.k].w||(q=>q.p))(t);return p?[p.x,p.y+1.2,p.z]:null}};
 // ---------- başla, yaddaş, bağlantılar ----------
 const enSave=()=>{const s=LS.get('sm-endl');return s&&s.v===1&&s.save&&s.save.en?s:null};
-function enStart(){initAudio();G.tour=SH.on=0;const s=enSave(),c=G.mode==='swin'||G.mode==='win'?G.save:null;EN.go=1;if(s){for(const k in s.save.ammo){const a=s.save.ammo[k];a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;Object.assign(G,s.s);NT.got=new Set(s.n)}else if(c)G.save={...c,sh:null,res:[],clk:9,it:ITEMS.map(()=>false),en:null};else G.save=null;G.ck=5;startAt(5);noteVis()}
+function enStart(){initAudio();G.tour=SH.on=0;const s=enSave(),c=G.mode==='swin'||G.mode==='win'?G.save:null;EN.go=1;if(s){for(const k in s.save.ammo){const a=s.save.ammo[k];a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;Object.assign(G,s.s);NT.got=new Set(s.n)}else if(c)G.save={...c,sh:null,clk:9,it:ITEMS.map(()=>false),en:null};else G.save=null;G.ck=5;startAt(5);noteVis()}
 function enBtn(){const e=$('mEn'),s=enSave();if(e)e.textContent=s?'Gün '+s.save.en.day:PROF.day?'Rekord: gün '+PROF.day:''}
 {const cp=checkpoint;checkpoint=function(){cp();if(EN.on)G.save.en={n:EN.n,day:EN.day,tot:EN.tot||0}};
  const sa=startAt;startAt=function(s){const on=s===5;EN.on=on?1:0;EN.go=0;EN.t=null;enHide();const e=on&&G.save&&G.save.en,fresh=on&&!G.save;if(on)Object.assign(EN,{n:e?e.n:0,day:e?e.day:1,tot:e?e.tot:0,w:9,last:'',hx:30});EN.md=on?enMod():null;sa(s);if(!on)return;
    if(fresh){Object.assign(P.own,{rifle:1,smg:1,med:1,molotov:1});P.ammo.med.m=Math.max(2,P.ammo.med.m);P.ammo.molotov.m=Math.max(1,P.ammo.molotov.m);P.w='rifle';SH.clk=9;DN.n=-1}
    dayUpd(0);checkpoint();if(EN.n){enSay(ENR.xos);enSayMod()}else enSay(ENR.ilk)};
- const tm=toMenu;toMenu=function(){tm();EN.on=0;EN.t=null;enHide();for(const m of RES.m)if(m)m.on=0;enBtn()};
+ const tm=toMenu;toMenu=function(){tm();EN.on=0;EN.t=null;enHide();enBtn()};
  const um=updMission;updMission=function(dt){um(dt);if(EN.on)enUpd(dt)};
  const it=interactables;interactables=function(){const t=EN.on&&EN.t&&EN.t.ok&&EN.t.city===CT.on&&!P.drv&&!P.down?ENT[EN.t.k].int?.(EN.t):null;return t?[1,t[0],t[1],t[2]]:it()};
  const mk=metaKill;metaKill=function(q,src,part){mk(q,src,part);const t=EN.on&&EN.t;if(!t)return;if(t.k==='clear'&&t.arr){t.c++;HUD.dirty=1}if(t.k==='boss'&&q.boss)t.kill=1};

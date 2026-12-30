@@ -1,6 +1,6 @@
 // =====================================================================
 //  DİRƏNİŞ: davamlı hekayə, zireh və çanta, silah təkmilləşdirmə, boss,
-//  xilas edilən insanlar, gündüz–gecə, dalğa rejimi
+//  gündüz–gecə, dalğa rejimi
 // =====================================================================
 const snapNav=(x,z,y)=>{let b=null,bd=1e9;for(let dx=-4;dx<=4;dx+=.5)for(let dz=-4;dz<=4;dz+=.5){const X=x+dx,Q_=z+dz,j=navI(X,Q_,y);if(j<0||!NAV.walk[j]||NAV.cost[j])continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;b=[X,Q_]}}return b||[x,z]};
 
@@ -67,36 +67,15 @@ function bossUpd(dt){for(let i=BOSS.rk.length-1;i>=0;i--){const r=BOSS.rk[i];r.t
   if(D>34||!q.see&&q.mv<.3)q.lost+=dt;else q.lost=0;if(q.lost>9){const p=director.pos(16,34);if(p){q.p.set(p.x,p.y-1.4,p.z);q.lost=0}}
   if(!G.wave){HUD.timer('Qəssab',f);director.tr=Math.max(director.tr,2);director.sp=Math.max(director.sp,6)}}
 
-// ---------- xilas edilən insanlar ----------
-const RES={L:[ // ad, model, rəng, x, z, y, missiya (0 əsas, 1 sığınacaq), deyir
- ['Leyla','aysel',0xb89a88,37.8,-62.5,undefined,0,'Marketdə iki gün gizləndim. Məni də aparın!'],['Kamran','elvin',0x9fb0c8,97,-69.5,undefined,0,'Elə bilirdim, heç kim gəlməyəcək.'],['Rəşid','murad',0xc4a884,14,-104,-5.4,0,'Metronun qapısını özüm bağlamışdım. Sağ olun!'],['Nigar','aysel',0x9aa8b4,106.5,-172,undefined,0,'Mən burada tibb bacısıyam. Sizinlə gəlirəm.'],
- ['Tural','elvin',0xb8b090,-20,-20,.2,1,'Aptekdə təkcə mən qalmışam.'],['Səbinə','aysel',0xc0a0a8,-13.75,-40.4,TB[2],1,'Qapını döyənin insan olduğuna inanmırdım.'],['Orxan','murad',0x98a4b0,-13.75,-40.4,TB[5],1,'Yuxarı mərtəbələr sakitdir. Gedək!']],got:new Set(),m:[]};
-function resBuild(){for(const[n,k,c]of RES.L){const K=KIT[k];if(!K){RES.m.push(null);continue}const r=new Rig(K,1),mt=K.mat.clone();mt.color.multiply(new THREE.Color(c));(K.tints??=[]).push(mt);r.mesh.material=mt;const g=worldGun('pistol');g.group.visible=false;r.root.add(g.group);r.root.visible=false;scene.add(r.root);RES.m.push({name:n,d:{},r,g,p:V3(),v:V3(),yaw:0,aimY:0,aimP:0,down:false,ph:rnd(6),rl:0,act:null,at:0,rec:0,cr:1,t:rnd(9),tz:null,dir:{x:0,z:1},stk:0,on:0,home:null})}}
-const resHere=i=>!G.wave&&!G.tour&&RES.m[i]&&(EN.on?EN.t&&EN.t.k==='res'&&EN.t.ok&&EN.t.i===i:RES.L[i][6]===(SH.on?1:0));
-function resReset(ids){RES.got=new Set(ids||[]);RES.m.forEach((m,i)=>{if(!m)return;const L=RES.L[i];m.on=resHere(i)&&RES.got.has(i)?1:0;m.away=0;m.r.root.visible=false;m.v.set(0,0,0);m.stk=0;m.rest=0;if(!L.s){const s=snapNav(L[3],L[4],L[5]);L.s=V3(s[0],groundY(s[0],s[1],L[5]),s[1])}if(m.on){m.cr=0;m.p.set(P.p.x+(i%3-1)*.9,P.p.y,P.p.z+1.6);resolve(m.p,.32,m.p.y,1.6);m.p.y=groundY(m.p.x,m.p.z,m.p.y)}else{m.p.copy(L.s);m.cr=1;m.yaw=m.aimY=i*1.7}})}
-function resTake(i){const m=RES.m[i];RES.got.add(i);m.on=1;PROF.res=(PROF.res||0)+1;saveProf();addXP(80);HUD.say(m.name,EN.on?pick(ENS):RES.L[i][7],3.6,'#ffd98a');sound('pick',null,.7);toast('Xilas edildi: '+m.name,'Dirənişə qoşuldu · +2 silah hissəsi');UP.p+=2;upSave();if(PROF.res>=3)ach('res3');if(G.save)G.save.res=[...RES.got]}
-function prInter(chk){if(SH.safe)return;RES.m.forEach((m,i)=>{if(m&&!m.on&&resHere(i)&&Math.abs(m.p.y-P.p.y)<2)chk(m.p.x,m.p.y+.7,m.p.z,2.4,m.name+' — xilas et (basıb saxla)',()=>resTake(i),1.2)})}
-const _ru=V3(),_rf=V3(),HSP=[[-17.6,-42.2],[-14.3,-44.6],[-19.2,-44.6]];
-function resAnim(m,dt,sit){animM(m,dt);if(sit){const c=MO.c.f0;mSample(c,m.t*14,false,WA,PA);poseBlend(m.r,1);return}const s=Math.sin(m.ph)*clamp(m.v.length()/2)*.45;for(const[k,e]of[['L',1],['R',-1]]){_ru.set(.17*e,-1,-s*e+.05);_rf.set(.05*e,-1,-s*e+.22+m.cr*.5);m.r.armDir(k,_ru,_rf)}}
-function resUpd(dt){RES.m.forEach((m,i)=>{if(!m||!resHere(i))return;m.t+=dt;const far=m.p.distanceTo(P.p);m.r.root.visible=!P.drv&&!m.away&&far<46&&(Math.abs(m.p.y-P.p.y)<7);
-  if(!m.on||SH.safe){if(SH.safe&&m.on&&!m.rest){m.rest=1;const h=snapNav(...HSP[i%3],TB[8]+.1);m.p.set(h[0],TB[8],h[1]);m.yaw=m.aimY=Math.atan2(-15.8-h[0],-41-h[1]);m.cr=0}if(m.r.root.visible){m.v.set(0,0,0);resAnim(m,dt,SH.safe&&m.on)}return}
-  const k=RES.m.filter((q,j)=>q&&q.on&&j<i&&resHere(j)).length,y=P.yaw,ox=[-1.1,1.2,.1,-.6][k],oz=3+k*.5,fx=P.p.x+Math.cos(y)*ox+Math.sin(y)*oz,fz=P.p.z-Math.sin(y)*ox+Math.cos(y)*oz;let dx=fx-m.p.x,dz=fz-m.p.z,D=Math.hypot(dx,dz),sp=0;const fl=Math.abs(P.p.y-m.p.y)>1.2;
-  if(far>7||fl||!directFree(m.p,{x:fx,y:P.p.y,z:fz})){if(far>2.8||fl){if(FLOW.dir(m.p.x,m.p.z,m.dir,m.p.y)){dx=m.dir.x;dz=m.dir.z}else{dx=(P.p.x-m.p.x)/far;dz=(P.p.z-m.p.z)/far}sp=far>5?5.3:3.2}}else if(D>.5){dx/=D;dz/=D;sp=clamp(D*1.6,.8,4)}
-  let sx=0,sz=0;for(const w of[...G.surv,...RES.m]){if(!w||w===m||w!==P&&!w.d||w.on===0)continue;const ex=m.p.x-w.p.x,ez=m.p.z-w.p.z,d=Math.hypot(ex,ez);if(d<.9&&d>1e-3){sx+=ex/d*(.9-d)*5;sz+=ez/d*(.9-d)*5}}
-  m.v.x+=((sp?dx*sp:0)+sx-m.v.x)*Math.min(1,dt*8);m.v.z+=((sp?dz*sp:0)+sz-m.v.z)*Math.min(1,dt*8);m.p.x+=m.v.x*dt;m.p.z+=m.v.z*dt;resolve(m.p,.3,m.p.y,1.6);const gy=supportY(m.p.x,m.p.z,m.p.y,.05);m.p.y+=clamp(gy-m.p.y,-dt*8,dt*6);
-  if(far>9&&m.v.length()<.3||far>30||fl&&Math.abs(P.p.y-m.p.y)>8){m.stk+=dt;if(m.stk>3)mateWarp(m,i)}else m.stk=0;
-  m.cr+=((G.nearZ>2&&m.v.length()<.6?.85:0)-m.cr)*Math.min(1,dt*4);m.aimY=m.v.length()>.5?Math.atan2(m.v.x,m.v.z):m.aimY;if(m.r.root.visible)resAnim(m,dt)})}
-
-// ---------- hekayənin davamı: helikopter insanları aparır, komanda qalır ----------
-// helikopterin yanında komanda ayaqüstü qalır, xilas edilənlər minir
-function stayScene(){const S=[[83.6,-151.4],[85.2,-150.7],[86.8,-151.2]];M.forEach((m,i)=>{m.p.set(S[i][0],0,S[i][1]);resolve(m.p,.35,0,1.6);m.p.y=groundY(m.p.x,m.p.z);m.v.set(0,0,0);m.down=false;m.act=m.tz=null;m.cr=0;m.rl=0;m.yaw=m.aimY=Math.atan2(88-m.p.x,-160-m.p.z);m.aimP=-.3;m.r.root.visible=true;m.fl.visible=false});RES.m.forEach(m=>{if(m&&m.on){m.away=1;m.r.root.visible=false}});
+// ---------- hekayənin davamı: helikopter gedir, komanda qalır ----------
+// helikopterin yanında komanda ayaqüstü qalır
+function stayScene(){const S=[[83.6,-151.4],[85.2,-150.7],[86.8,-151.2]];M.forEach((m,i)=>{m.p.set(S[i][0],0,S[i][1]);resolve(m.p,.35,0,1.6);m.p.y=groundY(m.p.x,m.p.z);m.v.set(0,0,0);m.down=false;m.act=m.tz=null;m.cr=0;m.rl=0;m.yaw=m.aimY=Math.atan2(88-m.p.x,-160-m.p.z);m.aimP=-.3;m.r.root.visible=true;m.fl.visible=false});
   const h=HERO;heroLayer(0);h.p.set(82,0,-150.9);h.p.y=groundY(82,-150.9);h.v.set(0,0,0);h.yaw=h.aimY=Math.atan2(88-82,-160+150.9);h.aimP=-.3;h.tz=null;h.rl=0;h.down=false;h.r.root.visible=true;h.g.group.visible=true;for(let i=Z.length-1;i>=0;i--)recycle(Z[i],i);director.q=0}
 function stayUpd(dt){const y=HELI.g.position;for(const m of[...M,HERO]){m.t+=dt;m.aimY=turn(m.aimY,Math.atan2(y.x-m.p.x,y.z-m.p.z),dt*2);m.aimP=-.3+clamp(y.y/40)*.5;animM(m,dt)}}
-const resN=s=>[...RES.got].filter(i=>RES.L[i][6]===s).length;
 // qələbədən dərhal sonra sığınacaq hissəsi yaddaşa yazılır: "Davam et" menyudan da işləyir
-function winNext(){checkpoint();const s={v:1,t:Date.now(),ck:11,save:{...G.save,sh:null,res:[],clk:20,it:ITEMS.map(()=>false)},diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]};LS.set('sm-shelter',s);LS.set('sm-shelter0',s);contBtn();const n=resN(0);$('winx').textContent=n?n+' nəfər helikopterlə xilas edildi. Komanda isə qaldı: şəhərdə hələ insanlar var.':'Helikopter yaralıları apardı. Komanda isə qaldı: şəhərdə hələ insanlar var.'}
+function winNext(){checkpoint();const s={v:1,t:Date.now(),ck:11,save:{...G.save,sh:null,clk:20,it:ITEMS.map(()=>false)},diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]};LS.set('sm-shelter',s);LS.set('sm-shelter0',s);contBtn();$('winx').textContent='Helikopter yaralıları apardı. Komanda isə qaldı: şəhərdə hələ insanlar var.'}
 function shRestart(){const s=LS.get('sm-shelter0');if(!s)return startAt(10);LS.set('sm-shelter',s);contRun(1)}
-{const w=shWin;shWin=function(){const n=resN(1);$('swx').textContent='Dirənişin ilk bazası hazırdır.'+(n?' '+n+' nəfər bizə qoşuldu.':'')+' Sabah radionu qoruyub yeni insanları çağıracağıq.';LS.del('sm-shelter0');w()}}
+{const w=shWin;shWin=function(){$('swx').textContent='Dirənişin ilk bazası hazırdır. Sabah radionu qoruyub yeni insanları çağıracağıq.';LS.del('sm-shelter0');w()}}
 
 // ---------- dalğa rejimi: Dirənişin radiosunu qoru ----------
 const BASE={base:1,isP:false,name:'Radio',p:V3(80,0,-146),v:V3(),down:false,hp:100,moving:true};
@@ -114,17 +93,17 @@ function waveUpd(dt){const w=G.wave,L=liveZ();director.tr=9;director.sp=99;w.t-=
 const waveBtn=()=>{const e=$('mWv');if(e)e.textContent=PROF.wave?'Rekord: '+PROF.wave:''};
 
 // ---------- ümumi bağlantılar ----------
-Object.assign(ACH,{res3:['Xilaskar','Cəmi 3 nəfəri xilas et'],boss:['Qəssabın sonu','Bossu məhv et'],up1:['Silah ustası','Silahı təkmilləşdir'],wav5:['Dirəniş','5 dalğaya tab gətir'],wav10:['Sarsılmaz','10 dalğaya tab gətir']});
+Object.assign(ACH,{boss:['Qəssabın sonu','Bossu məhv et'],up1:['Silah ustası','Silahı təkmilləşdir'],wav5:['Dirəniş','5 dalğaya tab gətir'],wav10:['Sarsılmaz','10 dalğaya tab gətir']});
 function prBuild(){for(const[t,x,z,y]of EXT){if(t==='qara'&&!KIT.forma)continue;const s=snapNav(x,z,y),i={t,x:s[0],z:s[1],y:groundY(s[0],s[1],y)+.01};ITEMS.push(i);itemPut(i)}
   if(KIT.bru){const m=BOSS.mat=KIT.bru.mat.clone();m.color.setRGB(.95,.42,.36);m.roughness=.45;KIT.bru.tints=[...KIT.bru.tints,m]}BOSS.rm=new THREE.MeshStandardMaterial({color:0x5d5850,roughness:.95});
   if(KIT.forma){const m=KIT.forma.mat.clone();m.color.setRGB(.26,.28,.31);KIT.forma.tints=[m]}
-  resBuild();for(const k of WORDER)if(upAble(k))upApply(k);skinSet();gearCalc()}
-{const cp=checkpoint;checkpoint=function(){cp();Object.assign(G.save,{res:[...RES.got],clk:SH.clk,arm:P.arm||0,boss:0})};
- const sa=startAt;startAt=function(s){const w=WVA;WVA=0;G.wave=null;if(!w&&s===0)G.tour=0;BOSS.q=null;BOSS.want=0;for(const r of BOSS.rk)scene.remove(r.m);BOSS.rk.length=0;const sv=s%10&&G.save||{};sa(s);P.arm=sv.arm||0;DN.n=-1;if(!SH.on)SH.clk=sv.clk??17.4;if(w){G.wave={n:0,t:12,st:0};wavePrep()}resReset(sv.res);dayUpd(0);
+  for(const k of WORDER)if(upAble(k))upApply(k);skinSet();gearCalc()}
+{const cp=checkpoint;checkpoint=function(){cp();Object.assign(G.save,{clk:SH.clk,arm:P.arm||0,boss:0})};
+ const sa=startAt;startAt=function(s){const w=WVA;WVA=0;G.wave=null;if(!w&&s===0)G.tour=0;BOSS.q=null;BOSS.want=0;for(const r of BOSS.rk)scene.remove(r.m);BOSS.rk.length=0;const sv=s%10&&G.save||{};sa(s);P.arm=sv.arm||0;DN.n=-1;if(!SH.on)SH.clk=sv.clk??17.4;if(w){G.wave={n:0,t:12,st:0};wavePrep()}dayUpd(0);
    if(SH.on&&s===11&&G.tm<1&&LS.get('sm-shelter0'))HUD.say('','Helikopter getdi, Dirəniş isə qaldı. Gecə üçün baza lazımdır: ərzaq, dərman və hündür bina tapın.',7)};
- const tm=toMenu;toMenu=function(){G.wave=null;BOSS.q=null;BOSS.want=0;tm();SH.day=0;for(const m of RES.m)if(m)m.r.root.visible=false;waveBtn();document.querySelector('#over [data-a=ck]').hidden=false};
+ const tm=toMenu;toMenu=function(){G.wave=null;BOSS.q=null;BOSS.want=0;tm();SH.day=0;waveBtn();document.querySelector('#over [data-a=ck]').hidden=false};
  const mk=metaKill;metaKill=function(q,src,part){mk(q,src,part);if(!src||src===P){if(++UP.k%25===0)upPart(1);else if(UP.k%5===0)upSave()}if(q.t==='bru'){upPart(q.boss?4:1);if(q.boss){addXP(300);ach('boss');HUD.timer();HUD.zone('Qəssab məhv edildi');G.wave||EN.on||HUD.say('Radio','Meydança təmizdir! Enirik!',3.5,'#ffcb7a')}}};
- const fs=fillStats;fillStats=function(id){fs(id);const w=G.wave,a=w?[['Dəf edilən dalğa',w.st?w.n-1:w.n],['Rekord',PROF.wave||0]]:RES.got.size?[['Xilas edilən',RES.got.size]]:[];for(const[x,y]of a){const d=document.createElement('div'),s=document.createElement('span'),q=document.createElement('b');s.textContent=x;q.textContent=y;d.append(s,q);w?$(id).prepend(d):$(id).append(d)}if(id==='ostat'){$('overh').textContent=w?(w.rec?'Yeni rekord!':'Radio susdu'):'Sən həlak oldun!';document.querySelector('#over [data-a=ck]').hidden=!!w}}}
+ const fs=fillStats;fillStats=function(id){fs(id);const w=G.wave,a=w?[['Dəf edilən dalğa',w.st?w.n-1:w.n],['Rekord',PROF.wave||0]]:[];for(const[x,y]of a){const d=document.createElement('div'),s=document.createElement('span'),q=document.createElement('b');s.textContent=x;q.textContent=y;d.append(s,q);w?$(id).prepend(d):$(id).append(d)}if(id==='ostat'){$('overh').textContent=w?(w.rec?'Yeni rekord!':'Radio susdu'):'Sən həlak oldun!';document.querySelector('#over [data-a=ck]').hidden=!!w}}}
 // mənzildə yoldaş gözlənilir: 15 s girə bilməyən (ilişən) yoldaş içəri keçirilir ki, qapını bağlamaq mümkün olsun
 function mateIn(dt){if(G.mode!=='play'||G.stage!==14||!inHome(P.p)||roomN()<4||allIn()){DN.mw=0;return}if((DN.mw=(DN.mw||0)+dt)>15){DN.mw=0;M.forEach((m,i)=>{if(!inHome(m.p)){const s=snapNav(-15.6+i*.9,-43.6,24);m.p.set(s[0],TB[8],s[1]);m.v.set(0,0,0);m.stk=0}})}}
-function prUpd(dt){mateIn(dt);dayUpd(dt);bossUpd(dt);resUpd(dt);if(G.wave&&G.mode==='play')waveUpd(dt);if(G.frame%6===0){const a=P.arm||0;if(a!==DN.a){DN.a=a;$('arb').parentNode.hidden=!a;$('arb').style.transform=`scaleX(${a/100})`}}}
+function prUpd(dt){mateIn(dt);dayUpd(dt);bossUpd(dt);if(G.wave&&G.mode==='play')waveUpd(dt);if(G.frame%6===0){const a=P.arm||0;if(a!==DN.a){DN.a=a;$('arb').parentNode.hidden=!a;$('arb').style.transform=`scaleX(${a/100})`}}}

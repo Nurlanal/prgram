@@ -1,7 +1,7 @@
 // =====================================================================
 //  DUBLYAJ: assets/private/voice/<kim>_<ad>.mp3 → replikanın mətni ilə birlikdə səslənir
 // =====================================================================
-const VO={cur:null,pr:0,q:[]},VOW={'Murad':'murad','Elvin':'elvin','Aysel':'aysel','Sən':'sen','Radio':'radio','':'diktor',Leyla:'xilas',Nigar:'xilas','Səbinə':'xilas',Kamran:'xilas','Rəşid':'xilas',Tural:'xilas',Orxan:'xilas'};
+const VO={cur:null,pr:0,q:[]},VOW={'Murad':'murad','Elvin':'elvin','Aysel':'aysel','Sən':'sen','Radio':'radio','':'diktor'};
 const VOK={silah:'Masadan silah götür. Səhərə qədər burada qala bilmərik.',market:'Uşaqlar, qabaqda market var!',siqnal:'Siqnalizasiya! Hazır olun, gəlirlər!',bina:'Orada hündür bina var, ora gedək!',qapi:'Hamı içəridədir? Qapını bağla!',meydanca:'Meydança budur! Radionu tapın.',
  masin:'Maşının siqnalı! Bütün küçə eşitdi!',generator:'Generator uzaq küncdə olmalıdır.',isledi:'İşlədi! Darvaza yavaş açılır, dözün!',lift:'Lift işləmir, pilləkənlə qalxmalıyıq.',tehlukesiz:'Şükür, nəhayət təhlükəsiz yerdəyik.',
  qaranliq:'İçəri qaranlıqdır. Fənərləri yandırın.',aptek:'Aptekə də baş çəkməliyik.',ses:'Aşağıdan səs gəlir... Tez olun!',mertebe:'Axırıncı mərtəbəyə çatdıq!',darvaza:'Darvaza açıldı! Yuxarı, tez!',helikopter:'Helikopter endi! Qaçın!',yorgun:'Bir az dincələk, çox yorulmuşam.',
@@ -13,8 +13,7 @@ const VOK={silah:'Masadan silah götür. Səhərə qədər burada qala bilmərik
  kampaniya:'Şəhəri yoluxmuşlar ələ keçirib. Komandanla birlikdə xəstəxananın həyətinə çat və təxliyə helikopterini gözlə.',siginacaq:'Ərzaq və dərman tapıb hündür binada sığınacaq qurmalısınız. Əvvəlcə silahlan.',cigirqan:'Çığırqan! Onu susdurun!',yixildin:'Yaralandın! Komandan səni qaldırmalıdır.',murad:'Murad yaralandı! Yanına get və kömək et.',elvin:'Elvin yaralandı! Yanına get və kömək et.',aysel:'Aysel yaralandı! Yanına get və kömək et.',
  iceride:'Hamı içəridədir, sür!',mindik:'Mindik, sür!',qulle:'Zirehli maşın! Qülləyə qalxıram!',texnika:'Burada ağır texnika var, atəşə mən keçirəm!',uzaq:'Qrupdan uzaqda yıxıldın. Kömək edən yoxdur...',
  forma1:'Burada hərbi forma var. Sənin üçün götürürəm.',forma2:'Formanı çantana qoydum.',boss:'Meydançada nəhəng var, enə bilmirik! Əvvəlcə onu dayandırın!',temiz:'Meydança təmizdir! Enirik!',
- qaldiq:'Helikopter getdi, Dirəniş isə qaldı. Gecə üçün baza lazımdır: ərzaq, dərman və hündür bina tapın.',ses1:'Bu radio Dirənişin səsidir. Onu dağıtsalar, insanlar bizi tapa bilməz.',dagildi:'Radio dağıdıldı.',
- leyla:'Marketdə iki gün gizləndim. Məni də aparın!',nigar:'Mən burada tibb bacısıyam. Sizinlə gəlirəm.',sebine:'Qapını döyənin insan olduğuna inanmırdım.',kamran:'Elə bilirdim, heç kim gəlməyəcək.',resid:'Metronun qapısını özüm bağlamışdım. Sağ olun!',tural:'Aptekdə təkcə mən qalmışam.',orxan:'Yuxarı mərtəbələr sakitdir. Gedək!'};
+ qaldiq:'Helikopter getdi, Dirəniş isə qaldı. Gecə üçün baza lazımdır: ərzaq, dərman və hündür bina tapın.',ses1:'Bu radio Dirənişin səsidir. Onu dağıtsalar, insanlar bizi tapa bilməz.',dagildi:'Radio dağıdıldı.'};
 const VOT={};for(const k in VOK)for(const t of[].concat(VOK[k]))VOT[t]=k;
 const BARK=new Set('vurdum atis dusdu yere cox1 cox2 arxa1 arxa2 arxa3 daraq yukle neheng1 neheng2 yarali derman qaldir gelirem oz sari hazir sagol1 sagol2 tapdim goturdum isci'.split(' '));
 function voKey(n,t){const q=/^Qeyd (\d)/.exec(n);if(q)return'qeyd_'+q[1];const k=VOT[t]||(/^Dayan, .*gəlirəm!$/.test(t)?'gelirem':null);return k&&VOW[n]!==undefined?VOW[n]+'_'+k:null}
