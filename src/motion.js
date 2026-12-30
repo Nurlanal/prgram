@@ -2,7 +2,7 @@
 //  HƏRƏKƏT: real aktyor yazıları (CMU mocap) + fiziki yıxılma (ragdoll)
 // =====================================================================
 const MO={c:{},rd:null},MB=['root','spine03','spine','neck','head','upperarm.L','lowerarm.L','wrist.L','upperarm.R','lowerarm.R','wrist.R','upperleg.L','lowerleg.L','foot.L','upperleg.R','lowerleg.R','foot.R'],MP=[-1,0,1,2,3,2,5,6,2,8,9,0,11,12,0,14,15],MM=[0,1,2,3,4,8,9,10,5,6,7,14,15,16,11,12,13],MC={5:6,6:7,8:9,9:10,11:12,12:13,14:15,15:16};
-function initMotion(j){const b=new Int16Array(b64buf(j.bin));let o=0;for(const c of j.clips){c.q=b.subarray(o,o+=c.f*68);c.p=b.subarray(o,o+=c.f*4);MO.c[c.n]=c}MO.rd=j.rd}
+function initMotion(j){const b=new Int16Array(b64buf(j.bin));let o=0;for(const c of j.clips){c.q=b.subarray(o,o+=c.f*68);c.p=b.subarray(o,o+=c.f*4);MO.c[c.n]=c}MO.rd=j.rd||MO.rd}
 // skelet uyğunlaşması: hədəf sümüyün sakit istiqaməti → aktyorun sakit istiqaməti
 function kitRig(k){if(k.mr)return k.mr;const nm=k.bones.map(n=>n.replace('01','').replace('1-1','')),J=n=>V3(...k.J[nm.indexOf(n)]),A=[],d=[];for(let i=5;i<17;i++){const p=J(MB[i]),c=MC[i]?J(MB[MC[i]]):i===7||i===10?V3(...k.tail[nm.indexOf(MB[i])]):J('toe.'+MB[i].slice(-1));d[i]=c.sub(p);A[i]=new THREE.Quaternion().setFromUnitVectors(d[i].clone().normalize(),V3(...MO.rd[i]))}
   const D=(a,b)=>J(b).sub(J(a));return k.mr={A,d,hl:D('root','upperleg.L'),hr:D('root','upperleg.R'),leg:D('upperleg.L','lowerleg.L').length()+D('lowerleg.L','foot.L').length(),ank:J('foot.L').y,sl:D('spine','upperarm.L'),sr:D('spine','upperarm.R'),sn:D('spine','neck'),sp:D('root','spine'),s1:D('root','spine03'),s2:D('spine03','spine'),nh:D('neck','head'),J}}
@@ -18,19 +18,28 @@ function mApply(r,s){const K=kitRig(r.k),B=r.B;for(let i=0;i<17;i++){const w=mqW
   let lo=1e9;for(const[h,a,b]of[[K.hl,11,12],[K.hr,14,15]]){let y=mv1.copy(h).applyQuaternion(mqW[0]).y;y+=mv1.copy(K.d[a]).applyQuaternion(mqW[a]).y+mv1.copy(K.d[b]).applyQuaternion(mqW[b]).y;lo=Math.min(lo,y)}
   B.root.position.set(r.r0.x+PA[0]*K.leg,K.ank+Math.max(-.01,PA[3])*K.leg-lo,r.r0.z+PA[2]*K.leg);r.cq.copy(mqW[2])}
 const RUN=['r0','r1','r2','r3'],WLK=['w0','w1','w2','w3'];
+// ---------------- YERİŞ TƏRZLƏRİ: qonşu yoluxmuşlar eyni hərəkət etmir ----------------
+// run qaçır · sham silkələnə-silkələnə yeriyir (w4) · lurch qollarını uzadıb iri addımla gəlir (w5, yoxdursa w3) · drag bir ayağını sürüyür · crawl yerdə sürünür · hunch ikiqat əyilir, qolları sallanır
+const GAITS=['run','drag','sham','run','crawl','lurch','run','drag','hunch','sham'],GT={bag:[],crawl:null};
+function gaitZ(q){if(!GT.bag.length)GT.bag=GAITS.map(g=>[Math.random(),g]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);const g=q.gt=GT.next||GT.bag.pop();GT.next=null;q.sd=Math.random()<.5?1:0;
+  if(g==='crawl'){q.cw=1;q.T=GT.crawl??=Object.assign(Object.create(ZT.n),{h:.75,r:.36,reach:1.5,sp:[1.7,2.3]});q.sp=rnd(1.7,2.3)}else if(g==='drag')q.sp=rnd(1.5,1.9);else if(g==='lurch')q.sp=rnd(1.9,2.3);else if(g==='sham')q.sp=rnd(3.2,3.9)}
+// sürünən ayaq: sağlam ayaq qabağa gedəndə arxada qalır, sonra düz dizlə çəkilir, barmaqları yerə sürtünür
+function dragLeg(q,w){const L=q.sd,g=L?11:14,b=L?14:11,s=L?-1:1;mq.fromArray(WA,g*4);const a=2*Math.atan2(mq.x,mq.w),th=.42-.62*clamp(a,-.6,.45),X=[th,th+.2,th+.75],Y=[.15,.3,.75];for(let i=0;i<3;i++){mq.fromArray(WA,(b+i)*4);mq2.setFromEuler(_e.set(X[i],s*Y[i],s*.1,'YXZ'));mq.slerp(mq2,w).toArray(WA,(b+i)*4)}
+  const dp=clamp(-a*.5+.1,-.05,.3);mTurn(0,.06,0,-s*(.05+dp*.35));for(const k of[1,2])mTurn(k,.1+dp*.3,s*.16,s*(.1-dp*.3));for(const k of[3,4])mTurn(k,.05,0,-s*.12);for(const k of L?[8,9,10]:[5,6,7])mTurn(k,.12,0,s*.12)}
 const mSpd=(q,c)=>c.d*kitRig(q.r.k).leg*q.r.root.scale.x*30/c.f;
-function mInit(q){const big=q.t==='bru';q.m={w:MO.c[big?'w0':pick(WLK)],r:MO.c[big?'r0':pick(RUN)],i:MO.c[pick(['i0','i0','i1'])],mir:Math.random()<.5,md:'i',t:rnd(200),pt:0,bl:0,v:0,rt:1,hn:rnd(.1,.34),ll:rnd(-.32,.32),ly:rnd(-.25,.25),rc:Math.random()<.45?rnd(.5,.9):0,dr:0,ta:rnd(99)};q.m.c=q.m.i}
+function mInit(q){const big=q.t==='bru';q.m={w:MO.c[big?'w0':pick(WLK)],r:MO.c[big?'r0':pick(RUN)],i:MO.c[pick(['i0','i0','i1'])],mir:Math.random()<.5,md:'i',t:rnd(200),pt:0,bl:0,v:0,rt:1,hn:rnd(.1,.34),ll:rnd(-.32,.32),ly:rnd(-.25,.25),rc:Math.random()<.45?rnd(.5,.9):0,dr:0,ta:rnd(99)};const m=q.m,g=q.gt;if(g==='drag')m.r=m.w=MO.c[pick(['w0','w1'])];else if(g==='lurch')m.r=m.w=MO.c.w5||MO.c.w3;else if(g==='sham')m.w=MO.c.w4;else if(g==='hunch'){m.hn=rnd(.85,1.05);m.rc=0;m.w=MO.c[pick(['w0','w1','w2'])]}if(g==='drag'||g==='lurch')m.rc=0;m.c=m.i}
 function mocapZ(q,dt){const m=q.m,r=q.r,B=r.B,big=q.t==='bru';m.v+=(q.mv-m.v)*Math.min(1,dt*7);
   const md=m.v<.18?'i':m.v<(m.md==='r'?1.55:2)?'w':'r';if(md!==m.md&&m.bl<=.25){m.pc=m.c;m.pt=m.t;m.prt=m.rt;m.bl=1;m.c=m[md];if(m.md==='i'||md==='i')m.t=rnd(m.c.f);else m.t=m.t/m.pc.f*m.c.f;m.md=md}
-  m.rt=md==='i'||!m.c.d?.9:clamp(m.v/mSpd(q,m.c),.5,m.md==='w'?2.5:2.05);m.t+=dt*30*m.rt;mSample(m.c,m.t,m.mir,WA,PA);
+  m.rt=md==='i'||!m.c.d?.9:clamp(m.v/mSpd(q,m.c),.5,q.gt==='drag'||q.gt==='lurch'?2.9:m.md==='w'?2.5:2.05);m.t+=dt*30*m.rt;mSample(m.c,m.t,m.mir,WA,PA);
   if(m.bl>0){m.pt+=dt*30*m.prt;mSample(m.pc,m.pt,m.mir,WB,PB);const w=sstep(0,1,m.bl);mMix(WA,WB,w);for(let k=0;k<4;k++)PA[k]=lerp(PA[k],PB[k],w);m.bl-=dt/.28}
+  const gw=sstep(.15,.6,m.v);if(q.gt==='sham'&&md==='r'){m.sw=(m.sw??rnd(95))+dt*42;mSample(MO.c.w4,m.sw,m.mir,WB);mMix(WA,WB,.8,1,10)}else if(q.gt==='drag'&&gw>0)dragLeg(q,gw);
   // qolların qabağa uzanması (yazıdan), hədəfə yaxınlaşanda güclənir
   const D=q.tgt?Math.hypot(q.tgt.p.x-q.p.x,q.tgt.p.z-q.p.z):99,rc=q.alert&&!big?Math.max(md==='r'?m.rc:0,q.see?clamp((5.5-D)/3)*.85:0):0;m.dr+=(rc-m.dr)*Math.min(1,dt*4);if(m.dr>.01){m.ta+=dt*26;mSample(MO.c.w3,m.ta,!m.mir,WB);mMix(WA,WB,m.dr,5,10)}
   // zərbə: hazırlıq → təmas anı oyunun zərbə anına düşür
   let lg=0;if(q.atk>=0){if(!m.at||q.atk<m.la){m.at=MO.c[pick(['a0','a1'])];m.am=Math.random()<.5}m.la=q.atk;const hT=big?.55:.34,du=big?1.15:.75,cf=m.at.n==='a0'?18:11,t=q.atk<hT?q.atk/hT*cf:cf+(q.atk-hT)/(du-hT)*(m.at.f-1-cf),w=Math.min(sstep(0,.13,q.atk),sstep(0,.22,du-q.atk));mSample(m.at,t,m.am,WB);mMix(WA,WB,w*.85,1,2);mMix(WA,WB,w,5,10);if(big){mSample(m.at,t,!m.am,WB);mMix(WA,WB,w,...(m.am?[8,10]:[5,7]))}lg=w*(.18+.22*Math.sin(clamp(q.atk/hT/1.6)*Math.PI))}else m.la=9;
   // duruş: hər yoluxmuşun öz donqarlığı, baş əyrisi; güllə dəyəndə bədən silkələnir
-  const hn=(md==='r'?m.hn+.1:m.hn*.45)*(1-(m.bl>0?m.bl*.5:0))+lg-q.hx*.95-(q.scr>0?.4:0),hy=q.hy*1.1,br=Math.sin(q.dt*1.6+q.id)*.02;
-  mTurn(1,hn*.45,hy*.4,0);for(const k of[2,5,6,7,8,9,10])mTurn(k,hn+br,hy,0);mTurn(3,hn*.6-q.hx*.4,hy+m.ly*.5,m.ll*.5);mTurn(4,hn*.25-q.hx*.6+(q.scr>0?-.15:0),hy*1.3+m.ly,m.ll);
+  const hn=(q.gt==='hunch'?m.hn:q.gt==='lurch'?0:md==='r'?m.hn+.1:m.hn*.45)*(1-(m.bl>0?m.bl*.5:0))+lg-q.hx*.95-(q.scr>0?.4:0),hy=q.hy*1.1,br=Math.sin(q.dt*1.6+q.id)*.02;
+  mTurn(1,hn*.45,hy*.4,0);for(const k of[2,5,6,7,8,9,10])mTurn(k,hn+br,hy,0);if(q.gt==='hunch')for(const k of[5,6,7,8,9,10])mTurn(k,-hn*.85,0,0);mTurn(3,hn*.6-q.hx*.4-(q.gt==='hunch'?.55:0),hy+m.ly*.5,m.ll*.5);mTurn(4,hn*.25-(q.gt==='hunch'?.75:0)-q.hx*.6+(q.scr>0?-.15:0),hy*1.3+m.ly,m.ll);
   if(big)for(const[k,a]of[[5,.34],[6,.2],[8,-.34],[9,-.2]])mTurn(k,0,0,a);
   mApply(r);if(q.scr>0)for(const k of'LR'){const sd=k==='L'?1:-1,v=Math.sin(q.dt*30)*.05;ua.set(sd*.95,-.25+v,-.1);fa.set(sd*.6,.55,.5);r.armDir(k,ua,fa)}}
 // ---------------- SÜRÜNƏN: əl-diz üstə aktyor yazısı, əllər və dizlər yerə IK ilə oturur ----------------
