@@ -7,8 +7,8 @@ const SV={last:null};
 const SK=()=>SH.on?'sm-shelter':'sm-save';
 function saveRun(){if(!G.save||G.ck%10<1||SH.on&&SH.done)return;SV.last=G.save;LS.set(SK(),{v:1,ck:G.ck,save:G.save,diff:SET.diff,s:{kills:G.kills,heads:G.heads,shots:G.shots,hits:G.hits,time:G.time},n:[...NT.got]});contBtn()}
 function clearRun(){LS.del(SK());contBtn()}
-function contBtn(){const s=LS.get('sm-save'),b=$('bCont');if(!b)return;b.hidden=!s;if(s)$('mCt').textContent=STG[s.ck].n;const h=LS.get('sm-shelter');$('mSh').textContent=h&&STG[h.ck]?STG[h.ck].n:'Market · Aptek · 9-cu mərtəbə';$('bShN').hidden=!h}
-function menuInfo(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),k=Object.keys(ACH);$('mLv').textContent=l;$('mLn').textContent=lvName(l);$('mXp').textContent=PROF.xp+' / '+b;$('mKl').textContent=PROF.kills;$('mWn').textContent=PROF.wins;$('mAc').textContent=k.filter(q=>PROF.ach[q]).length+' / '+k.length+' açılıb'}
+function contBtn(){const s=LS.get('sm-save'),b=$('bCont');if(!b)return;b.hidden=!s;if(s)$('mCt').textContent=STG[s.ck].n;}
+function menuInfo(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),k=Object.keys(ACH);$('mLv').textContent=l;$('mLn').textContent=lvName(l);$('mXp').textContent=PROF.xp+' / '+b;$('mAc').textContent=k.filter(q=>PROF.ach[q]).length+' / '+k.length+' açılıb'}
 function contRun(sh){G.tour=0;SH.on=sh===1?1:0;const s=LS.get(SK());if(!s||s.v!==1||!STG[s.ck])return clearRun();initAudio();for(const k in s.save.ammo){const a=s.save.ammo[k];if(k==='pistol')a.r=Infinity;else a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;G.ck=s.ck;SET.diff=s.diff;Object.assign(G,s.s);NT.got=new Set(s.n);startAt(s.ck);noteVis()}
 // ---------- təcrübə ----------
 const PROF=Object.assign({xp:0,kills:0,wins:0,ach:{}},LS.get('sm-prof',{}));

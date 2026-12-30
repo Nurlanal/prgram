@@ -2,7 +2,7 @@
 function b64buf(s){if(typeof s!=="string")return s.byteOffset||s.byteLength!==s.buffer.byteLength?s.slice().buffer:s.buffer;const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 async function loadTex(url,srgb){const im=new Image();im.src=url;await im.decode();const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=Q.aniso;t.generateMipmaps=true;t.needsUpdate=true;return t}
 // silah tutan əl: skeletdə barmaq sümüyü yoxdur, ona görə barmaqlar dəstək silindrinin ətrafına yüklənmədə bükülür; C — silindrin mərkəzi, h/n/w — əlin oxları (barmaq, ovuc, en)
-const HANDS={hero:2,murad:2,elvin:2,aysel:2};
+const HANDS={hero:2,murad:2,elvin:2,aysel:2,forma:2};
 function fitHands(j,p,nr,si,sw,curl){const O={},V=a=>new THREE.Vector3(...a);if(/MakeHuman/.test(j.src||'')||j.nh)curl=false;
   for(const s of'LR'){const bi=j.bones.indexOf('wrist.'+s),J=V(j.J[bi]),f=J.clone().sub(V(j.J[j.bones.indexOf('lowerarm01.'+s)])).normalize(),I=[];for(let i=0;i<j.nv;i++){let w=0;for(let k=0;k<4;k++)if(si[i*4+k]===bi)w+=sw[i*4+k];if(w>200)I.push(i)}
     const P=I.map(i=>V([p[i*3],p[i*3+1],p[i*3+2]]).sub(J)),h=V([0,0,0]);[...P].sort((a,b)=>b.dot(f)-a.dot(f)).slice(0,Math.min(60,P.length>>2)).forEach(v=>h.add(v));h.normalize();

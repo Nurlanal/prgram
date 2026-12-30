@@ -50,7 +50,7 @@ data += ''.join(J(n, f'assets/models/{n}.json') for n in 'cor shvan bus hosp apt
 data += ''.join(IM(n, f'assets/models/{n}.webp') for n in 'cor-c cor-o shvan-c shvan-o bus-c bus-o hosp-a hosp-b hosp-n apt-gran apt-lime apt-limen apt-pal apt-roof apt-stone kit-arch kit-fix kit-fur kit-prop kit-yard heli-c tile-c tile-n'.split())
 data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta shelter minimap'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
@@ -74,9 +74,16 @@ def write(name, extra, light):
     # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
     if name != 'index.html' and (P / 'menu.webm').exists():
         h = h.replace('<!--MVID-->', f'<div id="mv" style="background-image:url({b64(P / "menu-bg.webp")})"><video id="mvid" muted loop playsinline preload="auto" disablepictureinpicture poster="{b64(P / "menu-poster.webp")}"><source src="assets/private/menu.webm" type="video/webm"><source src="assets/private/menu.mp4" type="video/mp4"></video></div>', 1)
+    if name != 'index.html' and (P / 'forma.json').exists():
+        extra += '<script src="assets/private/forma.js"></script>\n'
     h = h.replace('<!--MVID-->', '').replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
+# hərbi forma ayrıca faylda: assets/private/forma.js özünü <script id="d-forma"> kimi əlavə edir
+if (P / 'forma.json').exists():
+    m = re.match(r'<script type="text/plain" id="d-forma"([^>]*)>(.*)</script>', ZJ('forma', rd('assets/private/forma.json')), re.S)
+    at = dict(re.findall(r'data-(\w+)="([^"]*)"', m[1]))
+    (P / 'forma.js').write_text(f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n")
 if 'yoxla' not in sys.argv:
     write('index.html', MATE('characters'), R / 'assets/light')
 if (P / 'city.json').exists():
@@ -87,6 +94,7 @@ if (P / 'city.json').exists():
     vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
     if vo:
         x += f'<script type="text/plain" id="d-vo">{json.dumps(vo)}</script>\n'
+    x += ''.join(IM('u-' + f.stem, f'assets/private/ico/{f.name}') for f in sorted((P / 'ico').glob('*.webp')))
     x += ''.join(B(i, f'assets/private/{f}') for i, f in (('lan', 'lantern.glb'),) if (P / f).exists())
     if (P / 'flare.webp').exists():
         x += f'<script type="text/plain" id="d-flare">data:image/webp;base64,{base64.b64encode((P / "flare.webp").read_bytes()).decode()}</script>\n'
