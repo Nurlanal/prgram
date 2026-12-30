@@ -41,7 +41,10 @@ function carThr(c,on,dt){const X=AU.ctx,T=X&&X.currentTime,s=Math.abs(c.v),kill=
 function carBrk(c,on,dt){const X=AU.ctx,T=X&&X.currentTime,s=Math.abs(c.v);if(!X)return;
   if(on&&(c.bu?s>1:s>4.5)&&!(c.dk>G.time)){c.bo=0;if(!c.bu&&AU.b.brkU){const u=sound('brkU',null,0,{loop:true,rev:0});if(u){u.s.loopStart=.45;u.s.loopEnd=1.96396;c.bu=u;c.bg=clamp(.3+s/19*.4,.3,.65)}}if(c.bu){c.bu.s.playbackRate.setTargetAtTime(.86+clamp(s/19)*.2,T,.1);c.bu.q.gain.setTargetAtTime(c.bg*clamp(.45+s/8,.45,1),T,.03)}}
   else if(c.bu&&(c.bo=(c.bo||0)+dt)>.05){const u=c.bu;c.bu=null;u.q.gain.cancelScheduledValues(T);u.q.gain.setTargetAtTime(0,T,.04);u.s.stop(T+.3);if(!(c.dk>G.time))sound('brkD',null,c.bg*.6,{rev:0,rate:.88})}}
-function carHush(c){for(const k of['tu','td','bu','ig'])if(c[k]){try{c[k].q.gain.setTargetAtTime(0,AU.ctx.currentTime,.06);c[k].s.stop(AU.ctx.currentTime+.4)}catch(e){}c[k]=null}}
+// siqnal düymə basılı qaldıqca səslənir; qısa toxunuş qısa siqnal verir
+function carHorn(c,dt){if(I.hornP){I.hornP=0;c.hm=.22}c.hm=(c.hm||0)-dt;const on=I.horn||c.hm>0,X=AU.ctx;if(on)G.noise=40;if(!X)return;
+  if(on&&!c.hn){c.hn=sound('horn',null,0,{loop:true,rev:0});if(c.hn){c.hn.s.playbackRate.value=1;c.hn.q.gain.setTargetAtTime(.42,X.currentTime,.012)}}else if(!on&&c.hn){c.hn.q.gain.setTargetAtTime(0,X.currentTime,.025);c.hn.s.stop(X.currentTime+.25);c.hn=null}}
+function carHush(c){for(const k of['tu','td','bu','ig','hn'])if(c[k]){try{c[k].q.gain.setTargetAtTime(0,AU.ctx.currentTime,.06);c[k].s.stop(AU.ctx.currentTime+.4)}catch(e){}c[k]=null}}
 function carOut(){const c=VEH.c;if(Math.abs(c.v)<2.5)carExit();else HUD.note('Düşmək üçün əvvəl maşını dayandır')}
 function carUpd(dt){const c=VEH.c;P.t+=dt;
   const thr=clamp(-I.mz+(I.gas||0)-(I.brk||0),-1,1),str=clamp(-I.mx+(I.sl||0)-(I.sr||0),-1,1),hb=I.keys.Space||I.hb;I.jump=false;I.fire=I.fireP=false;
@@ -67,7 +70,7 @@ function carUpd(dt){const c=VEH.c;P.t+=dt;
   const tf=lensFov(SET.fov+Math.abs(c.v)*.45);P.fov+=(tf-P.fov)*Math.min(1,dt*5);if(Math.abs(cam.fov-P.fov)>.02){cam.fov=P.fov;cam.updateProjectionMatrix()}
   // fənər faralara keçir
   cam.updateMatrixWorld();flash.position.copy(cam.worldToLocal(_a.set(c.p.x+cd_.x*2.2,c.p.y+.72,c.p.z+cd_.z*2.2)));flash.target.position.copy(cam.worldToLocal(_a.set(c.p.x+cd_.x*14,c.p.y+.15,c.p.z+cd_.z*14)));flash.intensity+=((P.flash?120:0)-flash.intensity)*Math.min(1,dt*20);
-  if(G.frame%4===0)carDash(c,thr);if(I.horn){I.horn=0;sound('alarm',c.p,.5,{rate:.6});G.noise=40}
+  if(G.frame%4===0)carDash(c,thr);carHorn(c,dt);
   if(P.down)carExit(true)}
 function carHit(c,s){if(s<2.5||c.ht>G.time)return;const hv=s>6;c.ht=G.time+(hv?.7:.35);
   // yüngül dəymə qısa, sürətli zərbə tam səslənir; mühərrik səsi zərbə anında geri çəkilir

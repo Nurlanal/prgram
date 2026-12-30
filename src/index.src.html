@@ -35,11 +35,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-of
 #menu button:hover,#menu button:focus-visible{filter:brightness(1.18)}#menu nav button:active{filter:brightness(.88)}
 .tight #menu nav button{min-height:46px}.tight #menu nav svg{width:20px;height:20px}.tight .cards button{padding:6px 11px}.tight #menu header{padding-block:6px}
 /* yadda saxlanmış oyunla 5 kart olur: alçaq ekranda ilk üçü solda, qalanı sağda, qəhrəman ortada görünür */
-.cols .cards{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:space-between;align-items:stretch;padding-right:max(18px,env(safe-area-inset-right))}.cols .cards button{grid-column:1;width:clamp(200px,29vw,250px)}.cols .cards button[data-a=tour],.cols .cards button[data-a=achv]{grid-column:2}.cols .cards button[data-a=tour]{grid-row:2}.cols .cards button[data-a=achv]{grid-row:3}
+.cols .cards{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;justify-content:space-between;align-items:stretch;padding-right:max(18px,env(safe-area-inset-right))}.cols .cards button{grid-column:1;width:clamp(208px,25vw,226px);column-gap:9px}.cols .cards b{font-size:17px;white-space:nowrap}.cols .cards button[data-a=tour],.cols .cards button[data-a=achv]{grid-column:2}.cols .cards button[data-a=tour]{grid-row:2}.cols .cards button[data-a=achv]{grid-row:3}
 /* alçaq telefon ekranı (Galaxy S25: 780×360, böyüdülmüş görüntüdə 693×320) */
 .xs #menu header{padding-block:4px 0}.xs .lvl{min-height:38px}.xs .lvl>b{width:36px;height:36px;font-size:20px}.xs .mst>*{min-height:36px;padding-block:4px}
 .xs #menu h1{font-size:26px}.xs #menu small{font-size:13px;margin:0}.xs #menu .ttl{padding-block:2px 0}
-.xs .cards{gap:6px;padding-block:4px 8px}.xs .cards button{width:236px;min-height:44px;padding:4px 10px}.xs .cards b{font-size:17px}.xs .cards span{font-size:13.5px;white-space:nowrap}
+.xs .cards{gap:6px;padding-block:4px 8px}.xs .cards button{width:204px;column-gap:9px;min-height:44px;padding:4px 10px}.xs .cards b{font-size:17px}.xs .cards span{font-size:13.5px;white-space:nowrap}
 .xs #menu nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}.xs #menu nav button{min-height:44px;padding-block:3px}
 .cred{line-height:1.6}
 #weap.on{background:linear-gradient(90deg,rgba(8,10,11,.94) 34%,rgba(8,10,11,.5) 62%,rgba(8,10,11,.35))}
