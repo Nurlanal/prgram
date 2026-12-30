@@ -30,8 +30,8 @@ const heroPt=(p,o)=>{HERO.g.group.updateWorldMatrix(true,false);return o.copy(p|
 
 // ---------- maşında oturma: [x (ön −), y, z (sol +)] maşının öz məkanında ----------
 const SEATS=[[-.20,.60,.38],[-.20,.60,-.38],[.74,.64,.37],[.74,.64,-.37]],stQ=new THREE.Quaternion().setFromAxisAngle(Y1,-Math.PI/2);
-function seatPose(m,i,c,t){const r=m.r,B=r.B,R=r.root,s=SEATS[i],dr=i===0;layTo(m,0);R.visible=true;m.g.group.visible=false;R.position.set(s[0],0,s[2]);c.g.localToWorld(R.position);R.quaternion.copy(c.g.quaternion).multiply(stQ);r.setLod(0);
+function seatPose(m,i,c,t){bagHide(m,1);const r=m.r,B=r.B,R=r.root,s=SEATS[i],dr=i===0;layTo(m,0);R.visible=true;m.g.group.visible=false;R.position.set(s[0],0,s[2]);c.g.localToWorld(R.position);R.quaternion.copy(c.g.quaternion).multiply(stQ);r.setLod(0);
   const w=Math.sin(t*1.3+i*2),b=clamp(c.v*.004,-.05,.06);B.root.position.set(r.r0.x,s[1],r.r0.z);r.torso(-.20+b,0,0,.10+w*.008,-c.st*.06,c.st*.05,.06,dr?c.st*.7:Math.sin(t*.37+i*1.9)*.45,0);const h=i<2?1.50:1.56,k=i<2?1.15:1.5;r.legs(h,k,h-.05,k-.05,.10,.35,.35);shPos(r);
   const a=dr?c.st*1.8:0;for(const q of['L','R']){const e=q==='L'?1:-1;if(dr)gp.set(e*Math.cos(a)*.17,s[1]+.36+e*Math.sin(a)*.15,.46);else gp.set(e*.13,s[1]+.10,.33);ik(r,q,gp,gt.set(e*.7,-.7,-.15));r.armDir(q,ua,fa,0,dr?-.25:.2)}}
-function seatOff(m){m.r.root.rotation.set(0,m.yaw||0,0);m.g.group.visible=true}
+function seatOff(m){bagHide(m,0);m.r.root.rotation.set(0,m.yaw||0,0);m.g.group.visible=true}
 function carSeats(c){seatPose(HERO,0,c,P.t);M.forEach((m,i)=>{if(m.ride)seatPose(m,i+1,c,P.t)});if(c.lamp)c.lamp.p.set(0,1.33,0),c.g.localToWorld(c.lamp.p)}

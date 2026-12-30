@@ -62,13 +62,16 @@ def write(name, extra, light):
     extra += Z('lmeta', (light / 'lmeta.json').read_text())
     d = data if name == 'index.html' else re.sub(r'<script type="text/plain" id="d-(' + '|'.join(OLDZ) + r')"[^>]*>[^<]*</script>\n', '', data)
     h = base
-    if sl:
+    # bir şəkil varsa slaydşou yoxdur, şəkil sabit durur
+    if len(sl) == 1:
+        h = h.replace('--ld:url(/*LOADIMG*/);/*SLIDEV*/', f'--ld:url({b64(sl[0])});').replace('<!--SLIDES-->', '<style>#load:before{animation:none;background-position:50% 100%}</style>')
+    if len(sl) > 1:
         n = len(sl)
         h = h.replace('--ld:url(/*LOADIMG*/);/*SLIDEV*/', ''.join(f'--s{i}:url({b64(f)});' for i, f in enumerate(sl)) + '--ld:var(--s1);')
         h = h.replace('<!--SLIDES-->', '<style>#load:before{display:none}#load .sl{animation-duration:%gs}@keyframes sld{0%%{opacity:0;transform:scale(1.07)}%.2f%%{opacity:1}%.2f%%{opacity:1}%.2f%%{opacity:0;transform:none}100%%{opacity:0;transform:none}}</style>' % (n * 4.5, 140 / (n * 4.5), 590 / (n * 4.5), 730 / (n * 4.5)) + ''.join(f'<i class="sl" style="background-image:var(--s{i})"></i>' for i in range(n))
             + "<script>(()=>{let k=0;try{k=+localStorage.getItem('sm-sl2')||0;localStorage.setItem('sm-sl2',(k+3)%%%d)}catch(e){}document.querySelectorAll('#load .sl').forEach((e,i)=>e.style.animationDelay=((i-k+%d)%%%d*4.5-1.4)+'s')})()</script>" % (n, n, n))
-        if (P / 'loadmus.mp3').exists():
-            h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + rd('src/loadmus.js') + '</script>', 1)
+    if sl and (P / 'loadmus.mp3').exists():
+        h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + rd('src/loadmus.js') + '</script>', 1)
     if name.endswith('yoxla.html'):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/demo.js')).replace('<title>Son Müqavimət', '<title>Son Müqavimət – yoxlama')
     # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
@@ -83,7 +86,8 @@ def write(name, extra, light):
 if (P / 'forma.json').exists():
     m = re.match(r'<script type="text/plain" id="d-forma"([^>]*)>(.*)</script>', ZJ('forma', rd('assets/private/forma.json')), re.S)
     at = dict(re.findall(r'data-(\w+)="([^"]*)"', m[1]))
-    (P / 'forma.js').write_text(f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n")
+    bd = f"window.BAGD={(P / 'bags.json').read_text()};\n" if (P / 'bags.json').exists() else ''
+    (P / 'forma.js').write_text(bd + f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n")
 if 'yoxla' not in sys.argv:
     write('index.html', MATE('characters'), R / 'assets/light')
 if (P / 'city.json').exists():
