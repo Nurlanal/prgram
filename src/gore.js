@@ -55,7 +55,7 @@ function armHit(q,dir,R){const r=q.r,K=r.k,W=r.wa,o=R?8:0,e=R?12:8;if(!W||W[o+3]
 function wSpray(c,dir,n,s=.012){n=Math.round(n*Q.partK)+1;for(let i=0;i<n;i++)chunk(c,gvv.set(dir.x*rnd(-1.2,2)+rnd(-1.1,1.1),rnd(.3,2.6),dir.z*rnd(-1.2,2)+rnd(-1.1,1.1)),rnd(.004,s),1.4);FX.blood(c.x,c.y,c.z,n+3,dir)}
 const hwm=new THREE.Matrix4();
 function wound(q,dir,part){part===1?headHit(q,dir):part===0?bellyHit(q,dir):part>2&&armHit(q,dir,part===4)}
-const headClear=r=>{for(const k of['wd','wb','wa'])if(r[k])r[k].fill(0)};
+let headClear=r=>{for(const k of['wd','wb','wa'])if(r[k])r[k].fill(0)};
 const GDMG=8,GCAP=44;
 function updGore(dt){const m=_gm,I_=GORE.I;let any=false;
   for(let i=0;i<GORE.N;i++){const c=GORE.C[i];if(c.l<=0)continue;any=true;c.l-=dt;if(!c.dn){c.v.y-=9.8*dt;c.p.addScaledVector(c.v,dt);c.r.addScaledVector(c.w,dt);
