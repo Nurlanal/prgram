@@ -65,4 +65,4 @@ function frustumInit(){const F=THREE.Frustum.prototype,f=F.intersectsObject;F.in
     let ok=true;if(this===moon.shadow._frustum)ok=Q.shadow<2||G.indoor||frcShadow(s);else if(this!==flash.shadow._frustum&&!(o.material&&o.material.fog===false)){const d=s.center.distanceTo(FRC.c)-s.radius;ok=d<1||d<FRC.fd&&s.radius>d*(FRC.m===2?FRC.px*4:FRC.px)&&(FRC.m!==2||!TOUCH||d<50)}
     if(!ok)FRC.cut++;return ok};
   const add=o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.fbx)return;if(o.isInstancedMesh){o.computeBoundingBox();o.computeBoundingSphere();o.userData.fbx=o.boundingBox.clone().applyMatrix4(o.matrixWorld);o.frustumCulled=true}else{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.userData.fbx=g.boundingBox.clone().applyMatrix4(o.matrixWorld)}o.userData.fbs=o.userData.fbx.getBoundingSphere(new THREE.Sphere())};
-  for(const m of WCH)add(m);for(const m of SHGRP)add(m);if(CT.g){CT.g.updateMatrixWorld(true);for(const m of CT.m)add(m);for(const m of CT.im2||[])add(m)}}
+  for(const m of WCH)add(m);for(const m of SHGRP)add(m);for(const m of IC.m)add(m);if(CT.g){CT.g.updateMatrixWorld(true);for(const m of CT.m)add(m);for(const m of CT.im2||[])add(m)}}

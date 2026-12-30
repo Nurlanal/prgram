@@ -58,3 +58,6 @@ Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikli
 town.json, town.webp, town-b.webp: "City" — Voxelatio (https://sketchfab.com/voxelatio)
 Mənbə: https://sketchfab.com/3d-models/city-262c1e8e50254d58aaac0c9c2d166511
 Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: ölçü, yalnız oyunda görünən hissə, teksturalar kiçildilib, bloklara bölünüb (tools/town/).
+
+icheri.json: İçərişəhərin bina konturları, küçələri, saray divarı — © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright); Overture Maps 2026-12-16 buraxılışı, bir hissəsi Microsoft ML Buildings (ODbL). Bu fayl da ODbL 1.0 ilə yayılır. Hazırlayan: tools/icheri/osm.py
+ich-w*.webp white_sandstone_bricks_03, ich-f*.webp sandstone_blocks_05, ich-g*.webp cobblestone_floor_08 — Poly Haven (CC0)

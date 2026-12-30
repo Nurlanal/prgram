@@ -200,7 +200,7 @@ function navCliff(){const w=NAV.w,W=NAV.walk,B=[];for(let z=-112.75;z<-98.5;z+=.
 function navSeal(){const w=NAV.w,W=NAV.walk,S=new Uint8Array(w*NB),q=[];for(const[x,z]of[[20,-151],[-40,-155],[75,-155],[15,-105.2]]){let j=navB(x,z);for(let r=0;r<12&&!W[j];r++)j=navB(x+r*.5*(r%2?1:-1),z+(r%3-1)*.5);if(W[j]&&!S[j]){S[j]=1;q.push(j)}}
   while(q.length){const i=q.pop();for(const d of[1,-1,w,-w]){const j=i+d;if(j>=0&&j<w*NB&&W[j]&&!S[j]){S[j]=1;q.push(j)}}}
   for(let k=0;k<NB;k++)for(let i=0;i<w;i++){const j=k*w+i;if(W[j]&&!S[j]){const x=NAV.x0+(i+.5)*.5,z=NAV.z0+(k+.5)*.5;if(inCity(x,z)||inMet(x,z)||x>60&&z<-132)W[j]=0}}}
-const NB=430,TX=-24,TZ=-64;
+let NB=430;const TX=-24,TZ=-64;
 // mərtəbə (L) üzrə xana nömrəsi
 const towI=(L,x,z)=>{const i=Math.floor((x-TX)*2),k=Math.floor((z-TZ)*2);return L<1?navB(x,z):(NB+1+k)*NAV.w+(L-1)*29+i};
 function navPatch(L,x0,x1,z0,z1){for(let x=x0+.25;x<x1;x+=.5)for(let z=z0+.25;z<z1;z+=.5){const y=L?TB[L]+.1:.2;if(!inTow(x,z,y))continue;const j=towI(L,x,z),q=NAV.walk[j];navCell(j,x,z,towC(x,z,L));if(q===2&&NAV.walk[j])NAV.walk[j]=2}}
@@ -211,7 +211,7 @@ const nvX=j=>{const k=j/NAV.w|0;return k<NB?NAV.x0+(j%NAV.w+.5)*NAV.cs:TX+(j%NAV
 function nvN(i,dx,dz){if(NAV.walk[i]===2){const x=nvX(i);if(dx===1&&x<-17.5||dx===-1&&x>-17.5){if(dz)return 0;const j=NAV.lk.get(i);return j===undefined||j<0?0:j}}return i+dx+dz*NAV.w}
 const navI=(x,z,y)=>{const L=y>1&&inTow(x,z,y)?towL(x,z,y):0;return L?towI(L,x,z):navB(x,z)};
 const navB=(x,z)=>{const i=Math.floor((x-NAV.x0)/NAV.cs),k=Math.floor((z-NAV.z0)/NAV.cs);return i<0||k<0||i>=NAV.w||k>=NB?-1:k*NAV.w+i};
-class Field{constructor(){this.d=new Uint16Array(NAV.w*NAV.h);this.q=Array.from({length:32},()=>new Int32Array(16384));this.n=new Int32Array(32)}
+class Field{constructor(){this.d=new Uint16Array(Math.max(NAV.w*NAV.h,IC.w*IC.h));this.q=Array.from({length:32},()=>new Int32Array(16384));this.n=new Int32Array(32)}
   compute(x,z,maxD=420,y){const{walk,cost,w}=NAV,D=this.d;D.fill(65535);let s=navI(x,z,y);if(s<0)return;if(!walk[s]){let b=-1,bd=99;for(let a=-4;a<=4;a++)for(let c=-4;c<=4;c++){const j=s+a*w+c;if(walk[j]&&a*a+c*c<bd){bd=a*a+c*c;b=j}}if(b<0)return;s=b}
     // Dial alqoritmi: 32 dairəvi vedrə; düz addım 5, çəp addım 7
     const Bq=this.q,N=this.n;N.fill(0);D[s]=0;Bq[0][N[0]++]=s;let left=1;const nb=[1,-1,w,-w,w+1,w-1,-w+1,-w-1],ndx=[1,-1,0,0,1,-1,1,-1],ndz=[0,0,1,-1,1,1,-1,-1];

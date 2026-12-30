@@ -50,8 +50,9 @@ data += ''.join(J(n, f'assets/models/{n}.json') for n in 'cor shvan bus hosp apt
 data += ''.join(IM(n, f'assets/models/{n}.webp') for n in 'cor-c cor-o shvan-c shvan-o bus-c bus-o hosp-a hosp-b hosp-n apt-gran apt-lime apt-limen apt-pal apt-roof apt-stone kit-arch kit-fix kit-fur kit-prop kit-yard heli-c tile-c tile-n'.split())
 data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 TOWN = J('town', 'assets/models/town.json') + IM('town-a', 'assets/models/town.webp') + IM('town-b', 'assets/models/town-b.webp')
+TOWN += J('icheri', 'assets/models/icheri.json') + ''.join(IM(f'ich-{a}', f'assets/models/ich-{a}.webp') for a in 'wc wn fc fn gc gn'.split())
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis town gait endless'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis icheri town gait endless'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
@@ -98,7 +99,7 @@ if (P / 'forma.json').exists():
     vj += f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-sn';e.textContent=JSON.stringify({SN});document.body.append(e)}})()\n"
     # şəhər mərkəzi də (əsas HTML-də yer yoxdur)
     for i, a, b in re.findall(r'<script type="text/plain"(?: data-im)? id="d-([\w-]+)"([^>]*)>([^<]*)</script>', TOWN):
-        im = i != 'town'
+        im = i not in ('town', 'icheri')
         vj += f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-{i}';Object.assign(e.dataset,{json.dumps({'im': ''} if im else dict(re.findall(r'data-(\w+)="([^"]*)"', a)))});e.textContent={json.dumps(b)};document.body.append(e)}})()\n"
     (P / 'forma.js').write_text(bd + f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n" + vj)
 VAR = next((v for v in ('yoxla', 'atis') if v in sys.argv), None)
