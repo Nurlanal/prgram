@@ -31,19 +31,25 @@ Menyudakı «Sığınacaq missiyası» ayrıca kampaniyadır: market (8 qida, 4 
 
 ## Android APK
 
-`android/` — oyunu tam oflayn göstərən kiçik Java tətbiqi (WebView, Android 7+, üfüqi, tam ekran, internet icazəsi yoxdur).
+`android/` — oyunu tam oflayn göstərən kiçik Java tətbiqi (WebView, Android 5.0+, OpenGL ES 3.0, üfüqi, tam ekran, internet icazəsi yoxdur).
 
 Yığmaq (Ubuntu/Debian):
 
     sudo apt install android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange default-jdk
     python3 tools/build.py
-    android/build.sh            # index.html ilə; başqa fayl: android/build.sh oyun.html
+    RES_JAR=/yol/android-34/android.jar android/build.sh   # platform-34 (dl.google.com); index.html ilə; başqa fayl: android/build.sh oyun.html
 
 Nəticə: `android/build/son-muqavimet.apk`. İmza açarı `android/key.jks` ilk yığımda yaranır və git-ə düşmür.
 Yeniləmələrin köhnə versiyanın üstünə quraşdırılması üçün həmin açarı saxla (`KEYSTORE`, `KEYPASS` ilə öz açarını ver).
 
 Quraşdırmaq: faylı telefona köçür, aç və “naməlum mənbədən quraşdırmağa” icazə ver; və ya `adb install -r android/build/son-muqavimet.apk`.
 WebGL 2 lazımdır, Android System WebView yenilənmiş olmalıdır.
+
+## Zəif və köhnə telefonlar
+
+`src/compat.js`: APK telefonun real yaddaşını bildirir (`AndroidApp.device()`); 5 GB-dan azdırsa «Yüngül» rejim özü seçilir. Chrome/WebView 88-dən köhnədirsə və ya WebGL 2 yoxdursa, izah və «Play Store-u aç» düyməsi görünür. Yükləmə iki dəfə yarımçıq qalarsa və ya WebView yaddaşa görə bağlanarsa, oyun yüngül rejimdə açılır. FPS uzun müddət aşağı qalarsa, keyfiyyət pillə-pillə enir. Frustum Culling: kürədən keçən hissələr öz qutusu ilə də yoxlanır.
+
+Yoxlamalar: `tests/compat.js`, `tests/tour.js` (bütün mərhələlər seçilmiş keyfiyyətdə). Köhnə Chrome: `CHROME=/yol/chrome node tests/run.mjs tests/tour.js '{"q":"lite"}'`.
 
 ## Sürəti yoxlamaq
 

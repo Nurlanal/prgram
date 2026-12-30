@@ -88,7 +88,7 @@ function vmGun(k){{const d=gunDef(k),g=new THREE.Group(),sl=new THREE.Group(),mg
   if(WP[k].ars){const fm=VM.fix(arsMat(k)),fg=VM.guns[k].g;fg.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.material=o.material===GM['g_'+k]?fm:VM.fix(o.material)});vmLayer(fg)}return VM.guns[k]}
 function vmFlash(){VM.flash=new THREE.Sprite(FX.flashMat);VM.flash.visible=false;VM.root.add(VM.flash);VM.flash2=new THREE.Mesh(new THREE.PlaneGeometry(1,1),FX.flashMat3);VM.root.add(VM.flash2);VM.flash2.visible=false;cam.add(VM.root);VM.root.scale.setScalar(1)}
 const K=(t,a)=>{for(let i=1;i<a.length;i++)if(t<=a[i][0]){const u=clamp((t-a[i-1][0])/(a[i][0]-a[i-1][0]));return lerp(a[i-1][1],a[i][1],u*u*(3-2*u))}return a[a.length-1][1]};
-function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&&VM.ads>.8&&P.aim;if(z!==!!VM.zm){VM.zm=z;$('scope').classList.toggle('on',z);VM.root.visible=!z}}if(VM.cur!==w){if(VM.cur)VM.guns[VM.cur].g.visible=false;v.g.visible=true;VM.cur=w}
+function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&&VM.ads>.8&&P.aim;if(z!==!!VM.zm){VM.zm=z;$('scope').classList.toggle('on',z);clsBody('scp',z);VM.root.visible=!z}}if(VM.cur!==w){if(VM.cur)VM.guns[VM.cur].g.visible=false;v.g.visible=true;VM.cur=w}
   const d=v.d,sp=Math.hypot(P.v.x,P.v.z),mv=clamp(sp/4)*(P.ground?1:.2);VM.bobT+=dt*(4+sp*1.75)*(mv>.05?1:.25);
   VM.ads+=((P.aim?1:0)-VM.ads)*Math.min(1,dt*13);VM.sp+=((P.sprint&&P.rl<0&&P.ft<=0?1:0)-VM.sp)*Math.min(1,dt*8);VM.kick*=Math.exp(-dt*13);VM.kickR*=Math.exp(-dt*10);VM.land*=Math.exp(-dt*8);
   VM.sway.x+=(clamp(-P.dyaw*.055/Math.max(dt,.008)*.016,-.05,.05)-VM.sway.x)*Math.min(1,dt*10);VM.sway.y+=(clamp(P.dpit*.055/Math.max(dt,.008)*.016,-.04,.04)-VM.sway.y)*Math.min(1,dt*10);

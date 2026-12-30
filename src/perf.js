@@ -6,7 +6,9 @@ const RSC=[1,.88,.77,.67];                      // daxili ayırdetmə pillələr
 const AD={r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0}; // k — güzəşt: 1 əks olunma, 2 həcmli işıq+parıltı, 3 məsafə
 function adReset(){Object.assign(AD,{r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0});scaleR=1}
 function adSet(r,k){const c=r!==AD.r;AD.r=r;AD.k=k;scaleR=RSC[r];if(c){if(post&&Q.post)sizePost();else resize()}}
-function adapt(raw){if(raw>.25)return;AD.s+=raw*1000;AD.n++;if(AD.s<1100)return;const ms=AD.s/AD.n,T=SET.lim>=30?1000/SET.lim:16.7;AD.s=AD.n=0;AD.up+=1.1;
+function adapt(raw){if(raw>.25)return;AD.s+=raw*1000;AD.n++;if(AD.s<1100)return;const ms=AD.s/AD.n,T=1000/Math.min(SET.lim>=30?SET.lim:60,HZ.v);AD.s=AD.n=0;AD.up+=1.1;
+  // ayırdetmə və güzəştlər tükənib, FPS hələ aşağıdır: keyfiyyət bir pillə enir (ətraf sakit olanda, çünki şeyderlər yenidən yığılır)
+  if(AD.r>2&&AD.k>2&&ms>T*1.3&&curQ()!=='lite'){AD.low=(AD.low||0)+1.1;if(AD.low>10&&!G.nearZ&&!P.aim||AD.low>35){AD.low=0;dropQ('Oyun yavaşladı — keyfiyyət azaldıldı');return}}else AD.low=0;
   if(AD.was){// son addım kömək etdimi? etməyibsə yük prosessordadır — ayırdetməni geri qaytar, çağırışları azalt
     if(AD.r&&ms>T*1.18&&ms>AD.was*.95){AD.cpu=1;adSet(AD.r-1,Math.min(3,AD.k+1))}AD.was=0;AD.bad=0;return}
   if(ms>T*1.18){AD.ok=0;if(++AD.bad<2)return;AD.bad=0;if(AD.up<10)AD.wait=Math.min(240,AD.wait*2);

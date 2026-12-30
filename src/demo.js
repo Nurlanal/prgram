@@ -33,7 +33,7 @@ function dmGo(i){i=(i+DEMO.length)%DEMO.length;if(i===0)try{sessionStorage.setIt
   setTimeout(()=>{DM.i=i;DM.mute=performance.now()+5000;const d=DEMO[i];try{d[2]()}catch(e){console.error(e)}voOff();
     if(i>1){Object.assign(P.own,{pistol:1,rifle:1,smg:1,shotgun:1});P.w='rifle';HUD.dirty=1;$('dmn').textContent=(i+1)+' / '+DEMO.length+' · '+d[0];$('dmt').textContent=d[1]}f.classList.remove('on')},DM.q?0:320)}
 // menyuda yadda saxlanmış oyundakı kimi 5 kart görünsün
-function dmMenu(){G.save=SV.last=null;$('bCont').hidden=false;$('mCt').textContent=STG[1].n;DM.i=1}
+function dmMenu(){G.save=SV.last=null;$('bCont').hidden=false;$('bCont').parentNode.classList.remove('nop');$('mCt').textContent=STG[1].n;DM.i=1}
 {const st=document.createElement('style');st.textContent=`#task,#wp,#timer,#zone,#prog{display:none!important}
 #dmb{position:absolute;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);display:none;align-items:center;gap:6px;width:min(43%,430px);z-index:6}#hud.on:not(.hide)~#dmb{display:flex}
 #dmb button{flex:none;min-width:44px;height:44px;background:rgba(18,32,48,.82);border:1px solid rgba(120,160,200,.45);color:#fff;font:700 22px SMFont,sans-serif}#dml{flex:1!important;min-width:0!important;font-size:17px!important;line-height:1.05;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 6px}#dmt{position:absolute;top:47px;left:0;right:0;text-align:center;font-size:15px;line-height:1.15;color:var(--bone);text-shadow:0 1px 3px #000;pointer-events:none}

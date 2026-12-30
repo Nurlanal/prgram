@@ -1,17 +1,24 @@
 package az.prgram.sonmuqavimet;
 
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.res.AssetFileDescriptor;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -19,6 +26,9 @@ import android.webkit.WebViewClient;
 /** Oyunu tam oflayn, tam ekran və üfüqi rejimdə göstərən qabıq. İnternet icazəsi yoxdur. */
 public class MainActivity extends Activity {
     private WebView web;
+    private boolean lite; // WebView bağlanıb: oyun yüngül rejimdə açılır
+    private int gone; // bu açılışda neçə dəfə bağlanıb
+    private long goneAt;
     private MediaPlayer music; // yükləmə musiqisi
     private float volume = .6f;
     private boolean musicAsked, musicEnding;
@@ -44,6 +54,11 @@ public class MainActivity extends Activity {
                 getWindow().setAttributes(p);
             } catch (Exception ignored) { }
         }
+        lite = getPreferences(MODE_PRIVATE).getInt("gone", 0) >= 2;
+        openWeb();
+    }
+
+    private void openWeb() {
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -62,10 +77,55 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return true; // oyundan kənara keçid yoxdur
             }
+
+            /** Android 8+: yaddaş çatmayanda sistem WebView-u bağlayır. Tətbiq çökmür, oyun yüngül rejimdə yenidən açılır. */
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                if (v == web) reopen();
+                return true;
+            }
         });
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void reopen() {
+        long now = SystemClock.elapsedRealtime();
+        gone = now - goneAt < 180000 ? gone + 1 : 1;
+        goneAt = now;
+        lite = true;
+        getPreferences(MODE_PRIVATE).edit().putInt("gone", getPreferences(MODE_PRIVATE).getInt("gone", 0) + 1).apply();
+        WebView old = web;
+        ViewGroup p = (ViewGroup) old.getParent();
+        if (p != null) p.removeView(old);
+        old.destroy();
+        if (music != null) {
+            music.release();
+            music = null;
+        }
+        if (gone > 3) { // telefon heç yüngül rejimi də saxlaya bilmir: sonsuz təkrar olmasın
+            web = null;
+            android.widget.TextView t = new android.widget.TextView(this);
+            t.setText("Telefonun yaddaşı çatmır.\nDigər tətbiqləri bağla və oyunu yenidən aç.");
+            t.setTextColor(Color.WHITE);
+            t.setTextSize(20);
+            t.setGravity(android.view.Gravity.CENTER);
+            setContentView(t);
+            return;
+        }
+        openWeb();
+        immersive();
+    }
+
+    private String webViewPackage() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            try {
+                PackageInfo p = (PackageInfo) WebView.class.getMethod("getCurrentWebViewPackage").invoke(null);
+                if (p != null) return p.packageName;
+            } catch (Exception ignored) { }
+        }
+        // Android 7–9-da WebView-u Chrome verir
+        return Build.VERSION.SDK_INT >= 24 && Build.VERSION.SDK_INT <= 28 ? "com.android.chrome" : "com.google.android.webview";
     }
 
     /**
@@ -73,7 +133,7 @@ public class MainActivity extends Activity {
      * tətbiqin başlatdığı səsi xəta vermədən susdurur. Faylı yoxdursa (açıq versiya) səssiz keçir.
      */
     private void startMusic() {
-        if (musicEnding || music != null || isFinishing()) return;
+        if (web == null || musicEnding || music != null || isFinishing()) return;
         musicTries++;
         MediaPlayer m = new MediaPlayer();
         try {
@@ -174,7 +234,7 @@ public class MainActivity extends Activity {
         super.onWindowFocusChanged(focus);
         if (!focus) return;
         immersive();
-        if (!musicAsked) {
+        if (!musicAsked && web != null) {
             musicAsked = true;
             web.postDelayed(new Runnable() {
                 @Override
@@ -187,13 +247,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (web == null) {
+            finish();
+            return;
+        }
         web.evaluateJavascript("window.__back&&window.__back()", null);
     }
 
     @Override
     protected void onPause() {
-        web.evaluateJavascript("window.__pause&&window.__pause()", null);
-        web.onPause();
+        if (web != null) {
+            web.evaluateJavascript("window.__pause&&window.__pause()", null);
+            web.onPause();
+        }
         if (music != null) music.pause();
         super.onPause();
     }
@@ -201,7 +267,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (web != null) web.onResume();
         if (music != null) music.start();
         immersive();
     }
@@ -212,11 +278,46 @@ public class MainActivity extends Activity {
             music.release();
             music = null;
         }
-        web.destroy();
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 
     private class Bridge {
+        /** Telefonun real yaddaşı (MB), zəif cihaz bayrağı və yüngül rejim tələbi. */
+        @JavascriptInterface
+        public String device() {
+            ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+            ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
+            am.getMemoryInfo(m);
+            return "{\"ram\":" + m.totalMem / 1048576 + ",\"low\":" + am.isLowRamDevice() + ",\"lite\":" + lite
+                    + ",\"api\":" + Build.VERSION.SDK_INT + "}";
+        }
+
+        /** Oyunçu keyfiyyəti özü seçdi: məcburi yüngül rejim ləğv olunur. */
+        @JavascriptInterface
+        public void liteOff() {
+            lite = false;
+            getPreferences(MODE_PRIVATE).edit().putInt("gone", 0).apply();
+        }
+
+        /** Köhnə WebView üçün mağaza səhifəsi. */
+        @JavascriptInterface
+        public void openStore() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    String p = webViewPackage();
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + p)));
+                    } catch (ActivityNotFoundException e) {
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + p)));
+                        } catch (ActivityNotFoundException ignored) { }
+                    }
+                }
+            });
+        }
+
         /** Parametrlərdəki səs səviyyəsi (növbəti açılışa da saxlanır). */
         @JavascriptInterface
         public void musicVolume(final float v) {

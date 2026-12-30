@@ -51,7 +51,7 @@ data += ''.join(IM(n, f'assets/models/{n}.webp') for n in 'cor-c cor-o shvan-c s
 data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 P = R / 'assets/private'
 data += J('town', 'assets/models/town.json') + IM('town-a', 'assets/models/town.webp') + IM('town-b', 'assets/models/town-b.webp')
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis campaign town gait'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'compat data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis campaign town gait'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)

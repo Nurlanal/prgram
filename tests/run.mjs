@@ -2,7 +2,7 @@
 import {createRequire} from 'module';import http from 'http';import fs from 'fs';
 const {chromium,devices}=createRequire('/')('playwright');const D=new URL('.',import.meta.url).pathname;
 const s=http.createServer((q,r)=>{fs.readFile(D+'../'+(process.env.HTML||'index.html'),(e,d)=>{r.writeHead(200,{'content-type':'text/html'});r.end(d)})}).listen(0);
-const o=JSON.parse(process.argv[3]||'{}');const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const o=JSON.parse(process.argv[3]||'{}');const b=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const ctx=await b.newContext(o.dev?{...devices[o.dev],...(o.vp?{viewport:o.vp}:{})}:{viewport:{width:o.w||960,height:o.h||540}});const p=await ctx.newPage();
 let n=0;p.on('console',m=>{if(n++<25&&m.type()!=='log'||m.type()==='log')console.log('['+m.type()+']',m.text().slice(0,600))});p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,900)));
 await p.addInitScript(q=>{window.__test=true;window.__noloop=true;try{localStorage.setItem('sm-set',JSON.stringify({q}))}catch(e){}},o.q||'med');
