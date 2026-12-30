@@ -61,3 +61,7 @@ Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikli
 
 icheri.json: İçərişəhərin bina konturları, küçələri, saray divarı — © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright); Overture Maps 2026-12-16 buraxılışı, bir hissəsi Microsoft ML Buildings (ODbL). Bu fayl da ODbL 1.0 ilə yayılır. Hazırlayan: tools/icheri/osm.py
 ich-w*.webp white_sandstone_bricks_03, ich-f*.webp sandstone_blocks_05, ich-g*.webp cobblestone_floor_08 — Poly Haven (CC0)
+
+fparms.glb: "First Person arms" — DJMaesen (https://sketchfab.com/bumstrum)
+Mənbə: https://sketchfab.com/3d-models/first-person-arms-e3c42c05b22944e5839deb8e003f0987
+Lisenziya: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Dəyişikliklər: sümüklər adlandırılıb, qola burulma sümükləri əlavə olunub, qol hissəsi tünd kamuflyajla örtülüb, teksturalar WebP (tools/qol.py).

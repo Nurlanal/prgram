@@ -48,7 +48,7 @@ IM = lambda i, p: f'<script type="text/plain" data-im id="d-{i}">data:image/webp
 # açıq lisenziyalı yeni modellər (CC BY 4.0)
 data += ''.join(J(n, f'assets/models/{n}.json') for n in 'cor shvan bus hosp apt kit heli'.split())
 data += ''.join(IM(n, f'assets/models/{n}.webp') for n in 'cor-c cor-o shvan-c shvan-o bus-c bus-o hosp-a hosp-b hosp-n apt-gran apt-lime apt-limen apt-pal apt-roof apt-stone kit-arch kit-fix kit-fur kit-prop kit-yard heli-c tile-c tile-n'.split())
-data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/gloves.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
+data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/fparms.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 TOWN = J('town', 'assets/models/town.json') + IM('town-a', 'assets/models/town.webp') + IM('town-b', 'assets/models/town-b.webp')
 TOWN += J('icheri', 'assets/models/icheri.json') + ''.join(IM(f'ich-{a}', f'assets/models/ich-{a}.webp') for a in 'wc wn fc fn gc gn'.split())
 P = R / 'assets/private'

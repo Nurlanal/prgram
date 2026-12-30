@@ -41,7 +41,12 @@ function fitHand(A,pts,left,o={}){hm.compose(A.p,A.q,hv.set(1,1,1)).invert();con
   const c=new Float32Array(16),D=Math.PI/180,hit=(q,k0)=>{fingerPts(c,q,_fp);const r=FR(q),r2=r*r;for(let i=k0*4;i<12;i++){const f=_fp[i];for(const p of Q_){const x=f[0]-p[0],y=f[1]-p[1],z=f[2]-p[2];if(x*x+y*y+z*z<r2)return true}}return false};
   c[0]=(o.op||0)*D;for(let q=0;q<5;q++){const mx=q===0?(o.th||[34,40,48]):(o.mx||[84,98,62]),st=q===0?[-6,0,4]:[4,14,8];for(let k=0;k<3;k++)c[1+q*3+k]=st[k]*D;if(o.set&&o.set[q]){for(let k=0;k<3;k++)c[1+q*3+k]=o.set[q][k]*D;continue}
     for(let k=0;k<3;k++){const i=1+q*3+k;while(c[i]<mx[k]*D){c[i]+=4*D;if(hit(q,k)){c[i]-=3*D;break}}}}
-  return c}
+  if(o.tt!==undefined)fitThumb(c,Q_,A,o.tt,left);return c}
+// baş barmaq: açılma, kök və uc bükülməsi üzrə axtarış. Səthə söykənir, içinə girmir, `top` hündürlüyündən (silah fəzası) yuxarı qalxmır
+function fitThumb(c,Q_,A,top,left){const D=Math.PI/180,b=HD.J[1];let N=Q_.filter(q=>Math.hypot(q[0]-b.x,q[1]-b.y,q[2]-b.z)<.098);const st=Math.max(1,N.length/420);N=Array.from({length:Math.min(N.length,420)},(_,i)=>N[i*st|0]);if(!N.length)return;let best=1e9,B=null;const v=V3(),r=FR(0);
+  for(let op=-40;op<=90;op+=13)for(let a=-24;a<=48;a+=12)for(let e=0;e<=60;e+=15){c[0]=op*D;c[1]=a*D;c[2]=e*D;c[3]=e*.8*D;fingerPts(c,0,_fp);let s=0;for(let i=1;i<12&&s<best;i++){const f=_fp[i];let m=1;for(const p of N){const x=f[0]-p[0],y=f[1]-p[1],z=f[2]-p[2],d=x*x+y*y+z*z;if(d<m)m=d}m=Math.sqrt(m);s+=m<r*.82?(r*.82-m)*(i<4?4:14):i>5?Math.min(.05,m-r*.82):0;v.set(left?-f[0]:f[0],f[1],f[2]).applyQuaternion(A.q).add(A.p);if(v.y>top)s+=(v.y-top)*5}
+    s+=(Math.abs(op-20)*.00006+Math.abs(a)*.00012+e*.00006);if(s<best){best=s;B=[c[0],c[1],c[2],c[3]]}}
+  for(let i=0;i<4;i++)c[i]=B[i]}
 // sağ əlin barmaqları sol əl üçün maneədir (tapança)
 function handObst(A,c,left){const o=[];hm.compose(A.p,A.q,hv.set(1,1,1));const M_=hm.clone(),e=V3();for(let q=0;q<5;q++){fingerPts(c,q,_fp);const F=_fp.map(f=>[...f]);for(const f of F)for(let a=0;a<8;a++){e.set((f[0]+Math.cos(a*.785)*.009)*(left?-1:1),f[1]+Math.sin(a*.785)*.009,f[2]).applyMatrix4(M_);o.push([e.x,e.y,e.z])}}return o}
 const HP_={open:new Float32Array([0,0,.1,.1,.15,.25,.15,.12,.22,.15,.14,.25,.15,.2,.28,.2]),fist:new Float32Array([0,.45,.6,.7,1.3,1.6,.9,1.35,1.6,.9,1.35,1.6,.9,1.35,1.6,.9])};

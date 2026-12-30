@@ -27,7 +27,7 @@ const ring=(x,y,z,R,r)=>{const g=new THREE.TorusGeometry(R,r,8,24);g.translate(x
 const GUNS={
  pistol(){const b={poly:[ext([[-.125,.028],[.035,.028],[.045,.012],[.022,.0],[.052,-.088],[.004,-.098],[-.022,-.012],[-.05,-.01],[-.075,.008],[-.125,.010]],.026,.005),ext([[-.074,.012],[-.030,-.026],[-.022,-.022],[-.026,.012],[-.032,.010],[-.034,-.014],[-.066,.012]],.010,.002)],dark:[]};for(let i=0;i<6;i++)b.poly.push(rb(0,-.022-i*.011,.014+i*.0045,.0285,.004,.038,.001,.3));b.steel=[cz(0,.052,-.137,.0075,.012)];b.dark.push(rb(0,.004,-.036,.006,.02,.006,.002,-.3));
    const sl={steel:[ext([[-.135,.032],[-.135,.066],[-.128,.072],[.036,.072],[.044,.062],[.044,.032]],.026,.004)],dark:[rb(0,.076,.034,.018,.009,.007,.001),rb(0,.076,-.122,.004,.008,.008,.001),rb(.0135,.056,-.045,.002,.016,.034,.001)],white:[rb(-.006,.0775,.0378,.0028,.0028,.001,.0005),rb(.006,.0775,.0378,.0028,.0028,.001,.0005)],red:[rb(0,.0785,-.1178,.0028,.0028,.001,.0005)]};for(let i=0;i<6;i++)sl.dark.push(rb(0,.053,.034-i*.006,.0268,.026,.0022,.0005));
-   return{body:b,slide:sl,mag:{dark:[ext([[-.014,-.01],[.012,-.01],[.05,-.108],[.006,-.112]],.02,.003)]},muzzle:V3(0,.052,-.15),eject:V3(.02,.06,-.045),grip:V3(.0,-.035,.02),fore:V3(-.012,-.055,.012),magP:V3(0,-.1,.03),sight:.0805,slideD:.032,hip:V3(.105,-.125,-.36),adsZ:-.33,lh:'cup'}},
+   return{body:b,slide:sl,mag:{dark:[ext([[-.014,-.01],[.012,-.01],[.05,-.108],[.006,-.112]],.02,.003)]},muzzle:V3(0,.052,-.15),eject:V3(.02,.06,-.045),grip:V3(.0,-.035,.02),fore:V3(-.012,-.055,.012),magP:V3(0,-.1,.03),sight:.0805,slideD:.032,hip:V3(.105,-.125,-.36),adsZ:-.44,lh:'cup'}},
  rifle(){const b={dark:[ext([[-.235,.055],[-.235,.128],[.10,.128],[.125,.112],[.125,.06],[.06,.046],[-.055,.046],[-.075,.03],[-.135,.03],[-.15,.055]],.040,.005),rb(0,.137,-.20,.021,.014,.62,.002)],poly:[ext([[-.022,.05],[.030,.05],[.036,.02],[.066,-.078],[.022,-.092],[-.012,.012]],.030,.007),ext([[-.505,.063],[-.505,.122],[-.235,.128],[-.235,.054]],.050,.010),ext([[-.062,.048],[-.060,.012],[-.012,.004],[-.012,.010],[-.054,.018],[-.056,.048]],.012,.002)],tan:[ext([[.185,.052],[.185,.118],[.345,.122],[.362,.112],[.358,-.012],[.338,-.02],[.300,.022]],.036,.008),rb(0,-.0,.0,.001,.001,.001,.0004)],steel:[cz(0,.092,-.60,.0085,.24),cz(0,.092,-.728,.0135,.05,14),cz(0,.086,.155,.0145,.10),cz(0,.119,-.41,.006,.2,10)]};
    for(let i=0;i<7;i++){for(const s of[-1,1])b.dark.push(rb(s*.0245,.092,-.275-i*.034,.004,.016,.022,.002))}for(let i=0;i<22;i++)b.dark.push(rb(0,.1455,.09-i*.0275,.021,.005,.013,.001));for(let i=0;i<3;i++)b.dark.push(rb(0,.092,-.715-i*.012,.029,.007,.004,.001));
    b.dark.push(rb(0,.158,-.03,.030,.020,.055,.004),ring(0,.186,-.052,.0205,.0036),ring(0,.186,-.010,.0205,.0036),cylShell(0,.186,-.031,.0215,.044),rb(.026,.186,-.03,.012,.014,.016,.004));b.lens=[disc(0,.186,-.05,.019)];b.dot=[disc(0,.186,-.049,.0013)];
@@ -89,17 +89,16 @@ function vmGun(k){{const d=gunDef(k),g=new THREE.Group(),sl=new THREE.Group(),mg
 function vmFlash(){VM.flash=new THREE.Sprite(FX.flashMat);VM.flash.visible=false;VM.root.add(VM.flash);VM.flash2=new THREE.Mesh(new THREE.PlaneGeometry(1,1),FX.flashMat3);VM.root.add(VM.flash2);VM.flash2.visible=false;cam.add(VM.root);VM.root.scale.setScalar(1)}
 const K=(t,a)=>{for(let i=1;i<a.length;i++)if(t<=a[i][0]){const u=clamp((t-a[i-1][0])/(a[i][0]-a[i-1][0]));return lerp(a[i-1][1],a[i][1],u*u*(3-2*u))}return a[a.length-1][1]};
 // real tutuş: silah gövdənin sağından mərkəzə çəp uzanır, bir az yana əyilir; sol qol solaşağıdan gəlib lülənin altından tutur
-// [x, y, z, yuxarı/aşağı, sola dönmə, əyilmə] + dirsəklərin yeri
-const GPZ={fore:{g:[.052,.008,-.018,.030,.165,-.28],L:[-.40,-.40,-.16],R:[.34,-.42,.10]},pump:{g:[.050,.022,-.030,.030,.165,-.26],L:[-.40,-.40,-.16],R:[.34,-.42,.10]},anim:{g:[.050,.006,-.020,.030,.155,-.26],L:[0,0,0],R:[0,0,0]},cup:{g:[-.012,.048,-.068,.03,.12,-.18],L:[-.24,-.40,.04],R:[.28,-.40,.06]}};
-function gunPose(dt,d,W,g,a,s,mv,bt){const p=GPZ[d.anim?'anim':d.lh],E=VM.eb??={L:HEB.L.clone(),R:HEB.R.clone(),w:0,rl:0,rd:0,c:9};
+// [x, y, z, yuxarı/aşağı, sola dönmə, əyilmə]
+const GPZ={fore:{g:[.052,.004,-.050,.030,.150,-.24]},pump:{g:[.050,.016,-.060,.030,.150,-.22]},anim:{g:[.050,.006,-.020,.030,.155,-.26]},cup:{g:[-.012,.028,-.120,.03,.10,-.14]}};
+function gunPose(dt,d,W,g,a,s,mv,bt){VM.cup=d.lh==='cup';const p=GPZ[d.anim?'anim':d.lh],E=VM.eb??={w:0,rl:0,rd:0,c:9};
   E.rl+=((P.rl>=0||P.sw>=0?1:0)-E.rl)*Math.min(1,dt*9);const w=p&&!W.melee?(1-a)*(1-s)*(1-E.rl*.85):0;E.w=w;
   // bir müddət atəş yoxdursa əllər boşalır, silah bir az aşağı düşür; atəş və nişanda dərhal qalxır
   E.c=P.aim||P.flT>0||P.ft>0||VM.kick>.05?0:E.c+dt;E.rd+=((E.c>3.5?1:0)-E.rd)*Math.min(1,dt*(E.c>3.5?1.6:12));
-  HEB.L.copy(E.L);HEB.R.copy(E.R);if(!w)return;const q=p.g,r=E.rd*w,t=P.t;
+  if(!w)return;const q=p.g,r=E.rd*w,t=P.t;
   g.position.x+=q[0]*w+r*.014;g.position.y+=q[1]*w-r*.022;g.position.z+=q[2]*w+r*.012;g.rotation.x+=q[3]*w+r*.030;g.rotation.y+=q[4]*w+r*.05;g.rotation.z+=q[5]*w-r*.07;
   // əl titrəyişi, nəfəs və addım zərbəsi
-  g.rotation.x+=w*(Math.sin(t*1.5+.6)*.006+Math.sin(t*3.7)*.0022+Math.sin(bt*2+.5)*.012*mv);g.rotation.y+=w*(Math.sin(t*.9)*.006+Math.sin(t*4.3+1)*.0018);g.rotation.z+=w*(Math.sin(t*1.1+2)*.008+Math.sin(bt)*.020*mv);
-  if(!d.anim){HEB.L.lerp(_b.fromArray(p.L),w);HEB.R.lerp(_b.fromArray(p.R),w)}}
+  g.rotation.x+=w*(Math.sin(t*1.5+.6)*.006+Math.sin(t*3.7)*.0022+Math.sin(bt*2+.5)*.012*mv);g.rotation.y+=w*(Math.sin(t*.9)*.006+Math.sin(t*4.3+1)*.0018);g.rotation.z+=w*(Math.sin(t*1.1+2)*.008+Math.sin(bt)*.020*mv);}
 function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&&VM.ads>.8&&P.aim;if(z!==!!VM.zm){VM.zm=z;$('scope').classList.toggle('on',z);VM.root.visible=!z}}if(VM.cur!==w){if(VM.cur)VM.guns[VM.cur].g.visible=false;v.g.visible=true;VM.cur=w}
   const d=v.d,sp=Math.hypot(P.v.x,P.v.z),mv=clamp(sp/4)*(P.ground?1:.2);VM.bobT+=dt*(4+sp*1.75)*(mv>.05?1:.25);
   VM.ads+=((P.aim?1:0)-VM.ads)*Math.min(1,dt*13);VM.sp+=((P.sprint&&P.rl<0&&P.ft<=0?1:0)-VM.sp)*Math.min(1,dt*8);VM.kick*=Math.exp(-dt*13);VM.kickR*=Math.exp(-dt*10);VM.land*=Math.exp(-dt*8);

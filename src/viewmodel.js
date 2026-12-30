@@ -16,7 +16,7 @@ function lantern(x,y,z,ry=0,s=1){if(!VMD.lan)return false;const r=new THREE.Grou
 const set=(P,...n)=>{const o={};for(const k of n)if(P[k])(o[P[k][0]]??=[]).push(P[k][1]);return o};
 // xidməti tapança (Mateusz Sadek, Poly Haven, CC0): sürgü, maqazin və tətik ayrıca hissələrdir, lülə yerində qalır
 async function loadPs(){const g=await loadGLB('ps').catch(e=>{console.warn(e);return null});if(!g)return;const p={};g.scene.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;if(!GM[k]){vmTex(o.material);o.material.aoMapIntensity=.8;GM[k]=o.material}p[o.name]=[k,bakeGeo(o)]});
-  GUNS.pistol=()=>({body:set(p,'Body_pistol_a','Body_hammer_a'),slide:set(p,'Slide'),mag:set(p,'Mag'),trig:set(p,'Trigger'),low:set(p,'Low_pistol_a','Low_slide_a','Low_magazine_empty'),muzzle:V3(0,.040,-.172),eject:V3(.012,.048,-.030),grip:V3(0,-.030,.022),fore:V3(-.012,-.05,.012),magP:V3(0,-.075,.030),trigP:V3(0,.0078,-.0412),sight:.0505,slideD:.034,hip:V3(.100,-.115,-.36),adsZ:-.33,lh:'cup'})}
+  GUNS.pistol=()=>({body:set(p,'Body_pistol_a','Body_hammer_a'),slide:set(p,'Slide'),mag:set(p,'Mag'),trig:set(p,'Trigger'),low:set(p,'Low_pistol_a','Low_slide_a','Low_magazine_empty'),muzzle:V3(0,.040,-.172),eject:V3(.012,.048,-.030),grip:V3(0,-.030,.022),fore:V3(-.012,-.05,.012),magP:V3(0,-.075,.030),trigP:V3(0,.0078,-.0412),sight:.0505,slideD:.034,hip:V3(.100,-.115,-.36),adsZ:-.44,lh:'cup'})}
 // Remington 870 (tris.blend, CC BY 4.0): qoruyucu və tətik ayrıca hissələrdir
 async function loadLt(){const g=await loadGLB('lt').catch(e=>{console.warn(e);return null});if(!g)return;const p={};g.scene.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;if(!GM[k]){vmTex(o.material);GM[k]=o.material}p[o.name]=[k,bakeGeo(o)]});
   GUNS.shotgun=()=>({body:set(p,'Body'),slide:set(p,'Pump'),trig:set(p,'Trigger'),low:set(p,'Low'),mag:{red:[cz(0,.045,-.045,.0095,.045,12)],brass:[cz(0,.045,-.020,.0100,.012,12)]},muzzle:V3(0,.100,-.70),eject:V3(.022,.092,-.10),grip:V3(0,.045,.075),fore:V3(0,.071,-.335),magP:V3(0,.045,-.05),trigP:V3(0,.0448,-.0155),sight:.1235,slideD:.070,hip:V3(.115,-.180,-.33),adsZ:-.33,lh:'pump',shell:1,lt:1})}
@@ -60,34 +60,38 @@ function buildArms(old){const sc=VMD.arms.scene,B={},me=[];sc.traverse(o=>{if(o.
   // GLB-nin materialları (rəng, relyef, kələ-kötürlük) olduğu kimi qalır
   const root=new THREE.Group();for(const m of me){vmTex(m.material);m.material.userData.skin=1;m.material.envMapIntensity=.6;m.removeFromParent();m.position.set(0,0,0);m.quaternion.identity();m.scale.setScalar(1);m.frustumCulled=false;m.updateMatrixWorld(true);m.bindMatrix.identity();m.bindMatrixInverse.identity();A.root.add(m)}
   VM.root.add(A.root);for(const s of['R','L'])HD[s]={g:{visible:true},left:s==='L',c:new Float32Array(16),el:V3(),arm:A[s]}}
-const aq=new THREE.Quaternion(),aq2=new THREE.Quaternion(),aq3=new THREE.Quaternion(),aw=V3(),ae=V3(),ad_=V3(),au_=V3(),an_=V3(),am_=new THREE.Matrix4(),ax_=V3();
-const HOFF={L:V3(-.20,-.36,.12),R:V3(.22,-.36,.16)},HEB={L:V3(-.25,-.36,-.06),R:V3(.27,-.40,.06)};
+const aq=new THREE.Quaternion(),aq2=new THREE.Quaternion(),aq3=new THREE.Quaternion(),aw=V3(),ae=V3(),ad_=V3(),au_=V3(),an_=V3(),as_=V3(),av_=V3(),ap_=V3(),aq_=V3(),am_=new THREE.Matrix4(),ax_=V3();
+// çiyinlərin yeri və dirsəyin baxdığı tərəf (kamera fəzasında, metr)
+const FSH={L:V3(-.215,-.300,.02),R:V3(.215,-.300,.04)},FSP={L:V3(-.17,-.50,-.02),R:V3(.17,-.50,-.02)},FPO={L:V3(-.62,-.76,.10),R:V3(.62,-.76,.10)},HEB={L:FPO.L.clone(),R:FPO.R.clone()};
 const abas=(a,b,o)=>o.setFromRotationMatrix(am_.makeBasis(ax_.crossVectors(a,b),a,b));
 function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.visible=on;if(!on){for(const b of a.all){b.scale.setScalar(1e-5);b.position.set(0,-9,0)}return}
   hm.copy(g.matrix).multiply(A.matrix);const hp=aw.setFromMatrixPosition(hm).clone();aq.setFromRotationMatrix(hm);
   for(const[b,r]of a.st){b.position.copy(r.p).applyQuaternion(aq).add(hp);b.quaternion.copy(aq).multiply(r.q);b.scale.setScalar(k)}
   // barmaqlar: ovuc fəzasında ardıcıl bükülmə
   for(let q=0;q<5;q++){if(q)hq.identity();else hq.setFromAxisAngle(OPX,c[0]);hv.copy(HD.J[1+q*3]);hv.x*=sg;for(let i=0;i<3;i++){const j=1+q*3+i,X=HD.ax[j],[b,z]=a.f[q*3+i];hq.multiply(hq2.setFromAxisAngle(hv2.set(X.x,X.y*sg,X.z*sg),c[j]));b.position.copy(hv).applyQuaternion(aq).add(hp);b.quaternion.copy(aq).multiply(hq).multiply(z);b.scale.setScalar(k);hv2.copy(HD.T[j]).sub(HD.J[j]);hv2.x*=sg;hv.add(hv2.applyQuaternion(hq))}}
-  // bilək → dirsək → çiyin
-  const w=hv.copy(HD.J[0]);w.x*=sg;w.applyQuaternion(aq).add(hp);const E=HEB[H.left?'L':'R'],S_=HOFF[H.left?'L':'R'];ae.copy(E);ae.x+=w.x*.30;ae.y+=(w.y+.12)*.45;ae.z+=(w.z+.42)*.55;const d=ad_.copy(w).sub(ae).normalize();
-  // bilək anatomik həddən çox bükülməsin
-  hv2.copy(a.fd).applyQuaternion(aq);const cs=hv2.dot(d);if(cs<.42){aq2.setFromUnitVectors(hv2,d);aq3.identity().slerp(aq2,1.137/Math.acos(clamp(cs,-1,1)));d.copy(hv2).applyQuaternion(aq3)}
-  ae.copy(w).addScaledVector(d,-a.l2);const u=au_.set(ae.x-S_.x,ae.y-Math.min(S_.y,ae.y-.14),ae.z-Math.max(S_.z,ae.z+.16)).normalize(),n=an_.crossVectors(u,d);if(n.lengthSq()<1e-4)n.set(0,0,1);n.normalize();
+  // iki sümüklü IK: çiyin → dirsək → bilək. Kosinus teoremi dirsəyin məsafəsini verir, sonra dirsək çiyin–bilək oxu ətrafında
+  // fırladılıb biləyin ən az büküldüyü yer seçilir (insan qolu da belə edir)
+  const w=hv.copy(HD.J[0]);w.x*=sg;w.applyQuaternion(aq).add(hp);const sd=H.left?'L':'R',S_=as_.copy((VM.cup?FSP:FSH)[sd]),l1=a.l1,l2=a.l2,Lm=(l1+l2)*.985;S_.x+=w.x*.25;
+  const v=av_.copy(w).sub(S_);let D=v.length();v.divideScalar(D);if(D>Lm){S_.addScaledVector(v,D-Lm);D=Lm}else if(D<Lm*.45){S_.addScaledVector(v,D-Lm*.45);D=Lm*.45}
+  const ca=(l1*l1-l2*l2+D*D)/(2*D),r=Math.sqrt(Math.max(1e-6,l1*l1-ca*ca)),pl=ap_.copy(HEB[sd]);pl.addScaledVector(v,-pl.dot(v)).normalize();const pq=aq_.crossVectors(v,pl);
+  hv2.copy(a.fd).applyQuaternion(aq);const d=ad_,u=au_,n=an_,at=th=>{u.copy(pl).multiplyScalar(Math.cos(th)).addScaledVector(pq,Math.sin(th));ae.copy(S_).addScaledVector(v,ca).addScaledVector(u,r);d.copy(w).sub(ae).divideScalar(l2);return Math.max(0,.97-d.dot(hv2))+th*th*.07};
+  let bt=0,bc=9;for(let i=-6;i<=6;i++){const c_=at(i*.2);if(c_<bc){bc=c_;bt=i*.2}}{const x=at(bt-.2),y=at(bt+.2),q=x+y-2*bc;if(q>1e-6)bt+=clamp(.1*(x-y)/q,-.1,.1)}
+  a.th=a.th===undefined||VM.ikS?bt:a.th+(bt-a.th)*.3;at(a.th);n.crossVectors(v,u).negate().normalize();u.copy(ae).sub(S_).normalize();
   aq2.setFromUnitVectors(hv2,d).multiply(aq).multiply(a.fq); // bilək ucunun dönməsi
   abas(d,n,aq3).multiply(a.ef);                              // dirsək ucunun dönməsi
   a.n2.position.copy(ae);a.n2.quaternion.copy(aq3).slerp(aq2,.3);a.t2.position.copy(ae).addScaledVector(d,a.l2*.9);a.t2.quaternion.copy(aq2);a.t1.position.copy(ae).addScaledVector(d,a.l2*.5);a.t1.quaternion.copy(aq3).slerp(aq2,.65);
   a.n1.position.copy(ae).addScaledVector(u,-a.l1);abas(u,n,a.n1.quaternion).multiply(a.eu);for(const b of[a.n1,a.n2,a.t1,a.t2])b.scale.setScalar(k)}
 
 // hər silah üçün tutuş: ovuc yeri və istiqaməti verilir, barmaqlar modelin səthinə dəyənə qədər bükülür
-function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!WP[k].melee&&!['molotov','med'].includes(k),TH={op:75,set:{1:[20,42,30],0:[10,-35,-35]}};
-  if(d.one){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:55});return o}
-  if(WP[k].melee){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{op:55});o.Lc=fitHand(o.L,all,true,{op:55});return o}
+function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!WP[k].melee&&!['molotov','med'].includes(k),cup=d.lh==='cup',TH={tt:G_.y+(cup?.050:.066),set:{1:[20,42,30]}};
+  if(d.one){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{tt:9});return o}
+  if(WP[k].melee){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{tt:9});o.Lc=fitHand(o.L,all,true,{tt:9});return o}
   if(k==='molotov'){o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:45});return o}
   if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{});o.Lc=fitHand(o.L,all,true,{});return o}
   o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.010:.006),G_.z+.030],[.2,-.28,-1],[-1,0,-.2]);o.Rc=fitHand(o.R,all,false,TH);
-  if(d.lt){o.R=hAnch([.013,.036,.078],[.02,-.36,-.93],[-1,-.12,-.05]);o.Rc=fitHand(o.R,all,false,{op:60,set:{1:[12,30,25],0:[2,14,40]}})}
-  if(d.lh==='cup'){/* iki əlli tutuş: sağ ovuc dəstəyin arxasını örtür, sol ovuc boş qalan sol tərəfi sıxır */o.R=hAnch([G_.x+.014,G_.y-.014,G_.z+.044],[.48,-.22,-.85],[-.86,0,-.48]);o.Rc=fitHand(o.R,all,false,{...TH,fix:1});o.L=hAnch([G_.x-.034,G_.y-.018,G_.z+.020],[.45,-.35,-.82],[.88,0,.46]);o.Lc=fitHand(o.L,all.concat(handObst(o.R,o.Rc)),true,{op:30,th:[6,-10,-10],fix:1})}
-  else{o.L=d.lh==='pump'?hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.30,.95,.1]):hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.34,.93,.1]);o.Lc=fitHand(o.L,all,true,{op:12,th:[16,14,12]})}
+  if(d.lt){o.R=hAnch([.013,.036,.078],[.02,-.36,-.93],[-1,-.12,-.05]);o.Rc=fitHand(o.R,all,false,{tt:.075,set:{1:[12,30,25]}})}
+  if(d.lh==='cup'){/* iki əlli tutuş: sağ ovuc dəstəyin arxasını örtür, sol ovuc boş qalan sol tərəfi sıxır */o.R=hAnch([G_.x+.014,G_.y-.010,G_.z+.044],[.35,.15,-.92],[-.93,0,-.35]);o.Rc=fitHand(o.R,all,false,{...TH,fix:1});o.L=hAnch([G_.x-.034,G_.y-.030,G_.z+.016],[.40,.28,-.85],[.90,0,.42]);o.Lc=fitHand(o.L,all.concat(handObst(o.R,o.Rc)),true,{tt:G_.y+.040,fix:1})}
+  else{o.L=d.lh==='pump'?hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.30,.95,.1]):hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.34,.93,.1]);o.Lc=fitHand(o.L,all,true,{tt:F.y+.030})}
   if(mg.length&&!WP[k].shell&&k!=='ray'){const M_=d.magP;o.M=d.lh==='cup'?hAnch([M_.x,M_.y-.02,M_.z],[.35,.1,-1],[.25,1,0]):hAnch([M_.x,M_.y-(d.m4?.045:.03),M_.z+.012],[.15,.30,-1],[1,.1,.1]);o.Mc=fitHand(o.M,mg,true,{op:25})}
   if(WP[k].shell){o.M=hAnch(k!=='shotgun'?[-.012,d.magP.y-.055,-.06]:[-.012,d.lt?-.010:-.045,-.06],[.55,.25,-.8],[.2,1,0]);o.Mc=new Float32Array([.5,.2,.3,.3,.7,.8,.5,.75,.85,.5,.8,.9,.5,.9,1,.6])}
   if(d.bolt){o.B=d.m4?hAnch([-.050,.085,.062],[.62,.42,-.66],[.72,-.62,.28]):hAnch(d.bolt,[.35,.15,-1],[.75,-.6,.1]);o.Bc=new Float32Array([.5,.2,.2,.3,.9,1.1,.6,1,1.15,.6,1.05,1.2,.6,1.1,1.2,.6])}
@@ -98,5 +102,5 @@ const FIRE=[0,.161,.521,.895,1.071,.924,.618,.33,.141,.037,0],fireCv=t=>{const x
 // ---------- ayrıca keçid: öz kamerası, öz baxış bucağı, dərinlik zolağı 0–1% → divara heç vaxt girmir ----------
 function vmLayer(o,on=true){o.traverse(q=>q.layers.set(on?VMD.L:0))}
 function vmLights(){scene.traverse(o=>{if(o.isLight)o.layers.enable(VMD.L)})}
-function drawVM(){if(!cam.visible)return;const v=VMD.cam,gl=renderer.getContext(),F=lensFov(lerp(68,52,VM.ads));v.fov=F;v.aspect=cam.aspect;v.updateProjectionMatrix();v.matrixAutoUpdate=false;v.matrix.copy(cam.matrixWorld);v.matrixWorld.copy(cam.matrixWorld);v.matrixWorldInverse.copy(cam.matrixWorldInverse);v.matrixWorldAutoUpdate=false;v.layers.set(VMD.L);
+function drawVM(){if(!cam.visible)return;const v=VMD.cam,gl=renderer.getContext(),vf=SET.vf||60,F=lensFov(lerp(vf,Math.min(vf,52),VM.ads));v.fov=F;v.aspect=cam.aspect;v.updateProjectionMatrix();v.matrixAutoUpdate=false;v.matrix.copy(cam.matrixWorld);v.matrixWorld.copy(cam.matrixWorld);v.matrixWorldInverse.copy(cam.matrixWorldInverse);v.matrixWorldAutoUpdate=false;v.layers.set(VMD.L);
   const bg=scene.background,ac=renderer.autoClear;scene.background=null;renderer.autoClear=false;scene.matrixWorldAutoUpdate=false;const nu=renderer.shadowMap.needsUpdate;renderer.shadowMap.needsUpdate=false;gl.depthRange(0,.01);renderer.render(scene,v);gl.depthRange(0,1);scene.matrixWorldAutoUpdate=true;renderer.autoClear=ac;scene.background=bg;renderer.shadowMap.needsUpdate=nu}
