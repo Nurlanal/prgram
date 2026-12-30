@@ -88,6 +88,18 @@ function vmGun(k){{const d=gunDef(k),g=new THREE.Group(),sl=new THREE.Group(),mg
   if(WP[k].ars){const fm=VM.fix(arsMat(k)),fg=VM.guns[k].g;fg.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.material=o.material===GM['g_'+k]?fm:VM.fix(o.material)});vmLayer(fg)}return VM.guns[k]}
 function vmFlash(){VM.flash=new THREE.Sprite(FX.flashMat);VM.flash.visible=false;VM.root.add(VM.flash);VM.flash2=new THREE.Mesh(new THREE.PlaneGeometry(1,1),FX.flashMat3);VM.root.add(VM.flash2);VM.flash2.visible=false;cam.add(VM.root);VM.root.scale.setScalar(1)}
 const K=(t,a)=>{for(let i=1;i<a.length;i++)if(t<=a[i][0]){const u=clamp((t-a[i-1][0])/(a[i][0]-a[i-1][0]));return lerp(a[i-1][1],a[i][1],u*u*(3-2*u))}return a[a.length-1][1]};
+// real tutuş: silah gövdənin sağından mərkəzə çəp uzanır, bir az yana əyilir; sol qol solaşağıdan gəlib lülənin altından tutur
+// [x, y, z, yuxarı/aşağı, sola dönmə, əyilmə] + dirsəklərin yeri
+const GPZ={fore:{g:[.052,.008,-.018,.030,.165,-.28],L:[-.40,-.40,-.16],R:[.34,-.42,.10]},pump:{g:[.050,.022,-.030,.030,.165,-.26],L:[-.40,-.40,-.16],R:[.34,-.42,.10]},anim:{g:[.050,.006,-.020,.030,.155,-.26],L:[0,0,0],R:[0,0,0]},cup:{g:[-.012,.048,-.068,.03,.12,-.18],L:[-.24,-.40,.04],R:[.28,-.40,.06]}};
+function gunPose(dt,d,W,g,a,s,mv,bt){const p=GPZ[d.anim?'anim':d.lh],E=VM.eb??={L:HEB.L.clone(),R:HEB.R.clone(),w:0,rl:0,rd:0,c:9};
+  E.rl+=((P.rl>=0||P.sw>=0?1:0)-E.rl)*Math.min(1,dt*9);const w=p&&!W.melee?(1-a)*(1-s)*(1-E.rl*.85):0;E.w=w;
+  // bir müddət atəş yoxdursa əllər boşalır, silah bir az aşağı düşür; atəş və nişanda dərhal qalxır
+  E.c=P.aim||P.flT>0||P.ft>0||VM.kick>.05?0:E.c+dt;E.rd+=((E.c>3.5?1:0)-E.rd)*Math.min(1,dt*(E.c>3.5?1.6:12));
+  HEB.L.copy(E.L);HEB.R.copy(E.R);if(!w)return;const q=p.g,r=E.rd*w,t=P.t;
+  g.position.x+=q[0]*w+r*.014;g.position.y+=q[1]*w-r*.022;g.position.z+=q[2]*w+r*.012;g.rotation.x+=q[3]*w+r*.030;g.rotation.y+=q[4]*w+r*.05;g.rotation.z+=q[5]*w-r*.07;
+  // əl titrəyişi, nəfəs və addım zərbəsi
+  g.rotation.x+=w*(Math.sin(t*1.5+.6)*.006+Math.sin(t*3.7)*.0022+Math.sin(bt*2+.5)*.012*mv);g.rotation.y+=w*(Math.sin(t*.9)*.006+Math.sin(t*4.3+1)*.0018);g.rotation.z+=w*(Math.sin(t*1.1+2)*.008+Math.sin(bt)*.020*mv);
+  if(!d.anim){HEB.L.lerp(_b.fromArray(p.L),w);HEB.R.lerp(_b.fromArray(p.R),w)}}
 function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&&VM.ads>.8&&P.aim;if(z!==!!VM.zm){VM.zm=z;$('scope').classList.toggle('on',z);VM.root.visible=!z}}if(VM.cur!==w){if(VM.cur)VM.guns[VM.cur].g.visible=false;v.g.visible=true;VM.cur=w}
   const d=v.d,sp=Math.hypot(P.v.x,P.v.z),mv=clamp(sp/4)*(P.ground?1:.2);VM.bobT+=dt*(4+sp*1.75)*(mv>.05?1:.25);
   VM.ads+=((P.aim?1:0)-VM.ads)*Math.min(1,dt*13);VM.sp+=((P.sprint&&P.rl<0&&P.ft<=0?1:0)-VM.sp)*Math.min(1,dt*8);VM.kick*=Math.exp(-dt*13);VM.kickR*=Math.exp(-dt*10);VM.land*=Math.exp(-dt*8);
@@ -97,9 +109,10 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
   cam.getWorldDirection(_a);const wr=raycast(cam.position,_a,.95,false);VM.wall+=((wr?clamp((.95-wr.t)/.6):0)-VM.wall)*Math.min(1,dt*10);
   VM.fT=(VM.fT??9)+dt;const fc=d.m4?fireCv(VM.fT):0,kk=d.m4?fc*.62+VM.kick*.25:VM.kick;const g=v.g,h=d.hip;g.position.set(lerp(h.x,0,a)+bx+VM.sway.x*.5,lerp(h.y,-d.sight,a)+by+VM.sway.y*.5-VM.land*.05,lerp(h.z,d.adsZ,a)+kk*lerp(.045,.030,a)+VM.wall*.14*(1-a*.5));
   g.rotation.set(kk*lerp(.085,.016,a)+VM.sway.y*1.2+VM.wall*.35,VM.sway.x*1.5+.035*(1-a)+VM.kickR*.03,-VM.sway.x*1.1+bx*1.4+(1-a)*(W.mag&&d.sight?.085:.02),'YXZ');
+  gunPose(dt,d,W,g,a,s,mv,bt);
   g.position.x+=s*-.03;g.position.y+=s*-.045+s*Math.abs(Math.sin(bt))*.014;g.rotation.y+=s*.55;g.rotation.x+=s*-.22;g.rotation.z+=s*.12+s*Math.sin(bt)*.05;
   // 2-ci kamera: qollar irəli uzanıb, silah gecikərək sallanır
-  if(BC.two()){const f=1-a;g.position.x-=.035*f;g.position.y-=.030*f;g.position.z-=.05*f;g.position.x+=VM.sway.x*.9*f;g.position.y+=VM.sway.y*.7*f;g.rotation.y+=VM.sway.x*1.6*f;g.rotation.x+=VM.sway.y*1.3*f;}
+  if(BC.two()){const f=1-a,u=f*(1-(VM.eb?VM.eb.w:0)*.8);g.position.x-=.035*u;g.position.y-=.030*u;g.position.z-=.05*u;g.position.x+=VM.sway.x*.9*f;g.position.y+=VM.sway.y*.7*f;g.rotation.y+=VM.sway.x*1.6*f;g.rotation.x+=VM.sway.y*1.3*f;}
   if(BC.on())g.rotation.z-=BC.lz*(.55-.3*a);
   // çıxarma/gizlətmə
   let dr=0;if(P.sw>=0){dr=P.sw<.18?P.sw/.18:0}else if(P.dr<1&&!d.anim)dr=1-P.dr;g.position.y-=dr*dr*.32;g.rotation.x-=dr*.7;const lo=P.low||0;g.position.y-=lo*lo*.55;g.rotation.x-=lo*.8;

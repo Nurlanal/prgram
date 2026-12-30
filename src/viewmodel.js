@@ -71,7 +71,7 @@ function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.vi
   // bilək → dirsək → çiyin
   const w=hv.copy(HD.J[0]);w.x*=sg;w.applyQuaternion(aq).add(hp);const E=HEB[H.left?'L':'R'],S_=HOFF[H.left?'L':'R'];ae.copy(E);ae.x+=w.x*.30;ae.y+=(w.y+.12)*.45;ae.z+=(w.z+.42)*.55;const d=ad_.copy(w).sub(ae).normalize();
   // bilək anatomik həddən çox bükülməsin
-  hv2.copy(a.fd).applyQuaternion(aq);const cs=hv2.dot(d);if(cs<.42){aq2.setFromUnitVectors(hv2,d);aq3.identity().slerp(aq2,1-1.13/Math.acos(clamp(cs,-1,1)));d.copy(hv2).applyQuaternion(aq3)}
+  hv2.copy(a.fd).applyQuaternion(aq);const cs=hv2.dot(d);if(cs<.42){aq2.setFromUnitVectors(hv2,d);aq3.identity().slerp(aq2,1.137/Math.acos(clamp(cs,-1,1)));d.copy(hv2).applyQuaternion(aq3)}
   ae.copy(w).addScaledVector(d,-a.l2);const u=au_.set(ae.x-S_.x,ae.y-Math.min(S_.y,ae.y-.14),ae.z-Math.max(S_.z,ae.z+.16)).normalize(),n=an_.crossVectors(u,d);if(n.lengthSq()<1e-4)n.set(0,0,1);n.normalize();
   aq2.setFromUnitVectors(hv2,d).multiply(aq).multiply(a.fq); // bilək ucunun dönməsi
   abas(d,n,aq3).multiply(a.ef);                              // dirsək ucunun dönməsi
@@ -86,7 +86,7 @@ function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:ne
   if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{});o.Lc=fitHand(o.L,all,true,{});return o}
   o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.010:.006),G_.z+.030],[.2,-.28,-1],[-1,0,-.2]);o.Rc=fitHand(o.R,all,false,TH);
   if(d.lt){o.R=hAnch([.013,.036,.078],[.02,-.36,-.93],[-1,-.12,-.05]);o.Rc=fitHand(o.R,all,false,{op:60,set:{1:[12,30,25],0:[2,14,40]}})}
-  if(d.lh==='cup'){o.L=hAnch([G_.x-.010,G_.y-.022,G_.z+.020],[.35,-.10,-.93],[.93,.10,.35]);o.Lc=fitHand(o.L,all.concat(handObst(o.R,o.Rc)),true,{op:30,th:[6,-10,-10]})}
+  if(d.lh==='cup'){/* iki əlli tutuş: sağ ovuc dəstəyin arxasını örtür, sol ovuc boş qalan sol tərəfi sıxır */o.R=hAnch([G_.x+.014,G_.y-.014,G_.z+.044],[.48,-.22,-.85],[-.86,0,-.48]);o.Rc=fitHand(o.R,all,false,{...TH,fix:1});o.L=hAnch([G_.x-.034,G_.y-.018,G_.z+.020],[.45,-.35,-.82],[.88,0,.46]);o.Lc=fitHand(o.L,all.concat(handObst(o.R,o.Rc)),true,{op:30,th:[6,-10,-10],fix:1})}
   else{o.L=d.lh==='pump'?hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.30,.95,.1]):hAnch([F.x-.004,F.y,F.z+.012],[.70,.10,-.70],[.34,.93,.1]);o.Lc=fitHand(o.L,all,true,{op:12,th:[16,14,12]})}
   if(mg.length&&!WP[k].shell&&k!=='ray'){const M_=d.magP;o.M=d.lh==='cup'?hAnch([M_.x,M_.y-.02,M_.z],[.35,.1,-1],[.25,1,0]):hAnch([M_.x,M_.y-(d.m4?.045:.03),M_.z+.012],[.15,.30,-1],[1,.1,.1]);o.Mc=fitHand(o.M,mg,true,{op:25})}
   if(WP[k].shell){o.M=hAnch(k!=='shotgun'?[-.012,d.magP.y-.055,-.06]:[-.012,d.lt?-.010:-.045,-.06],[.55,.25,-.8],[.2,1,0]);o.Mc=new Float32Array([.5,.2,.3,.3,.7,.8,.5,.75,.85,.5,.8,.9,.5,.9,1,.6])}
