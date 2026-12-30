@@ -12,6 +12,9 @@ function inflate(S,size){const O=new Uint8Array(size);let ip=0,op=0,bb=0,bn=0;co
     let H,D;if(ty===1){const l=new Uint8Array(288);l.fill(8,0,144);l.fill(9,144,256);l.fill(7,256,280);l.fill(8,280);H=mk(l);D=mk(new Uint8Array(30).fill(5))}else{const a=bits(5)+257,b=bits(5)+1,c=bits(4)+4,k=new Uint8Array(19);for(let i=0;i<c;i++)k[ORD[i]]=bits(3);const K=mk(k),l=new Uint8Array(a+b);for(let i=0;i<a+b;){const s=sym(K);if(s<16)l[i++]=s;else{const v=s===16?l[i-1]:0;let r=s===16?3+bits(2):s===17?3+bits(3):11+bits(7);while(r--)l[i++]=v}}H=mk(l.subarray(0,a));D=mk(l.subarray(a))}
     for(;;){const s=sym(H);if(s<256)O[op++]=s;else if(s===256)break;else{const n=LB[s-257]+bits(LE[s-257]),q=sym(D),d=DB[q]+bits(DE[q]);let f=op-d;if(d>=n){O.copyWithin(op,f,f+n);op+=n}else for(const e=op+n;op<e;)O[op++]=O[f++]}}}
   return O}
+// şəkil hazırdır? Yaddaşı az telefon və köhnə WebView eyni anda çox decode() sorğusunu rədd edir, şəkil isə sağlamdır
+let imN=0;const imQ=[];
+async function imReady(im){while(imN>=6)await new Promise(r=>imQ.push(r));imN++;try{await im.decode()}catch(e){if(!im.complete)await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(e)});if(!im.naturalWidth)throw e}finally{imN--;imQ.shift()?.()}return im}
 // blokun baytları / mətni / json-u; element oxunandan sonra silinir (keep=1 saxlayır)
 const dEl=id=>document.getElementById('d-'+id);
 // base85: 5 simvol = 4 bayt (base64-dən 6% yığcam); '<' '>' '&' əvəzinə ',' ':' '.'

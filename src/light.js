@@ -12,7 +12,7 @@ function lmPack(Q_,cls){const S=LM.S,L=[];Q_.forEach((q,i)=>{const c=cls[i];if(!
   L.sort((a,b)=>b.h-a.h||b.w-a.w||a.id-b.id);let x=0,y=0,r=0;for(const q of L){if(x+q.w+1>S){x=0;y+=r+1;r=0}q.x=x;q.y=y;x+=q.w+1;r=Math.max(r,q.h)}LM.h=y+r;return L}
 function lmAttr(L){for(const q of L){const l=q.b.lm||=new Uint16Array(q.b.p.length/3*2),s=65535/LM.S,x0=(q.x+.5)*s,x1=(q.x+q.w-.5)*s,y0=(q.y+.5)*s,y1=(q.y+q.h-.5)*s;[[x0,y0],[x1,y0],[x1,y1],[x0,y1]].forEach((v,k)=>{l[(q.q+k)*2]=Math.round(v[0]);l[(q.q+k)*2+1]=Math.round(v[1])})}}
 const b64=s=>typeof s==='string'?b64u(s):s;
-async function lmPixels(id){const im=new Image();im.src=$('d-'+id).textContent;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);$('d-'+id).remove();return{d:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}
+async function lmPixels(id){const im=new Image();im.src=$('d-'+id).textContent;await imReady(im);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);$('d-'+id).remove();return{d:g.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height}}
 async function loadLight(){if(!$('d-lmeta')||window.__nolm)return;
   try{const m=djson('lmeta'),Q_=lmQuads();if(Q_.length!==m.n)throw Error('quad '+Q_.length+'≠'+m.n);const c=b64(m.cls),cls=Uint8Array.from({length:m.n},(_,i)=>c[i>>2]>>(i%4*2)&3);const L=lmPack(Q_,cls);if(L.length!==m.used||LM.h!==m.h)throw Error('yerləşmə');lmAttr(L);
     const[A,B,VA,VB]=await Promise.all(['lma','lmb','lva','lvb'].map(lmPixels));const S=LM.S,H=m.th,a=new Uint8Array(S*H*4),b=new Uint8Array(S*H*2);

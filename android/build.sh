@@ -9,7 +9,8 @@ B=build; rm -rf $B/obj $B/assets $B/*.apk; mkdir -p $B/obj $B/assets; cp "$GAME"
 [[ "$GAME" == *son-muqavimet*.html && -f ../assets/private/loadmus.ogg ]] && cp ../assets/private/loadmus.ogg $B/assets/load.ogg
 # menyu videosu (yalnız tam versiyada)
 [[ "$GAME" == *son-muqavimet*.html && -f ../assets/private/menu.webm ]] && { mkdir -p $B/assets/assets/private; cp ../assets/private/menu.webm ../assets/private/menu.mp4 $B/assets/assets/private/; [[ -f ../assets/private/forma.js ]] && cp ../assets/private/forma.js $B/assets/assets/private/; }
-javac -nowarn --release 8 -cp "$JAR" -d $B/obj $(find src -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
+rm -rf $B/stub; mkdir -p $B/stub; javac -nowarn --release 8 -cp "$JAR" -d $B/stub $(find stub -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
+javac -nowarn --release 8 -cp "$JAR:$B/stub" -d $B/obj $(find src -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
 dalvik-exchange --dex --output=$B/classes.dex $B/obj 2>&1 | grep -v ^Picked || true
 # ikon: tam versiyada assets/private/icon/res açıq ikonu əvəz edir
 rm -rf $B/res; cp -r res $B/res; if [[ "$GAME" == *son-muqavimet*.html && -d ../assets/private/icon/res ]]; then cp -r ../assets/private/icon/res/. $B/res/; fi

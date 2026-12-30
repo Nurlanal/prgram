@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -61,6 +62,13 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 return true; // oyundan kənara keçid yoxdur
+            }
+
+            /** Yaddaş çatmayanda sistem WebView prosesini bağlayır (API 26+): tətbiq çökməsin, yüngül rejimdə yenidən açılsın. */
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                getPreferences(MODE_PRIVATE).edit().putBoolean("lite", true).apply();
+                recreate();
+                return true;
             }
         });
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
@@ -217,6 +225,29 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Telefonun yaddaşı, MB. Oyun yaddaşa görə bir dəfə bağlanıbsa, zəif telefon sayılır. */
+        @JavascriptInterface
+        public int memory() {
+            if (getPreferences(MODE_PRIVATE).getBoolean("lite", false)) return 2048;
+            android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo();
+            ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(i);
+            return (int) (i.totalMem >> 20);
+        }
+
+        /** Köhnə WebView: Play Store səhifəsini açır. */
+        @JavascriptInterface
+        public void updateWebView() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("market://details?id=com.google.android.webview")));
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+
         /** Parametrlərdəki səs səviyyəsi (növbəti açılışa da saxlanır). */
         @JavascriptInterface
         public void musicVolume(final float v) {

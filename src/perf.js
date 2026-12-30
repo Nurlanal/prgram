@@ -3,14 +3,14 @@
 //  Oyun gedərkən heç nə şeyderi dəyişmir: işıq sayı və kölgə növü sabit qalır, əks halda telefon saniyələrlə donur.
 // =====================================================================
 const RSC=[1,.88,.77,.67];                      // daxili ayırdetmə pillələri (ekranın öz ölçüsü dəyişmir)
-const AD={r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0}; // k — güzəşt: 1 əks olunma, 2 həcmli işıq+parıltı, 3 məsafə
+const AD={r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0,low:0,pend:0}; // k — güzəşt: 1 əks olunma, 2 həcmli işıq+parıltı, 3 məsafə
 function adReset(){Object.assign(AD,{r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0});scaleR=1}
 function adSet(r,k){const c=r!==AD.r;AD.r=r;AD.k=k;scaleR=RSC[r];if(c){if(post&&Q.post)sizePost();else resize()}}
 function adapt(raw){if(raw>.25)return;AD.s+=raw*1000;AD.n++;if(AD.s<1100)return;const ms=AD.s/AD.n,T=SET.lim>=30?1000/SET.lim:16.7;AD.s=AD.n=0;AD.up+=1.1;
   if(AD.was){// son addım kömək etdimi? etməyibsə yük prosessordadır — ayırdetməni geri qaytar, çağırışları azalt
     if(AD.r&&ms>T*1.18&&ms>AD.was*.95){AD.cpu=1;adSet(AD.r-1,Math.min(3,AD.k+1))}AD.was=0;AD.bad=0;return}
   if(ms>T*1.18){AD.ok=0;if(++AD.bad<2)return;AD.bad=0;if(AD.up<10)AD.wait=Math.min(240,AD.wait*2);
-    if(!AD.cpu&&AD.r<2){AD.was=ms;adSet(AD.r+1,AD.k)}else if(AD.k<3)adSet(AD.r,AD.k+1);else if(AD.r<3)adSet(AD.r+1,AD.k)}
+    if(!AD.cpu&&AD.r<2){AD.was=ms;adSet(AD.r+1,AD.k)}else if(AD.k<3)adSet(AD.r,AD.k+1);else if(AD.r<3)adSet(AD.r+1,AD.k);else if(ms>T*1.5&&SET.q==='auto'&&autoQ()!=='low'&&++AD.low>3){LSN('sm-aq',1);AD.pend=1}}
   else{AD.bad=0;if(ms<T*1.07&&(AD.r||AD.k)&&(AD.ok+=1.1)>AD.wait){AD.ok=0;AD.up=0;AD.k?adSet(AD.r,AD.k-1):adSet(AD.r-1,0);if(!AD.k)AD.cpu=0}}}
 // ---------- kadr statistikası: orta və ən pis 1% ----------
 const FT={a:new Float32Array(300),b:new Float32Array(300),i:0,n:0};
@@ -37,11 +37,14 @@ const noRefl=o=>{o.traverse(q=>q.layers.set(6));return o};
 // ---------- teksturalar yükləmə vaxtı GPU-ya ötürülür (oyunda ilk görünəndə donma olmasın), sonra şəkil mənbələri yaddaşdan silinir ----------
 async function warmTex(bar){const T=new Set(),add=m=>{for(const k in m){const t=m[k];if(t&&t.isTexture&&t.image&&t.image.width&&!t.isRenderTargetTexture)T.add(t)}if(m.uniforms)for(const k in m.uniforms){const t=m.uniforms[k].value;if(t&&t.isTexture&&!t.isDataTexture&&!t.isRenderTargetTexture&&t.image&&t.image.width)T.add(t)}};
   scene.traverse(o=>{for(const m of[].concat(o.material||[]))add(m)});for(const L of[MAT,GM])for(const k in L)L[k].isMaterial&&add(L[k]);for(const k in KIT)for(const m of[KIT[k].mat,...(KIT[k].tints||[]),KIT[k].gm])m&&add(m);
-  let q=0,i=0;for(const t of T){renderer.initTexture(t);i++;q+=t.image.width*t.image.height;if(q>6e6){q=0;await bar(.95+.03*i/T.size,'Teksturalar yüklənir')}}
+  // zəif telefonda 512-dən böyük toxumalar yarıya endirilir (videokart yaddaşı ~3 dəfə az)
+  const S_=new Map();for(const t of T){const a=S_.get(t.source);a?a.push(t):S_.set(t.source,[t])}const im_=x=>x instanceof HTMLImageElement||x instanceof HTMLCanvasElement;
+  let q=0,i=0;for(const[s,l]of S_){const im=s.data;let c=null;if(LITE&&im_(im)&&Math.max(im.width,im.height)>512&&!l.some(t=>t.userData.live)){const k=Math.max(im.width,im.height)>1024?1024/Math.max(im.width,im.height)*.75:.5;c=document.createElement('canvas');c.width=Math.max(4,im.width*k|0);c.height=Math.max(4,im.height*k|0);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);s.data=c;for(const k in PHO)if(PHO[k]===im)PHO[k]=c;if(im instanceof HTMLImageElement)im.removeAttribute('src');else im.width=im.height=0}
+    for(const t of l){if(c)t.needsUpdate=true;renderer.initTexture(t)}i++;q+=s.data.width*s.data.height;if(c&&TOUCH){const st={width:c.width,height:c.height};s.data=st;for(const k in PHO)if(PHO[k]===c)PHO[k]=st;c.width=c.height=0}if(q>6e6){q=0;await bar(.95+.03*i/S_.size,'Teksturalar yüklənir')}}
   if(!TOUCH)return;const seen=new Set();for(const t of T){const s=t.source,im=s.data;if(seen.has(s)||!im||!(im instanceof HTMLImageElement||im instanceof HTMLCanvasElement)||t.userData.live)continue;seen.add(s);const st={width:im.width,height:im.height};s.data=st;for(const k in PHO)if(PHO[k]===im)PHO[k]=st;if(im instanceof HTMLCanvasElement)im.width=im.height=0;else im.removeAttribute('src')}
   for(const k in PHO)if(PHO[k] instanceof HTMLImageElement){const im=PHO[k];PHO[k]={width:im.width,height:im.height};im.removeAttribute('src')}}
 // GPU konteksti itərsə (telefon yaddaşı boşaldanda) qara ekranda qalmaq əvəzinə yenidən açılır; oyun son yoxlama nöqtəsindən davam edir
-function ctxGuard(){renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(G.save&&G.save!==SV.last)saveRun()}catch(q){}G.mode='off';if(!window.__test)setTimeout(()=>location.reload(),600)})}
+function ctxGuard(){renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();try{if(G.save&&G.save!==SV.last)saveRun()}catch(q){}if(TOUCH&&!document.hidden)LSN('sm-lite',1);G.mode='off';if(!window.__test)setTimeout(()=>location.reload(),600)})}
 // görünməyən qrupların matrisləri (hovuzdakı zombilərin sümükləri) hesablanmır
 const lazyMx=o=>{const f=o.updateMatrixWorld;o.updateMatrixWorld=function(x){if(this.visible)f.call(this,x)};return o};
 // eyni materiallı kiçik hissələr → rəngi təpədə saxlanan bir həndəsə

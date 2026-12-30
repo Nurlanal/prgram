@@ -1,6 +1,6 @@
 // ---------- Personaj verilənlərinin açılması (skinned mesh) ----------
 function b64buf(s){if(typeof s!=="string")return s.byteOffset||s.byteLength!==s.buffer.byteLength?s.slice().buffer:s.buffer;const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
-async function loadTex(url,srgb){const im=new Image();im.src=url;await im.decode();const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=Q.aniso;t.generateMipmaps=true;t.needsUpdate=true;return t}
+async function loadTex(url,srgb){const im=new Image();im.src=url;await imReady(im);const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=Q.aniso;t.generateMipmaps=true;t.needsUpdate=true;return t}
 // silah tutan əl: skeletdə barmaq sümüyü yoxdur, ona görə barmaqlar dəstək silindrinin ətrafına yüklənmədə bükülür; C — silindrin mərkəzi, h/n/w — əlin oxları (barmaq, ovuc, en)
 const HANDS={hero:2,murad:2,elvin:2,aysel:2,forma:2};
 function fitHands(j,p,nr,si,sw,curl){const O={},V=a=>new THREE.Vector3(...a);if(/MakeHuman/.test(j.src||'')||j.nh)curl=false;

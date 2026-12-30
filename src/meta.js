@@ -57,7 +57,7 @@ const LAY={on:false,back:null};
 if(SET.lv===2){for(const k of['bGa','bBr','bHb','bHr'])if(SET.lay)delete SET.lay[k];SET.lv=3}if(SET.lv!==3){SET.lay={};SET.lv=3}DEF.lv=3;
 // hər element üçün SET.lay[id]=[x sürüşməsi, y sürüşməsi, ölçü]; mövqe ekranın payı kimi saxlanır
 function layEls(){return[...$('touch').querySelectorAll('button:not(#cmd button)'),$('joy'),$('slots'),$('mm')]}
-function layApply(){const u=Math.min(1.3,Math.max(.8,H0/360)),z={s:.74,m:.8,l:.86}[SET.bs]||.74;$('touch').style.setProperty('--p',(u*z).toFixed(3));const L=TOUCH&&SET.lay||{};for(const b of layEls()){const o=L[b.id];b.style.translate=o&&(o[0]||o[1])?`${o[0]*W0}px ${o[1]*H0}px`:'';b.style.scale=o&&o[2]&&o[2]!==1?o[2]:''}$('touch').style.setProperty('--op',SET.op??1)}
+function layApply(){const u=Math.min(1.3,Math.max(.8,H0/360)),z={s:.74,m:.8,l:.86}[SET.bs]||.74;$('touch').style.setProperty('--p',(u*z).toFixed(3));const L=TOUCH&&SET.lay||{};for(const b of layEls()){const o=L[b.id];b.style.translate=o&&(o[0]||o[1])?`${o[0]*W0}px ${o[1]*H0}px`:'';b.style.scale=o&&o[2]&&o[2]!==1?o[2]:'';if(!('translate'in b.style))b.style.transform=o?`translate(${o[0]*W0}px,${o[1]*H0}px) scale(${o[2]||1})`:''}$('touch').style.setProperty('--op',SET.op??1)}
 // ekran (o cümlədən çevrilmiş ekran) düzbucaqlısı oyun koordinatlarında: [sol, üst, sağ, alt]
 const layRect=b=>{const r=b.getBoundingClientRect();return rot?[r.top,innerWidth-r.right,r.bottom,innerWidth-r.left]:[r.left,r.top,r.right,r.bottom]};
 // element həmişə bütöv ekranda qalır; çubuq sol tərəfdən çıxmır, çünki hərəkət sahəsi oradadır
