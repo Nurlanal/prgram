@@ -76,11 +76,11 @@ C, O, R = [np.asarray(Image.open(io.BytesIO(raw(i))).convert('RGB').resize((SZ, 
 y, x = np.mgrid[0:SZ, 0:SZ]; nr = R / 127.5 - 1
 cam = np.asarray(Image.open(sys.argv[2]).convert('RGB').resize((1024, 1024)).crop((110, 480, 836, 1010)).resize((SZ * 7 // 10, SZ * 7 // 10), 3), np.float32); H_ = len(cam)
 cam = cam[(H_ - 1 - (y - .34 * SZ).astype(int)).clip(0, H_ - 1), (x + 20).clip(0, H_ - 1)]
-g = cam.mean(2, keepdims=True); cam = (g + (cam - g) * .85 - 60) * .92 + 40  # tünd, solğun hərbi parça
+g = cam.mean(2, keepdims=True); cam = (g + (cam - g) * .8 - 60) * .95 + 36  # tünd, solğun hərbi parça
 bl = lambda a, r: np.asarray(Image.fromarray(np.clip(a * 127 + 128, 0, 255).astype('u1')).filter(ImageFilter.GaussianBlur(r)), np.float32) / 127 - 1.008
 hgt = nr[..., 1] * .35 + bl(nr[..., 1], 6) * .5; fold = np.clip(1 + hgt, .55, 1.5) * (.35 + .65 * (O[..., 0] / 255) ** 1.6)
 rg = np.random.default_rng(5); wv = 1 + .06 * np.sin((x + y) * 2.2) * np.sin((x - y) * 2.2) + rg.normal(0, .035, x.shape)
-slv = cam * (fold * wv)[..., None] * .80 + np.clip(bl(nr[..., 1], 3) - .12, 0, 1)[..., None] * np.array([34, 31, 25])
+slv = cam * (fold * wv)[..., None] * .62 + np.clip(bl(nr[..., 1], 3) - .12, 0, 1)[..., None] * np.array([34, 31, 25])
 skin = np.clip((C.max(2) - 62) / 25, 0, 1)[..., None] * (C[..., :1] > C[..., 2:] * 1.18)
 gl = C * 1.25 + np.array([27, 26, 23]) * (.55 + .45 * (O[..., :1] / 255) ** 2)  # əlcək: tünd dəri, detalları itməsin
 out = np.where(m > 0, 1, 0) * 0 + (C * .80 * skin + gl * (1 - skin)) * (1 - m) + slv * m
