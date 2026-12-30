@@ -52,7 +52,7 @@ data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb
 TOWN = J('town', 'assets/models/town.json') + IM('town-a', 'assets/models/town.webp') + IM('town-b', 'assets/models/town-b.webp')
 TOWN += J('icheri', 'assets/models/icheri.json') + ''.join(IM(f'ich-{a}', f'assets/models/ich-{a}.webp') for a in 'wc wn fc fn gc gn'.split())
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis icheri town gait endless'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis icheri town gait endless alov'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
