@@ -6030,12 +6030,16 @@ function callHelp(){helpOff();const h=sound('help',null,1.1,{rate:1,vo:1});if(!h
 function helpOff(){if(!helpS)return;const h=helpS,t=AU.ctx.currentTime;helpS=null;duck(0);h.q.gain.setTargetAtTime(0,t,.08);try{h.s.stop(t+.5)}catch(e){}}
 const _f=new THREE.Vector3(),_u=new THREE.Vector3();
 // təcili yardım maşınının sireni: xəritənin hər yerində çox zəif, maşına yaxınlaşdıqca orta səviyyəyə qədər güclənir
-const SIR={n:null,g:0};
+const SIR={n:null,g:0,z:null,up:0};
 function updSiren(){const c=AU.ctx;if(!c||c.state!=='running'||!AMB.list.length||!AU.b.sirA)return;let N=SIR.n;
   if(!N){const s=c.createBufferSource();s.buffer=AU.b.sirA[0];s.loop=true;s.loopStart=.1;s.loopEnd=7.8;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;const q=c.createGain();q.gain.value=0;const p=c.createStereoPanner?c.createStereoPanner():c.createGain();s.connect(f).connect(q).connect(p).connect(AU.sfx);s.start();N=SIR.n={f,q,p}}
   const o=cam.position;let a=null,d=1e9;for(const k of AMB.list){const l=Math.hypot(k.x-o.x,k.z-o.z,o.y-1.6);if(l<d){d=l;a=k}}
-  const k=clamp(1-d/75),n=k*k,T=c.currentTime,on=G.mode==='play'||G.mode==='cine'||G.mode==='pause';SIR.d=d;SIR.g=on?(.045+.20*n)*(G.indoor?.65:1):0;
-  N.q.gain.setTargetAtTime(SIR.g,T,.5);N.f.frequency.setTargetAtTime((1800+6500*n)*(G.indoor?.7:1),T,.5);if(N.p.pan){const r=((a.x-o.x)*Math.cos(cam.rotation.y)-(a.z-o.z)*Math.sin(cam.rotation.y))/Math.max(d,1);N.p.pan.setTargetAtTime(clamp(r,-1,1)*.6*clamp(d/6),T,.12)}}
+  const k=clamp(1-d/75),n=k*k,T=c.currentTime,on=G.mode==='play'||G.mode==='cine'||G.mode==='pause';SIR.d=d;
+  // başlanğıc sığınacaqda siren yoxdur; oradan (və binadan) küçəyə çıxanda bir neçə saniyə aydın eşidilir, sonra məsafəyə görə yerinə oturur
+  const z=G.zone||null;if(z!==SIR.z){if(!z&&(SIR.z==='safe'||SIR.z==='tower'))SIR.up=G.time;SIR.z=z}
+  const up=SIR.up?clamp(1-(G.time-SIR.up-6)/8)*(G.time>=SIR.up?1:0):0;
+  SIR.g=on&&z!=='safe'?(.10+.32*n+.16*up*(1-n))*(G.indoor?.6:1):0;
+  N.q.gain.setTargetAtTime(SIR.g,T,.5);N.f.frequency.setTargetAtTime((2400+6000*Math.max(n,up*.5))*(G.indoor?.7:1),T,.5);if(N.p.pan){const r=((a.x-o.x)*Math.cos(cam.rotation.y)-(a.z-o.z)*Math.sin(cam.rotation.y))/Math.max(d,1);N.p.pan.setTargetAtTime(clamp(r,-1,1)*.6*clamp(d/6),T,.12)}}
 function listener(){const c=AU.ctx;if(!c)return;const l=c.listener;cam.getWorldDirection(_f);_u.set(0,1,0).applyQuaternion(cam.quaternion);const p=cam.position;if(l.positionX){l.positionX.value=p.x;l.positionY.value=p.y;l.positionZ.value=p.z;l.forwardX.value=_f.x;l.forwardY.value=_f.y;l.forwardZ.value=_f.z;l.upX.value=_u.x;l.upY.value=_u.y;l.upZ.value=_u.z}else{l.setPosition(p.x,p.y,p.z);l.setOrientation(_f.x,_f.y,_f.z,_u.x,_u.y,_u.z)}}
 
 // =====================================================================
