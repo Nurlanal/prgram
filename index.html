@@ -6056,7 +6056,7 @@ function duck(on,k=.1){if(!AU.bed)return;const g=AU.bed.gain,t=AU.ctx.currentTim
 function sound(name,pos,g=1,o={}){const c=AU.ctx;if(!c||c.state!=='running'||AU.n>34&&!o.vo)return null;let b=AU.b[name];if(Array.isArray(b))b=pick(b);if(!b)return null;let d=0;if(pos){d=pos.distanceTo(cam.position);if(d>(o.max||70))return null}
   const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=(o.rate||1)*rnd(.95,1.05);const q=c.createGain();q.gain.value=g*(b.sn||1);s.connect(q);let out=q;
   if(pos){const p=c.createPanner();p.panningModel=Q.hrtf?'HRTF':'equalpower';p.distanceModel='inverse';p.refDistance=o.ref||3.5;p.rolloffFactor=o.vo?.35:1.1;if(p.positionX){p.positionX.value=pos.x;p.positionY.value=pos.y;p.positionZ.value=pos.z}else p.setPosition(pos.x,pos.y,pos.z);q.connect(p);out=p}
-  out.connect(o.vo?AU.vc:AU.sfx);if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;if(o.loop&&b.lp){s.loopStart=b.lp[0];s.loopEnd=b.lp[1]}s.start(0,o.at||0);return{s,q,p:out}}
+  out.connect(o.to||(o.vo?AU.vc:AU.sfx));if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;if(o.loop&&b.lp){s.loopStart=b.lp[0];s.loopEnd=b.lp[1]}s.start(0,o.at||0);return{s,q,p:out}}
 // oyunçu yıxılanda kömək çağırışı (hazır səs yazısı; fayl yoxdursa, sintez olunmuş qışqırıq)
 function loadHelp(){const e=$('d-help');if(!e)return;const b=dbuf('help').buffer;AU.ctx.decodeAudioData(b).then(x=>{AU.b.help=x}).catch(()=>{})}
 // zombi səsləri: istifadəçinin göndərdiyi yazılar sintez olunmuş səsləri əvəz edir
@@ -6426,7 +6426,7 @@ const ZT={
   scr:{hp:130,bl:5,sp:[3.8,4.4],dmg:6,r:.33,reach:1.5,cd:1.1,h:2.05,kit:['scr'],sc:[.95,1]},
   crw:{hp:48,bl:3,sp:[2,2.6],dmg:12,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
   bru:{hp:1150,sp:[3.5,3.9],dmg:26,r:.5,reach:2.2,cd:1.7,h:2.45,kit:['bru'],sc:[1,1]}};
-const Z=[];const FREE={};
+const _c2=V3();const Z=[];const FREE={};
 function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;headRig(r);scene.add(lazyMx(r.root));FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,k==='zg'?N*2:N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',3)}
 let zid=0;
 function spawnZ(t,x,z,o={}){const gy=groundY(x,z,o.y);const F=FREE[t];if(!F||!F.length){// ən köhnə cəsədi təkrar istifadə et
@@ -6478,7 +6478,7 @@ function updZ(dt){
 const turn=(a,b,k)=>{let d=(b-a)%6.28318;if(d>3.14159)d-=6.28318;if(d<-3.14159)d+=6.28318;return a+d*Math.min(1,k)};
 function directFree(a,b,r){const dy=(b.y??a.y)-a.y;if(Math.abs(dy)>.7)return false;const D=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(D/.4);for(let i=1;i<n;i++){const t=i/n,j=navI(lerp(a.x,b.x,t),lerp(a.z,b.z,t),a.y+dy*t);if(j<0||!NAV.walk[j])return false}return true}
 const ua=V3(),fa=V3();
-function animZ(q,dt){const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.position);r.setLod(far>Q.lodD?1:0);if(far>24&&(q.id+G.frame)%2)return void R.position.set(q.p.x,R.position.y,q.p.z);
+function animZ(q,dt){/* kadrdan kənardakı zombinin sümükləri 3 kadrdan bir hesablanır */if(!q.dead&&q.atk<0){const d=q.p.distanceToSquared(cam.position);_c2.copy(q.p).y+=1;if(d>36&&!frcSee(_c2,2)&&(q.id+G.frame)%3){q.sdt=(q.sdt||0)+dt;return}if(q.sdt){dt=Math.min(.12,dt+q.sdt);q.sdt=0}}const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.position);r.setLod(far>Q.lodD?1:0);if(far>24&&(q.id+G.frame)%2)return void R.position.set(q.p.x,R.position.y,q.p.z);
   q.hx*=Math.exp(-dt*9);q.hy*=Math.exp(-dt*9);const br=Math.sin(q.dt*1.7+q.id);
   if(q.dead){deathZ(q,dt);return}
   R.position.set(q.p.x,q.p.y,q.p.z);R.rotation.y=q.yaw;setE(B.jaw,q.scr>0?.55:q.atk>=0?.42:.14+.08*br);
@@ -7023,15 +7023,26 @@ const VOT={};for(const k in VOK)for(const t of[].concat(VOK[k]))VOT[t]=k;
 const BARK=new Set('vurdum atis dusdu yere cox1 cox2 arxa1 arxa2 arxa3 daraq yukle neheng1 neheng2 yarali derman qaldir gelirem oz sari hazir sagol1 sagol2 tapdim goturdum isci'.split(' '));
 function voKey(n,t){const q=/^Qeyd (\d)/.exec(n);if(q)return'qeyd_'+q[1];const k=VOT[t]||(/^Dayan, .*gəlirəm!$/.test(t)?'gelirem':null);return k&&VOW[n]!==undefined?VOW[n]+'_'+k:null}
 function loadVoices(){const e=$('d-vo');if(!e)return;const d=JSON.parse(e.textContent);e.remove();for(const k in d)AU.ctx.decodeAudioData(b64buf(d[k])).then(x=>{AU.b['vo_'+k]=x}).catch(()=>{})}
+// ---------- RATSİYA: komandanın və "Qartal-1"in danışığı dar zolaqdan keçir, yüngül təhrif olunur; danışıq vaxtı xışıltı, əvvəldə və sonda düymə çıqqıltısı ----------
+const WT=new Set(['Murad','Elvin','Aysel','Sən','Radio']);
+function radioChain(c,out){const f=(t,q,Q_,g)=>{const n=c.createBiquadFilter();n.type=t;n.frequency.value=q;n.Q.value=Q_;if(g)n.gain.value=g;return n},i=c.createGain(),w=c.createWaveShaper(),z=c.createDynamicsCompressor(),o=c.createGain(),k=new Float32Array(1024);
+  for(let j=0;j<1024;j++){const x=j/511.5-1;k[j]=Math.tanh(x*3.2+.12)*.86-.1}w.curve=k;w.oversample='2x';z.threshold.value=-24;z.ratio.value=6;z.attack.value=.003;z.release.value=.09;i.gain.value=1.5;o.gain.value=.62;
+  [i,f('highpass',420,.8),f('highpass',420,.8),f('peaking',1750,.9,7),w,f('lowpass',2900,.8),f('lowpass',3100,.8),z,o].reduce((a,b)=>a.connect(b));o.connect(out);return i}
+// xışıltı və çıqqıltı: b — əvvəl (düymə basıldı), e — son (düymə buraxıldı: "kşşt")
+function radioBufs(c){const sr=22050,mk=(d,fn)=>{const b=c.createBuffer(1,sr*d|0,sr),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=fn(i/sr);return b},n=()=>Math.random()*2-1;
+  return{h:mk(1.7,t=>n()*(.8+.2*Math.sin(t*23.2))*(Math.random()<.0006?3:1)*.5),b:mk(.13,t=>t<.012?Math.sin(t*9000)*.9:n()*.55*Math.exp(-(t-.012)*26)),e:mk(.24,t=>t<.17?n()*.62*Math.min(1,t*60):Math.sin(t*7600)*.7*Math.exp(-(t-.17)*70))}}
+function radioTail(c,B,to,t0,dur){const g=(v)=>{const q=c.createGain();q.gain.value=v;q.connect(to);return q},S=(b,q,t,l)=>{const s=c.createBufferSource();s.buffer=b;s.loop=!!l;s.connect(q);s.start(t);return s},k=g(.20),h=g(.030);
+  S(B.b,k,t0);const n=S(B.h,h,t0,1);n.stop(t0+dur);n.onended=()=>h.disconnect();const e=S(B.e,k,t0+dur);e.onended=()=>k.disconnect();return()=>{try{n.stop();e.stop()}catch(x){}}}
+function radioIn(){const a=AU;if(!a.wt){a.wt=radioChain(a.ctx,a.vc);a.wtb=radioBufs(a.ctx)}return a.wt}
 function voOff(){VO.q.length=0;voCut()}
-function voCut(){const h=VO.cur;VO.cur=null;if(h)duck(0);if(h)try{h.q.gain.setTargetAtTime(0,AU.ctx.currentTime,.05);h.s.stop(AU.ctx.currentTime+.3)}catch(e){}}
+function voCut(){const h=VO.cur;VO.cur=null;if(h&&h.wt)h.wt();if(h)duck(0);if(h)try{h.q.gain.setTargetAtTime(0,AU.ctx.currentTime,.05);h.s.stop(AU.ctx.currentTime+.3)}catch(e){}}
 // süjet replikaları bir-birini kəsmir: növbə gözləyir (təcili xəbərlər istisna); 7 s-dən köhnə replika səssiz altyazı kimi göstərilir
 const URG=new Set(['cigirqan','yixildin','uzaq','murad','elvin','aysel','ses','siqnal','boss','temiz','dagildi']);
 function voWait(n,t,d,c){const k=VOT[t]||(/^Qeyd \d/.test(n)?'qeyd':'');if(!VO.cur||VO.pr<1||!k||BARK.has(k)||URG.has(k)||VO.q.length>3||!AU.b['vo_'+voKey(n,t)])return false;VO.q.push([n,t,d,c,AU.ctx.currentTime]);return true}
 function voNext(){const e=VO.q.shift();if(e)HUD.say(e[0],e[1],e[2],e[3],AU.ctx.currentTime-e[4]>7)}
 // səslənsə uzunluğunu (san) qaytarır; süjet replikası döyüş replikasını kəsir, əksi olmaz
 function speak(n,t){const k=voKey(n,t),b=k&&AU.b&&AU.b['vo_'+k];if(!b||!AU.ctx)return 0;const pr=BARK.has(VOT[t]||'gelirem')?0:1;if(VO.cur){if(pr<=VO.pr&&!(pr&&VO.pr))return 0;voCut()}
-  const m=M.find(m=>m.name===n),h=sound('vo_'+k,m&&m.p.distanceTo(cam.position)<14?m.p:null,1.15,{rate:1,ref:7,rev:.12,vo:1});if(!h)return 0;h.s.playbackRate.value=1;VO.cur=h;VO.pr=pr;duck(1,pr?.1:.16);h.s.addEventListener('ended',()=>{if(VO.cur===h){VO.cur=null;duck(0);voNext()}});return b.duration}
+  const m=M.find(m=>m.name===n),wt=WT.has(n),h=sound('vo_'+k,!wt&&m&&m.p.distanceTo(cam.position)<14?m.p:null,1.15,{rate:1,ref:7,rev:.12,vo:1,to:wt?radioIn():null});if(!h)return 0;h.s.playbackRate.value=1;if(wt)h.wt=radioTail(AU.ctx,AU.wtb,AU.vc,AU.ctx.currentTime,b.duration);VO.cur=h;VO.pr=pr;duck(1,pr?.1:.16);h.s.addEventListener('ended',()=>{if(VO.cur===h){VO.cur=null;duck(0);voNext()}});return b.duration}
 
 // =====================================================================
 //  ARSENAL: göndərilmiş 30 silah (şəxsi tərtib) — ölçülər santimetrlə, lülənin ucundan və ən aşağı nöqtədən
@@ -7141,7 +7152,7 @@ function arsTables(){if(!pkHas('guns'))return;const{x0,x1,z0,z1,h}=AR,cx=51,Zc=(
 //  PERFORMANS: dinamik ayırdetmə, kölgə qrupları, tekstura növbəsi, yaddaş
 //  Oyun gedərkən heç nə şeyderi dəyişmir: işıq sayı və kölgə növü sabit qalır, əks halda telefon saniyələrlə donur.
 // =====================================================================
-const RSC=[1,.88,.77,.67];                      // daxili ayırdetmə pillələri (ekranın öz ölçüsü dəyişmir)
+const RSC=[1,.88,.77,.67,.58,.5];                      // daxili ayırdetmə pillələri (ekranın öz ölçüsü dəyişmir)
 const AD={r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0,low:0,pend:0}; // k — güzəşt: 1 əks olunma, 2 həcmli işıq+parıltı, 3 məsafə
 function adReset(){Object.assign(AD,{r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0});scaleR=1}
 function adSet(r,k){const c=r!==AD.r;AD.r=r;AD.k=k;scaleR=RSC[r];if(c){if(post&&Q.post)sizePost();else resize()}}
@@ -7149,16 +7160,16 @@ function adapt(raw){if(raw>.25)return;AD.s+=raw*1000;AD.n++;if(AD.s<1100)return;
   if(AD.was){// son addım kömək etdimi? etməyibsə yük prosessordadır — ayırdetməni geri qaytar, çağırışları azalt
     if(AD.r&&ms>T*1.18&&ms>AD.was*.95){AD.cpu=1;adSet(AD.r-1,Math.min(3,AD.k+1))}AD.was=0;AD.bad=0;return}
   if(ms>T*1.18){AD.ok=0;if(++AD.bad<2)return;AD.bad=0;if(AD.up<10)AD.wait=Math.min(240,AD.wait*2);
-    if(!AD.cpu&&AD.r<2){AD.was=ms;adSet(AD.r+1,AD.k)}else if(AD.k<3)adSet(AD.r,AD.k+1);else if(AD.r<3)adSet(AD.r+1,AD.k);else if(ms>T*1.5&&SET.q==='auto'&&autoQ()!=='low'&&++AD.low>3){LSN('sm-aq',1);AD.pend=1}}
+    if(!AD.cpu&&AD.r<2){AD.was=ms;adSet(AD.r+1,AD.k)}else if(AD.k<3)adSet(AD.r,AD.k+1);else if(AD.r<(Q.post?RSC.length-1:3))adSet(AD.r+1,AD.k);else if(ms>T*1.5&&SET.q==='auto'&&autoQ()!=='low'&&++AD.low>3){LSN('sm-aq',LSN('sm-aq')+1);AD.pend=1}}
   else{AD.bad=0;if(ms<T*1.07&&(AD.r||AD.k)&&(AD.ok+=1.1)>AD.wait){AD.ok=0;AD.up=0;AD.k?adSet(AD.r,AD.k-1):adSet(AD.r-1,0);if(!AD.k)AD.cpu=0}}}
 // ---------- kadr statistikası: orta və ən pis 1% ----------
 const FT={a:new Float32Array(300),b:new Float32Array(300),i:0,n:0};
 const ftAdd=r=>{FT.a[FT.i]=r;FT.i=(FT.i+1)%300;if(FT.n<300)FT.n++};
 function ftGet(){if(!FT.n)return[0,0];let s=0;for(let i=0;i<FT.n;i++)s+=FT.b[i]=FT.a[i];const b=FT.b.subarray(0,FT.n).sort(),k=Math.max(1,Math.ceil(FT.n/100));let w=0;for(let i=0;i<k;i++)w+=b[FT.n-1-i];return[Math.round(FT.n/s),Math.round(k/w)]}
-// ---------- kölgə qrupları: statik kölgəsalanlar 32 m-lik hissələrə birləşdirilir (yalnız mövqe), kölgə keçidində onlarla obyekt əvəzinə bir çağırış ----------
-const SHGRP=[];
+// ---------- kölgə qrupları: statik kölgəsalanlar 20 m-lik hissələrə birləşdirilir (yalnız mövqe), kölgə keçidində onlarla obyekt əvəzinə bir çağırış ----------
+const SHGRP=[],SHC=20;
 function shadowGroups(){const G_=new Map();for(const m of WCH){const M_=m.material;if(!m.castShadow||M_.alphaTest>0||M_.alphaMap||M_.displacementMap||m.isInstancedMesh)continue;const s=m.geometry.boundingSphere,u=m.userData,c=u.met?'m':u.fl>=0?'f'+u.fl:u.k==='twG'?'g':u.top<-.6?'u':'',big=s.radius>40?'b':'';
-    const k=c+big+(M_.side===THREE.DoubleSide?'d':'')+'|'+Math.floor(s.center.x/32)+'|'+Math.floor(s.center.z/32);let a=G_.get(k);if(!a)G_.set(k,a={c,d:M_.side===THREE.DoubleSide,l:[]});a.l.push(m)}
+    const k=c+big+(M_.side===THREE.DoubleSide?'d':'')+'|'+Math.floor(s.center.x/SHC)+'|'+Math.floor(s.center.z/SHC);let a=G_.get(k);if(!a)G_.set(k,a={c,d:M_.side===THREE.DoubleSide,l:[]});a.l.push(m)}
   const mat=[0,1].map(d=>new THREE.MeshBasicMaterial({colorWrite:false,side:d?THREE.DoubleSide:THREE.FrontSide}));
   for(const a of G_.values()){let nv=0,ni=0;for(const m of a.l){nv+=m.geometry.attributes.position.count;ni+=m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count}
     const P_=new Float32Array(nv*3),I_=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let v=0,i=0;for(const m of a.l){const p=m.geometry.attributes.position,x=m.geometry.index,n=p.count;m.updateMatrixWorld(true);const id=m.matrixWorld.equals(IDM);for(let k=0;k<n;k++){_a.fromBufferAttribute(p,k);if(!id)_a.applyMatrix4(m.matrixWorld);P_[(v+k)*3]=_a.x;P_[(v+k)*3+1]=_a.y;P_[(v+k)*3+2]=_a.z}const c=x?x.count:n;for(let k=0;k<c;k++)I_[i++]=v+(x?x.getX(k):k);v+=n;m.castShadow=false}
@@ -7191,9 +7202,19 @@ function mergeTint(L){let nv=0,ni=0;for(const[g]of L){nv+=g.attributes.position.
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P_,3));g.setAttribute('normal',new THREE.BufferAttribute(N_,3));g.setAttribute('color',new THREE.BufferAttribute(C_,3));g.setIndex(new THREE.BufferAttribute(I_,1));g.computeBoundingSphere();return g}
 // ---------- Frustum Culling: kameranın görmədiyi heç nə çəkilmir. Three.js yalnız kürə ilə yoxlayır; uzun, yastı hissələrin kürəsi çox böyükdür,
 // ona görə kürədən keçən dünya parçaları əlavə olaraq öz qutusu ilə yoxlanır (əsas kamera, əks olunma və kölgə keçidində eyni qayda) ----------
-const FRC={n:0,cut:0};
-function frustumInit(){const F=THREE.Frustum.prototype,f=F.intersectsObject;F.intersectsObject=function(o){if(!f.call(this,o))return false;const b=o.userData.fbx;if(!b)return true;FRC.n++;if(this.intersectsBox(b))return true;FRC.cut++;return false};
-  const add=o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.fbx)return;if(o.isInstancedMesh){o.computeBoundingBox();o.computeBoundingSphere();o.userData.fbx=o.boundingBox.clone().applyMatrix4(o.matrixWorld);o.frustumCulled=true;return}const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.userData.fbx=g.boundingBox.clone().applyMatrix4(o.matrixWorld)};
+// Bundan əlavə: (1) dumanın tam örtdüyü və ekranda 2 pikseldən xırda olanlar, (2) kölgəsi kadra düşə bilməyən kölgəsalanlar,
+// (3) əks olunmada uzaq və xırda obyektlər çəkilmir. Hamısı ehtiyatlı hesablanır: şübhə varsa, obyekt çəkilir.
+const FRC={n:0,cut:0,m:0,fd:1e9,off:false,F:new THREE.Frustum(),M:new THREE.Matrix4(),L:V3(),s:new THREE.Sphere(),c:V3(),e:V3(),px:.004};
+// hər kadrın əvvəlində: kameranın öz piramidası, dumanın görünmə həddi, ayın istiqaməti
+function frcFrame(){const f=FRC;f.M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse.copy(cam.matrixWorld).invert());f.F.setFromProjectionMatrix(f.M);f.c.setFromMatrixPosition(cam.matrixWorld);f.fd=scene.fog?2.3/scene.fog.density:1e9;f.L.copy(moon.target.position).sub(moon.position).normalize();f.px=1.1/Math.max(1,RH()/(2*Math.tan(cam.fov*Math.PI/360)))}
+const frcSee=(p,r)=>{const P_=FRC.F.planes;for(let i=0;i<6;i++)if(P_[i].distanceToPoint(p)<-r)return false;return true};
+// kölgə silindri (kürə ay istiqamətində yerə qədər sürüşür) kadrın piramidasına toxunurmu
+function frcShadow(s){const f=FRC,l=Math.max(0,(s.center.y+s.radius+4)/Math.max(.05,-f.L.y)),r=s.radius+2,P_=f.F.planes;f.e.copy(s.center).addScaledVector(f.L,l);for(let i=0;i<6;i++)if(P_[i].distanceToPoint(s.center)<-r&&P_[i].distanceToPoint(f.e)<-r)return false;return true}
+function frustumInit(){const F=THREE.Frustum.prototype,f=F.intersectsObject;F.intersectsObject=function(o){if(!f.call(this,o))return false;FRC.n++;const b=o.userData.fbx;if(b&&!this.intersectsBox(b)){FRC.cut++;return false}
+    if(FRC.off||!FRC.m)return true;let s=o.userData.fbs;if(!s){const g=o.boundingSphere||o.geometry&&o.geometry.boundingSphere;if(!g)return true;s=FRC.s.copy(g).applyMatrix4(o.matrixWorld)}
+    let ok=true;if(this===moon.shadow._frustum)ok=Q.shadow<2||G.indoor||frcShadow(s);else if(this!==flash.shadow._frustum&&!(o.material&&o.material.fog===false)){const d=s.center.distanceTo(FRC.c)-s.radius;ok=d<1||d<FRC.fd&&s.radius>d*(FRC.m===2?FRC.px*4:FRC.px)&&(FRC.m!==2||!TOUCH||d<50)}
+    if(!ok)FRC.cut++;return ok};
+  const add=o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.fbx)return;if(o.isInstancedMesh){o.computeBoundingBox();o.computeBoundingSphere();o.userData.fbx=o.boundingBox.clone().applyMatrix4(o.matrixWorld);o.frustumCulled=true}else{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.userData.fbx=g.boundingBox.clone().applyMatrix4(o.matrixWorld)}o.userData.fbs=o.userData.fbx.getBoundingSphere(new THREE.Sphere())};
   for(const m of WCH)add(m);for(const m of SHGRP)add(m);if(CT.g){CT.g.updateMatrixWorld(true);for(const m of CT.m)add(m);for(const m of CT.im2||[])add(m)}}
 
 // Görünən, amma içindən keçilə bilən əşyalar (uçuq, arabacıq, nərə, sütun) üçün toqquşma qutuları: [x,z,en,dərinlik].
@@ -7254,7 +7275,7 @@ const saveSet=()=>{try{localStorage.setItem('sm-set',JSON.stringify(SET))}catch(
 const LSN=(k,v)=>{try{if(v===undefined)return+localStorage.getItem(k)||0;localStorage.setItem(k,v)}catch(e){return 0}};
 const MEM=(()=>{try{return+window.AndroidApp.memory()||0}catch(e){return 0}})(),LITE=/[?&]lite\b/.test(location.search)||TOUCH&&(MEM?MEM<5200:(navigator.deviceMemory||8)<=4)||LSN('sm-lite')>0||LSN('sm-boot')>1;
 if(LITE){Object.assign(PRE.low,{cull:80,maxZ:11,rain:450,partK:.4,ip:1});LSN('sm-lite',1)}
-const autoQ=()=>TOUCH?(!LITE&&!LSN('sm-aq')&&(MEM?MEM>6500:(navigator.deviceMemory||4)>=6)&&(navigator.hardwareConcurrency||4)>=8?'med':'low'):((navigator.hardwareConcurrency||4)>=6?'high':'med');
+const autoQ=()=>TOUCH?(LITE||LSN('sm-aq')>1||!(MEM?MEM>5200:(navigator.deviceMemory||4)>=6)||(navigator.hardwareConcurrency||4)<8?'low':!LSN('sm-aq')&&(MEM?MEM>7000:(navigator.deviceMemory||4)>=8)?'high':'med'):((navigator.hardwareConcurrency||4)>=6?'high':'med');
 const Q={tex:TOUCH?512:(navigator.hardwareConcurrency||4)>=6?1024:512,aniso:8,clear:!TOUCH,parts:TOUCH?360:760,...PRE.high};
 let renderer,scene,cam,moon,hemi,flash,sky,FLOW,W0=1,H0=1,rot=false,scaleR=1,post=null;
 const stage=()=>$('stage');
@@ -7331,7 +7352,7 @@ function fs(mat,rt){post.q.material=mat;renderer.setRenderTarget(rt);renderer.re
 function drawReflection(){const c=cam.position;const H=c.y<-1?-4:0,on=refl.rt&&AD.k<1&&c.y>H+.12&&G.zone!=='safe'&&G.zone!=='ramp1'&&G.zone!=='metro'&&c.y<6&&G.zone!=='tower';if(!on){U.reflOn.value=0;return}if(Q.refl<3&&U.reflOn.value&&U.reflY.value===H&&G.frame%2)return;U.reflY.value=H;const v=refl.cam;v.copy(cam,false);v.layers.enable(2);v.layers.disable(6);v.position.set(c.x,2*H-c.y,c.z);cam.getWorldDirection(_a);_b.copy(c).add(_a);_b.y=2*H-_b.y;_u.set(0,1,0).applyQuaternion(cam.quaternion);v.up.set(_u.x,-_u.y,_u.z).multiplyScalar(-1);v.lookAt(_b);v.updateMatrixWorld();v.projectionMatrix.copy(cam.projectionMatrix);
   U.reflM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(v.projectionMatrix).multiply(v.matrixWorldInverse);
   const pl=refl.pl.set(_u.set(0,1,0),-H-.02).applyMatrix4(v.matrixWorldInverse),cp=refl.cp.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant),P_=v.projectionMatrix.elements,qx=(Math.sign(cp.x)+P_[8])/P_[0],qy=(Math.sign(cp.y)+P_[9])/P_[5],qw=(1+P_[10])/P_[14];cp.multiplyScalar(2/(cp.x*qx+cp.y*qy-cp.z+cp.w*qw));P_[2]=cp.x;P_[6]=cp.y;P_[10]=cp.z+1;P_[14]=cp.w;v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
-  const hide=refl.hide;hide.length=0;hide.push(VM.root,FX.rain,FX.splash,FX.H,FX.B);if(G.mode==='menu')hide.push(FX.A.m);for(const m of WCH)if(m.visible){const s=m.geometry.boundingSphere;if(NEAR[m.userData.k]<50&&m.userData.k!=='prod'||Math.hypot(s.center.x-c.x,s.center.z-c.z)-s.radius>(Q.refl>1?70:38))hide.push(m)}for(const o of hide){o.userData.rv=o.visible;o.visible=false}U.reflOn.value=0;U.refl.value=U.noise.value;const au=renderer.shadowMap.autoUpdate,nu=renderer.shadowMap.needsUpdate;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;renderer.setRenderTarget(refl.rt);renderer.render(scene,v);renderer.shadowMap.autoUpdate=au;renderer.shadowMap.needsUpdate=nu;for(const o of hide)o.visible=o.userData.rv;U.refl.value=refl.rt.texture;U.reflOn.value=1}
+  const hide=refl.hide;hide.length=0;hide.push(VM.root,FX.rain,FX.splash,FX.H,FX.B);if(G.mode==='menu')hide.push(FX.A.m);for(const m of WCH)if(m.visible){const s=m.geometry.boundingSphere;if(NEAR[m.userData.k]<50&&m.userData.k!=='prod'||Math.hypot(s.center.x-c.x,s.center.z-c.z)-s.radius>(Q.refl>1?70:38))hide.push(m)}for(const o of hide){o.userData.rv=o.visible;o.visible=false}U.reflOn.value=0;U.refl.value=U.noise.value;const au=renderer.shadowMap.autoUpdate,nu=renderer.shadowMap.needsUpdate;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;renderer.setRenderTarget(refl.rt);FRC.m=2;renderer.render(scene,v);FRC.m=0;renderer.shadowMap.autoUpdate=au;renderer.shadowMap.needsUpdate=nu;for(const o of hide)o.visible=o.userData.rv;U.refl.value=refl.rt.texture;U.reflOn.value=1}
 // zona üzrə rəng: qazanc rgb, kölgə tonu rgb, işıq tonu rgb, kontrast, doyma, hava sıxlığı
 const GRADE={street:[1.03,1,.98,-.020,.002,.034,.045,.012,-.040,.16,1.16,1],court:[.97,1,1.06,-.022,.004,.040,.012,.010,.004,.18,1.06,1.15],safe:[1.05,1,.93,.012,.002,-.010,.040,.014,-.040,.10,1.05,.55],market:[.97,1,1.04,-.014,.004,.024,.006,.012,.006,.14,1.04,.5],park:[.98,1.02,.95,-.012,.012,.004,.030,.026,-.030,.12,.88,1.1]};GRADE.metro=[.98,1.01,.97,-.012,.008,.010,.018,.018,-.012,.12,.92,.7];GRADE.ramp1=GRADE.park;GRADE.aptek=[.60,.66,.62,-.014,.002,.012,.004,.012,.0,.16,1.0,.3];GRADE.arsenal=[1.0,1,.98,-.004,.002,.004,.018,.010,-.012,.14,1.06,.4];GRADE.tower=[1.02,1,.97,-.010,.002,.010,.028,.012,-.022,.13,1.02,.45];GRADE.home=[1.10,1,.86,.012,.004,-.016,.05,.02,-.05,.10,1.06,.3];
 const GR=[...GRADE.street];
@@ -7357,10 +7378,10 @@ function bodyCam(dt,mv,b){if(!BC.on())return;BC.t+=dt;const t=BC.t,k=1-VM.ads*.6
   if(SET.cam2){cam.position.y-=P.down||P.sit?0:.16-VM.ads*.10;cam.rotation.z+=Math.cos(b)*.03*w;cam.rotation.x+=Math.abs(Math.sin(b))*.016*w}}
   BC.rx=(Math.sin(b*2)*.0085*w+n(1,1.1)*.0032*k)*1;BC.ry=Math.cos(b)*.0095*w+n(4,.8)*.0032*k;BC.rz=Math.cos(b+.5)*.021*w+n(7,.6)*.005*k-clamp(P.dyaw*.35,-.05,.05)*k;
   cam.position.y-=.10*(P.down?0:1);cam.rotation.x+=BC.rx;cam.rotation.y+=BC.ry;cam.rotation.z+=BC.rz}
-function draw(dt){renderer.info.reset();scene.updateMatrixWorld();shadowTurn();
+function draw(dt){renderer.info.reset();scene.updateMatrixWorld();shadowTurn();frcFrame();
   if(refl)drawReflection();
-  if(!Q.post){renderer.setRenderTarget(null);renderer.render(scene,cam);drawVM();return}
-  renderer.setRenderTarget(post.rt);renderer.render(scene,cam);drawVM();
+  if(!Q.post){renderer.setRenderTarget(null);FRC.m=1;renderer.render(scene,cam);FRC.m=0;drawVM();return}
+  renderer.setRenderTarget(post.rt);FRC.m=1;renderer.render(scene,cam);FRC.m=0;drawVM();
   if(Q.post>1){const u=post.ao.uniforms,t=Math.tan(cam.fov*Math.PI/360);u.tD.value=post.rt.depthTexture;u.uP.value.set(t*cam.aspect,t,cam.near,cam.far);fs(post.ao,post.aoRT)}
   const vo=Q.vol&&AD.k<2;if(vo)drawVol();
   if(Q.bloom&&AD.k<2)post.bloom.render(renderer,null,post.rt,dt,false);
@@ -7369,7 +7390,7 @@ function draw(dt){renderer.info.reset();scene.updateMatrixWorld();shadowTurn();
 // fənər işığı əldəki silahı yandırıb ağartmasın
 const VMB={value:0},VMZ={value:1};
 function vmMats(){const mp=new Map(),ch=THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_SPOT_LIGHTS > 0 )','( 0 > 1 )').replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=uVZ;');const fix=VM.fix=s0=>{if(!s0.isMeshStandardMaterial)return s0;let m=mp.get(s0);if(!m){m=s0.clone();const ob=s0.onBeforeCompile;m.onBeforeCompile=(s,q)=>{ob&&ob.call(m,s,q);s.uniforms.uVB=VMB;s.uniforms.uVZ=VMZ;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uVB,uVZ;').replace('#include <lights_fragment_begin>',ch).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\nreflectedLight.directDiffuse+=diffuseColor.rgb*uVB*(.12+.88*pow(max(0.,dot(normal,normalize(vec3(-.35,.75,.45)))),1.5))*vec3(1.,.95,.86);\nreflectedLight.directDiffuse=min(reflectedLight.directDiffuse,${s0.userData.cloth?'diffuseColor.rgb*2.4+.004':'vec3(.9)*(.25+diffuseColor.rgb*2.)'});reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(${s0.userData.cloth?'.05':'.7'}));`)};const kk='vm'+(s0.userData.cloth||'')+(s0.onBeforeCompile.toString().length)+s0.type;m.customProgramCacheKey=()=>kk;mp.set(s0,m)}return m};VM.root.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material)})}
-function applyQ(){const n=SET.q==='auto'?autoQ():SET.q;Object.assign(Q,PRE[n]);fxOver();if(!Q.post&&SET.body!==false)Q.post=.5;/* köhnə çip HDR buferə çəkə bilmir */if(!renderer.extensions.has('EXT_color_buffer_float')&&!renderer.extensions.has('EXT_color_buffer_half_float'))Q.post=Q.refl=Q.vol=0;if(Q.post<1)Q.bloom=false;U.det.value=TOUCH?0:1;if(FX.cones)FX.cones[0].material.uniforms.uK.value=Q.vol?.6:1;moon.castShadow=flash.castShadow=Q.shadow>0;if(FX.pool_){while(FX.pool_.length>Q.lights){const p=FX.pool_.pop();scene.remove(p.l);p.l.dispose()}while(FX.pool_.length<Q.lights){const l=new THREE.PointLight(0xffffff,0,15,1.7);scene.add(l);FX.pool_.push({l,src:null,f:0})}}
+function applyQ(){const n=SET.q==='auto'?autoQ():SET.q;Object.assign(Q,PRE[n]);/* zəif telefonda "Yüksək": eyni effektlər, yüngül ölçülər */if(TOUCH&&LITE&&(n==='high'||n==='ultra'))Object.assign(Q,{shadow:1,cull:105,maxZ:16,partK:.8,rain:1600,lodD:12,refl:1,vol:1,pr:2,ip:1.3});fxOver();if(!Q.post&&SET.body!==false)Q.post=.5;/* köhnə çip HDR buferə çəkə bilmir */if(!renderer.extensions.has('EXT_color_buffer_float')&&!renderer.extensions.has('EXT_color_buffer_half_float'))Q.post=Q.refl=Q.vol=0;if(Q.post<1)Q.bloom=false;U.det.value=TOUCH?0:1;if(FX.cones)FX.cones[0].material.uniforms.uK.value=Q.vol?.6:1;moon.castShadow=flash.castShadow=Q.shadow>0;if(FX.pool_){while(FX.pool_.length>Q.lights){const p=FX.pool_.pop();scene.remove(p.l);p.l.dispose()}while(FX.pool_.length<Q.lights){const l=new THREE.PointLight(0xffffff,0,15,1.7);scene.add(l);FX.pool_.push({l,src:null,f:0})}}
   if(FX.rain){FX.rain.geometry.instanceCount=Q.rain;FX.splash.geometry.instanceCount=Q.rain/3|0}adReset();WG.c=0;vmLights();resize()}
 function resize(){stage().classList.toggle('touch',TOUCH);const w=innerWidth,h=innerHeight;rot=TOUCH&&h>w*1.05;W0=rot?h:w;H0=rot?w:h;const s=stage();s.style.width=W0+'px';s.style.height=H0+'px';s.style.transform=rot?`rotate(90deg) translateY(-${w}px)`:'';s.classList.toggle('tight',H0<470);s.classList.toggle('xs',H0<400);s.classList.toggle('cols',H0<620);s.classList.toggle('slim',TOUCH&&W0<780);layApply();
   if(!renderer)return;const pr=Math.min(devicePixelRatio||1,Q.post?Q.pr:Q.ip*scaleR)*SET.rs;renderer.setPixelRatio(pr);renderer.setSize(W0,H0,false);const c=renderer.domElement;cam.aspect=W0/H0;cam.updateProjectionMatrix();sizePost();if(FX.uH)FX.uH.value=RH()/(2*Math.tan(cam.fov*Math.PI/360))}
@@ -7633,7 +7654,7 @@ function touchUI(){const T=$('touch'),joy=$('joy'),kn=$('knob');const loc=t=>rot
   const pairT=(o,x,y)=>{const q=PAIR[o.id];if(mid(q,x,y)<mid(o.id,x,y)*.8){press(o.id,false);o.id=q;press(q,true)}};
   const set=(x,y)=>{let dx=x-tr.jx,dy=y-tr.jy;const js=SET.lay?.joy?.[2]||1,R=joy.offsetWidth*.36*js||46,far=-dy>R*2&&Math.abs(dx)<-dy*.5,d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d}kn.style.transform=`translate(${dx/js}px,${dy/js}px)`;const m=clamp((d/R-.12)/.8);I.mx=d?dx/Math.max(R,1)*(m>0?1:0):0;I.mz=d?dy/Math.max(R,1)*(m>0?1:0):0;if(I.sprint&&I.mz>-.2&&d>8){I.sprint=false;$('bSp').classList.remove('on')}else if(far&&!I.sprint){I.sprint=true;$('bSp').classList.add('on')}};
   T.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();for(const t of e.changedTouches){const el=t.target.closest&&t.target.closest('button'),[x,y]=loc(t);if(el&&el.id&&el.id[0]==='b'){tr[t.identifier]={k:'b',id:el.id,x,y};press(el.id,true)}else if(el&&el.dataset.w)equip(el.dataset.w);else if(x<W0*.42&&!tr.j&&!P.drv){tr.j=t.identifier;tr[t.identifier]={k:'j'};tr.jx=x;tr.jy=y;joy.style.left=x+'px';joy.style.top=y+'px';joy.classList.add('on');set(x,y)}else tr[t.identifier]={k:'l',x,y}}},{passive:false});
-  T.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();for(const t of e.changedTouches){const o=tr[t.identifier];if(!o)continue;const[x,y]=loc(t);if(o.k==='j')set(x,y);else if(PAIR[o.id])pairT(o,x,y);else if(o.k==='l'||o.id==='bFi'||o.id==='bAi'){const k=(o.id?1.7:2.1)*(760/Math.max(W0,600));let f=1;if(SET.assist&&HUD.onZ)f=.6;I.lx+=(x-o.x)*k*f;I.ly+=(y-o.y)*k*f;o.x=x;o.y=y}}},{passive:false});
+  T.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault();for(const t of e.changedTouches){const o=tr[t.identifier];if(!o)continue;const[x,y]=loc(t);if(o.k==='j')set(x,y);else if(PAIR[o.id])pairT(o,x,y);else if(o.k==='l'||o.id==='bFi'||o.id==='bAi'){/* yavaş hərəkət dəqiq nişan alır, sürətli çəkiş sürətli döndərir */const k=(o.id?2.7:3.2)*(760/Math.max(W0,600)),dx=x-o.x,dy=y-o.y,q=e.timeStamp||performance.now(),v=Math.abs(dx)/W0/Math.max(.004,(q-(o.t||q-16))/1000);o.v=(o.v||0)*.5+v*.5;const g=1+clamp((o.v-.45)/2)*1.1;let f=1;if(SET.assist&&HUD.onZ)f=lerp(.6,1,clamp(o.v/.8));I.lx+=dx*k*g*f;I.ly+=dy*k*.72*f;o.x=x;o.y=y;o.t=q}}},{passive:false});
   const end=e=>{if(e.cancelable)e.preventDefault();for(const t of e.changedTouches){const o=tr[t.identifier];if(!o)continue;if(o.k==='j'){tr.j=undefined;I.mx=I.mz=0;kn.style.transform='';joy.classList.remove('on');joy.style.left=joy.style.top='';if(I.sprint){I.sprint=false;$('bSp').classList.remove('on')}}if(o.k==='b')press(o.id,false);delete tr[t.identifier]}};T.addEventListener('touchend',end,{passive:false});T.addEventListener('touchcancel',end,{passive:false})}
 
 // ---------- əsas dövr ----------

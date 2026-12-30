@@ -77,7 +77,7 @@ function duck(on,k=.1){if(!AU.bed)return;const g=AU.bed.gain,t=AU.ctx.currentTim
 function sound(name,pos,g=1,o={}){const c=AU.ctx;if(!c||c.state!=='running'||AU.n>34&&!o.vo)return null;let b=AU.b[name];if(Array.isArray(b))b=pick(b);if(!b)return null;let d=0;if(pos){d=pos.distanceTo(cam.position);if(d>(o.max||70))return null}
   const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=(o.rate||1)*rnd(.95,1.05);const q=c.createGain();q.gain.value=g*(b.sn||1);s.connect(q);let out=q;
   if(pos){const p=c.createPanner();p.panningModel=Q.hrtf?'HRTF':'equalpower';p.distanceModel='inverse';p.refDistance=o.ref||3.5;p.rolloffFactor=o.vo?.35:1.1;if(p.positionX){p.positionX.value=pos.x;p.positionY.value=pos.y;p.positionZ.value=pos.z}else p.setPosition(pos.x,pos.y,pos.z);q.connect(p);out=p}
-  out.connect(o.vo?AU.vc:AU.sfx);if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;if(o.loop&&b.lp){s.loopStart=b.lp[0];s.loopEnd=b.lp[1]}s.start(0,o.at||0);return{s,q,p:out}}
+  out.connect(o.to||(o.vo?AU.vc:AU.sfx));if(o.rev!==0&&!o.vo)out.connect(AU.wet);AU.n++;s.onended=()=>{AU.n--;out.disconnect();q.disconnect()};s.loop=!!o.loop;if(o.loop&&b.lp){s.loopStart=b.lp[0];s.loopEnd=b.lp[1]}s.start(0,o.at||0);return{s,q,p:out}}
 // oyunçu yıxılanda kömək çağırışı (hazır səs yazısı; fayl yoxdursa, sintez olunmuş qışqırıq)
 function loadHelp(){const e=$('d-help');if(!e)return;const b=dbuf('help').buffer;AU.ctx.decodeAudioData(b).then(x=>{AU.b.help=x}).catch(()=>{})}
 // zombi səsləri: istifadəçinin göndərdiyi yazılar sintez olunmuş səsləri əvəz edir

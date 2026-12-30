@@ -21,7 +21,7 @@ const ZT={
   scr:{hp:130,bl:5,sp:[3.8,4.4],dmg:6,r:.33,reach:1.5,cd:1.1,h:2.05,kit:['scr'],sc:[.95,1]},
   crw:{hp:48,bl:3,sp:[2,2.6],dmg:12,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
   bru:{hp:1150,sp:[3.5,3.9],dmg:26,r:.5,reach:2.2,cd:1.7,h:2.45,kit:['bru'],sc:[1,1]}};
-const Z=[];const FREE={};
+const _c2=V3();const Z=[];const FREE={};
 function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;headRig(r);scene.add(lazyMx(r.root));FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,k==='zg'?N*2:N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',3)}
 let zid=0;
 function spawnZ(t,x,z,o={}){const gy=groundY(x,z,o.y);const F=FREE[t];if(!F||!F.length){// ən köhnə cəsədi təkrar istifadə et
@@ -73,7 +73,7 @@ function updZ(dt){
 const turn=(a,b,k)=>{let d=(b-a)%6.28318;if(d>3.14159)d-=6.28318;if(d<-3.14159)d+=6.28318;return a+d*Math.min(1,k)};
 function directFree(a,b,r){const dy=(b.y??a.y)-a.y;if(Math.abs(dy)>.7)return false;const D=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(D/.4);for(let i=1;i<n;i++){const t=i/n,j=navI(lerp(a.x,b.x,t),lerp(a.z,b.z,t),a.y+dy*t);if(j<0||!NAV.walk[j])return false}return true}
 const ua=V3(),fa=V3();
-function animZ(q,dt){const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.position);r.setLod(far>Q.lodD?1:0);if(far>24&&(q.id+G.frame)%2)return void R.position.set(q.p.x,R.position.y,q.p.z);
+function animZ(q,dt){/* kadrdan kənardakı zombinin sümükləri 3 kadrdan bir hesablanır */if(!q.dead&&q.atk<0){const d=q.p.distanceToSquared(cam.position);_c2.copy(q.p).y+=1;if(d>36&&!frcSee(_c2,2)&&(q.id+G.frame)%3){q.sdt=(q.sdt||0)+dt;return}if(q.sdt){dt=Math.min(.12,dt+q.sdt);q.sdt=0}}const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.position);r.setLod(far>Q.lodD?1:0);if(far>24&&(q.id+G.frame)%2)return void R.position.set(q.p.x,R.position.y,q.p.z);
   q.hx*=Math.exp(-dt*9);q.hy*=Math.exp(-dt*9);const br=Math.sin(q.dt*1.7+q.id);
   if(q.dead){deathZ(q,dt);return}
   R.position.set(q.p.x,q.p.y,q.p.z);R.rotation.y=q.yaw;setE(B.jaw,q.scr>0?.55:q.atk>=0?.42:.14+.08*br);

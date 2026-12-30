@@ -2,7 +2,7 @@
 //  PERFORMANS: dinamik ayırdetmə, kölgə qrupları, tekstura növbəsi, yaddaş
 //  Oyun gedərkən heç nə şeyderi dəyişmir: işıq sayı və kölgə növü sabit qalır, əks halda telefon saniyələrlə donur.
 // =====================================================================
-const RSC=[1,.88,.77,.67];                      // daxili ayırdetmə pillələri (ekranın öz ölçüsü dəyişmir)
+const RSC=[1,.88,.77,.67,.58,.5];                      // daxili ayırdetmə pillələri (ekranın öz ölçüsü dəyişmir)
 const AD={r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0,low:0,pend:0}; // k — güzəşt: 1 əks olunma, 2 həcmli işıq+parıltı, 3 məsafə
 function adReset(){Object.assign(AD,{r:0,k:0,s:0,n:0,bad:0,ok:0,wait:14,up:0,was:0,cpu:0});scaleR=1}
 function adSet(r,k){const c=r!==AD.r;AD.r=r;AD.k=k;scaleR=RSC[r];if(c){if(post&&Q.post)sizePost();else resize()}}
@@ -10,16 +10,16 @@ function adapt(raw){if(raw>.25)return;AD.s+=raw*1000;AD.n++;if(AD.s<1100)return;
   if(AD.was){// son addım kömək etdimi? etməyibsə yük prosessordadır — ayırdetməni geri qaytar, çağırışları azalt
     if(AD.r&&ms>T*1.18&&ms>AD.was*.95){AD.cpu=1;adSet(AD.r-1,Math.min(3,AD.k+1))}AD.was=0;AD.bad=0;return}
   if(ms>T*1.18){AD.ok=0;if(++AD.bad<2)return;AD.bad=0;if(AD.up<10)AD.wait=Math.min(240,AD.wait*2);
-    if(!AD.cpu&&AD.r<2){AD.was=ms;adSet(AD.r+1,AD.k)}else if(AD.k<3)adSet(AD.r,AD.k+1);else if(AD.r<3)adSet(AD.r+1,AD.k);else if(ms>T*1.5&&SET.q==='auto'&&autoQ()!=='low'&&++AD.low>3){LSN('sm-aq',1);AD.pend=1}}
+    if(!AD.cpu&&AD.r<2){AD.was=ms;adSet(AD.r+1,AD.k)}else if(AD.k<3)adSet(AD.r,AD.k+1);else if(AD.r<(Q.post?RSC.length-1:3))adSet(AD.r+1,AD.k);else if(ms>T*1.5&&SET.q==='auto'&&autoQ()!=='low'&&++AD.low>3){LSN('sm-aq',LSN('sm-aq')+1);AD.pend=1}}
   else{AD.bad=0;if(ms<T*1.07&&(AD.r||AD.k)&&(AD.ok+=1.1)>AD.wait){AD.ok=0;AD.up=0;AD.k?adSet(AD.r,AD.k-1):adSet(AD.r-1,0);if(!AD.k)AD.cpu=0}}}
 // ---------- kadr statistikası: orta və ən pis 1% ----------
 const FT={a:new Float32Array(300),b:new Float32Array(300),i:0,n:0};
 const ftAdd=r=>{FT.a[FT.i]=r;FT.i=(FT.i+1)%300;if(FT.n<300)FT.n++};
 function ftGet(){if(!FT.n)return[0,0];let s=0;for(let i=0;i<FT.n;i++)s+=FT.b[i]=FT.a[i];const b=FT.b.subarray(0,FT.n).sort(),k=Math.max(1,Math.ceil(FT.n/100));let w=0;for(let i=0;i<k;i++)w+=b[FT.n-1-i];return[Math.round(FT.n/s),Math.round(k/w)]}
-// ---------- kölgə qrupları: statik kölgəsalanlar 32 m-lik hissələrə birləşdirilir (yalnız mövqe), kölgə keçidində onlarla obyekt əvəzinə bir çağırış ----------
-const SHGRP=[];
+// ---------- kölgə qrupları: statik kölgəsalanlar 20 m-lik hissələrə birləşdirilir (yalnız mövqe), kölgə keçidində onlarla obyekt əvəzinə bir çağırış ----------
+const SHGRP=[],SHC=20;
 function shadowGroups(){const G_=new Map();for(const m of WCH){const M_=m.material;if(!m.castShadow||M_.alphaTest>0||M_.alphaMap||M_.displacementMap||m.isInstancedMesh)continue;const s=m.geometry.boundingSphere,u=m.userData,c=u.met?'m':u.fl>=0?'f'+u.fl:u.k==='twG'?'g':u.top<-.6?'u':'',big=s.radius>40?'b':'';
-    const k=c+big+(M_.side===THREE.DoubleSide?'d':'')+'|'+Math.floor(s.center.x/32)+'|'+Math.floor(s.center.z/32);let a=G_.get(k);if(!a)G_.set(k,a={c,d:M_.side===THREE.DoubleSide,l:[]});a.l.push(m)}
+    const k=c+big+(M_.side===THREE.DoubleSide?'d':'')+'|'+Math.floor(s.center.x/SHC)+'|'+Math.floor(s.center.z/SHC);let a=G_.get(k);if(!a)G_.set(k,a={c,d:M_.side===THREE.DoubleSide,l:[]});a.l.push(m)}
   const mat=[0,1].map(d=>new THREE.MeshBasicMaterial({colorWrite:false,side:d?THREE.DoubleSide:THREE.FrontSide}));
   for(const a of G_.values()){let nv=0,ni=0;for(const m of a.l){nv+=m.geometry.attributes.position.count;ni+=m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count}
     const P_=new Float32Array(nv*3),I_=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let v=0,i=0;for(const m of a.l){const p=m.geometry.attributes.position,x=m.geometry.index,n=p.count;m.updateMatrixWorld(true);const id=m.matrixWorld.equals(IDM);for(let k=0;k<n;k++){_a.fromBufferAttribute(p,k);if(!id)_a.applyMatrix4(m.matrixWorld);P_[(v+k)*3]=_a.x;P_[(v+k)*3+1]=_a.y;P_[(v+k)*3+2]=_a.z}const c=x?x.count:n;for(let k=0;k<c;k++)I_[i++]=v+(x?x.getX(k):k);v+=n;m.castShadow=false}
@@ -52,7 +52,17 @@ function mergeTint(L){let nv=0,ni=0;for(const[g]of L){nv+=g.attributes.position.
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P_,3));g.setAttribute('normal',new THREE.BufferAttribute(N_,3));g.setAttribute('color',new THREE.BufferAttribute(C_,3));g.setIndex(new THREE.BufferAttribute(I_,1));g.computeBoundingSphere();return g}
 // ---------- Frustum Culling: kameranın görmədiyi heç nə çəkilmir. Three.js yalnız kürə ilə yoxlayır; uzun, yastı hissələrin kürəsi çox böyükdür,
 // ona görə kürədən keçən dünya parçaları əlavə olaraq öz qutusu ilə yoxlanır (əsas kamera, əks olunma və kölgə keçidində eyni qayda) ----------
-const FRC={n:0,cut:0};
-function frustumInit(){const F=THREE.Frustum.prototype,f=F.intersectsObject;F.intersectsObject=function(o){if(!f.call(this,o))return false;const b=o.userData.fbx;if(!b)return true;FRC.n++;if(this.intersectsBox(b))return true;FRC.cut++;return false};
-  const add=o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.fbx)return;if(o.isInstancedMesh){o.computeBoundingBox();o.computeBoundingSphere();o.userData.fbx=o.boundingBox.clone().applyMatrix4(o.matrixWorld);o.frustumCulled=true;return}const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.userData.fbx=g.boundingBox.clone().applyMatrix4(o.matrixWorld)};
+// Bundan əlavə: (1) dumanın tam örtdüyü və ekranda 2 pikseldən xırda olanlar, (2) kölgəsi kadra düşə bilməyən kölgəsalanlar,
+// (3) əks olunmada uzaq və xırda obyektlər çəkilmir. Hamısı ehtiyatlı hesablanır: şübhə varsa, obyekt çəkilir.
+const FRC={n:0,cut:0,m:0,fd:1e9,off:false,F:new THREE.Frustum(),M:new THREE.Matrix4(),L:V3(),s:new THREE.Sphere(),c:V3(),e:V3(),px:.004};
+// hər kadrın əvvəlində: kameranın öz piramidası, dumanın görünmə həddi, ayın istiqaməti
+function frcFrame(){const f=FRC;f.M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse.copy(cam.matrixWorld).invert());f.F.setFromProjectionMatrix(f.M);f.c.setFromMatrixPosition(cam.matrixWorld);f.fd=scene.fog?2.3/scene.fog.density:1e9;f.L.copy(moon.target.position).sub(moon.position).normalize();f.px=1.1/Math.max(1,RH()/(2*Math.tan(cam.fov*Math.PI/360)))}
+const frcSee=(p,r)=>{const P_=FRC.F.planes;for(let i=0;i<6;i++)if(P_[i].distanceToPoint(p)<-r)return false;return true};
+// kölgə silindri (kürə ay istiqamətində yerə qədər sürüşür) kadrın piramidasına toxunurmu
+function frcShadow(s){const f=FRC,l=Math.max(0,(s.center.y+s.radius+4)/Math.max(.05,-f.L.y)),r=s.radius+2,P_=f.F.planes;f.e.copy(s.center).addScaledVector(f.L,l);for(let i=0;i<6;i++)if(P_[i].distanceToPoint(s.center)<-r&&P_[i].distanceToPoint(f.e)<-r)return false;return true}
+function frustumInit(){const F=THREE.Frustum.prototype,f=F.intersectsObject;F.intersectsObject=function(o){if(!f.call(this,o))return false;FRC.n++;const b=o.userData.fbx;if(b&&!this.intersectsBox(b)){FRC.cut++;return false}
+    if(FRC.off||!FRC.m)return true;let s=o.userData.fbs;if(!s){const g=o.boundingSphere||o.geometry&&o.geometry.boundingSphere;if(!g)return true;s=FRC.s.copy(g).applyMatrix4(o.matrixWorld)}
+    let ok=true;if(this===moon.shadow._frustum)ok=Q.shadow<2||G.indoor||frcShadow(s);else if(this!==flash.shadow._frustum&&!(o.material&&o.material.fog===false)){const d=s.center.distanceTo(FRC.c)-s.radius;ok=d<1||d<FRC.fd&&s.radius>d*(FRC.m===2?FRC.px*4:FRC.px)&&(FRC.m!==2||!TOUCH||d<50)}
+    if(!ok)FRC.cut++;return ok};
+  const add=o=>{if(!o.isMesh||o.isSkinnedMesh||o.userData.fbx)return;if(o.isInstancedMesh){o.computeBoundingBox();o.computeBoundingSphere();o.userData.fbx=o.boundingBox.clone().applyMatrix4(o.matrixWorld);o.frustumCulled=true}else{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();o.userData.fbx=g.boundingBox.clone().applyMatrix4(o.matrixWorld)}o.userData.fbs=o.userData.fbx.getBoundingSphere(new THREE.Sphere())};
   for(const m of WCH)add(m);for(const m of SHGRP)add(m);if(CT.g){CT.g.updateMatrixWorld(true);for(const m of CT.m)add(m);for(const m of CT.im2||[])add(m)}}
