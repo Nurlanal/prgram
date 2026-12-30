@@ -19,11 +19,11 @@ Lisenziyalar: Three.js (MIT); personajların əsas şəbəkəsi, geyim və saç 
 
 ## Kampaniya
 
-«Başla» ardıcıl 6 missiyanı açır (`src/campaign.js`): sığınacaq → aptek (5 ilk yardım çantası) → Ulduz Market (10 qida, 4 su) → silah anbarı (2 silah, 4 sursat) → yeraltı metro (generator, qapı, 14 yoluxmuş, Qəssab) → helikopter (120 saniyə müdafiə, bütün komandanın təxliyəsi). Növbəti missiya yalnız əvvəlki bitəndə açılır. Helikopter sağ qalan hamı minməyincə qalxmır; yaralı yoldaşı əvvəl qaldırmaq lazımdır. Sonda «MİSSİYA TAMAMLANDI» çıxır və 2-ci fəsil (hündür bina) açılır.
+«Başla» ardıcıl 12 missiyanı açır (`src/campaign.js`, `src/town.js`): sığınacaq → aptek (5 ilk yardım çantası) → Ulduz Market (10 qida, 4 su) → silah anbarı (2 silah, 4 sursat) → yeraltı metro (generator, qapı, 14 yoluxmuş, Qəssab) → şəhər mərkəzində 6 missiya (14 yoluxmuş, 3 yanacaq bidonu, 3 sağ qalan, 3 elektrik lövhəsi, 75 saniyə siqnal mayakı, karantin darvazasındakı nəhəng) → helikopter (120 saniyə müdafiə, bütün komandanın təxliyəsi). Növbəti missiya yalnız əvvəlki bitəndə açılır. Helikopter sağ qalan hamı minməyincə qalxmır; yaralı yoldaşı əvvəl qaldırmaq lazımdır. Sonda «MİSSİYA TAMAMLANDI» çıxır və 2-ci fəsil (hündür bina) açılır.
 
 İrəliləyiş hər missiyada, əsas hadisələrdə və sakit anlarda avtomatik `sm-camp` açarına yazılır (mərhələ, saylar, hadisələr, son təhlükəsiz yer); köhnə yaddaşlar özü köçürülür.
 
-Yoxlamalar: `tests/camp1.js` (ardıcıllıq, yaddaş), `tests/camp2.js` (təxliyə), `tests/camp3.js` (yoldaşların yolu), `tests/modes.js` (digər rejimlər).
+Yoxlamalar: `tests/camp1.js` (ardıcıllıq, yaddaş), `tests/camp2.js` (təxliyə), `tests/camp3.js` (yoldaşların yolu), `tests/town.js` (şəhər mərkəzi), `tests/modes.js` (digər rejimlər).
 
 ## Sığınacaq missiyası
 

@@ -1,5 +1,5 @@
 // =====================================================================
-//  KAMPANİYA — ardıcıl 6 missiya və Missiya Meneceri
+//  KAMPANİYA — ardıcıl 12 missiya (31–36 mərhələləri town.js-dədir) və Missiya Meneceri
 //  20 Sığınacaq → 21 Aptek → 22 Ulduz Market → 23 Silah anbarı → 24 Metro → 25 Helikopter → 2-ci fəsil (13–15: hündür bina)
 //  Yaddaş 'sm-camp' açarındadır: mərhələ, saylar, hadisələr (st) və son təhlükəsiz yer (pt).
 // =====================================================================
@@ -34,7 +34,7 @@ const armKind=i=>i.x<43||i.x>58||i.z>-155||i.z<-167?null:i.t==='ammo'?'amm':WP[i
 {const tk=take;take=function(it){const was=it.got;tk(it);if(!SH.camp||G.stage!==23||was||!it.got||it.dyn)return;const k=armKind(it);if(k){SH.col[k]=cnt(k)+1;HUD.dirty=1;checkpoint()}}}
 
 // ---------- mərhələyə giriş ----------
-function campEnter(s,ck){G.cmd=null;G.stage=s;G.tm=0;if(!ck)G.ck=Math.max(G.ck,s);HUD.zone(STG[s].n);HUD.dirty=1;SH.calm=s===20;const t=CMP.st;
+function campEnter(s,ck){G.cmd=null;G.stage=s;G.tm=0;if(!ck)G.ck=s;HUD.zone(STG[s].n);HUD.dirty=1;SH.calm=s===20;const t=CMP.st;
   if(s===20){HUD.say('','Şəhəri yoluxmuşlar ələ keçirib. Komandanla birlikdə xəstəxananın həyətinə çat və təxliyə helikopterini gözlə.',8);setTimeout(()=>{if(G.mode==='play'&&G.stage===20)mateSay(M[0],'Masadan silah götür. Səhərə qədər burada qala bilmərik.',4)},8500);return}
   if(s===21){if(!DOORS.safe.open)openDoor(DOORS.safe);ambient(-11,11,-50,-14,8);ambient(-21,-13,-37,-34,2);if(!ck)say('c1',2,'Aptekə də baş çəkməliyik.')}
   if(s===22){ambient(-11,11,-88,-45,8);ambient(15,41,-86,-60,6);ambient(36.5,41,-63,-58.5,1)}

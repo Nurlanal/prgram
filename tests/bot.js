@@ -6,8 +6,8 @@ await p.evaluate(()=>{window.BF=new Field();window.log=[];
    const need=ITEMS.filter(i=>!i.got&&Math.hypot(i.x-P.p.x,i.z-P.p.z)<9&&Math.abs(i.y-P.p.y)<2.5&&((i.t==='ammo'&&['rifle','smg','shotgun'].some(w=>P.own[w]&&P.ammo[w].r<60))||(i.t==='med'&&P.ammo.med.m<2)||(G.stage===23&&!i.dyn&&armKind(i)&&left().some(l=>l[0]===armKind(i)))||(['smg','rifle','shotgun'].includes(i.t)&&!P.own[i.t]))&&BF.at!==0);
    if(need[0]&&!(window.skip||(window.skip=new Set())).has(need[0])){it=need[0];g=[it.x,it.y,it.z];it.tt=(it.tt||0)+dt;if(it.tt>12)skip.add(it)}
    const dn=M.find(m=>m.down&&m.p.distanceTo(P.p)<18);if(dn&&(dn.bt=(dn.bt||0)+dt)<25)g=[dn.p.x,dn.p.y+.3,dn.p.z];else if(!dn)M.forEach(m=>m.bt=0);
-   if(!g)g=[88,1,-168];
-   if(k%15===0)BF.compute(g[0],g[2],260);
+   if(!g)g=P.p.x>200?[P.p.x,1,P.p.z]:[88,1,-168];
+   if(k%15===0)BF.compute(g[0],g[2],P.p.x>200?420:260);
    const d={x:0,z:0},ok=BF.dir(P.p.x,P.p.z,d);const D=Math.hypot(g[0]-P.p.x,g[2]-P.p.z);
    // nişan
    let t=null,b=16;for(const q of Z){if(q.dead)continue;const l=q.p.distanceTo(P.p);if(l<b){eyeA.set(q.p.x,q.p.y+q.T.h*.7,q.p.z);if(los(cam.position,eyeA)){b=l;t=q}}}

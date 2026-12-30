@@ -33,7 +33,7 @@ function bakeLit(m,lm){if(!LM.on||m.userData.bk)return m;m.userData.bk=1;const o
       .replace('#include <lights_fragment_begin>',`{vec4 a;bH=0.;
         ${lm?'if(bL.x>0.){a=texture2D(bA,bL);bS=texture2D(bB,bL).rg;bH=1.;}else':''}
         {vec3 p=bP+normalize(bN)*.45;float ly=p.y<-.6?clamp((p.y+3.3)/1.5,0.,1.):2.+clamp((p.y-.6)/1.5,0.,5.);vec3 c=vec3((p.x-(${V.x0.toFixed(1)}))/${V.nx.toFixed(1)},(p.z-(${V.z0.toFixed(1)}))/${V.nz.toFixed(1)},(ly+.5)/${V.ny.toFixed(1)});a=texture(bVA,c);bS=texture(bVB,c).rg;}
-        if(bP.x<-23.5&&bP.z<-90.){a=vec4(0.);bS=vec2(.85,.9);}
+        if(bP.x<-23.5&&bP.z<-90.||bP.x>200.){a=vec4(0.);bS=vec2(.85,.9);}
         a*=a*${LM.E.toFixed(1)};bS*=bS;bE=a.rgb+bFire*a.a;}\n`+lb)
       .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
         if(bOn>.5){vec3 bG=normalize((viewMatrix*vec4(normalize(bN),0.)).xyz);float k=clamp(dot(normal,bG),0.,1.);
