@@ -50,8 +50,9 @@ function shInit(){if(SH.init)return;SH.init=1;shItems();
   SH.food=new THREE.Group();[['wat',-.2,.1],['wat',.05,-.3],['wat',.24,.25],['bread',-.05,.12],['can',.18,-.08],['can',-.22,-.22],['bis',.02,.42],['cho',-.25,.36]].forEach(([k,x,z],i)=>{const m=simesh(k,i);m.position.set(-13.75+x,TB[8]+.767,-40+z);m.rotation.y=i;SH.food.add(m)});SH.food.visible=false;scene.add(SH.food);
   for(const[z,x]of[[-39.65,-13.1],[-42.9,-13.0],[-46.1,-13.0]]){const l=tlight(8,x,TB[8]+1.7,z,0xd0deff,9,9);l.dl=1;l.kill=1}
   // birinci şəxsdə görünən ayaqlar
-  const h=HERO.r,k=h.k,m=k.mat.clone();m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\nif(vRest.y>${(h.r0.y+.05).toFixed(3)}||abs(vRest.x)>.235)discard;`)};m.customProgramCacheKey=()=>'legs';m.userData={};
-  const L=new THREE.SkinnedMesh(k.lods[0],m);L.bind(h.mesh.skeleton,h.mesh.bindMatrix);L.frustumCulled=false;h.mesh.add(L);L.castShadow=false;bakeLit(m);SH.legs=L}
+  SH.mk=shLegs;shLegs()}
+function shLegs(){if(!SH.mk)return;const h=HERO.r;if(h.legM){SH.legs=h.legM;return}const k=h.k,m=h.mesh.material.clone();m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vRest;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>\nif(vRest.y>${(h.r0.y+.05).toFixed(3)}||abs(vRest.x)>.235)discard;`)};m.customProgramCacheKey=()=>'legs';m.userData={};
+  m.customProgramCacheKey=()=>'legs'+k.name;const L=new THREE.SkinnedMesh(k.lods[0],m);L.bind(h.mesh.skeleton,h.mesh.bindMatrix);L.frustumCulled=false;h.mesh.add(L);L.castShadow=false;bakeLit(m);SH.legs=h.legM=L}
 // ---------- mərhələlər ----------
 STG[10]={n:'Təhlükəsiz otaq',s:[-1,10.6,0],o:'Silahları götür və küçəyə çıx',w:()=>P.own.smg||P.own.shotgun?[-.8,1.2,4.4]:[3,1.1,8.2]};
 const nearIt=()=>{let b=null,bd=1e9;const L=left().map(l=>l[0]);for(const i of SH.items){if(i.got||!L.includes(SI[i.k].g)||i.home)continue;const d=Math.hypot(i.x-P.p.x,i.z-P.p.z);if(d<bd){bd=d;b=i}}return b?[b.x,b.y+.1,b.z]:null};
@@ -195,7 +196,9 @@ function shWin(){PROF.wins++;addXP(500);ach('shel');if(!P.downs)ach('clean');LS.
 // 105° üfüqi baxış bucağı (balıqgözü linzanın payı nəzərə alınır)
 function fov105(){const K=lensK(),a=cam.aspect,q=a*a/(a*a+1),e=K?(1+K*q)/(1+K):1;return 2*Math.atan(Math.tan(52.5*Math.PI/180)/(e*a*(K?1.27:1)))*180/Math.PI}
 // ---------- səma və gün işığı ----------
-function dayFx(){const d=SH.day*SH.day;if(sky)sky.mat.uniforms.uD.value=SH.day;if(d<=.0005){if(SH.dl){SH.dl=0;moon.color.copy(SH.mc)}return}SH.mc??=moon.color.clone();SH.dl=1;BK_U.sky.value.lerp(_dc.setRGB(1.9,1.85,2.1),d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.80,.62),d);moon.intensity*=1+d*1.6;hemi.intensity*=1+d*3.5;scene.fog.color.lerp(_dc.setRGB(.115,.105,.115),d);scene.fog.density*=1-.6*d;scene.environmentIntensity*=1+d}
+function dayFx(){const d=SH.day*SH.day*(SH.on?1:G.zone==='market'?0:G.zk??1);if(sky)sky.mat.uniforms.uD.value=SH.day;if(d<=.0005){if(SH.dl){SH.dl=0;moon.color.copy(SH.mc)}return}SH.mc??=moon.color.clone();SH.dl=1;if(!SH.on)return dayOut(d);BK_U.sky.value.lerp(_dc.setRGB(1.9,1.85,2.1),d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.80,.62),d);moon.intensity*=1+d*1.6;hemi.intensity*=1+d*3.5;scene.fog.color.lerp(_dc.setRGB(.115,.105,.115),d);scene.fog.density*=1-.6*d;scene.environmentIntensity*=1+d}
+// şəhərdə buludlu gündüz: göy işığı güclənir, lampa və alov zəif görünür, duman açıq boz olur
+function dayOut(d){BK_U.sky.value.lerp(_dc.setRGB(5.2,5.3,5.6),d);BK_U.fire.value.multiplyScalar(1-.6*d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.93,.84),d);moon.intensity*=1+d*3.2;hemi.intensity*=1+d*7;scene.fog.color.lerp(_dc.setRGB(.27,.29,.32),d);scene.fog.density*=1-.58*d;scene.environmentIntensity*=1+d*1.6}
 const _dc=new THREE.Color();
 // ---------- çanta ekranı ----------
 function invOpen(){if(!SH.on||G.mode!=='play'||SH.sleep)return;G.mode='pause';relInput();unlock();invDraw();show('inv')}

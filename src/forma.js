@@ -19,8 +19,8 @@ const gunIcon=k=>{if(!ICO[k])gunIcons([k]);return ICO[k]};
 const UIC=Object.fromEntries(Object.keys(UNP).map(k=>[k,$('d-u-'+k)?.textContent||'']));
 const uniSave=()=>LS.set('sm-bag',UNI.s);
 // ana xarakterin bədənini dəyişir: silahlar, təbəqə və görünürlük yeni bədənə keçir
-function uniWear(on){const h=HERO;if(!h||!h.forma)return;const n=on?h.forma:h.suit,o=h.r;if(n===o)return;n.root.visible=o.root.visible;o.root.visible=false;n.root.position.copy(o.root.position);n.root.rotation.copy(o.root.rotation);for(const g of new Set([h.g,...Object.values(h.gs||{})]))n.root.add(g.group);h.r=n;heroLayer(h.lay||0)}
-function uniReset(){if(!UNI.g)return;UNI.t=0;M[0].uni=0;UNI.g.visible=!UNI.s.got;uniWear(UNI.s.got&&UNI.s.on)}
+function uniWear(on){const h=HERO;if(!h||!h.forma)return;const n=on?h.forma:h.suit,o=h.r;if(n===o)return;n.root.visible=o.root.visible;o.root.visible=false;n.root.position.copy(o.root.position);n.root.rotation.copy(o.root.rotation);for(const g of new Set([h.g,...Object.values(h.gs||{})]))n.root.add(g.group);h.r=n;heroLayer(h.lay||0);shLegs()}
+function uniReset(){if(!UNI.g)return;UNI.t=0;M[0].uni=0;UNI.g.visible=!UNI.s.got;uniWear(UNI.s.got&&UNI.s.on);gearCalc()}
 function updUni(dt){if(!UNI.g||UNI.s.got)return;const m=M[0];UNI.g.visible=Math.hypot(P.p.x-UNI.x,P.p.z-UNI.z)<40;if(m.uni||G.stage%10||m.down||m.ride||m.rest||!m.r.root.visible)return;UNI.t+=dt;if(UNI.t>2.2){m.uni=1;m.ut=0;m.uk=0;m.act=null;m.tz=null;HUD.say(m.name,'Burada hərbi forma var. Sənin üçün götürürəm.',2.8,m.d.col)}}
 function uniGo(m,dt){m.ut+=dt;m.fl.visible=false;m.rl=0;const dx=UNI.x-.12-m.p.x,dz=UNI.z+.78-m.p.z,D=Math.hypot(dx,dz);
   if(m.down||P.p.distanceTo(m.p)>22){m.uni=0;UNI.t=0;return}
@@ -35,10 +35,10 @@ const bagOwn=k=>k==='silah'||k==='canta'&&!!window.BAGD;
 function bagShow(on){const h=HERO;if(on){for(const m of M)m.r.root.visible=false;h.r.root.visible=true;h.cr=0;UNI.spin=.35;bagDraw()}else{h.yaw=h.aimY=.12;h.aimP=-.3;menuCrew()}}
 function bagDraw(){const got=UNI.s.got&&KIT.forma,on=got&&UNI.s.on,mk=k=>{const b=document.createElement('button'),i=document.createElement('img'),t=document.createElement('span'),has=got||bagOwn(k);b.dataset.u=k;i.alt='';i.src=k==='silah'?gunIcon('rifle'):UIC[k];t.textContent=UNP[k][0];b.className=(has?'':'no ')+(k===UNI.sel?'on':'');b.append(i,t);return b};
   $('bgL').replaceChildren(...['debilqe','jilet','salvar','cekme'].map(mk));$('bgR').replaceChildren(...['elcek','diz','canta','silah'].map(mk));
-  $('bgB').hidden=!got;$('bgB').textContent=on?'Formanı çıxar':'Formanı geyindir';
+  const sil=UNI.sel==='silah';$('bgB').hidden=!got&&!sil;$('bgB').textContent=sil?'Təkmilləşdir':!on?'Formanı geyindir':UNI.s.q&&!UNI.s.sk?'Qara formanı geyindir':'Formanı çıxar';
   const s=UNI.sel,has=got||bagOwn(s);$('bgN').textContent=has?UNP[s][0]:'Forma hələ götürülməyib';$('bgD').textContent=has?UNP[s][1]:'Oyuna başla: Murad ilk otaqda mankendəki hərbi formanı götürəcək və o, burada görünəcək.'}
 function bagCam(dt){const m=HERO,H=m.p,F=30;cam.position.set(H.x,1.0,H.z+4.75);cam.up.set(0,1,0);cam.lookAt(H.x,W0/H0>1.5?.87:.8,H.z);flash.position.set(-1.2,1.0,.2);flash.target.position.set(0,-.05,-3.4);flash.intensity=15;FX.ml.position.set(H.x+1.1,2.3,H.z-1.3);FX.ml.intensity=8;
   if(Math.abs(cam.fov-F)>.01){cam.fov=F;cam.updateProjectionMatrix();FX.uH.value=RH()/(2*Math.tan(F*Math.PI/360))}
   if(!UNI.drag)UNI.spin+=dt*.35;m.t+=dt;m.v.set(0,0,0);m.yaw=m.aimY=UNI.spin;m.aimP=-.3;animM(m,dt)}
-function bagInit(){const e=$('bag');document.querySelector('#menu [data-a=bag]').parentNode.hidden=!KIT.forma;e.addEventListener('click',v=>{const b=v.target.closest('[data-u]');if(b){UNI.sel=b.dataset.u;if(UNI.sel==='canta')UNI.spin=2.75;sound('beep',null,.18,{rev:0});bagDraw()}});$('bgB').onclick=()=>{UNI.s.on=UNI.s.on?0:1;uniSave();uniWear(UNI.s.on);sound('pick',null,.5);bagDraw()};
+function bagInit(){const e=$('bag');document.querySelector('#menu [data-a=bag]').parentNode.hidden=!KIT.forma;e.addEventListener('click',v=>{const b=v.target.closest('[data-u]');if(b){UNI.sel=b.dataset.u;if(UNI.sel==='canta')UNI.spin=2.75;sound('beep',null,.18,{rev:0});bagDraw()}});$('bgB').onclick=()=>{if(UNI.sel==='silah')return upOpen();if(!UNI.s.on){UNI.s.on=1;UNI.s.sk=0}else if(UNI.s.q&&!UNI.s.sk)UNI.s.sk=1;else UNI.s.on=0;uniSave();skinSet();uniWear(UNI.s.on);gearCalc();sound('pick',null,.5);bagDraw()};
   const z=$('bgM');let x=0;z.addEventListener('pointerdown',v=>{UNI.drag=1;x=rot?v.clientY:v.clientX;z.setPointerCapture(v.pointerId)});z.addEventListener('pointermove',v=>{if(!UNI.drag)return;const q=rot?v.clientY:v.clientX;UNI.spin+=(q-x)*.012;x=q});for(const k of['pointerup','pointercancel'])z.addEventListener(k,()=>UNI.drag=0)}

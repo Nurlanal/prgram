@@ -14,7 +14,7 @@ dalvik-exchange --dex --output=$B/classes.dex $B/obj 2>&1 | grep -v ^Picked || t
 # ikon: tam versiyada assets/private/icon/res açıq ikonu əvəz edir
 rm -rf $B/res; cp -r res $B/res; if [[ "$GAME" == *son-muqavimet*.html && -d ../assets/private/icon/res ]]; then cp -r ../assets/private/icon/res/. $B/res/; fi
 # yoxlama demosu ayrıca tətbiq kimi quraşdırılır (oyunun və irəliləyişin üstünə yazmır)
-X=(); [[ "$GAME" == *-yoxla.html ]] && { X=(--rename-manifest-package az.prgram.sonmuqavimet.yoxla); sed -i 's/>Son Müqavimət</>SM Yoxlama</' $B/res/values/values.xml; }
+X=(); [[ "$GAME" == *-yoxla.html ]] && { X=(--rename-manifest-package az.prgram.sonmuqavimet.yoxla); sed -i 's/>Dirəniş</>Dirəniş yoxlama</' $B/res/values/values.xml; }
 aapt package -f "${X[@]}" -M AndroidManifest.xml -S $B/res -A $B/assets -I "$JAR" -0 arsc -0 webm -0 mp4 -F $B/raw.apk
 (cd $B && aapt add raw.apk classes.dex >/dev/null)
 zipalign -f -p 4 $B/raw.apk $B/aligned.apk

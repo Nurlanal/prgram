@@ -22,7 +22,7 @@ const ZT={
   crw:{hp:48,bl:3,sp:[1.7,2.3],dmg:12,r:.36,reach:1.5,cd:.8,h:.75,kit:['crw'],sc:[.98,1.05]},
   bru:{hp:1150,sp:[3.5,3.9],dmg:26,r:.5,reach:2.2,cd:1.7,h:2.45,kit:['bru'],sc:[1,1]}};
 const Z=[];const FREE={};
-function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;scene.add(lazyMx(r.root));FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',2)}
+function prebuild(){for(const t in ZT){FREE[t]=[]}const mk=(t,k,n)=>{for(let i=0;i<n;i++){const r=new Rig(KIT[k]);r.mesh.material=KIT[k].tints[i%KIT[k].tints.length];r.root.visible=false;scene.add(lazyMx(r.root));FREE[t].push(r)}};const N=Math.ceil(Q.maxZ/ZT.n.kit.length)+2;for(const k of ZT.n.kit)mk('n',k,N);mk('scr','scr',2);mk('crw','crw',5);mk('bru','bru',3)}
 let zid=0;
 function spawnZ(t,x,z,o={}){const gy=groundY(x,z,o.y);const F=FREE[t];if(!F||!F.length){// ən köhnə cəsədi təkrar istifadə et
     const i=Z.findIndex(q=>q.dead&&q.t===t&&q.dt>1.5);if(i<0)return null;recycle(Z[i],i)}
@@ -39,9 +39,9 @@ function updZ(dt){
     if(q.dead&&q.am){ashUpd(q,dt);if(q.dt>1.6)recycle(q,i);continue}if(q.dead){if(q.dt>14||(q.dt>5&&Z.length>Q.maxZ+10)){q.r.root.position.y-=dt*.25;if(q.dt>17||Z.length>Q.maxZ+14){recycle(q,i);continue}}animZ(q,dt);continue}
     if(q.burn>0){q.burn-=dt;hurtZ(q,45*dt,null,0,null,true);if(Math.random()<dt*16)FX.fire(q.p.x+rnd(-.2,.2),q.p.y+rnd(.3,1.5),q.p.z+rnd(-.2,.2),.35);if(q.dead)continue}
     q.cd-=dt;q.stag=Math.max(0,q.stag-dt);q.scd-=dt;q.think-=dt;
-    if(q.think<=0){q.think=rnd(.25,.45);let b=null,bd=1e9;for(const s of S){if(s.gone)continue;let d=q.p.distanceToSquared(s.p);if(s.isP)d*=.72;if(s.down)d*=2.2;if(d<bd){bd=d;b=s}}q.tgt=b;const D=Math.sqrt(bd);if(q.see&&D<15&&!G.ev.z7&&q.r.k.name===BOOM){G.ev.z7=1;mateSay(M.find(m=>!m.down)||M[0],'İş geyimli yoluxmuşa yaxınlaşma! Öləndə qanı sıçrayır.',3.2)}
+    if(q.think<=0){q.think=rnd(.25,.45);let b=null,bd=1e9;for(const s of S){if(s.gone)continue;let d=q.p.distanceToSquared(s.p);if(s.isP)d*=.72;if(s.base)d*=q.id%2?.12:.6;if(s.down)d*=2.2;if(d<bd){bd=d;b=s}}q.tgt=b;const D=Math.sqrt(bd);if(q.see&&D<15&&!G.ev.z7&&q.r.k.name===BOOM){G.ev.z7=1;mateSay(M.find(m=>!m.down)||M[0],'İş geyimli yoluxmuşa yaxınlaşma! Öləndə qanı sıçrayır.',3.2)}
       if(b){eyeA.set(q.p.x,q.p.y+T.h*.85,q.p.z);eyeB.set(b.p.x,b.p.y+(b.down?.4:1.3),b.p.z);const L=D<34&&los(eyeA,eyeB);q.see=L;
-        if(!q.alert){const ns=G.noise;if(L&&D<(b.crouch?6:b.moving?17:11)||D<ns&&D<26&&(L||ns>14)||(L&&D<20&&P.flash&&b.isP)){q.alert=true;alertZ(q.p,7);if(Math.random()<.6)sound('snarl',q.p,.8)}}}}
+        if(!q.alert){const ns=G.noise;if(L&&D<(b.crouch?6:b.moving?17:11)*(b.isP?GK.vis:1)||D<ns&&D<26&&(L||ns>14)||(L&&D<20&&P.flash&&b.isP)){q.alert=true;alertZ(q.p,7);if(Math.random()<.6)sound('snarl',q.p,.8)}}}}
     // istiqamət
     let mvx=0,mvz=0,want=0;const t=q.tgt;
     if(q.alert&&t){const dx=t.p.x-q.p.x,dz=t.p.z-q.p.z,dy=Math.abs(t.p.y-q.p.y),D=Math.hypot(dx,dz)+(dy>1.5?dy*2:0);nearN+=D<14?1:0;
@@ -55,7 +55,7 @@ function updZ(dt){
     // ayrılma
     let sx=0,sz=0;for(const w of Z){if(w===q||w.dead)continue;const ex=q.p.x-w.p.x,ez=q.p.z-w.p.z,d=ex*ex+ez*ez,R=T.r+w.T.r+.22;if(d<R*R&&d>1e-5){const l=Math.sqrt(d),k=(R-l)/R;sx+=ex/l*k;sz+=ez/l*k}}
     for(const s of S){const ex=q.p.x-s.p.x,ez=q.p.z-s.p.z,d=Math.hypot(ex,ez),R=T.r+.42;if(d<R&&d>1e-4){sx+=ex/d*(R-d)*6;sz+=ez/d*(R-d)*6}}
-    const l=Math.hypot(mvx,mvz)||1;let sp=q.sp*want*(q.stag>0?.15:1);if(!q.alert)sp=.7*want*6;mvx/=l;mvz/=l;
+    const l=Math.hypot(mvx,mvz)||1;let sp=q.sp*NK.sp*want*(q.stag>0?.15:1);if(!q.alert)sp=.7*want*6;mvx/=l;mvz/=l;
     q.v.x+=((want?mvx*sp:0)+sx*2.6-q.v.x)*Math.min(1,dt*7);q.v.z+=((want?mvz*sp:0)+sz*2.6-q.v.z)*Math.min(1,dt*7);
     q.p.x+=q.v.x*dt;q.p.z+=q.v.z*dt;const h=resolve(q.p,T.r,q.p.y,T.h*.8);if(h&&!q.alert)q.idle=0;
     const gy=supportY(q.p.x,q.p.z,q.p.y,.05);q.p.y+=clamp(gy-q.p.y,-dt*7,dt*5);
@@ -93,8 +93,8 @@ const hb=V3(),pb=V3(),kb_=V3();
 function segDist(o,d,a,b){ // şüa–parça ən yaxın məsafə → [dist,t]
   const ux=d.x,uy=d.y,uz=d.z,vx=b.x-a.x,vy=b.y-a.y,vz=b.z-a.z,wx=o.x-a.x,wy=o.y-a.y,wz=o.z-a.z,B_=ux*vx+uy*vy+uz*vz,C=vx*vx+vy*vy+vz*vz,D=ux*wx+uy*wy+uz*wz,E=vx*wx+vy*wy+vz*wz,den=C-B_*B_;let s=den>1e-6?clamp((E-B_*D)/den):0;let t=Math.max(0,B_*s-D);const px=wx+ux*t-vx*s,py=wy+uy*t-vy*s,pz=wz+uz*t-vz*s;return[Math.sqrt(px*px+py*py+pz*pz),t]}
 const bonePos=(b,o)=>o.setFromMatrixPosition(b.matrixWorld);
-function hitZ(o,d,max,skip,assist=0){let best=null,bt=max,part=0;for(const q of Z){if(q.dead||skip&&skip.includes(q))continue;const dx=q.p.x-o.x,dy=q.p.y+1-o.y,dz=q.p.z-o.z,t=dx*d.x+dy*d.y+dz*d.z;if(t<-1.5||t>bt+1.5)continue;const ex=o.x+d.x*t-q.p.x,ey=o.y+d.y*t-q.p.y-1,ez=o.z+d.z*t-q.p.z;if(ex*ex+ey*ey+ez*ez>4)continue;
-    const B=q.r.B,m=q.t==='bru'?1.55:1;bonePos(B.head,hb);const up=q.t==='crw'?0:.09*m;hb.y+=up;let r=segDist(o,d,hb,_a.copy(hb).addScalar(.001));if(r[0]<.155*m+assist&&r[1]<bt){bt=r[1];best=q;part=1;continue}
+function hitZ(o,d,max,skip,assist=0){let best=null,bt=max,part=0;for(const q of Z){if(q.dead||skip&&skip.includes(q))continue;const dx=q.p.x-o.x,dy=q.p.y+1-o.y,dz=q.p.z-o.z,t=dx*d.x+dy*d.y+dz*d.z;if(t<-1.5||t>bt+1.5)continue;const ex=o.x+d.x*t-q.p.x,ey=o.y+d.y*t-q.p.y-1,ez=o.z+d.z*t-q.p.z;if(ex*ex+ey*ey+ez*ez>(q.boss?10:4))continue;
+    const B=q.r.B,m=q.boss?1.95:q.t==='bru'?1.55:1;bonePos(B.head,hb);const up=q.t==='crw'?0:.09*m;hb.y+=up;let r=segDist(o,d,hb,_a.copy(hb).addScalar(.001));if(r[0]<.155*m+assist&&r[1]<bt){bt=r[1];best=q;part=1;continue}
     bonePos(B.root,pb);bonePos(B.neck,kb_);r=segDist(o,d,pb,kb_);if(r[0]<.24*m+assist&&r[1]<bt){bt=r[1];best=q;part=0;continue}
     for(const k of['L','R']){bonePos(B['upperleg.'+k],pb);bonePos(B['foot.'+k],kb_);r=segDist(o,d,pb,kb_);if(r[0]<.13*m+assist*.5&&r[1]<bt){bt=r[1];best=q;part=2}}}
   return best?{q:best,t:Math.max(0,bt-.12),part}:null}

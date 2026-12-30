@@ -1,9 +1,10 @@
-# Son Müqavimət — DEMO V1.0
+# Dirəniş — DEMO V1.0
 
 Brauzerdə işləyən 3D birinci şəxs zombi sağqalma oyunu (Three.js + WebGL). `index.html` faylını açmaq kifayətdir: internet lazım deyil.
 
 - `src/` — oyun kodu (dünya, səs, effektlər, personajlar, silahlar, oyun məntiqi, interfeys)
 - `src/gore.js` — qan damcıları, iş geyimli yoluxmuşun qan sıçraması (`BOOM` modeli yalnız şəxsi yığımdadır)
+- `src/direnis.js` — hekayənin davamı, zireh, silah təkmilləşdirmə, boss, xilas edilənlər, gündüz–gecə, dalğa rejimi
 - `assets/` — personaj modelləri və şrift
 - `tools/build.py` — hamısını tək `index.html` faylına yığır
 - `tools/chars.py`, `tools/mhp.py` — personaj modellərini MakeHuman məlumatından hazırlayan alətlər (yollar yerli mühitə görədir)
