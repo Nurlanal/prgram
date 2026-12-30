@@ -75,7 +75,7 @@ def write(name, extra, light):
     if name.endswith('yoxla.html'):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/demo.js')).replace('<title>Dirəniş', '<title>Dirəniş – yoxlama')
     if name.endswith('atis.html'):
-        h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/newyear.js') + rd('src/range.js')).replace('<title>Dirəniş', '<title>Dirəniş – atış meydanı')
+        h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/newyear.js') + (rd('src/tree.js') if (P / 'tree.json').exists() else '') + rd('src/range.js')).replace('<title>Dirəniş', '<title>Dirəniş – atış meydanı')
     # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
     if name != 'index.html' and (P / 'menu.webm').exists():
         h = h.replace('<!--MVID-->', f'<div id="mv" style="background-image:url({b64(P / "menu-bg.webp")})"><video id="mvid" muted loop playsinline preload="auto" disablepictureinpicture poster="{b64(P / "menu-poster.webp")}"><source src="assets/private/menu.webm" type="video/webm"><source src="assets/private/menu.mp4" type="video/mp4"></video></div>', 1)
@@ -112,5 +112,7 @@ if (P / 'city.json').exists():
         x += '<script type="text/plain" id="d-zs">' + json.dumps({f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'zsnd').glob('*.mp3'))}) + '</script>\n'
     if (P / 'help.mp3').exists():
         x += f'<script type="text/plain" id="d-help">{base64.b64encode((P / "help.mp3").read_bytes()).decode()}</script>\n'
+    if VAR == 'atis' and (P / 'tree.json').exists():
+        x += J('tree', 'assets/private/tree.json')
     # `build.py yoxla`: zombisiz yoxlama demosu; `build.py atis`: atış meydanı
     write(f'son-muqavimet-{VAR}.html' if VAR else 'son-muqavimet.html', x, P / 'light' if (P / 'light/lmeta.json').exists() else R / 'assets/light')
