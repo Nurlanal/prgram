@@ -22,7 +22,7 @@ const mSpd=(q,c)=>c.d*kitRig(q.r.k).leg*q.r.root.scale.x*30/c.f;
 function mInit(q){const big=q.t==='bru';q.m={w:MO.c[big?'w0':pick(WLK)],r:MO.c[big?'r0':pick(RUN)],i:MO.c[pick(['i0','i0','i1'])],mir:Math.random()<.5,md:'i',t:rnd(200),pt:0,bl:0,v:0,rt:1,hn:rnd(.1,.34),ll:rnd(-.32,.32),ly:rnd(-.25,.25),rc:Math.random()<.45?rnd(.5,.9):0,dr:0,ta:rnd(99)};q.m.c=q.m.i}
 function mocapZ(q,dt){const m=q.m,r=q.r,B=r.B,big=q.t==='bru';m.v+=(q.mv-m.v)*Math.min(1,dt*7);
   const md=m.v<.18?'i':m.v<(m.md==='r'?1.55:2)?'w':'r';if(md!==m.md&&m.bl<=.25){m.pc=m.c;m.pt=m.t;m.prt=m.rt;m.bl=1;m.c=m[md];if(m.md==='i'||md==='i')m.t=rnd(m.c.f);else m.t=m.t/m.pc.f*m.c.f;m.md=md}
-  m.rt=md==='i'||!m.c.d?.9:clamp(m.v/mSpd(q,m.c),.5,m.md==='w'?2.5:1.75);m.t+=dt*30*m.rt;mSample(m.c,m.t,m.mir,WA,PA);
+  m.rt=md==='i'||!m.c.d?.9:clamp(m.v/mSpd(q,m.c),.5,m.md==='w'?2.5:2.05);m.t+=dt*30*m.rt;mSample(m.c,m.t,m.mir,WA,PA);
   if(m.bl>0){m.pt+=dt*30*m.prt;mSample(m.pc,m.pt,m.mir,WB,PB);const w=sstep(0,1,m.bl);mMix(WA,WB,w);for(let k=0;k<4;k++)PA[k]=lerp(PA[k],PB[k],w);m.bl-=dt/.28}
   // qolların qabağa uzanması (yazıdan), hədəfə yaxınlaşanda güclənir
   const D=q.tgt?Math.hypot(q.tgt.p.x-q.p.x,q.tgt.p.z-q.p.z):99,rc=q.alert&&!big?Math.max(md==='r'?m.rc:0,q.see?clamp((5.5-D)/3)*.85:0):0;m.dr+=(rc-m.dr)*Math.min(1,dt*4);if(m.dr>.01){m.ta+=dt*26;mSample(MO.c.w3,m.ta,!m.mir,WB);mMix(WA,WB,m.dr,5,10)}
