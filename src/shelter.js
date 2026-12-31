@@ -4,9 +4,9 @@
 const SH={on:0,calm:0,mix:0,day:0,clk:20,items:null,bags:[],col:{},hun:80,thi:80,fat:15,act:null,seen:{},say:{}};
 // ad, çəki (kq), qrup, təsir
 const SI={
- bread:{n:'Çörək',w:.5,g:'food',hun:30},can:{n:'Konserv',w:.5,g:'food',hun:38},bis:{n:'Peçenye',w:.3,g:'food',hun:20},cho:{n:'Şokolad',w:.2,g:'food',hun:16,fat:-6},
- wat:{n:'Su şüşəsi',w:1,g:'water',thi:48},enr:{n:'Enerji içkisi',w:.4,g:'extra',thi:18,},
- kit:{n:'İlk yardım çantası',w:1,g:'kit',hp:70},ban:{n:'Bint',w:.1,g:'ban',hp:28},med:{n:'Dərman qutusu',w:.2,g:'med',hp:18,fat:-8},pai:{n:'Ağrıkəsici',w:.1,g:'extra2',hp:12,reg:20}};
+ bread:{n:'Çörək',w:.5,g:'food',hun:30},can:{n:'Konserv',w:.5,g:'food',hun:38},bis:{n:'Peçenye',w:.3,g:'food',hun:20},cho:{n:'Şokolad',w:.2,g:'food',hun:16},
+ wat:{n:'Su şüşəsi',w:1,g:'water',thi:48},enr:{n:'Enerji içkisi',w:.4,g:'extra',thi:18},
+ kit:{n:'İlk yardım çantası',w:1,g:'kit',hp:70},ban:{n:'Bint',w:.1,g:'ban',hp:28},med:{n:'Dərman qutusu',w:.2,g:'med',hp:18},pai:{n:'Ağrıkəsici',w:.1,g:'extra2',hp:12,reg:20}};
 const NEED1=[['food','Qida',8],['water','Su',4]],NEED2=[['kit','İlk yardım',2],['ban','Bint',4],['med','Dərman',2]],BAGW=8;
 const shN=()=>G.stage===11?NEED1:G.stage===12?NEED2:null;
 const cnt=g=>SH.col[g]||0,left=()=>(shN()||[]).filter(([g,,n])=>cnt(g)<n),nd=()=>(shN()||[]).map(([g,t,n])=>t+' '+Math.min(n,cnt(g))+'/'+n).join(' · ');
@@ -167,7 +167,7 @@ function shareFood(){SH.did.sh=1;let f=0,w=0;for(let i=0;i<3;i++){const k=bestFo
 const ACT={pick:.85,door:.75,lock:1.5,drink:2.6,eat:3.0,band:3.2};
 function doAct(k,d,o={}){if(SH.act)return;P.rl=-1;P.use=0;SH.act={k,d,t:0,D:ACT[k],...o};if(k==='pick'){SH.act.from=o.m.position.clone();sound('whoosh',null,.10,{rate:2})}}
 function useItem(k,who){if(SH.act||!k||!total(k))return HUD.note('Bu əşya qalmayıb');const S=SI[k];if(S.hp&&P.hp>=100)return HUD.note('Sağlamlıq tamdır');takeFrom(k);doAct(S.hp?(k==='med'||k==='pai'?'drink':'band'):S.thi?'drink':'eat',null,{use:k})}
-function applyUse(k){const S=SI[k];if(S.hun){SH.hun=Math.min(100,SH.hun+S.hun);SH.did.ea=1}if(S.thi){SH.thi=Math.min(100,SH.thi+S.thi);if(k==='wat')SH.did.dr=1}if(S.fat)SH.fat=Math.max(0,SH.fat+S.fat);if(S.st)P.st=100;if(S.hp){P.hp=Math.min(100,P.hp+S.hp);SH.did.tr=1}if(S.reg)SH.reg=S.reg;HUD.note(S.n+' istifadə olundu');HUD.dirty=1;checkpoint()}
+function applyUse(k){const S=SI[k];if(S.hun){SH.hun=Math.min(100,SH.hun+S.hun);SH.did.ea=1}if(S.thi){SH.thi=Math.min(100,SH.thi+S.thi);if(k==='wat')SH.did.dr=1}if(S.st)P.st=100;if(S.hp){P.hp=Math.min(100,P.hp+S.hp);SH.did.tr=1}if(S.reg)SH.reg=S.reg;HUD.note(S.n+' istifadə olundu');HUD.dirty=1;checkpoint()}
 function giveItem(k){const S=SI[k];const c=M.filter(m=>!m.down&&m.p.distanceTo(P.p)<6);if(!c.length)return HUD.note('Yaxında yoldaş yoxdur');const key=S.hp?'hp':S.thi?'thi':'hun';c.sort((a,b)=>a[key]-b[key]);const m=c[0];if(m[key]>=98)return HUD.note('Yoldaşlara hələ lazım deyil');if(!takeFrom(k))return;m[key]=Math.min(100,m[key]+(S.hp||S.thi||S.hun));sound('pick',null,.7);HUD.note(m.name+' — '+S.n);mateSay(m,'Sağ ol!',1.6);HUD.dirty=1;checkpoint()}
 const HG={matrix:new THREE.Matrix4()},HMX=new Float32Array(16),hp1=V3(),hp2=V3(),HREST=V3(-.24,-.50,-.20);
 const mixC=(a,b,t)=>{for(let i=0;i<16;i++)HMX[i]=lerp(a[i],b[i],t);return HMX};
@@ -205,6 +205,6 @@ function invOpen(){if(!SH.on||G.mode!=='play'||SH.sleep)return;G.mode='pause';re
 function invDraw(){const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   $('ivb').replaceChildren(...SH.bags.map((b,i)=>{const d=mk('div'),w=bagW(b),u=mk('u'),r=mk('div','bar');u.style.transform=`scaleX(${w/BAGW})`;r.append(u);d.append(mk('b','',i?M[i-1].name:'Sən'),mk('span','',w.toFixed(1)+' / '+BAGW+' kq'),r);if(i)d.append(mk('small','','aclıq '+Math.round(100-M[i-1].hun)+' · susuzluq '+Math.round(100-M[i-1].thi)));return d}));
   $('ivm').textContent='Toxluq '+Math.round(SH.hun)+' · Su balansı '+Math.round(SH.thi)+' · Sağlamlıq '+Math.ceil(P.hp);
-  const L=Object.keys(SI).filter(k=>total(k));$('ivl').replaceChildren(...(L.length?L.map(k=>{const S=SI[k],d=mk('div'),e=[S.hun&&'+'+S.hun+' toxluq',S.thi&&'+'+S.thi+' su',S.hp&&'+'+S.hp+' sağlamlıq',S.fat&&S.fat+' yorğunluq',S.reg&&'20 san bərpa'].filter(Boolean).join(', ');const a=mk('button','btn p','İstifadə et'),b=mk('button','btn','Yoldaşa ver');a.onclick=()=>{resume();useItem(k)};b.onclick=()=>{giveItem(k);invDraw()};const t=mk('div','it');t.append(mk('b','',S.n+' ×'+total(k)),mk('span','',e));d.append(t,a,b);return d}):[mk('p','lead','Çanta boşdur. Market və aptekdən əşya topla.')]))}
+  const L=Object.keys(SI).filter(k=>total(k));$('ivl').replaceChildren(...(L.length?L.map(k=>{const S=SI[k],d=mk('div'),e=[S.hun&&'+'+S.hun+' toxluq',S.thi&&'+'+S.thi+' su',S.hp&&'+'+S.hp+' sağlamlıq',S.reg&&'20 san bərpa'].filter(Boolean).join(', ');const a=mk('button','btn p','İstifadə et'),b=mk('button','btn','Yoldaşa ver');a.onclick=()=>{resume();useItem(k)};b.onclick=()=>{giveItem(k);invDraw()};const t=mk('div','it');t.append(mk('b','',S.n+' ×'+total(k)),mk('span','',e));d.append(t,a,b);return d}):[mk('p','lead','Çanta boşdur. Market və aptekdən əşya topla.')]))}
 // ---------- HUD ----------
 function shHud(){if(G.frame%10)return;document.body.classList.toggle('safe',!!(SH.on&&SH.safe));const e=$('srv');e.hidden=!SH.on||G.stage<11;if(e.hidden)return;for(const[i,v,bad]of[['sHu',SH.hun,SH.hun<25],['sTh',SH.thi,SH.thi<25]]){const b=$(i);b.style.transform=`scaleX(${v/100})`;b.parentNode.parentNode.classList.toggle('low',bad)}$('sCl').textContent=clkT();$('bBg').hidden=false}
