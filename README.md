@@ -23,7 +23,7 @@ Menyudakı «Sığınacaq missiyası» ayrıca kampaniyadır: market (8 qida, 4 
 
 ## Android APK
 
-`android/` — oyunu tam oflayn göstərən kiçik Java tətbiqi (WebView, Android 7+, üfüqi, tam ekran, internet icazəsi yoxdur).
+`android/` — oyunu tam oflayn göstərən kiçik Java tətbiqi (WebView, Android 5.0+, üfüqi, tam ekran, internet icazəsi yoxdur).
 
 Yığmaq (Ubuntu/Debian):
 
@@ -35,7 +35,7 @@ Nəticə: `android/build/son-muqavimet.apk`. İmza açarı `android/key.jks` ilk
 Yeniləmələrin köhnə versiyanın üstünə quraşdırılması üçün həmin açarı saxla (`KEYSTORE`, `KEYPASS` ilə öz açarını ver).
 
 Quraşdırmaq: faylı telefona köçür, aç və “naməlum mənbədən quraşdırmağa” icazə ver; və ya `adb install -r android/build/son-muqavimet.apk`.
-WebGL 2 lazımdır, Android System WebView yenilənmiş olmalıdır.
+WebGL 2 (OpenGL ES 3.0) və WebView / Chrome 58+ lazımdır. Daha köhnə WebView-da oyun yeniləmə təlimatını göstərir. `src/compat.js` köhnə mühərrikdə çatışmayan funksiyaları və üslubu tamamlayır; yeni sintaksisi `build.py` esbuild ilə çevirir (bir dəfə: `npm i --prefix tools/compat`).
 
 ## Sürəti yoxlamaq
 

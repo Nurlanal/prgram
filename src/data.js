@@ -13,8 +13,9 @@ function inflate(S,size){const O=new Uint8Array(size);let ip=0,op=0,bb=0,bn=0;co
     for(;;){const s=sym(H);if(s<256)O[op++]=s;else if(s===256)break;else{const n=LB[s-257]+bits(LE[s-257]),q=sym(D),d=DB[q]+bits(DE[q]);let f=op-d;if(d>=n){O.copyWithin(op,f,f+n);op+=n}else for(const e=op+n;op<e;)O[op++]=O[f++]}}}
   return O}
 // şəkil hazırdır? Yaddaşı az telefon və köhnə WebView eyni anda çox decode() sorğusunu rədd edir, şəkil isə sağlamdır
-let imN=0;const imQ=[];
-async function imReady(im){while(imN>=6)await new Promise(r=>imQ.push(r));imN++;try{await im.decode()}catch(e){if(!im.complete)await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(e)});if(!im.naturalWidth)throw e}finally{imN--;imQ.shift()?.()}return im}
+// köhnə WebView (88-dən əvvəl) decode()-u kadr növbəsində, çox yavaş edir və nəticəni saxlamır: orada yalnız yüklənmə gözlənilir
+const OLDW=!!(window.CMP&&CMP.is);let imN=0;const imQ=[];
+async function imReady(im){while(imN>=6)await new Promise(r=>imQ.push(r));imN++;try{if(!OLDW)await im.decode()}catch(e){}try{if(!im.complete)await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(new Error('şəkil oxunmadı'))});if(!im.naturalWidth)throw new Error('şəkil oxunmadı')}finally{imN--;imQ.shift()?.()}return im}
 // blokun baytları / mətni / json-u; element oxunandan sonra silinir (keep=1 saxlayır)
 const dEl=id=>document.getElementById('d-'+id);
 // base85: 5 simvol = 4 bayt (base64-dən 6% yığcam); '<' '>' '&' əvəzinə ',' ':' '.'

@@ -17,7 +17,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 button:focus-visible,input:focus-visible{outline:2px solid var(--sig);outline-offset:3px}
 /* ekranlar */
 .scr{position:absolute;inset:0;display:none;padding:clamp(18px,6%,64px) clamp(20px,6%,80px);overflow-y:auto;touch-action:pan-y}
-.scr.on{display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,3vh,28px)}
+.scr.on{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(12px,3vh,28px)}
+/* "safe center" əvəzi (Chrome 115-dən əvvəl işləmir, uzun ekranın başlığı kəsilirdi): ortada durur, sığmayanda yuxarıdan başlayır */
+.scr.on>:first-child{margin-top:auto}.scr.on>:last-child{margin-bottom:auto}#sett.on>:first-child,#weap.on>:first-child,#upg.on>:first-child,#bag.on>:first-child,#map.on>:first-child{margin-top:0}#sett.on>:last-child,#weap.on>:last-child,#upg.on>:last-child,#bag.on>:last-child,#map.on>:last-child{margin-bottom:0}
 #pause.on,#achv.on,#ctrl.on,#about.on,#exit.on,#bye.on{background:rgba(8,10,11,.86)}
 /* LOBBİ: canlı 3D səhnənin üstündə yarımşəffaf hərbi panellər, sarı aktiv düymələr */
 .scr{--u:min(1vmin,.5vmax);--sig:#ffc21a;--pn:rgba(8,10,11,.62);--ln:rgba(255,255,255,.17)}
@@ -187,7 +189,7 @@ body.safe #cr,body.safe #dot,body.safe #slots,body.safe #bFi,body.safe #bAi,body
 #task span{font-size:12px}#obj{font-size:16px;font-weight:600}#timer{width:190px;font-size:13px;margin-top:5px}#note{font-size:16px;font-weight:600;top:24%}#subs{font-size:16px}#int{font-size:16px}#prog{width:210px;margin-left:-105px;font-size:14px}#zone{font-size:clamp(22px,4.4vmin,40px);top:17%}#toast{padding:6px 14px;top:14%}#toast b{font-size:16px}#toast span{font-size:13px}
 .touch #task{max-width:34%;top:5px;line-height:1.1}.touch #task span{font-size:10px}.touch #obj{font-size:12.500px}.touch #timer{width:140px;font-size:11px;margin-top:3px}.touch #note{font-size:12.500px;top:19%}.touch #subs{font-size:12.500px;width:34%;bottom:76px}.touch #subs p{margin-top:2px}.touch #int{font-size:13px;padding:4px 10px;top:55.5%}.touch #prog{width:160px;margin-left:-80px;font-size:12px;top:51.5%}.touch #zone{font-size:22px;top:25%}.touch #toast b{font-size:14px}.touch #toast span{font-size:12px}.touch #wpd{font-size:11px}
 body.drv #task{top:78px}body.drv #obj{font-size:12px}body.drv #note{top:39%}
-</style></head>
+</style><script>/*COMPAT*/</script></head>
 <body><div id="stage">
 <canvas id="c"></canvas><div id="scope"></div>
 <div id="hud"><canvas id="spl"></canvas><div id="hurt"></div><canvas id="rad" width="260" height="260"></canvas><div id="cr"><i></i><i></i><i></i><i></i><i></i></div><div id="dot"></div><div id="hm"></div><div id="wp"><i></i><div id="wpd"></div></div>
@@ -304,18 +306,21 @@ body.drv #task{top:78px}body.drv #obj{font-size:12px}body.drv #note{top:39%}
 <div id="toast"></div><div id="layb"><p id="layn"></p><div><button id="laym" aria-label="Kiçilt">−</button><button id="layp" aria-label="Böyüt">+</button><button id="layc"></button></div><div><button id="layr">Sıfırla</button><button id="layd">Hazırdır</button></div></div><div id="fps" hidden></div>
 <div id="load"><!--SLIDES--><div class="ldh"><small>Yüklənir</small><h1>Dirəniş</h1></div><p id="ldt">Yüklənir</p><div class="ldk" aria-hidden="true"><span>// Səs zombiləri cəlb edir // Qrupdan uzaqlaşsan, səni qoruyan olmaz // Fənər qaranlıqda yolu göstərir // Darağı təhlükəsiz yerdə dəyiş // Maşın siqnalı bütün küçəni oyadır </span><span>// Səs zombiləri cəlb edir // Qrupdan uzaqlaşsan, səni qoruyan olmaz // Fənər qaranlıqda yolu göstərir // Darağı təhlükəsiz yerdə dəyiş // Maşın siqnalı bütün küçəni oyadır </span></div><div class="bar"><u id="ldb"></u></div></div>
 </div>
-<!--DATA-->
 <script>
-/* köhnə WebView / Chrome: oyun kodu orada oxunmur, ona görə səbəb və həll göstərilir (bu blok köhnə sintaksislə yazılıb) */
-(function(){var ok=1;try{new Function('class A{#x=1;static y=2;#z(){}}var a=null;a??=1;return a?.b')}catch(e){ok=0}
-if(ok&&!(window.CSS&&CSS.supports&&CSS.supports('inset','0')))ok=0;
+/* köhnə WebView / Chrome: oyun kodu orada oxunmur, ona görə səbəb və həll göstərilir (bu blok köhnə sintaksislə yazılıb və böyük məlumat bloklarından əvvəl durur: qara ekran olmasın) */
+(function(){
+// yükləmə ekranı oyun kodu gələnə qədər də görünsün: səhnənin ölçüsü dərhal verilir (sonra resize() dəqiqləşdirir)
+var sg=document.getElementById('stage').style,iw=innerWidth,ih=innerHeight;if(iw<ih){sg.width=ih+'px';sg.height=iw+'px';sg.transform='translateX('+iw+'px) rotate(90deg)'}else{sg.width=iw+'px';sg.height=ih+'px'}
+if(window.CMP&&CMP.run)CMP.run(1);var ok=1;try{new Function('return async function(a=1){let[b]=[a**2];return{b}}')}catch(e){ok=0}
+if(!(window.CSS&&CSS.supports&&CSS.supports('display','grid')&&window.WebGL2RenderingContext))ok=0;
 function sync(id,c,b){var e=document.getElementById(id);if(e&&window.MutationObserver)new MutationObserver(function(){document.body.classList[e.classList.contains(c)?'add':'remove'](b)}).observe(e,{attributes:true,attributeFilter:['class']})}
 sync('touch','drv','drv');sync('scope','on','scp');if(ok)return;
-var d=document.getElementById('ldt'),A=window.AndroidApp;d.textContent='Telefonun veb komponenti köhnədir. Play Store-da “Android System WebView” və “Chrome” tətbiqlərini yenilə, sonra oyunu yenidən aç.';
-if(A&&A.updateWebView){var b=document.createElement('button');b.textContent='Play Store-u aç';b.style.cssText='margin:10px 0;padding:12px 20px;font-size:18px';b.onclick=function(){A.updateWebView()};d.appendChild(document.createElement('br'));d.appendChild(b)}})()
+var d=document.getElementById('ldt'),A=window.AndroidApp;document.querySelector('#load small').textContent='Yeniləmə lazımdır';d.textContent='Telefonun veb komponenti köhnədir. Play Store-da “Android System WebView” və “Chrome” tətbiqlərini yenilə, sonra oyunu yenidən aç.';
+if(A&&A.updateWebView){var b=document.createElement('button');b.textContent='Play Store-u aç';b.style.cssText='margin:12px 0;padding:11px 24px;font-size:18px;font-weight:700;color:#191100;background:#ffc21a';b.onclick=function(){A.updateWebView()};d.appendChild(document.createElement('br'));d.appendChild(b)}
+if(window.stop)stop()})()
 </script>
+<!--DATA-->
 <script>/*THREE*/</script>
 <script>
-"use strict";
 /*GAME*/
 </script></body></html>

@@ -45,7 +45,12 @@ public class MainActivity extends Activity {
                 getWindow().setAttributes(p);
             } catch (Exception ignored) { }
         }
-        web = new WebView(this);
+        try {
+            web = new WebView(this);
+        } catch (Throwable e) { // WebView söndürülüb, silinib və ya indi yenilənir
+            noWebView();
+            return;
+        }
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
@@ -76,12 +81,55 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    /** WebView açılmayanda çökmə əvəzinə səbəb və düymə göstərilir. */
+    private void noWebView() {
+        android.widget.LinearLayout l = new android.widget.LinearLayout(this);
+        l.setOrientation(android.widget.LinearLayout.VERTICAL);
+        l.setGravity(android.view.Gravity.CENTER);
+        l.setPadding(40, 20, 40, 20);
+        l.setBackgroundColor(Color.BLACK);
+        android.widget.TextView t = new android.widget.TextView(this);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(18);
+        t.setGravity(android.view.Gravity.CENTER);
+        t.setText("Android System WebView açılmadı. Onu Play Store-da yenilə və ya telefonun Tətbiqlər bölməsində aktiv et, sonra oyunu yenidən aç.");
+        android.widget.Button b = new android.widget.Button(this);
+        b.setText("Play Store-u aç");
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openStore();
+            }
+        });
+        l.addView(t);
+        l.addView(b, new android.widget.LinearLayout.LayoutParams(-2, -2));
+        setContentView(l);
+    }
+
+    /** Veb komponentin mağaza səhifəsi. Android 7–9-da WebView əvəzinə adətən Chrome işləyir. */
+    private void openStore() {
+        String p = Build.VERSION.SDK_INT >= 24 && Build.VERSION.SDK_INT < 29 ? "com.android.chrome" : "com.google.android.webview";
+        if (Build.VERSION.SDK_INT >= 26) {
+            try {
+                Object i = WebView.class.getMethod("getCurrentWebViewPackage").invoke(null);
+                String n = i == null ? "" : ((android.content.pm.PackageInfo) i).packageName;
+                if (n.startsWith("com.google.") || n.equals("com.android.chrome")) p = n;
+            } catch (Exception ignored) { }
+        }
+        for (String u : new String[]{"market://details?id=", "https://play.google.com/store/apps/details?id="}) {
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u + p)));
+                return;
+            } catch (Exception ignored) { }
+        }
+    }
+
     /**
      * Yükləmə musiqisi. Yalnız pəncərə görünüb fokus alandan sonra çağırılır: Android 17 görünməyən
      * tətbiqin başlatdığı səsi xəta vermədən susdurur. Faylı yoxdursa (açıq versiya) səssiz keçir.
      */
     private void startMusic() {
-        if (musicEnding || music != null || isFinishing()) return;
+        if (web == null || musicEnding || music != null || isFinishing()) return;
         musicTries++;
         MediaPlayer m = new MediaPlayer();
         try {
@@ -182,7 +230,7 @@ public class MainActivity extends Activity {
         super.onWindowFocusChanged(focus);
         if (!focus) return;
         immersive();
-        if (!musicAsked) {
+        if (!musicAsked && web != null) {
             musicAsked = true;
             web.postDelayed(new Runnable() {
                 @Override
@@ -195,13 +243,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (web == null) {
+            finish();
+            return;
+        }
         web.evaluateJavascript("window.__back&&window.__back()", null);
     }
 
     @Override
     protected void onPause() {
-        web.evaluateJavascript("window.__pause&&window.__pause()", null);
-        web.onPause();
+        if (web != null) {
+            web.evaluateJavascript("window.__pause&&window.__pause()", null);
+            web.onPause();
+        }
         if (music != null) music.pause();
         super.onPause();
     }
@@ -209,7 +263,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (web != null) web.onResume();
         if (music != null) music.start();
         immersive();
     }
@@ -220,7 +274,7 @@ public class MainActivity extends Activity {
             music.release();
             music = null;
         }
-        web.destroy();
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 
@@ -341,10 +395,7 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    try {
-                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("market://details?id=com.google.android.webview")));
-                    } catch (Exception ignored) { }
+                    openStore();
                 }
             });
         }

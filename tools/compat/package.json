@@ -1,0 +1,1 @@
+{"name":"direnis-compat","private":true,"description":"Oyun kodunu köhnə Android WebView (Chrome 58+) üçün çevirir: npm i --prefix tools/compat","dependencies":{"esbuild":"0.25.0"}}

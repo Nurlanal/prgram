@@ -18,7 +18,14 @@ rm -rf $B/res; cp -r res $B/res; if [[ "$GAME" == *son-muqavimet*.html && -d ../
 X=(); [[ "$GAME" == *-yoxla.html ]] && { X=(--rename-manifest-package az.prgram.sonmuqavimet.yoxla); sed -i 's/>Dirəniş</>Dirəniş yoxlama</' $B/res/values/values.xml; }
 [[ "$GAME" == *-atis.html ]] && { X=(--rename-manifest-package az.prgram.sonmuqavimet.atis); sed -i 's/>Dirəniş</>Dirəniş atış</' $B/res/values/values.xml; }
 aapt package -f "${X[@]}" -M AndroidManifest.xml -S $B/res -A $B/assets -I "$JAR" -0 arsc -0 webm -0 mp4 -F $B/raw.apk
-(cd $B && aapt add raw.apk classes.dex >/dev/null)
+# configChanges += density (0x1000) | colorMode (0x4000): qatlanan telefon və "Ekran ölçüsü" ayarı oyunu yenidən başlatmasın
+(cd $B && unzip -qo raw.apk AndroidManifest.xml && python3 - <<'P'
+import struct
+b = open('AndroidManifest.xml', 'rb').read(); a = struct.pack('<I', 0x40002FFC)
+assert b.count(a) == 1, 'configChanges tapılmadı'
+open('AndroidManifest.xml', 'wb').write(b.replace(a, struct.pack('<I', 0x40007FFC)))
+P
+aapt remove raw.apk AndroidManifest.xml && aapt add raw.apk AndroidManifest.xml classes.dex >/dev/null && rm AndroidManifest.xml)
 zipalign -f -p 4 $B/raw.apk $B/aligned.apk
 # imza açarı yalnız bu kompüterdə qalır (git-ə düşmür); yeniləmə üçün eyni açarı saxla
 KEY=${KEYSTORE:-key.jks}; PASS=${KEYPASS:-sonmuqavimet}

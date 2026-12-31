@@ -4,6 +4,7 @@ import base64
 import gzip
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
@@ -24,6 +25,17 @@ def ZJ(i, t):
         return Z(i, t)
     H = json.dumps([len(h)] + [len(b) for b in bl]).encode()
     return Z(i, H + b'\n' + h + b''.join(bl)).replace('data-z', 'data-j="1" data-z', 1)
+def U32(t):
+    """köhnə şeyder kompilyatoru 2^31-dən böyük sabiti oxumur: (b & 0xAAAAAAAA) >> 1 yerinə (b >> 1) & 0x55555555, nəticə eynidir"""
+    t, n = re.subn(r'\( bits & 0x([89A-F][0-9A-F]{7})u \) >> (\d+)u', lambda m: f'(bits >> {m[2]}u) & 0x{int(m[1], 16) >> int(m[2]):08X}u', t)
+    assert n == 4, 'three.js dəyişib: radicalInverse tapılmadı'
+    return t
+def ES(t):
+    """köhnə Android WebView (Chrome 58+) oxuya bilsin: ?., ??=, sinif sahələri və s. köhnə sintaksisə çevrilir"""
+    e = R / 'tools/compat/node_modules/.bin/esbuild'
+    if not e.exists():
+        sys.exit('esbuild yoxdur: npm i --prefix tools/compat')
+    return subprocess.run([str(e), '--target=chrome58', '--charset=utf8', '--minify-whitespace', '--log-level=error'], input=t, capture_output=True, text=True, check=True).stdout.replace('</script', '<\\/script')
 faces = ''
 for w in (500, 700):
     for sub in ('latin', 'latin-ext'):
@@ -55,7 +67,8 @@ TOWN += J('icheri', 'assets/models/icheri.json') + ''.join(IM(f'ich-{a}', f'asse
 P = R / 'assets/private'
 game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap navi direnis icheri town gait endless alov lobby qumbara tune bench'.split())
 game = game.replace('/*VER*/', 'v' + re.search(r'versionCode="(\d+)"', rd('android/AndroidManifest.xml')).group(1))
-base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
+game = ES('"use strict";\n' + game)
+base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', ES(U32(rd('vendor/three.min.js')))).replace('/*COMPAT*/', rd('src/compat.js'))
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
     sl = sorted((P / 'slides').glob('*.webp')) if name != 'index.html' else []
@@ -75,9 +88,9 @@ def write(name, extra, light):
         h = h.replace('<!--SLIDES-->', '<style>#load:before{display:none}#load .sl{animation-duration:%gs}@keyframes sld{0%%{opacity:0;transform:scale(1.07)}%.2f%%{opacity:1}%.2f%%{opacity:1}%.2f%%{opacity:0;transform:none}100%%{opacity:0;transform:none}}</style>' % (n * 4.5, 140 / (n * 4.5), 590 / (n * 4.5), 730 / (n * 4.5)) + ''.join(f'<i class="sl" style="background-image:var(--s{i})"></i>' for i in range(n))
             + "<script>(()=>{let k=0;try{k=+localStorage.getItem('sm-sl2')||0;localStorage.setItem('sm-sl2',(k+3)%%%d)}catch(e){}document.querySelectorAll('#load .sl').forEach((e,i)=>e.style.animationDelay=((i-k+%d)%%%d*4.5-1.4)+'s')})()</script>" % (n, n, n))
     if sl and (P / 'loadmus.mp3').exists():
-        h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + rd('src/loadmus.js') + '</script>', 1)
+        h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + ES(rd('src/loadmus.js')) + '</script>', 1)
     if name.endswith('yoxla.html'):
-        h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/demo.js')).replace('<title>Dirəniş', '<title>Dirəniş – yoxlama')
+        h = h.replace('/*GAME*/', '/*GAME*/\n' + ES(rd('src/demo.js'))).replace('<title>Dirəniş', '<title>Dirəniş – yoxlama')
     if name.endswith('atis.html'):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/newyear.js') + (rd('src/tree.js') if (P / 'tree.json').exists() else '') + rd('src/range.js')).replace('<title>Dirəniş', '<title>Dirəniş – atış meydanı')
     # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
