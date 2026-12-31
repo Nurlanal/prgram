@@ -25,26 +25,26 @@ function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');
 const U={time:{value:0},noise:{value:null},wet:{value:1},refl:{value:null},reflOn:{value:0},reflM:{value:new THREE.Matrix4()},reflY:{value:0},det:{value:1},lit:{value:1}};
 const MAT={},NOFOG={};
 // ümumi dünya şeyderi: çirk, yaşlıq, gölməçə, əks olunma
-function enhance(m,o={}){const rf=o.puddle||o.refl;
+function enhance(m,o={}){if(WEAK){o={...o};delete o.mix;delete o.refl;o.wk=1}const rf=!o.wk&&(o.puddle||o.refl);
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uTime:U.time,uNoise:U.noise,uRefl:U.refl,uReflOn:U.reflOn,uReflM:U.reflM,uReflY:U.reflY,uDet:U.det});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vWN;').replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vWN=mat3(modelMatrix)*objectNormal;');
     let f=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;varying vec3 vWN;uniform float uTime,uReflOn,uReflY,uDet;uniform sampler2D uNoise,uRefl;uniform mat4 uReflM;float pud=0.;vec2 rip=vec2(0.),bmp=vec2(0.);');
     f=f.replace('#include <color_fragment>',`#include <color_fragment>
       float up=smoothstep(.6,.95,normalize(vWN).y);
       vec2 mp=abs(vWN.y)>.6?vW.xz:(abs(vWN.x)>abs(vWN.z)?vW.zy:vW.xy);
-      float mac=texture2D(uNoise,mp*.041).r*.6+texture2D(uNoise,mp*.23+.3).g*.4;
+      float mac=${o.wk?'texture2D(uNoise,mp*.06).r':'texture2D(uNoise,mp*.041).r*.6+texture2D(uNoise,mp*.23+.3).g*.4'};
       diffuseColor.rgb*=mix(1.,.45+1.05*mac,${(o.macro??.8).toFixed(2)});
       ${o.grime?`float st=texture2D(uNoise,vec2(mp.x*.35,mp.y*.03)).g;diffuseColor.rgb*=mix(1.,.45,smoothstep(.5,.72,st)*(1.-up)*.8);diffuseColor.rgb*=mix(.55,1.,smoothstep(0.,1.3,abs(vW.y+.1)));`:''}
-      ${o.puddle?`float pn=texture2D(uNoise,vW.xz*.055).r*.65+texture2D(uNoise,vW.xz*.19+.5).r*.35;pud=up*smoothstep(${(o.pl??.458).toFixed(3)},${((o.pl??.458)+.06).toFixed(3)},pn);diffuseColor.rgb*=mix(${o.still?'1.,.4':'.62,.28'},pud);`:o.wet?`diffuseColor.rgb*=mix(1.,.72,up);`:''}`);
+      ${o.puddle?`float pn=texture2D(uNoise,vW.xz*.055).r*${o.wk?'1.':'.65+texture2D(uNoise,vW.xz*.19+.5).r*.35'};pud=up*smoothstep(${(o.pl??.458).toFixed(3)},${((o.pl??.458)+.06).toFixed(3)},pn);diffuseColor.rgb*=mix(${o.still?'1.,.4':'.62,.28'},pud);`:o.wet?`diffuseColor.rgb*=mix(1.,.72,up);`:''}`);
     // yaş səth: rütubət pürüzlülüyü azaldır, gölməçə onu demək olar sıfırlayır
     f=f.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       ${o.puddle?`roughnessFactor=mix(roughnessFactor*${o.still?'1.':'.62'},.05,pud);`:o.wet?`roughnessFactor*=mix(.95,.45,up);`:''}`);
     f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       #ifdef USE_NORMALMAP_TANGENTSPACE
-      {float nd=length(vViewPosition),df=uDet*(1.-smoothstep(2.5,9.,nd));if(df>.01){vec2 dn=texture2D(normalMap,vNormalMapUv*5.37+.21).xy*2.-1.;normal=normalize(normal+tbn*vec3(dn*df*.55,0.));}}
+      ${o.wk?'':`{float nd=length(vViewPosition),df=uDet*(1.-smoothstep(2.5,9.,nd));if(df>.01){vec2 dn=texture2D(normalMap,vNormalMapUv*5.37+.21).xy*2.-1.;normal=normalize(normal+tbn*vec3(dn*df*.55,0.));}}`}
       #endif
       bmp=(vec4(normal-normalize(vNormal),0.)*viewMatrix).xz;
-      ${o.puddle?`${o.still?'':`{vec2 c=vW.xz*2.2;for(int k=0;k<2;k++){vec2 id=floor(c),fr=fract(c)-.5;vec4 h=texture2D(uNoise,(id+.5)/64.);fr+=(h.rg-.5)*.7;float t=fract(uTime*1.3+h.b*7.+h.r*13.);float d=length(fr);float w=sin((d-t*.5)*42.)*smoothstep(.09,0.,abs(d-t*.5))*(1.-t);rip+=normalize(fr+1e-4)*w;c=c*1.7+13.;}}`}
+      ${o.puddle?`${o.still||o.wk?'':`{vec2 c=vW.xz*2.2;for(int k=0;k<2;k++){vec2 id=floor(c),fr=fract(c)-.5;vec4 h=texture2D(uNoise,(id+.5)/64.);fr+=(h.rg-.5)*.7;float t=fract(uTime*1.3+h.b*7.+h.r*13.);float d=length(fr);float w=sin((d-t*.5)*42.)*smoothstep(.09,0.,abs(d-t*.5))*(1.-t);rip+=normalize(fr+1e-4)*w;c=c*1.7+13.;}}`}
       vec3 vn=(viewMatrix*vec4(normalize(vec3(rip.x*.35,1.,rip.y*.35)),0.)).xyz;normal=normalize(mix(normal,vn,pud*.94));`:''}`);
     // müstəvi əks olunma: dünya nöqtəsi güzgü kamerasına proyeksiya edilir, bulanıqlıq pürüzlülükdən asılıdır
     if(rf)f=f.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>

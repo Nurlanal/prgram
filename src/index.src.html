@@ -128,6 +128,7 @@ h2{font-weight:700;font-size:clamp(32px,6vmin,56px);line-height:1}
 #subs{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:min(46%,620px);text-align:center;font-size:20px;line-height:1.25}#subs p{margin-top:4px}#subs b{font-weight:700}
 #note{position:absolute;left:50%;top:41%;transform:translateX(-50%);font-weight:700;font-size:20px;opacity:0;transition:opacity .25s;white-space:nowrap}#note.on{opacity:1}
 #zone{position:absolute;left:50%;top:25%;transform:translateX(-50%);font-weight:700;font-size:clamp(34px,7vmin,64px);line-height:1;opacity:0;white-space:nowrap}#zone.go{animation:z 4.2s ease-out}@keyframes z{0%{opacity:0;transform:translateX(-50%) translateY(14px)}12%,70%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%)}}
+#bnh{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:12px;padding:3px 10px;background:rgba(6,9,12,.7);color:#ffd9a0;pointer-events:none;z-index:5}#bnr{background:rgba(8,12,15,.93)}#bnr h2{font-size:20px;margin:0 0 6px}#bnt{max-height:62vh;overflow:auto;white-space:pre-wrap;font:11px/1.45 ui-monospace,monospace;text-align:left;width:min(760px,88%);margin:0 auto 10px;user-select:text;-webkit-user-select:text;touch-action:pan-y}
 #fps{position:absolute;left:14px;bottom:3px;font-size:14px;color:var(--dim);pointer-events:none}#menu.on~#fps{left:50%;top:6px;bottom:auto;transform:translateX(-50%)}
 #fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.4s;pointer-events:none}#fade.on{opacity:1}
 /* toxunma */
@@ -273,6 +274,10 @@ body.drv #task{top:78px}body.drv #obj{font-size:12px}body.drv #note{top:39%}
 <div><span>İşləyən keyfiyyət</span><b class="inf" id="iQ">—</b></div>
 <div><span>Çəkiliş sayı</span><b class="inf" id="iDc">—</b></div>
 <div><span>Qrafik çip</span><b class="inf" id="iGpu">—</b></div>
+<div><span>Cihaz</span><b class="inf" id="iDev">—</b></div>
+<div><span>Seçilmə testi</span><b class="inf" id="iBm">—</b></div>
+<div><span>İstilik</span><b class="inf" id="iTh">—</b></div>
+<div><span>Performans testi (5 dəq)</span><div class="seg" id="sBn"></div></div>
 </div>
 <div class="opts" data-p="aud">
 <div><label for="rV">Ümumi səs</label><div class="rng"><output></output><input id="rV" type="range" min="0" max="1" step="0.05"></div></div>
@@ -285,6 +290,8 @@ body.drv #task{top:78px}body.drv #obj{font-size:12px}body.drv #note{top:39%}
 <section class="scr" id="ctrl"><h2>Kömək: idarəetmə</h2><div class="keys">
 <div><span>Hərəkət</span><b>W A S D</b></div><div><span>Kamera</span><b>Siçan</b></div><div><span>Atəş</span><b>Sol düymə</b></div><div><span>Nişan al</span><b>Sağ düymə</b></div><div><span>Doldur</span><b>R</b></div><div><span>Fənər</span><b>F</b></div><div><span>Kamera görünüşü</span><b>T</b></div><div><span>Qarşılıqlı əlaqə</span><b>E</b></div><div><span>Qaçış</span><b>Shift</b></div><div><span>Tullan</span><b>Boşluq</b></div><div><span>Çömbəl</span><b>Ctrl və ya C</b></div><div><span>Sürüş</span><b>Qaçarkən C</b></div><div><span>Uzan</span><b>N</b></div><div><span>Yaxın döyüş zərbəsi</span><b>B</b></div><div><span>Silah seçimi</span><b>1–5, təkər</b></div><div><span>Molotov, qumbara (yenidən bas: dəyiş) / İlk yardım</span><b>6 və ya G / 7 və ya H</b></div><div><span>Əvvəlki silah</span><b>Q</b></div><div><span>Çanta (Sığınacaq missiyası)</span><b>I və ya Tab</b></div><div><span>Xəritə</span><b>M</b></div><div><span>Komanda: gözlə / arxamca gəl</span><b>Z</b></div><div><span>Komanda: məni sağalt</span><b>X</b></div><div><span>Danışıq səsini bağla</span><b>V</b></div><div><span>Fasilə</span><b>Esc və ya P</b></div></div>
 <p class="lead">Telefonda: sol tərəfdə hərəkət çubuğu (yuxarı, dairənin kənarına çəkəndə qaçır), sağ tərəfdə baxış üçün sürüşdür. Atəş düyməsini basıb saxlayaraq da nişanı hərəkət etdirmək olar. Çömbəl düyməsi: toxun — çömbəl, basılı saxla — uzan, qaçarkən bas — sürüş.</p><div class="row"><button class="btn p" data-a="back">Geri</button><button class="btn tonly" data-a="lay">Düymələrin yerini dəyiş</button></div></section>
+<section class="scr" id="bnr"><h2>Performans hesabatı</h2><pre id="bnt"></pre><div class="row"><button class="btn p" id="bnc">Kopyala</button><button class="btn" id="bnx">Bağla</button></div></section>
+<div id="bnh" hidden></div>
 <section class="scr" id="exit"><h2>Oyundan çıxmaq istəyirsən?</h2><p class="lead">Son nəzarət nöqtəsi avtomatik yadda saxlanılıb. Əsas menyudan davam edə bilərsən.</p><div class="row"><button class="btn p" data-a="quit">Çıx</button><button class="btn" data-a="back">Geri</button></div></section>
 <section class="scr" id="bye"><h2>Oyun bağlandı</h2><p class="lead">Bu səhifəni bağlaya bilərsən.</p><div class="row"><button class="btn p" data-a="again">Əsas menyuya qayıt</button></div></section>
 <section class="scr" id="bag"><header><button data-a="back" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><h2>Çanta</h2></header><div class="bgs" id="bgL"></div><div id="bgM" aria-hidden="true"></div><div class="bgs" id="bgR"></div><footer><b id="bgN"></b><p id="bgD"></p><button id="bgB" hidden></button></footer></section>

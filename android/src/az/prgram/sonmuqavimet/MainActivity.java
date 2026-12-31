@@ -234,6 +234,107 @@ public class MainActivity extends Activity {
             return (int) (i.totalMem >> 20);
         }
 
+        /** Cihaz məlumatı: model, çip, nüvə sayı, ən yüksək tezlik. */
+        @JavascriptInterface
+        public String device() {
+            org.json.JSONObject o = new org.json.JSONObject();
+            try {
+                int n = Runtime.getRuntime().availableProcessors();
+                long mhz = 0;
+                for (int i = 0; i < n; i++) mhz = Math.max(mhz, readLong("/sys/devices/system/cpu/cpu" + i + "/cpufreq/cpuinfo_max_freq") / 1000);
+                String soc = Build.HARDWARE;
+                if (Build.VERSION.SDK_INT >= 31) {
+                    try {
+                        soc = Build.class.getField("SOC_MANUFACTURER").get(null) + " " + Build.class.getField("SOC_MODEL").get(null);
+                    } catch (Exception ignored) { }
+                }
+                o.put("model", Build.MANUFACTURER + " " + Build.MODEL).put("soc", soc).put("cores", n).put("mhz", mhz).put("sdk", Build.VERSION.SDK_INT);
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        /** İstilik səviyyəsi: 0 normal … 6 söndürülmə (Android 10+); bilinmirsə -1. */
+        @JavascriptInterface
+        public int thermal() {
+            if (Build.VERSION.SDK_INT < 29) return -1;
+            try {
+                Object pm = getSystemService(POWER_SERVICE);
+                return (Integer) android.os.PowerManager.class.getMethod("getCurrentThermalStatus").invoke(pm);
+            } catch (Exception e) {
+                return -1;
+            }
+        }
+
+        /** Testdə ölçülənlər. CPU və RAM bu prosesə aiddir (WebView-un videoçip axını da buradadır); GPU yalnız telefon icazə verəndə. */
+        @JavascriptInterface
+        public String stats() {
+            org.json.JSONObject o = new org.json.JSONObject();
+            try {
+                android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo();
+                ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(i);
+                o.put("pss", android.os.Debug.getPss() >> 10).put("avail", i.availMem >> 20).put("low", i.lowMemory);
+                o.put("cpu", android.os.Process.getElapsedCpuTime()).put("wall", SystemClock.elapsedRealtime());
+                android.content.Intent b = registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+                if (b != null) o.put("temp", b.getIntExtra("temperature", 0) / 10.0);
+                long g = readLong("/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage"); // Adreno
+                if (g < 0) g = readLong("/sys/kernel/ged/hal/gpu_utilization"); // MediaTek
+                o.put("gpu", g);
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        /** Test Lab ssenarisi; adi açılışda 0. */
+        @JavascriptInterface
+        public int loopScenario() {
+            return "com.google.intent.action.TEST_LOOP".equals(getIntent().getAction()) ? getIntent().getIntExtra("scenario", 1) : 0;
+        }
+
+        /** Hesabat tətbiqin öz qovluğuna, Test Lab-da isə onun verdiyi fayla yazılır. */
+        @JavascriptInterface
+        public void saveReport(String json, String text) {
+            for (String l : text.split("\n")) android.util.Log.i("DirenisBench", l);
+            java.io.File d = getExternalFilesDir(null);
+            if (d != null) {
+                write(new java.io.File(d, "benchmark.json"), json);
+                write(new java.io.File(d, "benchmark.txt"), text);
+            }
+            android.net.Uri u = loopScenario() > 0 ? getIntent().getData() : null;
+            if (u == null) return;
+            try {
+                java.io.OutputStream s = getContentResolver().openOutputStream(u);
+                s.write(json.getBytes("UTF-8"));
+                s.close();
+            } catch (Exception e) {
+                android.util.Log.w("DirenisBench", "Test Lab faylı yazılmadı: " + e);
+            }
+        }
+
+        /** Test Lab dövrü bitdi: tətbiq bağlananda növbəti ssenari başlayır. */
+        @JavascriptInterface
+        public void loopEnd() {
+            exit();
+        }
+
+        private void write(java.io.File f, String t) {
+            try {
+                java.io.FileOutputStream s = new java.io.FileOutputStream(f);
+                s.write(t.getBytes("UTF-8"));
+                s.close();
+            } catch (Exception ignored) { }
+        }
+
+        private long readLong(String f) {
+            try {
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f));
+                String s = r.readLine();
+                r.close();
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(s == null ? "" : s);
+                return m.find() ? Long.parseLong(m.group()) : -1;
+            } catch (Exception e) {
+                return -1;
+            }
+        }
+
         /** Köhnə WebView: Play Store səhifəsini açır. */
         @JavascriptInterface
         public void updateWebView() {
