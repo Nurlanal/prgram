@@ -6768,6 +6768,10 @@ function fitThumb(c,Q_,A,top,left){const D=Math.PI/180,b=HD.J[1];let N=Q_.filter
   for(let op=-40;op<=90;op+=13)for(let a=-24;a<=48;a+=12)for(let e=0;e<=60;e+=15){c[0]=op*D;c[1]=a*D;c[2]=e*D;c[3]=e*.8*D;fingerPts(c,0,_fp);let s=0;for(let i=1;i<12&&s<best;i++){const f=_fp[i];let m=1;for(const p of N){const x=f[0]-p[0],y=f[1]-p[1],z=f[2]-p[2],d=x*x+y*y+z*z;if(d<m)m=d}m=Math.sqrt(m);s+=m<r*.82?(r*.82-m)*(i<4?4:14):i>5?Math.min(.05,m-r*.82):0;v.set(left?-f[0]:f[0],f[1],f[2]).applyQuaternion(A.q).add(A.p);if(v.y>top)s+=(v.y-top)*5}
     s+=(Math.abs(op-20)*.00006+Math.abs(a)*.00012+e*.00006);if(s<best){best=s;B=[c[0],c[1],c[2],c[3]]}}
   for(let i=0;i<4;i++)c[i]=B[i]}
+// yumruq: tutuş nöqtəsində sapın en kəsiyi ölçülür (ellips), dörd barmaq onun səthinə sarınır – nə içinə girir, nə havada qalır
+function fitWrap(c,A,pts,y0){let x0=9,x1=-9,z0=9,z1=-9;for(const p of pts)if(Math.abs(p[1]-y0)<.045){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2])}if(x1<x0)return;const cx=(x0+x1)/2,cz=(z0+z1)/2,rx=Math.max(.006,(x1-x0)/2),rz=Math.max(.006,(z1-z0)/2),rm=Math.min(rx,rz),D=Math.PI/180,v=V3();
+  for(let q=1;q<5;q++){let best=1e9,B=null;const i0=1+q*3;for(let a=-4;a<=80;a+=7)for(let b=8;b<=106;b+=7)for(let e=6;e<=72;e+=11){c[i0]=a*D;c[i0+1]=b*D;c[i0+2]=e*D;fingerPts(c,q,_fp);let s=(Math.abs(e-b*.62)+Math.abs(a-34)*.4)*.00003;for(let i=1;i<12&&s<best;i++){const f=_fp[i];v.set(f[0],f[1],f[2]).applyQuaternion(A.q).add(A.p);const k=Math.hypot((v.x-cx)/rx,(v.z-cz)/rz),d=(k-1)*(k<1?rm:Math.hypot(v.x-cx,v.z-cz)/k)-.0098;s+=d<0?-d*9:i>3?d:d*.3}if(s<best){best=s;B=[c[i0],c[i0+1],c[i0+2]]}}
+    for(let k=0;k<3;k++)c[i0+k]=B[k]}}
 // sağ əlin barmaqları sol əl üçün maneədir (tapança)
 function handObst(A,c,left){const o=[];hm.compose(A.p,A.q,hv.set(1,1,1));const M_=hm.clone(),e=V3();for(let q=0;q<5;q++){fingerPts(c,q,_fp);const F=_fp.map(f=>[...f]);for(const f of F)for(let a=0;a<8;a++){e.set((f[0]+Math.cos(a*.785)*.009)*(left?-1:1),f[1]+Math.sin(a*.785)*.009,f[2]).applyMatrix4(M_);o.push([e.x,e.y,e.z])}}return o}
 const HP_={open:new Float32Array([0,0,.1,.1,.15,.25,.15,.12,.22,.15,.14,.25,.15,.2,.28,.2]),fist:new Float32Array([0,.45,.6,.7,1.3,1.6,.9,1.35,1.6,.9,1.35,1.6,.9,1.35,1.6,.9])};
@@ -6885,7 +6889,7 @@ const K=(t,a)=>{for(let i=1;i<a.length;i++)if(t<=a[i][0]){const u=clamp((t-a[i-1
 // real tutuş: silah gövdənin sağından mərkəzə çəp uzanır, bir az yana əyilir; sol qol solaşağıdan gəlib lülənin altından tutur
 // [x, y, z, yuxarı/aşağı, sola dönmə, əyilmə]
 const GPZ={fore:{g:[.052,.004,-.050,.030,.150,-.24]},pump:{g:[.050,.016,-.060,.030,.150,-.22]},anim:{g:[.050,.006,-.020,.030,.155,-.26]},cup:{g:[-.012,.028,-.120,.03,.10,-.14]}};
-function gunPose(dt,d,W,g,a,s,mv,bt){VM.cup=d.lh==='cup';const p=GPZ[d.anim?'anim':d.lh],E=VM.eb??={w:0,rl:0,rd:0,c:9};
+function gunPose(dt,d,W,g,a,s,mv,bt){VM.cup=d.lh==='cup';VM.mel=!!W.melee;const p=GPZ[d.anim?'anim':d.lh],E=VM.eb??={w:0,rl:0,rd:0,c:9};
   E.rl+=((P.rl>=0||P.sw>=0?1:0)-E.rl)*Math.min(1,dt*9);const w=p&&!W.melee?(1-a)*(1-s)*(1-E.rl*.85):0;E.w=w;
   // bir müddət atəş yoxdursa əllər boşalır, silah bir az aşağı düşür; atəş və nişanda dərhal qalxır
   E.c=P.aim||P.flT>0||P.ft>0||VM.kick>.05?0:E.c+dt;E.rd+=((E.c>3.5?1:0)-E.rd)*Math.min(1,dt*(E.c>3.5?1.6:12));
@@ -6893,6 +6897,17 @@ function gunPose(dt,d,W,g,a,s,mv,bt){VM.cup=d.lh==='cup';const p=GPZ[d.anim?'ani
   g.position.x+=q[0]*w+r*.014;g.position.y+=q[1]*w-r*.022;g.position.z+=q[2]*w+r*.012;g.rotation.x+=q[3]*w+r*.030;g.rotation.y+=q[4]*w+r*.05;g.rotation.z+=q[5]*w-r*.07;
   // əl titrəyişi, nəfəs və addım zərbəsi
   g.rotation.x+=w*(Math.sin(t*1.5+.6)*.006+Math.sin(t*3.7)*.0022+Math.sin(bt*2+.5)*.012*mv);g.rotation.y+=w*(Math.sin(t*.9)*.006+Math.sin(t*4.3+1)*.0018);g.rotation.z+=w*(Math.sin(t*1.1+2)*.008+Math.sin(bt)*.020*mv);}
+// ---------- yaxın döyüş: poza ovcun yerinə görə qurulur, silah tutuş nöqtəsinin ətrafında fırlanır ----------
+// p: ovcun yeri, r: sapın əyilməsi (irəli, dönmə, içəri) – kamera fəzasında
+const MEL={p:[.175,-.170,-.450],r:[-.42,.10,.27]};
+// zərbə: qaldırma → çapma (toxunma 0,28-də) → arxasınca getmə → qayıtma. [irəli əyilmə, yana əyilmə, x, y, z]
+const SWG=[[0,[0,0,0,0,0]],[.15,[.62,-.42,.045,.105,.075]],[.29,[-.40,.40,-.090,.035,-.110]],[.44,[-.66,.62,-.150,-.060,-.080]],[1,[0,0,0,0,0]]];
+function meleePose(g,d,s,mv,bt){const t=P.t,m=1-s*.6,h=d.hip;g.position.x+=MEL.p[0]-h.x;g.position.y+=MEL.p[1]-h.y;g.position.z+=MEL.p[2]-h.z;
+  // nəfəs, əl titrəyişi, addım
+  g.rotation.x+=MEL.r[0]+Math.sin(t*1.5+.6)*.014+Math.sin(t*3.7)*.003+Math.sin(bt*2+.5)*.022*mv;g.rotation.y+=MEL.r[1]*m-s*.38+Math.sin(t*.9)*.010;g.rotation.z+=MEL.r[2]+Math.sin(t*1.1+2)*.012+Math.sin(bt)*.035*mv;
+  const c=P.cyc;VM.chop=K(c,[[0,0],[.15,.25],[.29,1],[.46,1],[1,0]]);if(c<1){let i=0;while(i<SWG.length-2&&c>SWG[i+1][0])i++;const[A,a]=SWG[i],[B,b]=SWG[i+1];let u=clamp((c-A)/(B-A));u=i===1?u*u*(1.6-.6*u):i===2?1-(1-u)*(1-u):u*u*(3-2*u);const v=k=>lerp(a[k],b[k],u),q=P.swL?-.45:1;
+    g.rotation.x+=v(0);g.rotation.z+=v(1)*q;g.position.x+=v(2)*(P.swL?.5:1);g.position.y+=v(3);g.position.z+=v(4)}
+  g.position.sub(_b.set(0,d.gy||0,0).applyEuler(g.rotation))}
 function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&&VM.ads>.8&&P.aim;if(z!==!!VM.zm){VM.zm=z;$('scope').classList.toggle('on',z);VM.root.visible=!z}}if(VM.cur!==w){if(VM.cur)VM.guns[VM.cur].g.visible=false;v.g.visible=true;VM.cur=w}
   const d=v.d,sp=Math.hypot(P.v.x,P.v.z),mv=clamp(sp/4)*(P.ground?1:.2);VM.bobT+=dt*(4+sp*1.75)*(mv>.05?1:.25);
   VM.ads+=((P.aim?1:0)-VM.ads)*Math.min(1,dt*13);VM.sp+=((P.sprint&&P.rl<0&&P.ft<=0?1:0)-VM.sp)*Math.min(1,dt*8);VM.kick*=Math.exp(-dt*13);VM.kickR*=Math.exp(-dt*10);VM.land*=Math.exp(-dt*8);
@@ -6919,7 +6934,7 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
       v.mg.position.y=-off*.34;v.mg.position.z=off*.10;v.mg.position.x=-off*.06;v.mg.rotation.x=off*.4;v.mg.visible=!(t>.33&&t<.42);
       to(H_.M,H_.Mc,toMag);L.position.x-=off*.06*toMag;L.position.y-=off*.34*toMag;L.position.z+=off*.10*toMag;
       const bo=K(t,[[0,0],[.76,0],[.84,1],[.88,1],[.91,0],[1,0]]);v.sl.position.z=w==='pistol'?(P.rlE&&t<.86?d.slideD*.9:0):bo*d.slideD;if(d.m4)v.ch.position.z=bo*d.slideD;if(H_.B){const q=K(t,[[0,0],[.70,0],[.78,1],[.89,1],[.96,0],[1,0]]);to(H_.B,H_.Bc,q);L.position.z+=bo*d.slideD*q}}}
-  if(W.melee){const t=P.cyc;g.rotation.x+=-.30;g.rotation.z+=.10;g.rotation.y+=.35;if(t<1){const a1=K(t,[[0,0],[.25,1],[.45,-1],[.7,-.8],[1,0]]);g.rotation.x+=a1>0?a1*.55:a1*1.25;g.rotation.z+=P.swL?-a1*.55:a1*.75;g.position.x+=(P.swL?1:-1)*(a1<0?-a1*.26:-a1*.10)+(P.swL?-.16:0);g.position.y+=a1>0?a1*.14:a1*.05;g.position.z-=a1<0?-a1*.18:0}}
+  if(W.melee)meleePose(g,d,s,mv,bt);
   if(w==='molotov'){g.rotation.x-=.1;if(P.thr>=0){const t=P.thr;g.position.z+=K(t,[[0,0],[.45,.18],[.62,-.35],[1,-.3]]);g.position.y+=K(t,[[0,0],[.45,.16],[.62,.12],[1,-.4]]);g.rotation.x+=K(t,[[0,0],[.45,.7],[.62,-1],[1,-1]]);for(const c of g.children)if(c!==R)c.visible=t<.55;v.L.visible=false}else{for(const c of g.children)c.visible=c!==L;v.g.localToWorld(_b.set(0,.19,0));if(Math.random()<dt*40)FX.fire(_b.x,_b.y,_b.z,.05)}}
   if(w==='med'){g.rotation.x+=.5;const u=P.use>0?1:0;P.usA=(P.usA||0)+(u-(P.usA||0))*Math.min(1,dt*7);g.position.z+=P.usA*.08;g.position.y+=P.usA*.05+P.usA*Math.sin(P.t*9)*.01;g.rotation.z+=P.usA*Math.sin(P.t*6)*.09}
   // əllər və qollar
@@ -6994,7 +7009,7 @@ function buildArms(old){const sc=VMD.arms.scene,B={},me=[];sc.traverse(o=>{if(o.
   VM.root.add(A.root);for(const s of['R','L'])HD[s]={g:{visible:true},left:s==='L',c:new Float32Array(16),el:V3(),arm:A[s]}}
 const aq=new THREE.Quaternion(),aq2=new THREE.Quaternion(),aq3=new THREE.Quaternion(),aw=V3(),ae=V3(),ad_=V3(),au_=V3(),an_=V3(),as_=V3(),av_=V3(),ap_=V3(),aq_=V3(),am_=new THREE.Matrix4(),ax_=V3();
 // çiyinlərin yeri və dirsəyin baxdığı tərəf (kamera fəzasında, metr)
-const FSH={L:V3(-.215,-.300,.02),R:V3(.215,-.300,.04)},FSP={L:V3(-.17,-.50,-.02),R:V3(.17,-.50,-.02)},FPO={L:V3(-.62,-.76,.10),R:V3(.62,-.76,.10)},HEB={L:FPO.L.clone(),R:FPO.R.clone()};
+const FSH={L:V3(-.215,-.300,.02),R:V3(.215,-.300,.04)},FSP={L:V3(-.17,-.50,-.02),R:V3(.17,-.50,-.02)},FSM={L:V3(-.24,-.50,.02),R:V3(.24,-.50,.02)},FPO={L:V3(-.62,-.76,.10),R:V3(.62,-.76,.10)},HEB={L:FPO.L.clone(),R:FPO.R.clone()};
 const abas=(a,b,o)=>o.setFromRotationMatrix(am_.makeBasis(ax_.crossVectors(a,b),a,b));
 function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.visible=on;if(!on){for(const b of a.all){b.scale.setScalar(1e-5);b.position.set(0,-9,0)}return}
   hm.copy(g.matrix).multiply(A.matrix);const hp=aw.setFromMatrixPosition(hm).clone();aq.setFromRotationMatrix(hm);
@@ -7004,7 +7019,7 @@ function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.vi
   // iki sümüklü IK: çiyin → dirsək → bilək. Kosinus teoremi dirsəyin məsafəsini verir, sonra dirsək çiyin–bilək oxu ətrafında
   // fırladılıb biləyin ən az büküldüyü yer seçilir (insan qolu da belə edir)
   hv.copy(HD.J[0]);hv.x*=sg;hv.applyQuaternion(aq).add(hp);armIK(H,a,k)}
-function armIK(H,a,k){const w=hv,sd=H.left?'L':'R',S_=as_.copy((VM.cup?FSP:FSH)[sd]),l1=a.l1,l2=a.l2,Lm=(l1+l2)*.985;S_.x+=w.x*.25;
+function armIK(H,a,k){const w=hv,sd=H.left?'L':'R',S_=as_.copy((VM.mel?FSM:VM.cup?FSP:FSH)[sd]),l1=a.l1,l2=a.l2,Lm=(l1+l2)*.985;S_.x+=w.x*.25;if(VM.mel)S_.y+=VM.chop*.16;
   const v=av_.copy(w).sub(S_);let D=v.length();v.divideScalar(D);if(D>Lm){S_.addScaledVector(v,D-Lm);D=Lm}else if(D<Lm*.45){S_.addScaledVector(v,D-Lm*.45);D=Lm*.45}
   const ca=(l1*l1-l2*l2+D*D)/(2*D),r=Math.sqrt(Math.max(1e-6,l1*l1-ca*ca)),pl=ap_.copy(HEB[sd]);pl.addScaledVector(v,-pl.dot(v)).normalize();const pq=aq_.crossVectors(v,pl);
   hv2.copy(a.fd).applyQuaternion(aq);const d=ad_,u=au_,n=an_,at=th=>{u.copy(pl).multiplyScalar(Math.cos(th)).addScaledVector(pq,Math.sin(th));ae.copy(S_).addScaledVector(v,ca).addScaledVector(u,r);d.copy(w).sub(ae).divideScalar(l2);return Math.max(0,.97-d.dot(hv2))+th*th*.07};
@@ -7041,8 +7056,7 @@ function carbArms(c,g,on){for(const s of['R','L']){const H=HD[s],a=H.arm,R=a.cr;
 
 // hər silah üçün tutuş: ovuc yeri və istiqaməti verilir, barmaqlar modelin səthinə dəyənə qədər bükülür
 function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!WP[k].melee&&!['molotov','med'].includes(k),cup=d.lh==='cup',TH={tt:G_.y+(cup?.050:.066),set:{1:[20,42,30]}};
-  if(d.one){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{tt:9});return o}
-  if(WP[k].melee){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{tt:9});o.Lc=fitHand(o.L,all,true,{tt:9});return o}
+  if(WP[k].melee){/* yumruq: sap ovucda çəpəki yatır, dörd barmaq sapı dolayır, baş barmaq üstdən bağlayır */const top=all.reduce((m,p)=>Math.max(m,p[1]),0);d.gy=d.one?(/Knife/.test(k)?.075:.10):/axe/i.test(k)?.27:k==='Katana_01'?-.02:clamp(top-.39,.02,k==='BaseballBat'?.07:.16);o.R=hAnch([0,d.gy,.012],[-.18,.54,-.82],[-1,0,.28]);o.Rc=fitHand(o.R,all,false,{tt:9});fitWrap(o.Rc,o.R,all,d.gy);return o}
   if(k==='molotov'){o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:45});return o}
   if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{});o.Lc=fitHand(o.L,all,true,{});return o}
   o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.010:.006),G_.z+.030],[.2,-.28,-1],[-1,0,-.2]);o.Rc=fitHand(o.R,all,false,TH);

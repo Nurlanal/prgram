@@ -91,7 +91,7 @@ const K=(t,a)=>{for(let i=1;i<a.length;i++)if(t<=a[i][0]){const u=clamp((t-a[i-1
 // real tutuş: silah gövdənin sağından mərkəzə çəp uzanır, bir az yana əyilir; sol qol solaşağıdan gəlib lülənin altından tutur
 // [x, y, z, yuxarı/aşağı, sola dönmə, əyilmə]
 const GPZ={fore:{g:[.052,.004,-.050,.030,.150,-.24]},pump:{g:[.050,.016,-.060,.030,.150,-.22]},anim:{g:[.050,.006,-.020,.030,.155,-.26]},cup:{g:[-.012,.028,-.120,.03,.10,-.14]}};
-function gunPose(dt,d,W,g,a,s,mv,bt){VM.cup=d.lh==='cup';const p=GPZ[d.anim?'anim':d.lh],E=VM.eb??={w:0,rl:0,rd:0,c:9};
+function gunPose(dt,d,W,g,a,s,mv,bt){VM.cup=d.lh==='cup';VM.mel=!!W.melee;const p=GPZ[d.anim?'anim':d.lh],E=VM.eb??={w:0,rl:0,rd:0,c:9};
   E.rl+=((P.rl>=0||P.sw>=0?1:0)-E.rl)*Math.min(1,dt*9);const w=p&&!W.melee?(1-a)*(1-s)*(1-E.rl*.85):0;E.w=w;
   // bir müddət atəş yoxdursa əllər boşalır, silah bir az aşağı düşür; atəş və nişanda dərhal qalxır
   E.c=P.aim||P.flT>0||P.ft>0||VM.kick>.05?0:E.c+dt;E.rd+=((E.c>3.5?1:0)-E.rd)*Math.min(1,dt*(E.c>3.5?1.6:12));
@@ -99,6 +99,17 @@ function gunPose(dt,d,W,g,a,s,mv,bt){VM.cup=d.lh==='cup';const p=GPZ[d.anim?'ani
   g.position.x+=q[0]*w+r*.014;g.position.y+=q[1]*w-r*.022;g.position.z+=q[2]*w+r*.012;g.rotation.x+=q[3]*w+r*.030;g.rotation.y+=q[4]*w+r*.05;g.rotation.z+=q[5]*w-r*.07;
   // əl titrəyişi, nəfəs və addım zərbəsi
   g.rotation.x+=w*(Math.sin(t*1.5+.6)*.006+Math.sin(t*3.7)*.0022+Math.sin(bt*2+.5)*.012*mv);g.rotation.y+=w*(Math.sin(t*.9)*.006+Math.sin(t*4.3+1)*.0018);g.rotation.z+=w*(Math.sin(t*1.1+2)*.008+Math.sin(bt)*.020*mv);}
+// ---------- yaxın döyüş: poza ovcun yerinə görə qurulur, silah tutuş nöqtəsinin ətrafında fırlanır ----------
+// p: ovcun yeri, r: sapın əyilməsi (irəli, dönmə, içəri) – kamera fəzasında
+const MEL={p:[.175,-.170,-.450],r:[-.42,.10,.27]};
+// zərbə: qaldırma → çapma (toxunma 0,28-də) → arxasınca getmə → qayıtma. [irəli əyilmə, yana əyilmə, x, y, z]
+const SWG=[[0,[0,0,0,0,0]],[.15,[.62,-.42,.045,.105,.075]],[.29,[-.40,.40,-.090,.035,-.110]],[.44,[-.66,.62,-.150,-.060,-.080]],[1,[0,0,0,0,0]]];
+function meleePose(g,d,s,mv,bt){const t=P.t,m=1-s*.6,h=d.hip;g.position.x+=MEL.p[0]-h.x;g.position.y+=MEL.p[1]-h.y;g.position.z+=MEL.p[2]-h.z;
+  // nəfəs, əl titrəyişi, addım
+  g.rotation.x+=MEL.r[0]+Math.sin(t*1.5+.6)*.014+Math.sin(t*3.7)*.003+Math.sin(bt*2+.5)*.022*mv;g.rotation.y+=MEL.r[1]*m-s*.38+Math.sin(t*.9)*.010;g.rotation.z+=MEL.r[2]+Math.sin(t*1.1+2)*.012+Math.sin(bt)*.035*mv;
+  const c=P.cyc;VM.chop=K(c,[[0,0],[.15,.25],[.29,1],[.46,1],[1,0]]);if(c<1){let i=0;while(i<SWG.length-2&&c>SWG[i+1][0])i++;const[A,a]=SWG[i],[B,b]=SWG[i+1];let u=clamp((c-A)/(B-A));u=i===1?u*u*(1.6-.6*u):i===2?1-(1-u)*(1-u):u*u*(3-2*u);const v=k=>lerp(a[k],b[k],u),q=P.swL?-.45:1;
+    g.rotation.x+=v(0);g.rotation.z+=v(1)*q;g.position.x+=v(2)*(P.swL?.5:1);g.position.y+=v(3);g.position.z+=v(4)}
+  g.position.sub(_b.set(0,d.gy||0,0).applyEuler(g.rotation))}
 function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&&VM.ads>.8&&P.aim;if(z!==!!VM.zm){VM.zm=z;$('scope').classList.toggle('on',z);VM.root.visible=!z}}if(VM.cur!==w){if(VM.cur)VM.guns[VM.cur].g.visible=false;v.g.visible=true;VM.cur=w}
   const d=v.d,sp=Math.hypot(P.v.x,P.v.z),mv=clamp(sp/4)*(P.ground?1:.2);VM.bobT+=dt*(4+sp*1.75)*(mv>.05?1:.25);
   VM.ads+=((P.aim?1:0)-VM.ads)*Math.min(1,dt*13);VM.sp+=((P.sprint&&P.rl<0&&P.ft<=0?1:0)-VM.sp)*Math.min(1,dt*8);VM.kick*=Math.exp(-dt*13);VM.kickR*=Math.exp(-dt*10);VM.land*=Math.exp(-dt*8);
@@ -125,7 +136,7 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
       v.mg.position.y=-off*.34;v.mg.position.z=off*.10;v.mg.position.x=-off*.06;v.mg.rotation.x=off*.4;v.mg.visible=!(t>.33&&t<.42);
       to(H_.M,H_.Mc,toMag);L.position.x-=off*.06*toMag;L.position.y-=off*.34*toMag;L.position.z+=off*.10*toMag;
       const bo=K(t,[[0,0],[.76,0],[.84,1],[.88,1],[.91,0],[1,0]]);v.sl.position.z=w==='pistol'?(P.rlE&&t<.86?d.slideD*.9:0):bo*d.slideD;if(d.m4)v.ch.position.z=bo*d.slideD;if(H_.B){const q=K(t,[[0,0],[.70,0],[.78,1],[.89,1],[.96,0],[1,0]]);to(H_.B,H_.Bc,q);L.position.z+=bo*d.slideD*q}}}
-  if(W.melee){const t=P.cyc;g.rotation.x+=-.30;g.rotation.z+=.10;g.rotation.y+=.35;if(t<1){const a1=K(t,[[0,0],[.25,1],[.45,-1],[.7,-.8],[1,0]]);g.rotation.x+=a1>0?a1*.55:a1*1.25;g.rotation.z+=P.swL?-a1*.55:a1*.75;g.position.x+=(P.swL?1:-1)*(a1<0?-a1*.26:-a1*.10)+(P.swL?-.16:0);g.position.y+=a1>0?a1*.14:a1*.05;g.position.z-=a1<0?-a1*.18:0}}
+  if(W.melee)meleePose(g,d,s,mv,bt);
   if(w==='molotov'){g.rotation.x-=.1;if(P.thr>=0){const t=P.thr;g.position.z+=K(t,[[0,0],[.45,.18],[.62,-.35],[1,-.3]]);g.position.y+=K(t,[[0,0],[.45,.16],[.62,.12],[1,-.4]]);g.rotation.x+=K(t,[[0,0],[.45,.7],[.62,-1],[1,-1]]);for(const c of g.children)if(c!==R)c.visible=t<.55;v.L.visible=false}else{for(const c of g.children)c.visible=c!==L;v.g.localToWorld(_b.set(0,.19,0));if(Math.random()<dt*40)FX.fire(_b.x,_b.y,_b.z,.05)}}
   if(w==='med'){g.rotation.x+=.5;const u=P.use>0?1:0;P.usA=(P.usA||0)+(u-(P.usA||0))*Math.min(1,dt*7);g.position.z+=P.usA*.08;g.position.y+=P.usA*.05+P.usA*Math.sin(P.t*9)*.01;g.rotation.z+=P.usA*Math.sin(P.t*6)*.09}
   // əllər və qollar

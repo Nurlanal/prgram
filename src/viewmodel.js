@@ -63,7 +63,7 @@ function buildArms(old){const sc=VMD.arms.scene,B={},me=[];sc.traverse(o=>{if(o.
   VM.root.add(A.root);for(const s of['R','L'])HD[s]={g:{visible:true},left:s==='L',c:new Float32Array(16),el:V3(),arm:A[s]}}
 const aq=new THREE.Quaternion(),aq2=new THREE.Quaternion(),aq3=new THREE.Quaternion(),aw=V3(),ae=V3(),ad_=V3(),au_=V3(),an_=V3(),as_=V3(),av_=V3(),ap_=V3(),aq_=V3(),am_=new THREE.Matrix4(),ax_=V3();
 // çiyinlərin yeri və dirsəyin baxdığı tərəf (kamera fəzasında, metr)
-const FSH={L:V3(-.215,-.300,.02),R:V3(.215,-.300,.04)},FSP={L:V3(-.17,-.50,-.02),R:V3(.17,-.50,-.02)},FPO={L:V3(-.62,-.76,.10),R:V3(.62,-.76,.10)},HEB={L:FPO.L.clone(),R:FPO.R.clone()};
+const FSH={L:V3(-.215,-.300,.02),R:V3(.215,-.300,.04)},FSP={L:V3(-.17,-.50,-.02),R:V3(.17,-.50,-.02)},FSM={L:V3(-.24,-.50,.02),R:V3(.24,-.50,.02)},FPO={L:V3(-.62,-.76,.10),R:V3(.62,-.76,.10)},HEB={L:FPO.L.clone(),R:FPO.R.clone()};
 const abas=(a,b,o)=>o.setFromRotationMatrix(am_.makeBasis(ax_.crossVectors(a,b),a,b));
 function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.visible=on;if(!on){for(const b of a.all){b.scale.setScalar(1e-5);b.position.set(0,-9,0)}return}
   hm.copy(g.matrix).multiply(A.matrix);const hp=aw.setFromMatrixPosition(hm).clone();aq.setFromRotationMatrix(hm);
@@ -73,7 +73,7 @@ function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.vi
   // iki sümüklü IK: çiyin → dirsək → bilək. Kosinus teoremi dirsəyin məsafəsini verir, sonra dirsək çiyin–bilək oxu ətrafında
   // fırladılıb biləyin ən az büküldüyü yer seçilir (insan qolu da belə edir)
   hv.copy(HD.J[0]);hv.x*=sg;hv.applyQuaternion(aq).add(hp);armIK(H,a,k)}
-function armIK(H,a,k){const w=hv,sd=H.left?'L':'R',S_=as_.copy((VM.cup?FSP:FSH)[sd]),l1=a.l1,l2=a.l2,Lm=(l1+l2)*.985;S_.x+=w.x*.25;
+function armIK(H,a,k){const w=hv,sd=H.left?'L':'R',S_=as_.copy((VM.mel?FSM:VM.cup?FSP:FSH)[sd]),l1=a.l1,l2=a.l2,Lm=(l1+l2)*.985;S_.x+=w.x*.25;if(VM.mel)S_.y+=VM.chop*.16;
   const v=av_.copy(w).sub(S_);let D=v.length();v.divideScalar(D);if(D>Lm){S_.addScaledVector(v,D-Lm);D=Lm}else if(D<Lm*.45){S_.addScaledVector(v,D-Lm*.45);D=Lm*.45}
   const ca=(l1*l1-l2*l2+D*D)/(2*D),r=Math.sqrt(Math.max(1e-6,l1*l1-ca*ca)),pl=ap_.copy(HEB[sd]);pl.addScaledVector(v,-pl.dot(v)).normalize();const pq=aq_.crossVectors(v,pl);
   hv2.copy(a.fd).applyQuaternion(aq);const d=ad_,u=au_,n=an_,at=th=>{u.copy(pl).multiplyScalar(Math.cos(th)).addScaledVector(pq,Math.sin(th));ae.copy(S_).addScaledVector(v,ca).addScaledVector(u,r);d.copy(w).sub(ae).divideScalar(l2);return Math.max(0,.97-d.dot(hv2))+th*th*.07};
@@ -110,8 +110,7 @@ function carbArms(c,g,on){for(const s of['R','L']){const H=HD[s],a=H.arm,R=a.cr;
 
 // hər silah üçün tutuş: ovuc yeri və istiqaməti verilir, barmaqlar modelin səthinə dəyənə qədər bükülür
 function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!WP[k].melee&&!['molotov','med'].includes(k),cup=d.lh==='cup',TH={tt:G_.y+(cup?.050:.066),set:{1:[20,42,30]}};
-  if(d.one){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{tt:9});return o}
-  if(WP[k].melee){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{tt:9});o.Lc=fitHand(o.L,all,true,{tt:9});return o}
+  if(WP[k].melee){/* yumruq: sap ovucda çəpəki yatır, dörd barmaq sapı dolayır, baş barmaq üstdən bağlayır */const top=all.reduce((m,p)=>Math.max(m,p[1]),0);d.gy=d.one?(/Knife/.test(k)?.075:.10):/axe/i.test(k)?.27:k==='Katana_01'?-.02:clamp(top-.39,.02,k==='BaseballBat'?.07:.16);o.R=hAnch([0,d.gy,.012],[-.18,.54,-.82],[-1,0,.28]);o.Rc=fitHand(o.R,all,false,{tt:9});fitWrap(o.Rc,o.R,all,d.gy);return o}
   if(k==='molotov'){o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:45});return o}
   if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{});o.Lc=fitHand(o.L,all,true,{});return o}
   o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.010:.006),G_.z+.030],[.2,-.28,-1],[-1,0,-.2]);o.Rc=fitHand(o.R,all,false,TH);
