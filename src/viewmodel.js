@@ -56,6 +56,7 @@ function buildArms(old){const sc=VMD.arms.scene,B={},me=[];sc.traverse(o=>{if(o.
     const up=wp('Arm_1'+s),el=wp('Arm_2'+s),w=wp('Hand_1'+s),q=n=>new THREE.Quaternion().setFromRotationMatrix(B[n+s].matrixWorld);H.l1=up.distanceTo(el)*k;H.l2=el.distanceTo(w)*k;
     const u=el.clone().sub(up).normalize(),d=w.clone().sub(el).normalize(),n=V3().crossVectors(u,d).normalize(),bs=(a,b)=>new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V3().crossVectors(a,b),a,b)).invert();
     H.fd=d.clone().applyQuaternion(H.iq);H.fq=H.iq.clone().multiply(q('Arm_2'));H.eu=bs(u,n).multiply(q('Arm_1'));H.ef=bs(d,n).multiply(q('Arm_2'));H.n1=B['Arm_1'+s];H.n2=B['Arm_2'+s];H.t1=B['Twist_1'+s];H.t2=B['Twist_2'+s];H.all=Object.keys(B).filter(n=>n.endsWith(s)).map(n=>B[n])}
+  if(VMD.carb)carbRig(VMD.carb,A,wp);
   for(const n in B){const b=B[n];b.removeFromParent();b.scale.setScalar(k);A.root.add(b)}
   // GLB-nin materialları (rəng, relyef, kələ-kötürlük) olduğu kimi qalır
   const root=new THREE.Group();for(const m of me){vmTex(m.material);m.material.userData.skin=1;m.material.envMapIntensity=.6;m.removeFromParent();m.position.set(0,0,0);m.quaternion.identity();m.scale.setScalar(1);m.frustumCulled=false;m.updateMatrixWorld(true);m.bindMatrix.identity();m.bindMatrixInverse.identity();A.root.add(m)}
@@ -71,16 +72,41 @@ function placeArm(H,A,g,c,on){const a=H.arm,k=on?HD.k:1e-5,sg=H.left?-1:1;H.g.vi
   for(let q=0;q<5;q++){if(q)hq.identity();else hq.setFromAxisAngle(OPX,c[0]);hv.copy(HD.J[1+q*3]);hv.x*=sg;for(let i=0;i<3;i++){const j=1+q*3+i,X=HD.ax[j],[b,z]=a.f[q*3+i];hq.multiply(hq2.setFromAxisAngle(hv2.set(X.x,X.y*sg,X.z*sg),c[j]));b.position.copy(hv).applyQuaternion(aq).add(hp);b.quaternion.copy(aq).multiply(hq).multiply(z);b.scale.setScalar(k);hv2.copy(HD.T[j]).sub(HD.J[j]);hv2.x*=sg;hv.add(hv2.applyQuaternion(hq))}}
   // iki sümüklü IK: çiyin → dirsək → bilək. Kosinus teoremi dirsəyin məsafəsini verir, sonra dirsək çiyin–bilək oxu ətrafında
   // fırladılıb biləyin ən az büküldüyü yer seçilir (insan qolu da belə edir)
-  const w=hv.copy(HD.J[0]);w.x*=sg;w.applyQuaternion(aq).add(hp);const sd=H.left?'L':'R',S_=as_.copy((VM.cup?FSP:FSH)[sd]),l1=a.l1,l2=a.l2,Lm=(l1+l2)*.985;S_.x+=w.x*.25;
+  hv.copy(HD.J[0]);hv.x*=sg;hv.applyQuaternion(aq).add(hp);armIK(H,a,k)}
+function armIK(H,a,k){const w=hv,sd=H.left?'L':'R',S_=as_.copy((VM.cup?FSP:FSH)[sd]),l1=a.l1,l2=a.l2,Lm=(l1+l2)*.985;S_.x+=w.x*.25;
   const v=av_.copy(w).sub(S_);let D=v.length();v.divideScalar(D);if(D>Lm){S_.addScaledVector(v,D-Lm);D=Lm}else if(D<Lm*.45){S_.addScaledVector(v,D-Lm*.45);D=Lm*.45}
   const ca=(l1*l1-l2*l2+D*D)/(2*D),r=Math.sqrt(Math.max(1e-6,l1*l1-ca*ca)),pl=ap_.copy(HEB[sd]);pl.addScaledVector(v,-pl.dot(v)).normalize();const pq=aq_.crossVectors(v,pl);
   hv2.copy(a.fd).applyQuaternion(aq);const d=ad_,u=au_,n=an_,at=th=>{u.copy(pl).multiplyScalar(Math.cos(th)).addScaledVector(pq,Math.sin(th));ae.copy(S_).addScaledVector(v,ca).addScaledVector(u,r);d.copy(w).sub(ae).divideScalar(l2);return Math.max(0,.97-d.dot(hv2))+th*th*.07};
   let bt=0,bc=9;for(let i=-6;i<=6;i++){const c_=at(i*.2);if(c_<bc){bc=c_;bt=i*.2}}{const x=at(bt-.2),y=at(bt+.2),q=x+y-2*bc;if(q>1e-6)bt+=clamp(.1*(x-y)/q,-.1,.1)}
   a.th=a.th===undefined||VM.ikS?bt:a.th+(bt-a.th)*.3;at(a.th);n.crossVectors(v,u).negate().normalize();u.copy(ae).sub(S_).normalize();
-  aq2.setFromUnitVectors(hv2,d).multiply(aq).multiply(a.fq); // bilək ucunun dönməsi
+  armTail(a,k)}
+// qolun iki sümüyü və burulma sümükləri: ae dirsək, ad_ saidin, au_ bazunun istiqaməti, an_ bükülmə oxu, aq ovuc, hv2 ovcun saidə uyğun oxu
+function armTail(a,k){const d=ad_,u=au_,n=an_;aq2.setFromUnitVectors(hv2,d).multiply(aq).multiply(a.fq); // bilək ucunun dönməsi
   abas(d,n,aq3).multiply(a.ef);                              // dirsək ucunun dönməsi
   a.n2.position.copy(ae);a.n2.quaternion.copy(aq3).slerp(aq2,.3);a.t2.position.copy(ae).addScaledVector(d,a.l2*.9);a.t2.quaternion.copy(aq2);a.t1.position.copy(ae).addScaledVector(d,a.l2*.5);a.t1.quaternion.copy(aq3).slerp(aq2,.65);
   a.n1.position.copy(ae).addScaledVector(u,-a.l1);abas(u,n,a.n1.quaternion).multiply(a.eu);for(const b of[a.n1,a.n2,a.t1,a.t2])b.scale.setScalar(k)}
+
+// ---------- karabinin klipi → yeni qollar ----------
+// Müəllifin skeleti kadrı verir, əl və qol yeni modeldən gəlir. Hər sümüyün istiqaməti bağlama pozasında uyğunlaşdırılır, uzunluqlar yeni qolundur
+const CSEG=['thumb','point','middle','ring','pink'];
+function carbRig(c,A){const C={};c.scene.traverse(o=>{const m=/^([LR])_([a-z]+\d?)_/.exec(o.name);if(m&&o.userData.b)C[m[2]+m[1]]=o});
+  const M=new THREE.Matrix4(),q=n=>{const s=V3(),r=new THREE.Quaternion();M.fromArray(C[n].userData.b).decompose(V3(),r,s);return r},p=n=>V3().setFromMatrixPosition(M.fromArray(C[n].userData.b));
+  const fr=(d,up)=>{const x=V3().crossVectors(d,up).normalize();return new THREE.Quaternion().setFromRotationMatrix(M.makeBasis(x,d,V3().crossVectors(x,d)))};
+  for(const s of['R','L']){const H=A[s],W=p('wrist'+s),m=p('middle1'+s).add(p('ring1'+s)).multiplyScalar(.5),z=W.clone().sub(m).normalize(),x=p('pink1'+s).sub(p('point1'+s)).multiplyScalar(s==='L'?-1:1);x.addScaledVector(z,-x.dot(z)).normalize();const y=V3().crossVectors(z,x),hq0=new THREE.Quaternion().setFromRotationMatrix(M.makeBasis(x,y,z));
+    const R=H.cr={o:n=>C[n+s],w:q('wrist'+s).invert().multiply(hq0),m:H.rel('Finger_3_1'+s).p.add(H.rel('Finger_4_1'+s).p).multiplyScalar(.5),W:H.rel('Hand_1'+s).p,f:[],fs:[]};
+    // əlin ölçüsü: biləkdən oynaqlara qədər məsafə müəllifin əli ilə eyniləşir; barmaqlar da onun barmaqları qədər uzanır
+    c.scene.updateMatrixWorld(true);const ws=n=>V3().setFromMatrixPosition(C[n+s].matrixWorld);R.k=ws('wrist').distanceTo(ws('middle1'))/H.rel('Hand_1'+s).p.distanceTo(H.rel('Finger_3_1'+s).p);
+    for(let g=0;g<5;g++){const r=FNG[g].map(n=>H.rel('Finger_'+n+s).p),L=r[0].distanceTo(r[1])+r[1].distanceTo(r[2]),l=ws(CSEG[g]+1).distanceTo(ws(CSEG[g]+2))+ws(CSEG[g]+2).distanceTo(ws(CSEG[g]+3));R.fs.push(clamp(l/L/R.k,.72,1.05))}
+    for(let g=0;g<5;g++){const r=FNG[g].map(n=>H.rel('Finger_'+n+s)),e=[r[1].p,r[2].p,H.rel('Finger_'+(g?g+1+'_4':'1_5')+s).p];for(let i=0;i<3;i++){const n=CSEG[g]+(i+1)+s,a=CSEG[g]+(i<2?i+1:2)+s,b=CSEG[g]+(i<2?i+2:3)+s,dc=p(b).sub(p(a)).normalize(),dn=e[i].clone().sub(r[i].p),un=dn.clone().normalize();
+      dn.multiplyScalar(R.k*R.fs[g]);R.f.push({c:C[n],b:A.B['Finger_'+FNG[g][i]+s],p:r[i].p,q:q(n).invert().multiply(fr(dc,y)).multiply(fr(un,V3(0,1,0)).invert()),r:r[i].q,d:dn})}}}}
+const cri=new THREE.Matrix4(),crm=new THREE.Matrix4(),crs=V3(),crp=V3(),crq=new THREE.Quaternion(),crv=V3(),crh=V3();
+function carbArms(c,g,on){for(const s of['R','L']){const H=HD[s],a=H.arm,R=a.cr;if(!on||!R){placeArm(H,null,g,null,false);continue}
+  H.g.visible=true;if(s==='R'){VM.root.updateWorldMatrix(true,false);g.updateMatrixWorld(true);cri.copy(VM.root.matrixWorld).invert()}
+  const get=o=>{crm.multiplyMatrices(cri,o.matrixWorld).decompose(crp,crq,crs);return crp},k=HD.k*R.k;
+  const m=crh.copy(get(R.o('middle1'))).add(get(R.o('ring1'))).multiplyScalar(.5);get(R.o('wrist'));aq.copy(crq).multiply(R.w);const hp=m.sub(crv.copy(R.m).multiplyScalar(R.k).applyQuaternion(aq));
+  for(const[b,r]of a.st){b.position.copy(r.p).multiplyScalar(R.k).applyQuaternion(aq).add(hp);b.quaternion.copy(aq).multiply(r.q);b.scale.setScalar(k)}
+  R.f.forEach((f,i)=>{if(i%3===0)hv.copy(f.p).multiplyScalar(R.k).applyQuaternion(aq).add(hp);get(f.c);hq.copy(crq).multiply(f.q);f.b.position.copy(hv);f.b.quaternion.copy(hq).multiply(f.r);f.b.scale.setScalar(k*(.5+.5*R.fs[i/3|0]));hv.add(crv.copy(f.d).applyQuaternion(hq))});
+  hv.copy(R.W).multiplyScalar(R.k).applyQuaternion(aq).add(hp);armIK(H,a,HD.k*(1+R.k)/2)}}
 
 // hər silah üçün tutuş: ovuc yeri və istiqaməti verilir, barmaqlar modelin səthinə dəyənə qədər bükülür
 function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!WP[k].melee&&!['molotov','med'].includes(k),cup=d.lh==='cup',TH={tt:G_.y+(cup?.050:.066),set:{1:[20,42,30]}};

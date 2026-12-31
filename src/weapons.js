@@ -129,7 +129,7 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
   if(w==='molotov'){g.rotation.x-=.1;if(P.thr>=0){const t=P.thr;g.position.z+=K(t,[[0,0],[.45,.18],[.62,-.35],[1,-.3]]);g.position.y+=K(t,[[0,0],[.45,.16],[.62,.12],[1,-.4]]);g.rotation.x+=K(t,[[0,0],[.45,.7],[.62,-1],[1,-1]]);for(const c of g.children)if(c!==R)c.visible=t<.55;v.L.visible=false}else{for(const c of g.children)c.visible=c!==L;v.g.localToWorld(_b.set(0,.19,0));if(Math.random()<dt*40)FX.fire(_b.x,_b.y,_b.z,.05)}}
   if(w==='med'){g.rotation.x+=.5;const u=P.use>0?1:0;P.usA=(P.usA||0)+(u-(P.usA||0))*Math.min(1,dt*7);g.position.z+=P.usA*.08;g.position.y+=P.usA*.05+P.usA*Math.sin(P.t*9)*.01;g.rotation.z+=P.usA*Math.sin(P.t*6)*.09}
   // əllər və qollar
-  g.updateMatrix();R.updateMatrix();L.updateMatrix();const cR=HD.R.c;cR.set(H_.Rc);if(d.sight){const tr=P.flT>0||P.ft>0&&P.cyc<.35?1:0;HD.tr=(HD.tr||0)+(tr-(HD.tr||0))*Math.min(1,dt*30);cR[5]+=HD.tr*.28;cR[6]+=HD.tr*.15;if(d.trigP)v.tg.rotation.x=HD.tr*.32}placeHand(HD.R,R,g,cR,lo<.97&&!d.anim);placeHand(HD.L,L,g,cL,!!H_.L&&lo<.97&&!d.anim);
+  g.updateMatrix();R.updateMatrix();L.updateMatrix();const cR=HD.R.c;cR.set(H_.Rc);if(d.sight){const tr=P.flT>0||P.ft>0&&P.cyc<.35?1:0;HD.tr=(HD.tr||0)+(tr-(HD.tr||0))*Math.min(1,dt*30);cR[5]+=HD.tr*.28;cR[6]+=HD.tr*.15;if(d.trigP)v.tg.rotation.x=HD.tr*.32}if(d.anim)carbArms(d.anim,g,lo<.97);else{placeHand(HD.R,R,g,cR,lo<.97);placeHand(HD.L,L,g,cL,!!H_.L&&lo<.97)}
   // odluq parıltısı
   const f=P.flT>0;VM.flash.visible=VM.flash2.visible=f;if(f){VM.root.updateMatrixWorld();_b.copy(d.muzzle).applyMatrix4(g.matrix.compose(g.position,g.quaternion,g.scale));VM.flash.position.copy(_b);VM.flash2.position.copy(_b);VM.flash2.position.z-=.12}
 }
