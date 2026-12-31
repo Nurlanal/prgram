@@ -68,7 +68,8 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                return true; // oyundan kənara keçid yoxdur
+                // oyundan kənara keçid yoxdur; öz səhifəsini yenidən aça bilər (location.reload da buradan keçir)
+                return url == null || !url.startsWith("file:///android_asset/index.html");
             }
 
             /** Yaddaş çatmayanda sistem WebView prosesini bağlayır (API 26+): tətbiq çökməsin, yüngül rejimdə yenidən açılsın. */
