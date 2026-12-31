@@ -19,6 +19,8 @@ import android.webkit.WebViewClient;
 
 /** Oyunu tam oflayn, tam ekran və üfüqi rejimdə göstərən qabıq. İnternet icazəsi yoxdur. */
 public class MainActivity extends Activity {
+    private static int crashes; // səhifə prosesinin ardıcıl bağlanmaları
+    private static long crashAt;
     private WebView web;
     private MediaPlayer music; // yükləmə musiqisi
     private float volume = .6f;
@@ -72,7 +74,19 @@ public class MainActivity extends Activity {
             /** Yaddaş çatmayanda sistem WebView prosesini bağlayır (API 26+): tətbiq çökməsin, yüngül rejimdə yenidən açılsın. */
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 getPreferences(MODE_PRIVATE).edit().putBoolean("lite", true).apply();
-                recreate();
+                long now = SystemClock.elapsedRealtime();
+                crashes = now - crashAt < 90000 ? crashes + 1 : 1;
+                crashAt = now;
+                if (crashes < 3) {
+                    recreate();
+                    return true;
+                }
+                // ardıcıl 3 dəfə bağlanıbsa, sonsuz açılıb-bağlanma əvəzinə izah
+                crashes = 0;
+                endMusic();
+                web = null;
+                noWebView();
+                v.destroy();
                 return true;
             }
         });
@@ -92,7 +106,7 @@ public class MainActivity extends Activity {
         t.setTextColor(Color.WHITE);
         t.setTextSize(18);
         t.setGravity(android.view.Gravity.CENTER);
-        t.setText("Android System WebView açılmadı. Onu Play Store-da yenilə və ya telefonun Tətbiqlər bölməsində aktiv et, sonra oyunu yenidən aç.");
+        t.setText("Android System WebView açılmadı və ya bağlandı. Onu Play Store-da yenilə və ya telefonun Tətbiqlər bölməsində aktiv et, sonra oyunu yenidən aç.");
         android.widget.Button b = new android.widget.Button(this);
         b.setText("Play Store-u aç");
         b.setOnClickListener(new View.OnClickListener() {
@@ -147,7 +161,7 @@ public class MainActivity extends Activity {
             music = m;
             musicFrom = SystemClock.elapsedRealtime();
             musicErr = am.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 ? "Telefonun media səsi bağlıdır" : "";
-            web.postDelayed(new Runnable() {
+            getWindow().getDecorView().postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     checkMusic();
@@ -178,7 +192,7 @@ public class MainActivity extends Activity {
 
     private void retryMusic() {
         if (musicTries >= 4) return;
-        web.postDelayed(new Runnable() {
+        getWindow().getDecorView().postDelayed(new Runnable() {
             @Override
             public void run() {
                 startMusic();
@@ -192,7 +206,7 @@ public class MainActivity extends Activity {
         musicEnding = true;
         if (music == null) return;
         long wait = Math.max(0, 6000 - (SystemClock.elapsedRealtime() - musicFrom));
-        web.postDelayed(new Runnable() {
+        getWindow().getDecorView().postDelayed(new Runnable() {
             @Override
             public void run() {
                 fadeMusic(24);
@@ -210,7 +224,7 @@ public class MainActivity extends Activity {
         }
         float x = volume * n / 24f;
         music.setVolume(x, x);
-        web.postDelayed(new Runnable() {
+        getWindow().getDecorView().postDelayed(new Runnable() {
             @Override
             public void run() {
                 fadeMusic(n - 1);
@@ -232,7 +246,7 @@ public class MainActivity extends Activity {
         immersive();
         if (!musicAsked && web != null) {
             musicAsked = true;
-            web.postDelayed(new Runnable() {
+            getWindow().getDecorView().postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     startMusic();
