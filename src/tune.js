@@ -62,10 +62,11 @@ function ocFrame(){OC.f++;OC.l.length=0;OC.cut=0;const c=FRC.c;/* kamera sıçra
 const TH={s:-1,l:0,t:0,c:0};
 function thUpd(raw){if((TH.t-=raw)>0)return;TH.t=5;let s=TH.tst??-1;if(TH.tst===undefined)try{s=window.AndroidApp.thermal()}catch(e){TH.t=1e9;return}TH.s=s;const w=s>=3?2:s===2?1:0;if(w>=TH.l)TH.c=0;else if((TH.c+=5)<60)return;if(w===TH.l)return;TH.l=w;TH.c=0;AD.fr=w;AD.fk=w?w+1:0;if(SET.adapt)adSet(AD.r,AD.k);if(w)HUD.note('Telefon qızıb: qrafika yüngülləşdirildi')}
 // ---------- ilk açılış testi: eyni küçə səhnəsi real keyfiyyətlə çəkilir, vaxtı ölçülür və rejim ona görə seçilir ----------
-const BMK='1|'+GPU,bmGet=()=>LS.get('sm-bm');
+const BMK='2|'+GPU,bmGet=()=>LS.get('sm-bm');
 async function firstBench(bar){const b=bmGet();if(!TOUCH||SET.q!=='auto'||b&&b.k===BMK&&!window.__bench)return;const g=renderer.getContext(),px=new Uint8Array(4),pp=cam.position.clone(),pr=cam.rotation.clone(),R=[];
   const run=async()=>{cam.position.set(0,1.62,-25);cam.rotation.set(0,.6,0);cullChunks();const T=[];let s=0;for(let i=0;i<16&&(s<900||T.length<2);i++){const t=performance.now();G.frame++;draw(.016);renderer.setRenderTarget(null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);const d=performance.now()-t;if(i>2||d>250&&i){T.push(d);s+=d}if(i%4===3)await new Promise(r=>setTimeout(r,0))}return T.sort((a,b)=>a-b)[T.length>>1]};
-  await bar(.985,'Telefonun gücü ölçülür');LSN('sm-aq',0);applyQ();let q=curQ(),ms=0;for(;;){ms=await run();R.push([q,+ms.toFixed(1)]);if(q==='low'||ms<=(q==='high'?GRK===3?42:21:36))break;LSN('sm-aq',LSN('sm-aq')+1);q=curQ();applyQ()}
+  await bar(.985,'Telefonun gücü ölçülür');LSN('sm-aq',0);LSN('sm-ar',0);applyQ();let q=curQ(),ms=0;for(;;){ms=await run();R.push([q,+ms.toFixed(1)]);if(q==='low'||ms<=(q==='high'?GRK===3?42:21:36))break;LSN('sm-aq',LSN('sm-aq')+1);q=curQ();applyQ()}
   // Aşağı rejim də ağırdırsa, başlanğıc görüntü miqyası ona uyğun götürülür
-  let r0=0;while(r0<3&&ms*RSC[r0]**2>34)r0++;LSN('sm-ar',q==='low'?r0:0);LS.set('sm-bm',{k:BMK,q,ms:+ms.toFixed(1),all:R,wk:WEAK});cam.position.copy(pp);cam.rotation.copy(pr);
+  // (iki ölçüdə çəkib sabit xərc piksel xərcindən ayrılır)
+  let r0=0;if(q==='low'&&ms>34){adSet(2,0);const m2=await run(),k=RSC[2]**2,b_=Math.max(0,(ms-m2)/(1-k)),a_=ms-b_;R.push(['low400',+m2.toFixed(1)]);while(r0<2&&a_+b_*RSC[r0]**2>34)r0++}LSN('sm-ar',q==='low'?r0:0);LS.set('sm-bm',{k:BMK,q,ms:+ms.toFixed(1),all:R,wk:WEAK});cam.position.copy(pp);cam.rotation.copy(pr);
   if(q==='low'&&ms>34&&!WEAK&&!LSN('sm-wf')){LSN('sm-wf',1);if(!window.__test)return new Promise(()=>location.reload())}applyQ()}

@@ -2,6 +2,8 @@
 //  PERFORMANS: dinamik ayırdetmə, kölgə qrupları, tekstura növbəsi, yaddaş
 //  Oyun gedərkən heç nə şeyderi dəyişmir: işıq sayı və kölgə növü sabit qalır, əks halda telefon saniyələrlə donur.
 // =====================================================================
+// zəif çipdə şəkil 400 sətirdən aşağı düşmür (bulanıq olmasın); 348 sətir yalnız 22 kadrdan aşağıda
+const ms_=ms=>ms>45||AD.r>2?3:2;
 const RSC=[1,.88,.77,.67,.58,.5];                      // daxili ayırdetmə pillələri (ekranın öz ölçüsü dəyişmir)
 // ---------- zəif çiplər üçün işıq hesablaması: eyni material və xəritələr, yüngül düsturlar ----------
 function weakShade(C){let s=C.lights_physical_pars_fragment;const body=(n,b)=>{const i=s.indexOf(n+'('),j=s.indexOf('{',i);if(i<0)return;let d=0,k=j;do{if(s[k]==='{')d++;else if(s[k]==='}')d--;k++}while(d);s=s.slice(0,j)+'{'+b+'}'+s.slice(k)};
@@ -10,6 +12,11 @@ function weakShade(C){let s=C.lights_physical_pars_fragment;const body=(n,b)=>{c
   body('void RE_IndirectDiffuse_Physical','reflectedLight.indirectDiffuse+=irradiance*BRDF_Lambert(material.diffuseContribution)*.95;');
   body('void RE_IndirectSpecular_Physical','float r=material.roughness,v=clamp(dot(geometryNormal,geometryViewDir),0.,1.);vec4 k=r*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float q=min(k.x*k.x,exp2(-9.28*v))*k.x+k.y;reflectedLight.indirectSpecular+=radiance*(material.specularColorBlended*(-1.04*q+k.z)+(1.04*q+k.w));');
   C.lights_physical_pars_fragment=s;
+  // sönük və əhatəsindən kənar lampa, konusdan kənar fənər dərhal buraxılır (pow, normalize və xəritə oxunmadan)
+  s=C.lights_pars_begin;const pre=(n,b)=>{const i=s.indexOf(n+'('),j=s.indexOf('{',i);if(i>0)s=s.slice(0,j+1)+b+s.slice(j+1)};
+  pre('void getPointLightInfo','{vec3 dv=pointLight.position-geometryPosition;if(pointLight.color.r+pointLight.color.g+pointLight.color.b<1e-3||pointLight.distance>0.&&dot(dv,dv)>pointLight.distance*pointLight.distance){light.color=vec3(0.);light.direction=vec3(0.,1.,0.);light.visible=false;return;}}');
+  pre('void getSpotLightInfo','{vec3 dv=spotLight.position-geometryPosition;float dd=dot(dv,spotLight.direction);if(spotLight.color.r+spotLight.color.g<1e-3||dd<=0.||dd*dd<spotLight.coneCos*spotLight.coneCos*dot(dv,dv)){light.color=vec3(0.);light.direction=vec3(0.,1.,0.);light.visible=false;return;}}');
+  C.lights_pars_begin=s;
   // çoxsəpilmə cədvəli və iki kub oxuması lazım deyil
   let b=C.lights_fragment_begin;const i=b.indexOf('float dotNVms'),j=b.indexOf('#endif',b.indexOf('multiScatteringCompensation',i))+6;if(i>0&&j>i)b=b.slice(0,i)+b.slice(j);C.lights_fragment_begin=b;
   // sıxılmış relyef: x — alfa kanalında, y — yaşılda, z hesablanır
@@ -22,7 +29,7 @@ function adReset(){const r0=Math.max(AD.fr,curQ()==='low'?LSN('sm-ar'):0);Object
 function adSet(r,k){r=Math.max(r,AD.fr);k=Math.max(k,AD.fk);const c=r!==AD.r;AD.r=r;AD.k=k;scaleR=RSC[r];if(c){if(post&&Q.post)sizePost();else resize()}}
 // telefonda ilk 30 saniyə tez qərar verir; çox ləng kadrda pillələri iki-iki enir. Hədəf rejimə görədir (30 və ya 60); 60 alınmırsa,
 // arada titrəmək əvəzinə düz 30 kadra bağlanır. Geri qalxma 30 saniyə sabit kadr istəyir və hər uğursuz cəhddə bu müddət ikiqat artır
-function adapt(raw){if(raw>1)return;raw=Math.min(raw,.3);const quick=TOUCH&&GRK!==3&&AD.t<30;AD.t+=raw;AD.s+=raw*1000;AD.n++;if(AD.s<(quick?700:1100))return;const L=fLim(),T=L?1000/L:16.7,ms=AD.s/AD.n,top=Q.post?RSC.length-1:3,win=AD.s/1000;AD.s=AD.n=0;AD.up+=win;
+function adapt(raw){if(raw>1)return;raw=Math.min(raw,.3);const quick=TOUCH&&GRK!==3&&AD.t<30;AD.t+=raw;AD.s+=raw*1000;AD.n++;if(AD.s<(quick?700:1100))return;const L=fLim(),T=L?1000/L:16.7,ms=AD.s/AD.n,top=WEAK?ms_(ms):Q.post?RSC.length-1:3,win=AD.s/1000;AD.s=AD.n=0;AD.up+=win;
   if(AD.was){// son addım kömək etdimi? etməyibsə yük prosessordadır — ayırdetməni geri qaytar, çağırışları azalt
     if(AD.r&&ms>T*1.18&&ms>AD.was*.95){AD.cpu=1;adSet(AD.r-1,Math.min(3,AD.k+1))}AD.was=0;AD.bad=0;return}
   if(ms>T*1.18){AD.ok=0;if(++AD.bad<(quick?1:2))return;AD.bad=0;if(AD.up<10)AD.wait=Math.min(240,AD.wait*2);const st=ms>T*1.7?2:1;
@@ -56,8 +63,9 @@ async function warmTex(bar){const T=new Set(),add=m=>{for(const k in m){const t=
   // zəif telefonda 512-dən böyük toxumalar yarıya endirilir (videokart yaddaşı ~3 dəfə az)
   const S_=new Map();for(const t of T){const a=S_.get(t.source);a?a.push(t):S_.set(t.source,[t])}const im_=x=>x instanceof HTMLImageElement||x instanceof HTMLCanvasElement;
   const zip=etcInit(),NR=new Set();if(zip){const f=m=>m&&m.normalMap&&NR.add(m.normalMap.source);scene.traverse(o=>{for(const m of[].concat(o.material||[]))f(m)});for(const L of[MAT,GM])for(const k in L)f(L[k]);for(const k in KIT)for(const m of[KIT[k].mat,...(KIT[k].tints||[]),KIT[k].gm])f(m)}
-  let q=0,i=0;for(const[s,l]of S_){const im=s.data;let c=null;if(LITE&&im_(im)&&Math.max(im.width,im.height)>512&&!l.some(t=>t.userData.live)){const k=Math.max(im.width,im.height)>1024?1024/Math.max(im.width,im.height)*.75:.5;c=document.createElement('canvas');c.width=Math.max(4,im.width*k|0);c.height=Math.max(4,im.height*k|0);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);s.data=c;for(const k in PHO)if(PHO[k]===im)PHO[k]=c;if(im instanceof HTMLImageElement)im.removeAttribute('src');else im.width=im.height=0}
-    for(const t of l)if(c)t.needsUpdate=true;renderer.initTexture(l[0]);if(!(zip&&texZip(l,NR.has(s))))for(const t of l)renderer.initTexture(t);i++;q+=s.data.width*s.data.height;if(c&&TOUCH){const st={width:c.width,height:c.height};s.data=st;for(const k in PHO)if(PHO[k]===c)PHO[k]=st;c.width=c.height=0}if(q>6e6){q=0;await bar(.95+.03*i/S_.size,'Teksturalar yüklənir')}}
+  const US=new Map();for(const s of S_.keys())US.set(s.data,(US.get(s.data)||0)+1);
+  let q=0,i=0;for(const[s,l]of S_){const im=s.data;let c=null;if(LITE&&!zip&&im_(im)&&Math.max(im.width,im.height)>512&&!l.some(t=>t.userData.live)){const k=Math.max(im.width,im.height)>1024?1024/Math.max(im.width,im.height)*.75:.5;c=document.createElement('canvas');c.width=Math.max(4,im.width*k|0);c.height=Math.max(4,im.height*k|0);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);s.data=c;for(const k in PHO)if(PHO[k]===im)PHO[k]=c;if(im instanceof HTMLImageElement)im.removeAttribute('src');else im.width=im.height=0}
+    for(const t of l)if(c)t.needsUpdate=true;renderer.initTexture(l[0]);if(zip&&texZip(l,NR.has(s))){/* açılmış şəkil dərhal yaddaşdan silinir (başqa tekstura eyni şəkli gözləmirsə) */US.set(im,US.get(im)-1);if(!US.get(im)){const st=s.data;for(const k in PHO)if(PHO[k]===im)PHO[k]=st;if(im instanceof HTMLImageElement)im.removeAttribute('src');else if(im instanceof HTMLCanvasElement)im.width=im.height=0}}else for(const t of l)renderer.initTexture(t);i++;q+=s.data.width*s.data.height;if(c&&TOUCH){const st={width:c.width,height:c.height};s.data=st;for(const k in PHO)if(PHO[k]===c)PHO[k]=st;c.width=c.height=0}if(q>6e6){q=0;await bar(.95+.03*i/S_.size,'Teksturalar yüklənir')}}
   if(!TOUCH)return;const seen=new Set();for(const t of T){const s=t.source,im=s.data;if(seen.has(s)||!im||!(im instanceof HTMLImageElement||im instanceof HTMLCanvasElement)||t.userData.live)continue;seen.add(s);const st={width:im.width,height:im.height};s.data=st;for(const k in PHO)if(PHO[k]===im)PHO[k]=st;if(im instanceof HTMLCanvasElement)im.width=im.height=0;else im.removeAttribute('src')}
   for(const k in PHO)if(PHO[k] instanceof HTMLImageElement){const im=PHO[k];PHO[k]={width:im.width,height:im.height};im.removeAttribute('src')}}
 // GPU konteksti itərsə (telefon yaddaşı boşaldanda) qara ekranda qalmaq əvəzinə yenidən açılır; oyun son yoxlama nöqtəsindən davam edir

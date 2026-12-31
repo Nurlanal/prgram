@@ -22,7 +22,7 @@ if(WEAK&&!LSN('sm-wk')){LSN('sm-wk',1);if(SET.q!=='low')SET.q='auto';saveSet()}
 if(WEAK)Object.assign(PRE.low,{maxZ:11,rain:400,partK:.4,pr:1.3,ip:1.05});
 if(LITE){Object.assign(PRE.low,{cull:80,maxZ:11,rain:450,partK:.4,ip:1});LSN('sm-lite',1)}
 const autoQ=()=>TOUCH?(WEAK||LSN('sm-aq')>1||!(MEM?MEM>5200:(navigator.deviceMemory||4)>=6)||(navigator.hardwareConcurrency||4)<8?'low':!LSN('sm-aq')&&GRK!==2&&(MEM?MEM>7000:(navigator.deviceMemory||4)>=8)?'high':'med'):((navigator.hardwareConcurrency||4)>=6?'high':'med');
-const Q={tex:TOUCH?512:(navigator.hardwareConcurrency||4)>=6?1024:512,aniso:WEAK?2:8,clear:!TOUCH,parts:TOUCH?360:760,...PRE.high};
+const Q={tex:TOUCH?512:(navigator.hardwareConcurrency||4)>=6?1024:512,aniso:WEAK?4:8,clear:!TOUCH,parts:TOUCH?360:760,...PRE.high};
 let renderer,scene,cam,moon,hemi,flash,sky,FLOW,W0=1,H0=1,rot=false,scaleR=1,post=null;
 const stage=()=>$('stage');
 
@@ -76,14 +76,14 @@ void main(){vec3 c=texture2D(tC,vU).rgb;if(any(isnan(c))||any(isinf(c)))c=vec3(0
   vec3 s=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(.41666))-.055,step(.0031308,c));s=mix(s,s*s*(3.-2.*s),uCS.x);float l=dot(s,vec3(.2126,.7152,.0722));float k=1.-l;s+=uSh*k*k*smoothstep(0.,.12,l)+uHi*smoothstep(.25,.85,l);s*=uGn;l=dot(s,vec3(.2126,.7152,.0722));s=max(mix(vec3(l),s,mix(uCS.y,.25,uH*.8)),0.);
   s=mix(s,vec3(dot(s,vec3(.3,.59,.11)))*vec3(.98,1.,1.02),.26*uBc);if(uC2>.5){float y=dot(s,vec3(.3,.59,.11));s=mix(vec3(y),s,.62);s=mix(s,s*s*(3.-2.*s),.8);s*=mix(vec3(.95,.985,1.06),vec3(1.03,1.,.94),smoothstep(.25,.8,y));}s=clamp(s,0.,1.);gl_FragColor=vec4(s,dot(s,vec3(.299,.587,.114)));}`});
   // 2-ci keçid: linza → kənar hamarlama (FXAA) → yerli itiləşdirmə → vinyet. uLn: linza əyriliyi, en/hündürlük, bodycam payı, hamarlama
-  const out=new THREE.ShaderMaterial({uniforms:{tL:{value:null},uP:{value:new THREE.Vector2()},uLn:{value:new THREE.Vector4(0,1,0,1)},uGl:{value:new THREE.Vector4()},uH:{value:0},uS:{value:.45}},vertexShader:FSV,fragmentShader:`uniform sampler2D tL;uniform vec2 uP;uniform vec4 uLn,uGl;uniform float uH,uS;float hs(float n){return fract(sin(n*12.9898)*43758.547);}varying vec2 vU;
+  const out=new THREE.ShaderMaterial({uniforms:{tL:{value:null},uP:{value:new THREE.Vector2()},uLn:{value:new THREE.Vector4(0,1,0,1)},uGl:{value:new THREE.Vector4()},uH:{value:0},uS:{value:.45},uQ:{value:WEAK?new THREE.Vector2(.45,.13):new THREE.Vector2(1,.07)}},vertexShader:FSV,fragmentShader:`uniform sampler2D tL;uniform vec2 uP;uniform vec4 uLn,uGl;uniform float uH,uS;uniform vec2 uQ;float hs(float n){return fract(sin(n*12.9898)*43758.547);}varying vec2 vU;
 void main(){vec2 d=vU-.5;float r2=dot(d,d),e=length(d)*2.;vec2 P=d*vec2(uLn.y,1.);float q=dot(P,P)*4./(uLn.y*uLn.y);vec2 V=.5+d*(1.+uLn.x*q)/(1.+uLn.x);
   // rm: dairəvi kənara məsafə (1 = kənar). uGl: kənar rəng sürüşməsi, glitch gücü, toxum, mərkəzə təsir
   float rm=length(d*2./(uLn.z>1.5?vec2(1.04,1.27):vec2(1.08,1.36))),gk=0.;if(uGl.y>0.){gk=uGl.y*mix(smoothstep(.45,.85,rm),1.,uGl.w);float b=floor(vU.y*(14.+hs(uGl.z)*22.)),h=hs(b+uGl.z*7.);V.x+=step(.62,h)*(hs(b*1.7+uGl.z)-.5)*.075*gk;}
   vec4 M=texture2D(tL,V),A=texture2D(tL,V-uP),B=texture2D(tL,V+vec2(uP.x,-uP.y)),C=texture2D(tL,V+vec2(-uP.x,uP.y)),D=texture2D(tL,V+uP);float lo=min(M.a,min(min(A.a,B.a),min(C.a,D.a))),hi=max(M.a,max(max(A.a,B.a),max(C.a,D.a))),g=hi-lo;vec3 s=M.rgb;
-  float ed=uLn.w*smoothstep(.035,.09,g/(.25+hi*.75));
+  float ed=uLn.w*uQ.x*smoothstep(.035,.09,g/(.25+hi*.75));
   if(ed>0.){vec2 v=vec2(-((A.a+B.a)-(C.a+D.a)),(A.a+C.a)-(B.a+D.a));float z=max((A.a+B.a+C.a+D.a)*.03125,.0078125);v=clamp(v/(min(abs(v.x),abs(v.y))+z),-6.,6.)*uP;vec3 a=.5*(texture2D(tL,V-v*.1667).rgb+texture2D(tL,V+v*.1667).rgb);vec4 w=.25*(texture2D(tL,V-v*.5)+texture2D(tL,V+v*.5));vec3 b=a*.5+w.rgb;float l=dot(b,vec3(.299,.587,.114));s=mix(s,l<lo||l>hi?a:b,ed);}
-  vec3 bl=(A.rgb+B.rgb+C.rgb+D.rgb)*.25;s+=clamp((s-bl)*uS*(1.-ed*.6),-.07,.07)*smoothstep(.01,.10,M.a);
+  vec3 bl=(A.rgb+B.rgb+C.rgb+D.rgb)*.25;s+=clamp((s-bl)*uS*(1.-ed*.6),-uQ.y,uQ.y)*smoothstep(.01,.10,M.a);
   s*=1.-r2*(.55+uH*.9);s.r+=uH*r2*.35;if(uLn.z>.5){float ca=uGl.x*smoothstep(.42,1.,rm)+gk*.011;if(ca>.0002){vec2 o=normalize(d+1e-5)*ca+vec2(gk*.006,0.);s.r+=texture2D(tL,V-o).r-M.r;s.b+=texture2D(tL,V+o).b-M.b;s=max(s,0.);}
     if(gk>0.)s*=1.-gk*.22*step(.5,fract(gl_FragCoord.y*.25));s*=mix(vec3(1.),vec3(1.12,.94,.82),smoothstep(.86,.95,rm))*(1.-smoothstep(.70,.95,rm)*.35)*(1.-smoothstep(.93,1.03,rm));}
   // 8 bitlik zolaqlanmaya qarşı ±yarım pillə (gözlə görünmür, hərəkət etmir)
@@ -139,7 +139,7 @@ function draw(dt){renderer.info.reset();scene.updateMatrixWorld();shadowTurn();f
   const vo=Q.vol&&AD.k<2;if(vo)drawVol();
   if(Q.bloom&&AD.k<2)post.bloom.render(renderer,null,post.rt,dt,false);
   const f=post.fin.uniforms;f.tV.value=post.vB?post.vB.texture:null;f.uVo.value=vo?1:0;f.uGn.value.fromArray(GR,0);f.uSh.value.fromArray(GR,3);f.uHi.value.fromArray(GR,6);f.uCS.value.set(GR[9],GR[10]);f.tC.value=post.rt.texture;f.tA.value=post.aoRT?post.aoRT.texture:null;f.uAO.value=Q.post>1?1:0;f.uH.value+=((G.mode==='play'?(P.down?1:clamp(.35-P.hp/100)*2.2):0)-f.uH.value)*Math.min(1,dt*3);const L=lensK();f.uBc.value=L>0?1:0;{const c2=BC.two();f.uC2.value=c2?1:0;if(c2||!post.eOk){const u=post.exp.uniforms;u.tC.value=post.rt.texture;u.uK.value=post.eOk>1&&c2?1-Math.exp(-dt*2.4):1;const ac=renderer.autoClear;renderer.autoClear=false;fs(post.exp,post.eRT);renderer.autoClear=ac;post.eOk=c2?2:1}else post.eOk=1;f.tE.value=post.eRT.texture}fs(post.fin,post.ldr);
-  const o=post.out.uniforms;o.tL.value=post.ldr.texture;o.uH.value=f.uH.value;o.uS.value=L>0?.62:.45;glitchUpd(dt,L);o.uLn.value.set(L,cam.aspect,L>0?SET.cam2?2:1:0,SET.aa===false?0:1);fs(post.out,null)}
+  const o=post.out.uniforms;o.tL.value=post.ldr.texture;o.uH.value=f.uH.value;o.uS.value=(L>0?.62:.45)*(WEAK?1.9:1);glitchUpd(dt,L);o.uLn.value.set(L,cam.aspect,L>0?SET.cam2?2:1:0,SET.aa===false?0:1);fs(post.out,null)}
 // glitch: kənarda daimi qırmızı-mavi sürüşmə; arabir qısa pozulma (yalnız kənarda), zərbə alanda bütün kadrda
 const GLT={t:0,n:6,d:1,h:0,f:0,s:0,c:0};
 function glitchUpd(dt,L){const v=post.out.uniforms.uGl.value,k=SET.gl??1;if(!L||!k){v.set(0,0,0,0);return}const lh=G.lastHurt||0;if(lh!==GLT.h){if(lh>GLT.h&&G.mode==='play'&&G.time-lh<.2&&GLT.c<=0){GLT.t=GLT.d=.32;GLT.f=1;GLT.c=1.2}GLT.h=lh}GLT.c-=dt;
@@ -150,7 +150,7 @@ function vmMats(){const mp=new Map(),ch=THREE.ShaderChunk.lights_fragment_begin.
 function applyQ(){const n=SET.q==='auto'?autoQ():SET.q;Object.assign(Q,PRE[n]);/* zəif telefonda "Yüksək": eyni effektlər, yüngül ölçülər */if(WEAK&&(n==='high'||n==='ultra'))Object.assign(Q,{shadow:1,cull:105,maxZ:16,partK:.8,rain:1600,lodD:12,refl:1,vol:1,pr:2,ip:1.3});fxOver();if(!Q.post&&SET.body!==false)Q.post=.5;/* köhnə çip HDR buferə çəkə bilmir */if(!renderer.extensions.has('EXT_color_buffer_float')&&!renderer.extensions.has('EXT_color_buffer_half_float'))Q.post=Q.refl=Q.vol=0;if(Q.post<1)Q.bloom=false;U.det.value=TOUCH?0:1;if(FX.cones)FX.cones[0].material.uniforms.uK.value=Q.vol?.6:1;moon.castShadow=flash.castShadow=Q.shadow>0;if(FX.pool_){while(FX.pool_.length>Q.lights){const p=FX.pool_.pop();scene.remove(p.l);p.l.dispose()}while(FX.pool_.length<Q.lights){const l=new THREE.PointLight(0xffffff,0,15,1.7);scene.add(l);FX.pool_.push({l,src:null,f:0})}}
   if(FX.rain){FX.rain.geometry.instanceCount=Q.rain;FX.splash.geometry.instanceCount=Q.rain/3|0}adReset();WG.c=0;vmLights();resize()}
 function resize(){stage().classList.toggle('touch',TOUCH);const w=innerWidth,h=innerHeight;rot=TOUCH&&h>w*1.05;W0=rot?h:w;H0=rot?w:h;const s=stage();s.style.width=W0+'px';s.style.height=H0+'px';s.style.transform=rot?`rotate(90deg) translateY(-${w}px)`:'';s.classList.toggle('tight',H0<470);s.classList.toggle('xs',H0<400);s.classList.toggle('cols',H0<620);s.classList.toggle('slim',TOUCH&&W0<780);layApply();
-  if(!renderer)return;const pr=Math.min(devicePixelRatio||1,Q.post?Q.pr:Q.ip*scaleR)*SET.rs;renderer.setPixelRatio(pr);renderer.setSize(W0,H0,false);const c=renderer.domElement;cam.aspect=W0/H0;cam.updateProjectionMatrix();sizePost();if(FX.uH)FX.uH.value=RH()/(2*Math.tan(cam.fov*Math.PI/360))}
+  if(!renderer)return;/* zəif çip: ölçü CSS pikselinə yox, sətir sayına bağlıdır — hər ekranda eyni aydınlıq */if(WEAK&&curQ()==='low'){Q.pr=648/H0;Q.ip=520/H0}const pr=Math.min(devicePixelRatio||1,Q.post?Q.pr:Q.ip*scaleR)*SET.rs;renderer.setPixelRatio(pr);renderer.setSize(W0,H0,false);const c=renderer.domElement;cam.aspect=W0/H0;cam.updateProjectionMatrix();sizePost();if(FX.uH)FX.uH.value=RH()/(2*Math.tan(cam.fov*Math.PI/360))}
 
 // ---------- vəziyyət ----------
 const DDA={k:1,dmg:1,mate:1,t:0};
