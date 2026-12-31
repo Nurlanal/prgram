@@ -38,7 +38,7 @@ function initRender(){
   SC.tonemapping_pars_fragment=SC.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }','vec3 CustomToneMapping(vec3 color){vec3 c=ACESFilmicToneMapping(color);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.12);c*=mix(vec3(.90,1.,1.12),vec3(1.06,1.,.92),smoothstep(.02,.5,l));return pow(max(c,0.),vec3(1.06));}');
   // HDR buferin alfa kanalı "işıq saçan" maskasıdır: bloom yalnız emissiv səthlərdən gəlir
   for(const k of['standard','physical'])THREE.ShaderLib[k].fragmentShader=THREE.ShaderLib[k].fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n#if defined(OPAQUE)&&!defined(TONE_MAPPING)\n{const vec3 lw=vec3(.2126,.7152,.0722);gl_FragColor.a=clamp(dot(totalEmissiveRadiance,lw)/max(dot(outgoingLight,lw),1e-4),0.,1.);}\n#endif\n#ifndef TONE_MAPPING\nif(any(isnan(gl_FragColor))||any(isinf(gl_FragColor)))gl_FragColor=vec4(0.,0.,0.,1.);gl_FragColor.rgb=clamp(gl_FragColor.rgb,0.,64.);\n#endif');renderer.toneMappingExposure=1.6;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.info.autoReset=false;
-  if(WEAK){weakShade(SC);renderer.setOpaqueSort((a,b)=>a.groupOrder-b.groupOrder||a.renderOrder-b.renderOrder||a.z-b.z||a.id-b.id)}if(!window.__test)renderer.debug.checkShaderErrors=false;
+  if(WEAK){weakShade(SC);renderer.setOpaqueSort(weakSort)}if(!window.__test)renderer.debug.checkShaderErrors=false;
   scene=new THREE.Scene();scene.matrixAutoUpdate=false;scene.matrixWorldAutoUpdate=false;scene.fog=new THREE.FogExp2(0x0a0f16,.021);cam=new THREE.PerspectiveCamera(74,16/9,.04,260);cam.rotation.order='YXZ';cam.layers.enable(6);scene.add(cam);
   hemi=new THREE.HemisphereLight(0x7088aa,0x2a2622,.62);scene.add(hemi);moon=new THREE.DirectionalLight(0x86a6dc,1.05);moon.castShadow=true;moon.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);const sc=moon.shadow.camera;sc.left=sc.bottom=-26;sc.right=sc.top=26;sc.near=1;sc.far=110;moon.shadow.radius=1.35;moon.shadow.bias=-.0006;moon.shadow.normalBias=.05;scene.add(moon,moon.target);
   flash=new THREE.SpotLight(0xfff0d8,0,48,.56,.75,1.1);flash.castShadow=true;flash.shadow.mapSize.set(TOUCH?512:1024,TOUCH?512:1024);flash.shadow.camera.near=.35;flash.shadow.camera.far=36;flash.shadow.radius=1.5;flash.shadow.bias=-.002;flash.shadow.normalBias=.02;cam.add(flash);cam.add(flash.target);flash.position.set(.16,-.12,-.05);flash.target.position.set(0,-.02,-10);
@@ -133,7 +133,7 @@ function bodyCam(dt,mv,b){if(!BC.on())return;BC.t+=dt;const t=BC.t,k=1-VM.ads*.6
   if(SET.cam2){cam.position.y-=P.down||P.sit?0:.16-VM.ads*.10;cam.rotation.z+=Math.cos(b)*.03*ws;cam.rotation.x+=Math.abs(Math.sin(b))*.016*w}}
   BC.rx=(Math.sin(b*2)*.0085*w+n(1,1.1)*.0032*k)*1;BC.ry=Math.cos(b)*.0095*ws+n(4,.8)*.0032*k;BC.rz=Math.cos(b+.5)*.021*ws+n(7,.6)*.005*k-clamp(P.dyaw*.35,-.05,.05)*k;
   cam.position.y-=.10*(P.down?0:1);cam.rotation.x+=BC.rx;cam.rotation.y+=BC.ry;cam.rotation.z+=BC.rz}
-function draw(dt){renderer.info.reset();scene.updateMatrixWorld();shadowTurn();frcFrame();ocFrame();
+function draw(dt){renderer.info.reset();matUpd();shadowTurn();frcFrame();ocFrame();
   if(refl)drawReflection();
   if(!Q.post){renderer.setRenderTarget(null);FRC.m=1;renderer.render(scene,cam);FRC.m=0;if(OC.on)ocRun();drawVM();return}
   renderer.setRenderTarget(post.rt);FRC.m=1;renderer.render(scene,cam);FRC.m=0;if(OC.on)ocRun();drawVM();
