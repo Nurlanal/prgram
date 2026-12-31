@@ -19,13 +19,19 @@ X=(); [[ "$GAME" == *-yoxla.html ]] && { X=(--rename-manifest-package az.prgram.
 [[ "$GAME" == *-atis.html ]] && { X=(--rename-manifest-package az.prgram.sonmuqavimet.atis); sed -i 's/>Dirəniş</>Dirəniş atış</' $B/res/values/values.xml; }
 aapt package -f "${X[@]}" -M AndroidManifest.xml -S $B/res -A $B/assets -I "$JAR" -0 arsc -0 webm -0 mp4 -F $B/raw.apk
 # configChanges += density (0x1000) | colorMode (0x4000): qatlanan telefon və "Ekran ölçüsü" ayarı oyunu yenidən başlatmasın
-(cd $B && unzip -qo raw.apk AndroidManifest.xml && python3 - <<'P'
-import struct
-b = open('AndroidManifest.xml', 'rb').read(); a = struct.pack('<I', 0x40002FFC)
-assert b.count(a) == 1, 'configChanges tapılmadı'
-open('AndroidManifest.xml', 'wb').write(b.replace(a, struct.pack('<I', 0x40007FFC)))
+(cd $B && python3 - <<'P'
+import struct, zipfile
+a = struct.pack('<I', 0x40002FFC)
+with zipfile.ZipFile('raw.apk') as z, zipfile.ZipFile('raw2.apk', 'w') as o:
+    for i in z.infolist():
+        d = z.read(i)
+        if i.filename == 'AndroidManifest.xml':
+            assert d.count(a) == 1, 'configChanges tapılmadı'
+            d = d.replace(a, struct.pack('<I', 0x40007FFC))
+        o.writestr(i, d, i.compress_type)
+    o.write('classes.dex', compress_type=zipfile.ZIP_DEFLATED)
 P
-aapt remove raw.apk AndroidManifest.xml && aapt add raw.apk AndroidManifest.xml classes.dex >/dev/null && rm AndroidManifest.xml)
+mv raw2.apk raw.apk)
 zipalign -f -p 4 $B/raw.apk $B/aligned.apk
 # imza açarı yalnız bu kompüterdə qalır (git-ə düşmür); yeniləmə üçün eyni açarı saxla
 KEY=${KEYSTORE:-key.jks}; PASS=${KEYPASS:-sonmuqavimet}
