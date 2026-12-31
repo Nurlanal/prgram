@@ -86,6 +86,7 @@ def write(name, extra, light):
         extra += ''.join(f'<script type="text/plain" id="d-mp-{f.stem}">{b64(f)}</script>\n' for f in sorted((P / 'maps').glob('*.webp')))
     if name != 'index.html' and (P / 'forma.json').exists():
         extra += '<script src="assets/private/forma.js"></script>\n'
+    h = h.replace('/*VER*/', 'v' + re.search(r'versionCode="(\d+)"', rd('android/AndroidManifest.xml')).group(1))
     h = h.replace('<!--MVID-->', '').replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')

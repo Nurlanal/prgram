@@ -129,6 +129,8 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
   if(BC.on())g.rotation.z-=BC.lz*(.55-.3*a);
   // çıxarma/gizlətmə
   let dr=0;if(P.sw>=0){dr=P.sw<.18?P.sw/.18:0}else if(P.dr<1&&!d.anim)dr=1-P.dr;g.position.y-=dr*dr*.32;g.rotation.x-=dr*.7;const lo=P.low||0;g.position.y-=lo*lo*.55;g.rotation.x-=lo*.8;
+  // maneədən aşanda silah enir, sürüşəndə yana yatır
+  VM.sd=(VM.sd||0)+((P.sld>0?1:0)-(VM.sd||0))*Math.min(1,dt*10);const vc=P.vc||0;g.position.y-=vc*.13;g.rotation.x-=vc*.35;g.rotation.z+=VM.sd*.22*(1-a);
   // animasiyalar
   const L=v.L,R=v.R;L.position.copy(d.L0);L.quaternion.copy(d.Lq);const H_=d.h,cL=HD.L.c;if(H_.Lc)cL.set(H_.Lc);const to=(A,c,t)=>{if(!A||t<=0)return;L.position.lerp(A.p,t);L.quaternion.slerp(A.q,t);for(let i=0;i<16;i++)cL[i]+=(c[i]-cL[i])*t};v.mg.position.copy(v.mp);v.mg.rotation.set(0,0,0);v.mg.visible=!W.shell;v.sl.position.set(0,0,0);v.ch.position.z=0;
   if(W.bolt&&P.cyc<1&&P.rl<0){const q=K(P.cyc,[[0,0],[.22,0],[.45,1],[.7,1],[1,0]]);g.rotation.z+=q*.30;g.rotation.x+=q*.06;g.position.x-=q*.03;g.position.y+=q*.02}
