@@ -2,10 +2,10 @@
 //  LOBBİ: əsas menyu canlı 3D səhnədə — qəhrəman, komanda, yanan küçə
 //  rejim, missiya, xəritə, təchizat, personaj və bacarıq seçimi yaddaşda qalır
 // ============================================================
-const LO=Object.assign({mode:'h',ms:0,mp:'ich',m:'rifle',s:'pistol',b:'axe',h:'rifle',k:'ray',n:'',bg:'s'},LS.get('sm-lobby',{}));
+const LO=Object.assign({mode:'h',ms:0,mp:'ich',m:'rifle',s:'pistol',b:'axe',h:'rifle',k:'ray',bg:'s'},LS.get('sm-lobby',{}));
 const loSave=()=>LS.set('sm-lobby',LO);
 const LB={sp:0,vs:0,drag:0,k:0,t:0,g:[0,0,0,0],ix:0,eye:null,ex:9,ey:9,fires:[],ash:0,ask:null};
-const LSUB=['lmis','lmap','ltec','lper','lskl','lnam','lask'];
+const LSUB=['lmis','lmap','ltec','lper','lskl','lask'];
 const mkE=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const LSVG=(d,f)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(f?' class="f"':'')+'><path d="'+d+'"/></svg>',LCK='M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',CHV='M9 5l7 7-7 7';
 
@@ -54,7 +54,7 @@ function eyeInit(){const g=KIT.hero.lods[0],p=g.attributes.position,ix=g.index.a
 function eyeSet(x,y){const e=LB.eye;if(!e||Math.abs(x-LB.ex)+Math.abs(y-LB.ey)<.004)return;LB.ex=x;LB.ey=y;_e.set(x,y,0,'YXZ');for(const q of e.E){let a=1e9,b=0;q.i.forEach((i,j)=>{_a.copy(q.o[j]).sub(q.c).applyEuler(_e).add(q.c);e.p.setXYZ(i,_a.x,_a.y,_a.z);a=Math.min(a,i);b=Math.max(b,i)});if(b-a<900)e.p.addUpdateRange?.(a*3,(b-a+1)*3)}e.p.needsUpdate=true}
 
 // ---------- fon: köhnə menyunun hərəkətli şəkli (yalnız tam versiyada); qəhrəman lazım olan bölmələrdə canlı 3D ----------
-const MV={v:$('mvid'),w:false,on:false,tap:!!window.AndroidApp},MVS=['menu','lnam','lask','exit','achv','about','ctrl','sett'];
+const MV={v:$('mvid'),w:false,on:false,tap:!!window.AndroidApp},MVS=['menu','lask','exit','achv','about','ctrl','sett'];
 if(MV.v){MV.v.querySelector('source:last-of-type').addEventListener('error',()=>{$('mv')?.remove();MV.v=null;MV.on=false;LB.ui&&lobDraw()});for(const e of['pointerdown','keydown'])addEventListener(e,()=>{MV.tap=true;setTimeout(mvUpd,0)},true);document.addEventListener('visibilitychange',()=>mvUpd())}
 function mvUpd(){const v=MV.v,on=!!$('mv')&&LO.bg!=='3d'&&G.mode==='menu'&&MVS.includes(cur);if(on!==MV.on){MV.on=on;$('mv').classList.toggle('on',on)}if(!v)return;const w=on&&!document.hidden&&$('load').classList.contains('gone');
   if(w){v.volume=clamp(AU.vol*AU.mus*1.6);const m=!MV.tap||v.volume<=0;if(v.muted!==m)v.muted=m}
@@ -66,7 +66,7 @@ LB.fire=on=>{for(const f of LB.fires)f.on=!!on};
 {const tm=toMenu;toMenu=function(){if(profT){profT=0;LS.set('sm-prof',PROF)}tm();while(Z.length)recycle(Z[0],0);HERO.p.set(LBS.x,0,LBS.z);menuCrew();LB.sp=LB.vs=0;LB.t=0;LB.k=0;loFix();heroGun(LO.h);heroLayer(0);LB.fire(1);lobDraw()}}
 {const bs=bagShow;bagShow=function(on){bs(on);if(!on)HERO.yaw=HERO.aimY=LB.sp}}
 const lerpK=(a,b,k)=>a+(b-a)*Math.min(1,k);
-menuCam=function(dt){const t=U.time.value,H=HERO.p,wide=W0/H0,sub=LSUB.includes(cur)&&cur!=='lnam'&&cur!=='lask'?1:0;LB.k=lerpK(LB.k,sub,dt*5);const k=sstep(0,1,LB.k),F=lerp(33,30,k),D=4.3-.3*k,ox=(wide>1.5?-1.02:-.6)*k;
+menuCam=function(dt){const t=U.time.value,H=HERO.p,wide=W0/H0,sub=LSUB.includes(cur)&&cur!=='lask'?1:0;LB.k=lerpK(LB.k,sub,dt*5);const k=sstep(0,1,LB.k),F=lerp(33,30,k),D=4.3-.3*k,ox=(wide>1.5?-1.02:-.6)*k;
   cam.position.set(H.x+ox+Math.sin(t*.13)*.12,1.22+Math.sin(t*.21)*.03,H.z+D);cam.up.set(0,1,0);cam.lookAt(H.x+ox+Math.sin(t*.13)*.03,.90,H.z);flash.position.set(-1.5,1.3,.2);flash.target.position.set(.35,-.05,-3.6);flash.intensity=30;
   FX.ml.position.set(H.x+.25,2.5,H.z-.95);FX.ml.intensity=12+Math.sin(t*11)*1.1+Math.sin(t*17.3)*.8;
   if(Math.random()<dt*16*Q.partK)FX.ember(H.x+rnd(-4,4),rnd(0,1.8),H.z+rnd(-5,1.4));if(Math.random()<dt*2.4*Q.partK)FX.smoke(H.x+rnd(-3,3),.05,H.z+rnd(-5,-2.4));
@@ -84,7 +84,6 @@ function lobDragOn(e){let x=0,t0=0;const X=v=>rot?v.clientY:v.clientX;e.addEvent
 // ---------- ekran yazıları ----------
 {const cb=contBtn;contBtn=function(){cb();LB.ui&&lobDraw()};const mi=menuInfo;menuInfo=function(){mi();LB.ui&&lobDraw()}}
 function lobDraw(){if(!LB.ui)return;const st=LO.mode==='h',mp=mapCur(),b=$('bCont');for(const q of document.querySelectorAll('#menu [data-a=lmode]'))q.setAttribute('aria-pressed',q.dataset.v===LO.mode);
-  $('mNm').textContent=LO.n||'Oyunçu';const l=lvl(),a=lvXp(l),c=lvXp(l+1);$('mXb').style.transform=`scaleX(${clamp((PROF.xp-a)/(c-a))})`;
   $('mMp').textContent=mp[1];$('lbD').replaceChildren(...DIFF.map((d,i)=>{const q=mkE('button','',d.n);q.dataset.a='ldiff';q.dataset.v=i;q.setAttribute('aria-pressed',SET.diff===i);return q}));
   let s,cs;if(st){s=contSrc()[0];cs=s&&misNm(s.ck);const m=s?s.ck:LO.ms;$('mMs').textContent=misNm(m);$('mMl').textContent='Missiya '+misIdx(m)+' / '+MIS.length;$('mSt').textContent=misIdx(LO.ms)+'. '+misNm(LO.ms)}
   else{const w=mp[0]==='dalga';s=!w&&enSave();cs=s&&'Gün '+s.save.en.day;$('mMs').textContent=w?'Radionu qoru':'Radio tapşırıqları';$('mMl').textContent=w?(PROF.wave?'Rekord: dalğa '+PROF.wave:'Dalğa rejimi'):PROF.day?'Rekord: gün '+PROF.day:'Sonsuz rejim';$('mSt').textContent=w?'1-ci dalğa':'Gün 1'}
@@ -99,7 +98,7 @@ const LDR={
  lper(p){const s=UNI.s,f=!!KIT.forma,on=f&&s.got&&s.on,q=on&&s.q&&s.sk;p.append(card({t:'Köhnə geyim',s:'Papaq, maska və köhnə gödəkcə',on:!on,r:!on?'Geyinilib':'',d:{a:'lsui',v:0},svg:LSVG('M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0z')}));
   if(f)p.append(card({t:'Hərbi forma',s:s.got?'Zədəni 36% azaldır, addım səsi azdır':'Hekayənin ilk otağında Murad götürür',lk:!s.got,on:on&&!q,r:on&&!q?'Geyinilib':'',d:{a:'lsui',v:1},img:UIC.jilet||null}),card({t:'Qara forma',s:s.q?'Hərbi formanın üstünlükləri, zombilər səni gec görür':'Şəhərdə tapılır',lk:!s.got||!s.q,on:!!q,r:q?'Geyinilib':'',d:{a:'lsui',v:2},img:UIC.debilqe||null}));
   if(f)p.append(card({c:'ln',t:'Çanta',s:'Formanın hissələrinə bax',d:{a:'bag'},img:UIC.canta||null,svg:LSVG('M7 8h10l2 12H5zM9 8a3 3 0 0 1 6 0')}));p.append(mkE('p','lin dm','Qəhrəmanı barmaqla sürüşdürüb hər tərəfdən baxa bilərsən.'))},
- lskl(p){p.append(mkE('h3','','Seriya mükafatı'),mkE('p','lin','Aralarında '+RAYGAP+' saniyədən çox fasilə olmadan '+RAYN+' zombi öldür, seçdiyin mükafat gəlsin.'));p.append(...Object.keys(LSK).map(k=>card({t:LSK[k][0],s:LSK[k][1],on:LO.k===k,r:LO.k===k?'Seçilib':'',d:{a:'lstk',v:k},svg:LSVG(LSK[k][2])})));const l=lvl();p.append(mkE('h3','','Səviyyə bacarıqları'));
+ lskl(p){p.append(mkE('h3','','Seriya mükafatı'),mkE('p','lin','Aralarında '+RAYGAP+' saniyədən çox fasilə olmadan '+RAYN+' zombi öldür, seçdiyin mükafat gəlsin.'));p.append(...Object.keys(LSK).map(k=>card({t:LSK[k][0],s:LSK[k][1],on:LO.k===k,r:LO.k===k?'Seçilib':'',d:{a:'lstk',v:k},svg:LSVG(LSK[k][2])})));const l=lvl();p.append(mkE('h3','','Səviyyə bacarıqları'),card({t:'Səviyyə '+l+' · '+lvName(l),s:PROF.xp+' / '+lvXp(l+1)+' təcrübə',r:'Nailiyyətlər',d:{a:'achv'},svg:LSVG('M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.500a3.500 3.500 0 0 0 4 4M17 6h3.500a3.500 3.500 0 0 1-4 4M12 14v4M8 20.500h8')}));
   p.append(...PERK.map(([n,t])=>{const d=mkE('div','lc ro'+(l>=n?'':' lk')),i=mkE('i'),x=mkE('span','lt');i.innerHTML=LSVG(l>=n?'M5 12.500l5 5L19.500 7':LCK);x.append(mkE('b','',t));d.append(i,x,mkE('em','',l>=n?'Açıqdır':'Səviyyə '+n));return d}))}};
 function lobPanel(id){const p=$(id).querySelector('.lbb'),y=p.scrollTop,xs=[...p.querySelectorAll('.lrw')].map(r=>r.scrollLeft);p.className='lbb';p.replaceChildren();LDR[id](p);p.scrollTop=y;[...p.querySelectorAll('.lrw')].forEach((r,i)=>r.scrollLeft=xs[i]||0)}
 {const sh=show;show=function(id){if(LDR[id])lobPanel(id);if(id==='menu')lobDraw();sh(id);document.body.classList.toggle('lob',G.mode==='menu');if(id==='weap')lobWeap();mvUpd()}}
@@ -120,10 +119,9 @@ const LACT={start:lobStart,lbg(){LO.bg=LO.bg==='3d'?'s':'3d';loSave();mvUpd();lo
  lgun(b){loPick(b.dataset.v);lobPanel('ltec')},lstk(b){LO.k=b.dataset.v;loSave();lobPanel('lskl')},
  lsui(b){const v=+b.dataset.v;UNI.s.on=v?1:0;if(v)UNI.s.sk=v===2?1:0;uniSave();skinSet();uniWear(UNI.s.on);gearCalc();heroLayer(0);sound('pick',null,.5);lobPanel('lper')},
  wEq(){loPick(selW);lobWeap()},wUp(){UPG.k=selW;go('upg');upDraw()},
- lnam(){const i=$('nmI');i.value=LO.n;go('lnam');if(!TOUCH)setTimeout(()=>i.focus(),60)},nmOk(){LO.n=$('nmI').value.replace(/\s+/g,' ').trim().slice(0,14);loSave();$('nmI').blur();back()},
  askY(){const f=LB.ask;LB.ask=null;stack.pop();f&&lobGo(f)},askC(){stack.pop();lobCont()},sgen:setTo('gen'),svid:setTo('vid','qual'),saud:setTo('aud'),sctl:setTo('ctl')};
 function lobInit(){LB.as={c:[.34,.32,.30],s0:.030,s1:.022,a:.85,g:.02,dr:.15,fi:.5};const m=$('menu');for(const id of Object.keys(LTT)){const s=mkE('section','scr lbs');s.id=id;const w=mkE('div','lbw'),h=mkE('header'),b=mkE('button','lbk');b.dataset.a='back';b.setAttribute('aria-label','Geri');b.innerHTML=LSVG('M15 5l-7 7 7 7');h.append(b,mkE('h2','',LTT[id]));w.append(h,mkE('div','lbb'));const d=mkE('div','lbd');s.append(d,w);m.after(s);lobDragOn(d)}
-  lobDragOn(m.querySelector('.lbd'));$('nmI').addEventListener('keydown',e=>{if(e.key==='Enter')LACT.nmOk()});
+  lobDragOn(m.querySelector('.lbd'));
   // səhnəyə yaxın əlavə alov: yalnız menyuda yanır
   for(const[x,y,z,s]of LBF){const f={p:V3(x,y,z),s,on:false};FIRES.push(f);LB.fires.push(f)}
   eyeInit();LB.ui=1;loFix();lobDraw()}

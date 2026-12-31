@@ -10,7 +10,7 @@ function clearRun(){LS.del(SK());contBtn()}
 // ən son yazılan hissə davam etdirilir: şəhər və ya sığınacaq
 const contSrc=()=>{const a=LS.get('sm-save'),b=LS.get('sm-shelter');return b&&(!a||(b.t||0)>(a.t||0))?[b,1]:[a,0]};
 function contBtn(){const s=contSrc()[0],b=$('bCont');if(!b)return;b.hidden=!s;if(s)$('mCt').textContent=STG[s.ck].n;}
-function menuInfo(){const l=lvl(),a=lvXp(l),b=lvXp(l+1),k=Object.keys(ACH);$('mLv').textContent=l;$('mLn').textContent=lvName(l);$('mXp').textContent=PROF.xp+' / '+b;$('mAc').textContent=k.filter(q=>PROF.ach[q]).length+' / '+k.length+' açılıb'}
+function menuInfo(){const k=Object.keys(ACH);$('mAc').textContent=k.filter(q=>PROF.ach[q]).length+' / '+k.length+' açılıb'}
 function contRun(sh){G.tour=0;SH.on=sh===1||sh===undefined&&contSrc()[1]?1:0;const s=LS.get(SK());if(!s||s.v!==1||!STG[s.ck])return clearRun();initAudio();for(const k in s.save.ammo){const a=s.save.ammo[k];if(k==='pistol')a.r=Infinity;else a.r=a.r??0;a.m=a.m??0}G.save=SV.last=s.save;G.ck=s.ck;SET.diff=s.diff;Object.assign(G,s.s);NT.got=new Set(s.n);startAt(s.ck);noteVis()}
 // ---------- təcrübə ----------
 const PROF=Object.assign({xp:0,kills:0,wins:0,ach:{}},LS.get('sm-prof',{}));
