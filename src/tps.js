@@ -8,7 +8,7 @@ function tpStop(){if(!TP.on)return;TP.on=TP.tight=false;for(const m of M)layTo(m
 function layTo(m,n){if((m.lay||0)===n)return;m.lay=n;m.r.root.traverse(o=>o.layers.set(n))}
 function tpCam(dt){if(!tpWant())return tpStop();const a=VM.ads,f=P.p.y;if(!TP.on){TP.on=true;TP.d=1}
   cam.getWorldDirection(tpA);tpR.set(Math.cos(P.yaw),0,-Math.sin(P.yaw));tpC.copy(cam.position);
-  let S=lerp(.40,.46,a),H=P.down?.9:lerp(-.24,.10,a),D=P.down?3:lerp(2.5,1.35,a);const w=raycast(tpC,tpR,S+.25,false);if(w)S=Math.max(0,w.t-.25);
+  let S=lerp(.40,.46,a),H=P.down?.9:P.prn?lerp(.42,.30,a):P.sld>0?.2:lerp(-.24,.10,a),D=P.down?3:lerp(2.5,1.35,a);const w=raycast(tpC,tpR,S+.25,false);if(w)S=Math.max(0,w.t-.25);
   tpB.copy(tpC).addScaledVector(tpR,S);tpB.y+=H;if(G.indoor)tpB.y=Math.min(tpB.y,Math.max(tpC.y,f+2.3));tpA.negate();
   if(tpA.y<-.01)D=Math.min(D,Math.max(.3,(tpB.y-f-.3)/-tpA.y));else if(G.indoor&&tpA.y>.01)D=Math.min(D,Math.max(.3,(f+2.5-tpB.y)/tpA.y));
   const h=raycast(tpB,tpA,D+.25,false);if(h)D=Math.max(.15,h.t-.25);TP.d=D<TP.d?D:TP.d+(D-TP.d)*Math.min(1,dt*6);TP.tight=TP.d<(TP.tight?.85:.7);
@@ -24,7 +24,7 @@ function aimDir(o){cam.getWorldDirection(o);if(!TP.on)return o;const s=Math.max(
 function heroGun(k){const h=HERO;if((h.gk||'rifle')===k)return;h.gs??={rifle:h.g};h.g.group.visible=false;const n=!h.gs[k],g=h.gs[k]??=worldGun(k);if(n){g.fore??=g.grip.clone().add(V3(0,.02,-.05));g.mag??=g.fore;h.r.root.add(g.group);g.group.traverse(o=>o.layers.set(h.lay??2))}h.g=g;h.gk=k;g.group.visible=true;if(h.fl){g.group.add(h.fl);h.fl.position.copy(g.muzzle||g.fore)}}
 function heroTP(h,dt){const W=WP[P.w];h.down=P.down;heroGun(P.w);h.r.mesh.material.envMapIntensity=1.5;if(!h.fl){h.fl=new THREE.Sprite(FX.flashMat);h.fl.scale.setScalar(.55);h.g.group.add(h.fl);h.fl.position.copy(h.g.muzzle||h.g.fore)}h.fl.layers.set(h.lay);h.fl.visible=P.flT>0;
   // sakit gəzişdə silah aşağıda, döyüşdə yuxarıda
-  if(P.aim||I.fire||P.rl>=0||P.thr>=0||W.melee&&P.cyc<1||G.nearZ&&G.nearZ>0)TP.t=2.2;else TP.t-=dt;h.tz=TP.t>0?P:null;h.rl=P.rl>=0?W.shell?1:2*(1-P.rl):0;h.cr+=((P.crouch?1:0)-h.cr)*Math.min(1,dt*9);
+  if(P.aim||I.fire||P.rl>=0||P.thr>=0||W.melee&&P.cyc<1||G.nearZ&&G.nearZ>0)TP.t=2.2;else TP.t-=dt;h.tz=TP.t>0?P:null;h.rl=P.rl>=0?W.shell?1:2*(1-P.rl):0;h.cr+=((P.crouch&&!P.prn?1:0)-h.cr)*Math.min(1,dt*9);
   if(P.flT>.03)h.rec=1;h.rec*=Math.exp(-dt*12);if(W.melee&&P.cyc<1)h.aimP=K(P.cyc,[[0,0],[.25,1.1],[.45,-1],[.7,-.7],[1,0]]);h.g.group.visible=(P.low||0)<.5}
 const heroPt=(p,o)=>{HERO.g.group.updateWorldMatrix(true,false);return o.copy(p||HERO.g.fore).applyMatrix4(HERO.g.group.matrixWorld)};
 
