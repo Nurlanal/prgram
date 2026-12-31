@@ -123,7 +123,7 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
   VM.fT=(VM.fT??9)+dt;const fc=d.m4?fireCv(VM.fT):0,kk=d.m4?fc*.62+VM.kick*.25:VM.kick;const g=v.g,h=d.hip;g.position.set(lerp(h.x,0,a)+bx+VM.sway.x*.5,lerp(h.y,-d.sight,a)+by+VM.sway.y*.5-VM.land*.05,lerp(h.z,d.adsZ,a)+kk*lerp(.045,.030,a)+VM.wall*.14*(1-a*.5));
   g.rotation.set(kk*lerp(.085,.016,a)+VM.sway.y*1.2+VM.wall*.35,VM.sway.x*1.5+.035*(1-a)+VM.kickR*.03,-VM.sway.x*1.1+bx*1.4+(1-a)*(W.mag&&d.sight?.085:.02),'YXZ');
   gunPose(dt,d,W,g,a,s,mv,bt);
-  g.position.x+=s*-.03;g.position.y+=s*-.045+s*Math.abs(Math.sin(bt))*.014;g.rotation.y+=s*.55;g.rotation.x+=s*-.22;g.rotation.z+=s*.12+s*Math.sin(bt)*.05;
+  g.position.x+=s*-.03;g.position.y+=s*-.045+s*Math.abs(Math.sin(bt))*.014;g.rotation.y+=s*.55;g.rotation.x+=s*-.22;g.rotation.z+=s*.12+s*Math.sin(bt)*.025;
   // 2-ci kamera: qollar irəli uzanıb, silah gecikərək sallanır
   if(BC.two()){const f=1-a,u=f*(1-(VM.eb?VM.eb.w:0)*.8);g.position.x-=.035*u;g.position.y-=.030*u;g.position.z-=.05*u;g.position.x+=VM.sway.x*.9*f;g.position.y+=VM.sway.y*.7*f;g.rotation.y+=VM.sway.x*1.6*f;g.rotation.x+=VM.sway.y*1.3*f;}
   if(BC.on())g.rotation.z-=BC.lz*(.55-.3*a);

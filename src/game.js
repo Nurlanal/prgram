@@ -104,7 +104,7 @@ function drawVol(){const u=post.vol.uniforms,c=cam.position;u.tD.value=post.rt.d
   for(let i=0;i<7;i++){const p=i<6?FX.pool_[i]:null,l=i<6?p&&p.l:FX.ml,L=u.uL.value[i],K=u.uK.value[i];if(!l||l.intensity<.05){K.set(0,0,0,0);continue}const s=l.intensity*(i<6?(p.src&&p.src.cone?.0105:.0022):.003);L.set(l.position.x,l.position.y,l.position.z,l.distance);K.set(l.color.r*s,l.color.g*s,l.color.b*s,p&&p.src&&p.src.cone?1:0)}
   fs(post.vol,post.vA);post.vb.uniforms.tV.value=post.vA.texture;fs(post.vb,post.vB)}
 // ---- BODYCAM: linza yalnız oyunda; "Aşağı" qrafikada yalnız linza keçidi işləyir (parıltı, AO, həcm yoxdur)
-const BC={on:()=>SET.body!==false&&!SET.cam3&&(G.mode==='play'||G.mode==='pause'||G.mode==='over'),t:0,rx:0,ry:0,rz:0,two:()=>SET.cam2&&BC.on(),lz:0,vz:0,lx:0,vx:0,ex:0};
+const BC={on:()=>SET.body!==false&&!SET.cam3&&(G.mode==='play'||G.mode==='pause'||G.mode==='over'),t:0,rx:0,ry:0,rz:0,two:()=>SET.cam2&&BC.on(),lz:0,vz:0,lx:0,vx:0,ex:0,sp:0};
 const lensK=()=>Q.post&&BC.on()?(SET.cam2?1.25:1):0,LFK=1.8,lensFov=f=>lensK()?2*Math.atan(Math.tan(f*Math.PI/360)*(SET.cam2?1.98:LFK))*180/Math.PI:f;
 const camId=()=>SET.cam3?'3':SET.body===false?'0':SET.cam2?'2':'1',CAMN={0:'Kamera: sadə',1:'Kamera 1: bodycam',2:'Kamera 2: sinə kamerası',3:'Kamera 3: 3-cü şəxs'};
 function camSet(v){const p0=Q.post;SET.body=v!=='0';SET.cam2=v==='2';SET.cam3=v==='3';if(SET.cam3&&Math.abs(P.pit)<.1)P.pit=-.13;BC.lz=BC.vz=BC.lx=BC.vx=0;P.fov=0;if(post)post.eOk=0;saveSet();if(!p0||p0===.5)applyQ();SEG.sBc&&SEG.sBc()}
@@ -112,13 +112,14 @@ function camNext(){if(P.drv)return carCam();const v={1:'2',2:'3',3:'1',0:'1'}[ca
 // görüntüdəki (əyilməmiş) nöqtə → ekrandakı yeri
 function lensPt(x,y){const K=lensK();if(!K)return[x,y];const a=cam.aspect,R=Math.hypot(x*a,y)/a*(1+K);if(R<1e-5)return[x,y];let r=Math.min(1,R/(1+K)*1.3);for(let i=0;i<7;i++)r-=(r+K*r*r*r-R)/(1+3*K*r*r);const m=r/R*(1+K);return[x*m,y*m]}
 // sinəyə bərkidilmiş kamera: addımda yellənir, dayananda nəfəs alır
-function bodyCam(dt,mv,b){if(!BC.on())return;BC.t+=dt;const t=BC.t,k=1-VM.ads*.65,run=1+P.sprint*.9,n=(a,f)=>Math.sin(t*f+a)*.6+Math.sin(t*f*2.17+a*3)*.4;
-  const w=mv*run*k;
+function bodyCam(dt,mv,b){if(!BC.on())return;BC.t+=dt;const t=BC.t,k=1-VM.ads*.65,run=1+BC.sp*.35,sd=1-BC.sp*.72,n=(a,f)=>Math.sin(t*f+a)*.6+Math.sin(t*f*2.17+a*3)*.4;
+  // w: şaquli addım, ws: sağa-sola yellənmə — qaçanda azalır ki, kadr sakit qalsın
+  const w=mv*run*k,ws=mv*sd*k;
   // hər iki bodycam: dönəndə və yana gedəndə kadr yayla əyilir (ox mərkəzdə qalır, ona görə nişan sürüşmür)
-  {const h=Math.min(dt,.033),aw=clamp(P.dyaw/Math.max(dt,.008)*.055,-.2,.2),tz=(-I.mx*.13*mv-aw+n(2,.55)*.02)*(1-VM.ads*.6),tx=clamp(P.dpit/Math.max(dt,.008)*.02,-.05,.05);BC.vz+=((tz-BC.lz)*62-BC.vz*8.5)*h;BC.lz+=BC.vz*h;BC.vx+=((tx-BC.lx)*70-BC.vx*9)*h;BC.lx+=BC.vx*h;cam.rotation.z+=BC.lz;cam.rotation.x+=BC.lx*k;
+  {const h=Math.min(dt,.033),aw=clamp(P.dyaw/Math.max(dt,.008)*.055,-.2,.2),tz=(-I.mx*.13*mv*sd-aw*(1-BC.sp*.5)+n(2,.55)*.02)*(1-VM.ads*.6),tx=clamp(P.dpit/Math.max(dt,.008)*.02,-.05,.05);BC.vz+=((tz-BC.lz)*62-BC.vz*8.5)*h;BC.lz+=BC.vz*h;BC.vx+=((tx-BC.lx)*70-BC.vx*9)*h;BC.lx+=BC.vx*h;cam.rotation.z+=BC.lz;cam.rotation.x+=BC.lx*k;
   // yalnız 2-ci kamera: sinə hündürlüyü və ağır addım
-  if(SET.cam2){cam.position.y-=P.down||P.sit?0:.16-VM.ads*.10;cam.rotation.z+=Math.cos(b)*.03*w;cam.rotation.x+=Math.abs(Math.sin(b))*.016*w}}
-  BC.rx=(Math.sin(b*2)*.0085*w+n(1,1.1)*.0032*k)*1;BC.ry=Math.cos(b)*.0095*w+n(4,.8)*.0032*k;BC.rz=Math.cos(b+.5)*.021*w+n(7,.6)*.005*k-clamp(P.dyaw*.35,-.05,.05)*k;
+  if(SET.cam2){cam.position.y-=P.down||P.sit?0:.16-VM.ads*.10;cam.rotation.z+=Math.cos(b)*.03*ws;cam.rotation.x+=Math.abs(Math.sin(b))*.016*w}}
+  BC.rx=(Math.sin(b*2)*.0085*w+n(1,1.1)*.0032*k)*1;BC.ry=Math.cos(b)*.0095*ws+n(4,.8)*.0032*k;BC.rz=Math.cos(b+.5)*.021*ws+n(7,.6)*.005*k-clamp(P.dyaw*.35,-.05,.05)*k;
   cam.position.y-=.10*(P.down?0:1);cam.rotation.x+=BC.rx;cam.rotation.y+=BC.ry;cam.rotation.z+=BC.rz}
 function draw(dt){renderer.info.reset();scene.updateMatrixWorld();shadowTurn();frcFrame();
   if(refl)drawReflection();
@@ -227,7 +228,7 @@ function updPlayer(dt){if(P.drv)return carUpd(dt);P.t+=dt;P.flT-=dt;P.ft-=dt;P.b
     const gy=P.sit?P.p.y:supportY(P.p.x,P.p.z,P.p.y);if(P.ground){if(P.p.y-gy>.55){P.ground=false;P.v.y=0}else P.p.y+=(gy-P.p.y)*Math.min(1,dt*16)}else{P.v.y-=12.5*dt;P.p.y+=P.v.y*dt;if(P.p.y<=gy&&P.v.y<0){P.p.y=gy;const f=-P.v.y;P.ground=true;P.v.y=0;VM.land=clamp(f/6);sound(G.indoor?'stepIn':'step',null,.6);if(f>9)G.hurt(P,(f-9)*9)}}}
   const sp=Math.hypot(P.v.x,P.v.z);P.moving=sp>1;if(P.ground&&sp>.6&&!(P.sld>0)){P.stepA+=sp*dt;const st=P.sprint?2.2:1.65;if(P.stepA>st){P.stepA=0;sound(G.indoor?'stepIn':'step',null,P.prn?.06:P.crouch?.12:P.sprint?.42:.26,{rev:0});G.noise=Math.max(G.noise,(P.sprint?11:P.prn?.4:P.crouch?1:5)*GK.step)}}
   // kamera
-  const eye=P.down?.5:P.sit?P.sit.eye:P.sld>0?.58:P.prn?.40:P.crouch?1.06:1.66;P.eye+=(eye-P.eye)*Math.min(1,dt*(P.prn?6.5:10));const mv=clamp(sp/4)*(P.ground?1:0),b=VM.bobT;P.shake*=Math.exp(-dt*8);cam.position.set(P.p.x,P.p.y+P.eye+Math.abs(Math.sin(b))*.028*mv-VM.land*.10,P.p.z);cam.position.x+=Math.cos(P.yaw)*Math.cos(b)*.016*mv;cam.position.z-=Math.sin(P.yaw)*Math.cos(b)*.016*mv;P.roll=(P.roll||0)+((P.down?.32:P.sld>0?.085:-I.mx*.012*mv)-(P.roll||0))*Math.min(1,dt*6);const j=P.shake*.02;P.vc=(P.vc||0)+((P.vlt>.15?1:0)-(P.vc||0))*Math.min(1,dt*9);cam.rotation.set(P.pit-P.vc*.13+rnd(-j,j),P.yaw+rnd(-j,j),P.roll+Math.cos(b)*.0035*mv+rnd(-j,j),'YXZ');bodyCam(dt,mv,b);
+  const eye=P.down?.5:P.sit?P.sit.eye:P.sld>0?.58:P.prn?.40:P.crouch?1.06:1.66;P.eye+=(eye-P.eye)*Math.min(1,dt*(P.prn?6.5:10));const mv=clamp(sp/4)*(P.ground?1:0),b=VM.bobT,sb=1-(BC.sp+=((P.sprint?1:0)-BC.sp)*Math.min(1,dt*7))*.6;P.shake*=Math.exp(-dt*8);cam.position.set(P.p.x,P.p.y+P.eye+Math.abs(Math.sin(b))*.028*mv-VM.land*.10,P.p.z);cam.position.x+=Math.cos(P.yaw)*Math.cos(b)*.016*mv*sb;cam.position.z-=Math.sin(P.yaw)*Math.cos(b)*.016*mv*sb;P.roll=(P.roll||0)+((P.down?.32:P.sld>0?.085:-I.mx*.012*mv)-(P.roll||0))*Math.min(1,dt*6);const j=P.shake*.02;P.vc=(P.vc||0)+((P.vlt>.15?1:0)-(P.vc||0))*Math.min(1,dt*9);cam.rotation.set(P.pit-P.vc*.13+rnd(-j,j),P.yaw+rnd(-j,j),P.roll+Math.cos(b)*.0035*mv+rnd(-j,j),'YXZ');bodyCam(dt,mv,b);
   const bf=TP.on?SET.fov*.84:SH.on?fov105():SET.fov,tf=lensFov(lerp(bf+(P.sld>0?1.7:P.sprint?1:0)*(SH.on?3:4),WP[P.w].ads!==undefined?WP[P.w].zoom&&VM.ads>.6?WP[P.w].zoom:WP[P.w].opt||54:bf,VM.ads));P.fov=(P.fov||SET.fov)+(tf-(P.fov||SET.fov))*Math.min(1,dt*12);if(Math.abs(cam.fov-P.fov)>.02){cam.fov=P.fov;cam.updateProjectionMatrix();FX.uH.value=RH()/(2*Math.tan(cam.fov*Math.PI/360))}
   flash.intensity+=((P.flash?76*(P.fd??1)*(G.zone==='market'?.8:G.zone==='aptek'?.4:G.zone==='tower'?.75:1):0)-flash.intensity)*Math.min(1,dt*30);
   VMB.value=.05+.3*flash.intensity/76;if(G.frame%3===0){cam.getWorldDirection(fwd);const h=raycast(cam.position,fwd,14,true);let D=h?h.t:14;for(const S of[Z,M])for(const q of S){_a.copy(q.p).sub(P.p);const l=_a.length();const cs=(_a.x*fwd.x+_a.z*fwd.z)/l;if(l>.3&&cs>.86){if(l<D)D=l;if(S===M&&l<5&&cs>.95)D=Math.min(D,5.5*Math.pow(l/5,3.6))}}P.fd=clamp(D/5.5,.08,1)}
