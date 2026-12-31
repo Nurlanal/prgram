@@ -5,7 +5,7 @@ const SH={on:0,calm:0,mix:0,day:0,clk:20,items:null,bags:[],col:{},hun:80,thi:80
 // ad, çəki (kq), qrup, təsir
 const SI={
  bread:{n:'Çörək',w:.5,g:'food',hun:30},can:{n:'Konserv',w:.5,g:'food',hun:38},bis:{n:'Peçenye',w:.3,g:'food',hun:20},cho:{n:'Şokolad',w:.2,g:'food',hun:16,fat:-6},
- wat:{n:'Su şüşəsi',w:1,g:'water',thi:48},enr:{n:'Enerji içkisi',w:.4,g:'extra',thi:18,fat:-28,st:100},
+ wat:{n:'Su şüşəsi',w:1,g:'water',thi:48},enr:{n:'Enerji içkisi',w:.4,g:'extra',thi:18,},
  kit:{n:'İlk yardım çantası',w:1,g:'kit',hp:70},ban:{n:'Bint',w:.1,g:'ban',hp:28},med:{n:'Dərman qutusu',w:.2,g:'med',hp:18,fat:-8},pai:{n:'Ağrıkəsici',w:.1,g:'extra2',hp:12,reg:20}};
 const NEED1=[['food','Qida',8],['water','Su',4]],NEED2=[['kit','İlk yardım',2],['ban','Bint',4],['med','Dərman',2]],BAGW=8;
 const shN=()=>G.stage===11?NEED1:G.stage===12?NEED2:null;
@@ -83,9 +83,9 @@ function updShelter(dt){G.tm+=dt;const s=G.stage,p=P.p,z=G.zone;
   // saat və işıq
   if(!SH.sleep&&!SH.morn)SH.clk=(SH.clk+dt/170)%24;const h=SH.clk;SH.day=h>12?1-sstep(18.4,20.4,h):sstep(5.4,7.2,h);
   // aclıq, susuzluq, yorğunluq
-  if(s>10&&!SH.sleep){const k=SH.safe?.15:1,sp=P.sprint?1.8:1;SH.hun=Math.max(0,SH.hun-dt*.045*k*sp);SH.thi=Math.max(0,SH.thi-dt*.060*k*sp);SH.fat=clamp(SH.fat+(SH.safe?-dt*(P.sit?1.1:.35):dt*(P.sprint?.10:.028)),0,100);
+  if(s>10&&!SH.sleep){const k=SH.safe?.15:1,sp=P.sprint?1.8:1;SH.hun=Math.max(0,SH.hun-dt*.045*k*sp);SH.thi=Math.max(0,SH.thi-dt*.060*k*sp);SH.fat=0;
     if(SH.hun<=0||SH.thi<=0){SH.dn+=dt;if(SH.dn>4){SH.dn=0;if(P.hp>12&&!P.down){P.hp-=2;HUD.note(SH.thi<=0?'Susuzluqdan zəifləyirsən — su iç':'Aclıqdan zəifləyirsən — nəsə ye')}}}
-    const cap=100-Math.max(0,30-SH.hun)*.9-Math.max(0,30-SH.thi)*.9-SH.fat*.28;P.st=SH.safe?Math.min(100,P.st+dt*30):Math.min(P.st,cap);
+    
     if(SH.reg>0){SH.reg-=dt;P.hp=Math.min(100,P.hp+dt)}if(SH.safe&&!P.down)P.hp=Math.min(100,P.hp+dt*(SH.hun>40&&SH.thi>40?.5:.12))}
   for(const i of SH.items){if(SH.act&&SH.act.it===i)continue;if(G.frame%20===0||i.got)i.m.visible=!i.got&&Math.hypot(i.x-p.x,i.z-p.z)<24&&Math.abs(i.y-p.y)<4}
   // axtarışda yoldaşlar kömək edir
@@ -95,7 +95,7 @@ function updShelter(dt){G.tm+=dt;const s=G.stage,p=P.p,z=G.zone;
   else if(s===12){if(!L.length&&!SH.act)enter(13)}
   else if(s===13){if(z==='tower'){const f=towL(p.x,p.z,p.y);if(G.tm>1)say('t5',1,'Lift işləmir, pilləkənlə qalxmalıyıq.');if(!SH.flo.has(f)){SH.flo.add(f);if(f)HUD.note(f+1+'-ci mərtəbə'.replace('ci',['ci','ci','cü','cü','ci','cı','ci','ci','cu'][f]));if(f<8&&Math.random()<.8)towEnc(f+1,1+(Math.random()<.45?1:0));if(f===4){director.q+=3;mateSay(M[2],'Aşağıdan səs gəlir... Tez olun!')}else if(f===0)towEnc(1,1);if(f===6)sound('scream',V3(p.x-6,p.y+4,p.z-6),.7)}if(f===8&&stR(p.x,p.z)<0){say('t6',2,'Axırıncı mərtəbəyə çatdıq!');enter(14)}}}
   else if(s===14)homeStage(dt);else if(s===15)restStage(dt);
-  if(AU.ctx&&G.frame%12===0){const T=AU.ctx.currentTime,S=(g,v)=>g.setTargetAtTime(v,T,.8);S(AU.L.calm,SH.mix*.55);S(AU.L.breath,P.down?0:SH.safe?clamp(SH.fat/60)*.35*(1-SH.mix*.4):clamp((45-P.st)/45)*.4);S(AU.wet.gain,z==='tower'?(inHome(p)?.16:.5):.22)}}
+  if(AU.ctx&&G.frame%12===0){const T=AU.ctx.currentTime,S=(g,v)=>g.setTargetAtTime(v,T,.8);S(AU.L.calm,SH.mix*.55);S(AU.L.breath,0);S(AU.wet.gain,z==='tower'?(inHome(p)?.16:.5):.22)}}
 function mateSeek(m,dt,L){if(m.down||m.tz||m.act||m.pk>0){return}m.nx-=dt;if(m.lk){const it=m.lk.it;if(it.got||m.p.distanceTo(P.p)>24){it.res=null;m.lk=null;return}const D=Math.hypot(m.lk[0]-m.p.x,m.lk[1]-m.p.z);m.lk.t+=dt;if(D<.42){m.lk=null;m.pk=1.5;m.pkI=it;m.aimY=Math.atan2(it.x-m.p.x,it.z-m.p.z)}else if(m.lk.t>14){it.res=null;it.bad=(it.bad||0)+1;m.lk=null;m.nx=3}return}
   if(m.nx>0)return;let b=null,bd=16;for(const i of SH.items){if(i.got||i.res||i.home||i.bad>1||!L.some(l=>l[0]===SI[i.k].g))continue;const d=Math.hypot(i.x-m.p.x,i.z-m.p.z);if(d<bd){bd=d;b=i}}if(!b){m.nx=2;return}b.res=m;m.fd.compute(b.sx,b.sz,40,b.sy+.1);m.lk=[b.sx,b.sz];m.lk.it=b;m.lk.t=0;m.lk.F=m.fd}
 // yoldaş rəfdən götürür (real hərəkət yazısı)
@@ -204,7 +204,7 @@ const _dc=new THREE.Color();
 function invOpen(){if(!SH.on||G.mode!=='play'||SH.sleep)return;G.mode='pause';relInput();unlock();invDraw();show('inv')}
 function invDraw(){const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   $('ivb').replaceChildren(...SH.bags.map((b,i)=>{const d=mk('div'),w=bagW(b),u=mk('u'),r=mk('div','bar');u.style.transform=`scaleX(${w/BAGW})`;r.append(u);d.append(mk('b','',i?M[i-1].name:'Sən'),mk('span','',w.toFixed(1)+' / '+BAGW+' kq'),r);if(i)d.append(mk('small','','aclıq '+Math.round(100-M[i-1].hun)+' · susuzluq '+Math.round(100-M[i-1].thi)));return d}));
-  $('ivm').textContent='Toxluq '+Math.round(SH.hun)+' · Su balansı '+Math.round(SH.thi)+' · Yorğunluq '+Math.round(SH.fat)+' · Sağlamlıq '+Math.ceil(P.hp);
+  $('ivm').textContent='Toxluq '+Math.round(SH.hun)+' · Su balansı '+Math.round(SH.thi)+' · Sağlamlıq '+Math.ceil(P.hp);
   const L=Object.keys(SI).filter(k=>total(k));$('ivl').replaceChildren(...(L.length?L.map(k=>{const S=SI[k],d=mk('div'),e=[S.hun&&'+'+S.hun+' toxluq',S.thi&&'+'+S.thi+' su',S.hp&&'+'+S.hp+' sağlamlıq',S.fat&&S.fat+' yorğunluq',S.reg&&'20 san bərpa'].filter(Boolean).join(', ');const a=mk('button','btn p','İstifadə et'),b=mk('button','btn','Yoldaşa ver');a.onclick=()=>{resume();useItem(k)};b.onclick=()=>{giveItem(k);invDraw()};const t=mk('div','it');t.append(mk('b','',S.n+' ×'+total(k)),mk('span','',e));d.append(t,a,b);return d}):[mk('p','lead','Çanta boşdur. Market və aptekdən əşya topla.')]))}
 // ---------- HUD ----------
-function shHud(){if(G.frame%10)return;document.body.classList.toggle('safe',!!(SH.on&&SH.safe));const e=$('srv');e.hidden=!SH.on||G.stage<11;if(e.hidden)return;for(const[i,v,bad]of[['sHu',SH.hun,SH.hun<25],['sTh',SH.thi,SH.thi<25],['sFa',100-SH.fat,SH.fat>75]]){const b=$(i);b.style.transform=`scaleX(${v/100})`;b.parentNode.parentNode.classList.toggle('low',bad)}$('sCl').textContent=clkT();$('bBg').hidden=false}
+function shHud(){if(G.frame%10)return;document.body.classList.toggle('safe',!!(SH.on&&SH.safe));const e=$('srv');e.hidden=!SH.on||G.stage<11;if(e.hidden)return;for(const[i,v,bad]of[['sHu',SH.hun,SH.hun<25],['sTh',SH.thi,SH.thi<25]]){const b=$(i);b.style.transform=`scaleX(${v/100})`;b.parentNode.parentNode.classList.toggle('low',bad)}$('sCl').textContent=clkT();$('bBg').hidden=false}
