@@ -2,7 +2,7 @@
 //  LOBBİ: əsas menyu canlı 3D səhnədə — qəhrəman, komanda, yanan küçə
 //  rejim, missiya, xəritə, təchizat, personaj və bacarıq seçimi yaddaşda qalır
 // ============================================================
-const LO=Object.assign({mode:'h',ms:0,mp:'ich',m:'rifle',s:'pistol',b:'axe',h:'rifle',k:'ray',n:''},LS.get('sm-lobby',{}));
+const LO=Object.assign({mode:'h',ms:0,mp:'ich',m:'rifle',s:'pistol',b:'axe',h:'rifle',k:'ray',n:'',bg:'s'},LS.get('sm-lobby',{}));
 const loSave=()=>LS.set('sm-lobby',LO);
 const LB={sp:0,vs:0,drag:0,k:0,t:0,g:[0,0,0,0],ix:0,eye:null,ex:9,ey:9,fires:[],ash:0,ask:null};
 const LSUB=['lmis','lmap','ltec','lper','lskl','lnam','lask'];
@@ -53,6 +53,12 @@ function eyeInit(){const g=KIT.hero.lods[0],p=g.attributes.position,ix=g.index.a
   if(E.length===2)LB.eye={p,E}}
 function eyeSet(x,y){const e=LB.eye;if(!e||Math.abs(x-LB.ex)+Math.abs(y-LB.ey)<.004)return;LB.ex=x;LB.ey=y;_e.set(x,y,0,'YXZ');for(const q of e.E){let a=1e9,b=0;q.i.forEach((i,j)=>{_a.copy(q.o[j]).sub(q.c).applyEuler(_e).add(q.c);e.p.setXYZ(i,_a.x,_a.y,_a.z);a=Math.min(a,i);b=Math.max(b,i)});if(b-a<900)e.p.addUpdateRange?.(a*3,(b-a+1)*3)}e.p.needsUpdate=true}
 
+// ---------- fon: köhnə menyunun hərəkətli şəkli (yalnız tam versiyada); qəhrəman lazım olan bölmələrdə canlı 3D ----------
+const MV={v:$('mvid'),w:false,on:false,tap:!!window.AndroidApp},MVS=['menu','lnam','lask','exit','achv','about','ctrl','sett'];
+if(MV.v){MV.v.querySelector('source:last-of-type').addEventListener('error',()=>{$('mv')?.remove();MV.v=null;MV.on=false;LB.ui&&lobDraw()});for(const e of['pointerdown','keydown'])addEventListener(e,()=>{MV.tap=true;setTimeout(mvUpd,0)},true);document.addEventListener('visibilitychange',()=>mvUpd())}
+function mvUpd(){const v=MV.v,on=!!$('mv')&&LO.bg!=='3d'&&G.mode==='menu'&&MVS.includes(cur);if(on!==MV.on){MV.on=on;$('mv').classList.toggle('on',on)}if(!v)return;const w=on&&!document.hidden&&$('load').classList.contains('gone');
+  if(w){v.volume=clamp(AU.vol*AU.mus*1.6);const m=!MV.tap||v.volume<=0;if(v.muted!==m)v.muted=m}
+  if(w!==MV.w){MV.w=w;if(w)v.play().catch(()=>{if(MV.w&&MV.v){v.muted=true;MV.tap=false;v.play().catch(()=>{})}});else v.pause()}}
 // ---------- səhnə ----------
 const LBS={x:-.6,z:-13.5};
 CREW.splice(0,3,[-1.75,-2.5,.28],[1.92,-2.8,-.26],[1.12,-4.1,-.14]);
@@ -82,7 +88,7 @@ function lobDraw(){if(!LB.ui)return;const st=LO.mode==='h',mp=mapCur(),b=$('bCon
   $('mMp').textContent=mp[1];$('lbD').replaceChildren(...DIFF.map((d,i)=>{const q=mkE('button','',d.n);q.dataset.a='ldiff';q.dataset.v=i;q.setAttribute('aria-pressed',SET.diff===i);return q}));
   let s,cs;if(st){s=contSrc()[0];cs=s&&misNm(s.ck);const m=s?s.ck:LO.ms;$('mMs').textContent=misNm(m);$('mMl').textContent='Missiya '+misIdx(m)+' / '+MIS.length;$('mSt').textContent=misIdx(LO.ms)+'. '+misNm(LO.ms)}
   else{const w=mp[0]==='dalga';s=!w&&enSave();cs=s&&'Gün '+s.save.en.day;$('mMs').textContent=w?'Radionu qoru':'Radio tapşırıqları';$('mMl').textContent=w?(PROF.wave?'Rekord: dalğa '+PROF.wave:'Dalğa rejimi'):PROF.day?'Rekord: gün '+PROF.day:'Sonsuz rejim';$('mSt').textContent=w?'1-ci dalğa':'Gün 1'}
-  b.hidden=false;b.disabled=!s;$('mCt').textContent=s?cs:'Hələ yazı yoxdur'}
+  b.hidden=false;b.disabled=!s;const f=$('mBg');f.hidden=!$('mv');f.querySelector('span').textContent=LO.bg==='3d'?'Şəkil fonu':'3D qəhrəman';$('mCt').textContent=s?cs:'Hələ yazı yoxdur'}
 const LTT={lmis:'Missiyalar',lmap:'Xəritə seçimi',ltec:'Təchizat',lper:'Personaj seçimi',lskl:'Xüsusi bacarıqlar'};
 const card=(o)=>{const b=mkE('button','lc'+(o.on?' on':'')+(o.lk?' lk':'')+(o.c?' '+o.c:''));b.disabled=!!o.lk;for(const k in o.d||{})b.dataset[k]=o.d[k];if(o.img){const i=mkE('img');i.src=o.img;i.alt='';b.append(i)}else if(o.svg){const i=mkE('i');i.innerHTML=o.svg;b.append(i)}const t=mkE('span','lt');t.append(mkE('b','',o.t));if(o.s)t.append(mkE('span','',o.s));b.append(t);if(o.r){const r=mkE('em','',o.r);b.append(r)}if(o.lk){const i=mkE('i','lkk');i.innerHTML=LSVG(LCK);b.append(i)}return b};
 const LDR={
@@ -96,7 +102,7 @@ const LDR={
  lskl(p){p.append(mkE('h3','','Seriya mükafatı'),mkE('p','lin','Aralarında '+RAYGAP+' saniyədən çox fasilə olmadan '+RAYN+' zombi öldür, seçdiyin mükafat gəlsin.'));p.append(...Object.keys(LSK).map(k=>card({t:LSK[k][0],s:LSK[k][1],on:LO.k===k,r:LO.k===k?'Seçilib':'',d:{a:'lstk',v:k},svg:LSVG(LSK[k][2])})));const l=lvl();p.append(mkE('h3','','Səviyyə bacarıqları'));
   p.append(...PERK.map(([n,t])=>{const d=mkE('div','lc ro'+(l>=n?'':' lk')),i=mkE('i'),x=mkE('span','lt');i.innerHTML=LSVG(l>=n?'M5 12.500l5 5L19.500 7':LCK);x.append(mkE('b','',t));d.append(i,x,mkE('em','',l>=n?'Açıqdır':'Səviyyə '+n));return d}))}};
 function lobPanel(id){const p=$(id).querySelector('.lbb'),y=p.scrollTop,xs=[...p.querySelectorAll('.lrw')].map(r=>r.scrollLeft);p.className='lbb';p.replaceChildren();LDR[id](p);p.scrollTop=y;[...p.querySelectorAll('.lrw')].forEach((r,i)=>r.scrollLeft=xs[i]||0)}
-{const sh=show;show=function(id){if(LDR[id])lobPanel(id);if(id==='menu')lobDraw();sh(id);document.body.classList.toggle('lob',G.mode==='menu');if(id==='weap')lobWeap()}}
+{const sh=show;show=function(id){if(LDR[id])lobPanel(id);if(id==='menu')lobDraw();sh(id);document.body.classList.toggle('lob',G.mode==='menu');if(id==='weap')lobWeap();mvUpd()}}
 // silah anbarı: seçilmiş silahı təchizata qoymaq və təkmilləşdirmək
 function lobWeap(){const k=selW,q=loSlot(k),b=$('wEq'),m=G.mode==='menu';b.hidden=!m||!q;$('wUp').hidden=!upAble(k);if(!q)return;const h=loHas(k),on=LO[q]===k;b.disabled=!h||on;b.textContent=!h?'Oyunda tapılmalıdır':on?'Təchizatdadır':'Təchizata qoy';if(m)for(const x of $('wl').children)x.classList.toggle('no',!!loSlot(x.dataset.w)&&!loHas(x.dataset.w))}
 {const pw=pickW;pickW=function(k){pw(k);lobWeap()}}
@@ -108,7 +114,7 @@ function lobStart(){const st=LO.mode==='h',mp=mapCur()[0];if(st){const s=LO.ms,o
 function lobEnd(mp){LB.run=mp;try{enStart();if(mp==='merkez'&&!CT.on)ctTo(true)}finally{LB.run=''}}
 function lobCont(){if(LO.mode==='h')return contSrc()[0]&&lobGo(()=>{LB.run='';LB.sn=-1;contRun()});const mp=mapCur()[0];if(mp!=='dalga'&&enSave())lobGo(()=>lobEnd(mp))}
 const setTo=(t,s)=>()=>{go('sett');settTab(t,s)};
-const LACT={start:lobStart,cont:lobCont,lmode(b){LO.mode=b.dataset.v;loSave();lobDraw()},ldiff(b){SET.diff=+b.dataset.v;saveSet();SEG.sD&&SEG.sD();lobDraw()},
+const LACT={start:lobStart,lbg(){LO.bg=LO.bg==='3d'?'s':'3d';loSave();mvUpd();lobDraw()},cont:lobCont,lmode(b){LO.mode=b.dataset.v;loSave();lobDraw()},ldiff(b){SET.diff=+b.dataset.v;saveSet();SEG.sD&&SEG.sD();lobDraw()},
  lmis(){if(LO.mode!=='h'){LO.mode='h';loSave()}go('lmis')},lmap(){go('lmap')},ltec(){go('ltec')},lper(){go('lper')},lskl(){go('lskl')},
  lms(b){LO.ms=+b.dataset.v;loSave();lobPanel('lmis')},lmp(b){const v=b.dataset.v;if(LO.mode==='h')LO.ms=v==='bina'?10:LO.ms<10?LO.ms:0;else LO.mp=v;loSave();lobPanel('lmap')},
  lgun(b){loPick(b.dataset.v);lobPanel('ltec')},lstk(b){LO.k=b.dataset.v;loSave();lobPanel('lskl')},

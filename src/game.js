@@ -443,7 +443,7 @@ function dropQ(t){const c=SET.q==='auto'?autoQ():SET.q;SET.q=c==='ultra'?'high':
 function frame(t){requestAnimationFrame(frame);if(SET.lim){/* hədd ekranın tezliyindən asılı deyil: 90 və 144 Hz-də də orta hesabla düz 60 kadr */if(t<due_-1.5)return;due_=Math.max(due_+1000/SET.lim,t)}const fT=SET.lim?1250/SET.lim:0;let raw=(t-last)/1000;last=t;if(raw<=0||raw>1)raw=.016;const dt=Math.min(.05,raw);
   fa_+=(raw*1000-fa_)*.06;ftAdd(raw);if(SET.fps&&++fc%20===0){const q=ftGet();$('fps').textContent=q[0]+' FPS · 1%: '+q[1]+' · '+renderer.info.render.calls+' · '+Math.round(scaleR*100)+'%'+(AD.k?'−'+AD.k:'')}
   if(SET.adapt&&(G.mode==='play'||G.mode==='menu'&&fa_>30)&&!window.__test)adapt(raw);
-  tick(dt);updMeta(dt);if(G.mode!=='off'&&(G.mode!=='pause'||pf_++%6===0))draw(dt);whiteGuard();if(cur==='sett')settInfo()}
+  mvUpd();tick(dt);updMeta(dt);if(MV.on)return;if(G.mode!=='off'&&(G.mode!=='pause'||pf_++%6===0))draw(dt);whiteGuard();if(cur==='sett')settInfo()}
 function tick(dt){G.frame++;if(G.mode==='pause'||G.mode==='off')return;U.time.value+=dt;
   if(G.mode==='play'){G.time+=dt;if(lockFail&&!locked&&I.ex!==undefined){if(I.ex<.04)I.lx-=900*dt;if(I.ex>.96)I.lx+=900*dt}G.noise*=Math.exp(-dt*2.2);G.surv=M.some(m=>m.ride||m.av&&m.av.on)?[P,...M.filter(m=>!m.ride&&!(m.av&&m.av.on))]:[P,...M];if(G.wave&&BASE.hp>0)G.surv.push(BASE);if(SH.on)shPre(dt);updPlayer(dt);updRay(dt);updHero(dt);if(G.mode!=='play')return;updUni(dt);prUpd(dt);if(G.mode!=='play')return;flw-=dt;if(flw<0){flw=.33;FLOW.compute(P.p.x,P.p.z,P.p.y>2||G.zone==='tower'?260:75,P.p.y)}updM(dt);avUpd(dt);updZ(dt);director.upd(dt);updMission(dt);updThrown(dt);if(G.mode==='play'){updVM(dt);handAct(dt);
       // qarşılıqlı əlaqə
@@ -453,7 +453,7 @@ function tick(dt){G.frame++;if(G.mode==='pause'||G.mode==='off')return;U.time.va
       tpCam(dt);
       if(TOUCH&&G.frame%4===0){cam.getWorldDirection(fwd);HUD.onZ=!!hitZ(cam.position,fwd,32,null,.12)}HUD.upd(dt)}}
   if(G.frame%30===0)for(const i of ITEMS)if(!i.got)i.g.visible=i.g.position.distanceTo(cam.position)<38;
-  if(G.mode==='cine'){if(TP.on)tpStop();updCine(dt);updZ(dt)}else if(G.mode==='menu'){if(cur==='bag')bagCam(dt);else menuCam(dt)}else if(G.mode==='over'&&TP.on){HERO.down=true;animM(HERO,dt);cam.position.y+=dt*.12;flash.intensity*=.98;updZ(dt)}else if(G.mode==='over'){P.eye+=(.18-P.eye)*dt*3;cam.position.y=P.p.y+P.eye;cam.rotation.z+=(1.1-cam.rotation.z)*dt*2;flash.intensity*=.98;updZ(dt)}
+  if(G.mode==='cine'){if(TP.on)tpStop();updCine(dt);updZ(dt)}else if(G.mode==='menu'){if(cur==='bag')bagCam(dt);else if(!MV.on)menuCam(dt)}else if(G.mode==='over'&&TP.on){HERO.down=true;animM(HERO,dt);cam.position.y+=dt*.12;flash.intensity*=.98;updZ(dt)}else if(G.mode==='over'){P.eye+=(.18-P.eye)*dt*3;cam.position.y=P.p.y+P.eye;cam.rotation.z+=(1.1-cam.rotation.z)*dt*2;flash.intensity*=.98;updZ(dt)}
   updDoors(dt);updTow(dt);updLights(dt);updFX(dt);zoneFx(dt);dayFx();shHud()}
 // ---------- yükləmə ----------
 const JS=djson;
