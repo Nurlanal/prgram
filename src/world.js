@@ -67,10 +67,10 @@ function ormFrom(S,h,rough,metal){const R=Math.max(2,S>>7),n=2*R+1,t=new Float32
 const pbr=(orm,o)=>new THREE.MeshStandardMaterial({roughness:1,roughnessMap:orm,aoMap:orm,vertexColors:true,...o});
 // ambientCG foto-skanları (CC0): səki daşı və ofis fasadı
 const PHO={};
-async function loadPhotos(){await Promise.all(['zaz-c','zaz-n','zaz-o','rust-c','rust-n','rust-o','vw-c','vw-n','vw-o','amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o','flare','tile-c','tile-n',...document.querySelectorAll('[data-im]')].map(k=>typeof k==='string'?k:k.id.slice(2)).filter((k,i,a)=>$('d-'+k)&&a.indexOf(k)===i).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await imReady(im);$('d-'+k).remove();PHO[k]=im}))}
+async function loadPhotos(){await Promise.all(['zaz-c','zaz-n','zaz-o','rust-c','rust-n','rust-o','vw-c','vw-n','vw-o','amb-c','amb-n','uaz-c','uaz-n','uaz-o','asph-c','asph-n','asph-o','plast-c','plast-n','plast-o','floor-c','floor-n','floor-o','pave-c','pave-n','pave-o','conc-c','conc-n','conc-o','metl-c','metl-n','metl-o','wood-c','wood-n','wood-o','office-c','office-e','office-o','side-c','side-n','side-a','city-c','city-n','flora','atm-c','gun-c','gun-n','gun-o','flare','tile-c','tile-n',...document.querySelectorAll('[data-im]')].map(k=>typeof k==='string'?k:k.id.slice(2)).filter((k,i,a)=>$('d-'+k)&&a.indexOf(k)===i).map(async k=>{const im=new Image();im.src=$('d-'+k).textContent;await imReady(im);$('d-'+k).remove();PHO[k]=im}))}
 const phoS=()=>TOUCH?512:1024; // telefonda normal/ORM xəritələri kiçik saxlanır
 const PSRC={}; // eyni şəkil GPU-ya bir dəfə yüklənsin: bütün nüsxələr bir mənbəni bölüşür
-function photoTex(k,data){const sk=k+(data?1:0),sr=PSRC[sk];let im=PHO[k];if(!sr&&data&&phoS()<1024){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(sr?null:im);if(sr)t.source=sr;else PSRC[sk]=t.source;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;if(!data)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
+function photoTex(k,data){const sk=k+(data?1:0),sr=PSRC[sk];let im=PHO[k];if(!sr&&(data?phoS()<1024:TOUCH&&Q.post<1&&/^(conc|metl|wood)-/.test(k))){const c=document.createElement('canvas');c.width=im.width/2;c.height=im.height/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);im=c}const t=new THREE.Texture(sr?null:im);if(sr)t.source=sr;else PSRC[sk]=t.source;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Q.aniso;if(!data)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t}
 // tam dəst: rəng + normal + AO/pürüzlülük, eyni təkrar miqyası ilə
 function photoSet(k,rep,o={}){const orm=photoORM(k+'-o'),m={map:photoTex(k+'-c'),normalMap:photoTex(k+'-n',1),...o};for(const t of[orm,m.map,m.normalMap])t.repeat.set(rep,rep);return pbr(orm,m)}
 function photoPix(im,S,sy=0,sh=im.height){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,sy,im.width,sh,0,0,S,S);return g.getImageData(0,0,S,S).data}
@@ -79,17 +79,12 @@ function buildMaterials(){
   const S=Q.tex,NK=S/512>1?S/512:1;
   const n1=noiseField(256,4,6,3),n2=noiseField(256,8,5,9),n3=noiseField(256,64,2,5);
   U.noise.value=mkTex(256,i=>[clamp((n1[i]-.5)*1.7+.5)*255,clamp((n2[i]-.5)*1.7+.5)*255,n3[i]*255],true);
-  const fine=noiseField(S,S>>2,2,11,.8),mid=noiseField(S,16,5,21),big=noiseField(S,4,6,31);
-  const crack=noiseField(S,6,5,41),cr=i=>1-sstep(0,.018,Math.abs(crack[i]-.5));
   // asfalt (foto-skan)
-  let h;MAT.road=enhance(photoSet('asph',1.3),{puddle:1,macro:.6,mix:[.7986,.6018,.83,.31,.17]});
+  MAT.road=enhance(photoSet('asph',1.3),{puddle:1,macro:.6,mix:[.7986,.6018,.83,.31,.17]});
   MAT.roadDry=enhance(photoSet('asph',1.3,{roughness:.9}),{macro:.9,puddle:1,still:1,pl:.56,mix:[.7986,.6018,.83,.31,.17]});
-  // beton
-  h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=mid[i]*.6+fine[i]*.18-cr(i)*.35-Math.pow(clamp((fine[i]-.78)*5),2)*.7;
-  const conN=normalFrom(S,h,2.6*NK),con=mkTex(S,i=>{const v=112+(big[i]-.5)*70+(fine[i]-.5)*26-cr(i)*55;return[v,v*.975,v*.93]});
-  const conR=ormFrom(S,h,i=>.88+(big[i]-.5)*.3-(fine[i]-.5)*.12+cr(i)*.1);
-  MAT.con=enhance(pbr(conR,{map:con,normalMap:conN}),{grime:1,wet:1});
-  MAT.conIn=enhance(pbr(conR,{map:con,normalMap:conN,roughness:.94}),{macro:.9});
+  // beton (foto-skan)
+  MAT.con=enhance(photoSet('conc',.8),{grime:1,wet:1});const conN=MAT.con.normalMap,conR=MAT.con.roughnessMap;
+  MAT.conIn=enhance(photoSet('conc',.8,{roughness:.94}),{macro:.9});
   // suvaq (foto-skan: soyulmuş, altından kərpic görünür)
   MAT.plaster=enhance(photoSet('plast',1.08),{grime:1,wet:1,mix:[1,0,1,.43,.5]});
   MAT.plasterIn=enhance(photoSet('plast',1.08,{roughness:1}),{macro:.9,mix:[1,0,1,.43,.5]});
@@ -99,12 +94,9 @@ function buildMaterials(){
   MAT.office.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec2 id=floor(vEmissiveMapUv*vec2(8.,8.));float r=fract(sin(dot(id,vec2(12.7,78.2)))*43758.5);totalEmissiveRadiance*=step(.80,r)*(.5+.8*fract(r*37.))*mix(vec3(1.),vec3(1.25,.92,.6),step(.9,r));}')};
   // kafel (foto-skan)
   MAT.tile=enhance(photoSet('floor',1.5,{roughness:.8}),{macro:1,refl:1});
-  // metal, taxta
-  h=new Float32Array(S*S);for(let i=0;i<h.length;i++)h[i]=mid[i]*.4+fine[i]*.15;const rustN=normalFrom(S,h,1.6*NK);
-  const rs=i=>sstep(.52,.62,big[i]*.6+mid[i]*.4),metR=ormFrom(S,h,i=>lerp(.36+fine[i]*.18,.93,rs(i)),i=>lerp(.85,.06,rs(i)));
-  MAT.metal=enhance(pbr(metR,{metalness:1,metalnessMap:metR,map:mkTex(S,i=>{const r=sstep(.52,.62,big[i]*.6+mid[i]*.4),v=.8+fine[i]*.4;return[lerp(150,104,r)*v,lerp(150,58,r)*v,lerp(152,34,r)*v]}),normalMap:rustN}),{macro:.6});
-  h=new Float32Array(S*S);const wn=(x,y)=>big[((y*.15|0)%S)*S+(x*3)%S];for(let y=0,i=0;y<S;y++)for(let x=0;x<S;x++,i++)h[i]=(x/S*4%1<.03?-.6:0)+wn(x,y)*.6;
-  MAT.wood=enhance(pbr(ormFrom(S,h,(i,x,y)=>x/S*4%1<.03?.95:.52+wn(x,y)*.42),{map:mkTex(S,(i,x,y)=>{const g=.55+wn(x,y)*.7,k=x/S*4%1<.03?.25:1;return[122*g*k,86*g*k,56*g*k]}),normalMap:normalFrom(S,h,2*NK),}),{macro:.6});
+  // metal (rəngsiz boya və pas) və taxta (foto-skan)
+  {const m=photoSet('metl',.8,{metalness:1});m.metalnessMap=m.roughnessMap;MAT.metal=enhance(m,{macro:.6})}
+  MAT.wood=enhance(photoSet('wood',.55),{macro:.6});
   if(PHO['tile-c'])MAT.mwet=enhance(new THREE.MeshStandardMaterial({map:photoTex('tile-c'),normalMap:photoTex('tile-n',1),roughness:.42,vertexColors:true}),{puddle:1,pl:.42,macro:.5});else MAT.mwet=MAT.pave;
   // hamar rəngli
   MAT.plain=new THREE.MeshStandardMaterial({roughness:.82,roughnessMap:conR,metalness:0,vertexColors:true,normalMap:conN,normalScale:new THREE.Vector2(.22,.22)});
@@ -113,7 +105,7 @@ function buildMaterials(){
   MAT.glass=new THREE.MeshStandardMaterial({color:0x06090c,roughness:.06,metalness:.1,envMapIntensity:2.2});
   MAT.glassT=new THREE.MeshStandardMaterial({color:0x223038,roughness:.05,transparent:true,opacity:.24,envMapIntensity:2.5,depthWrite:false,side:THREE.DoubleSide});
   carMats();marketMats();
-  MAT.burnt=new THREE.MeshStandardMaterial({map:MAT.metal.map,normalMap:rustN,color:0x5a4a42,roughness:.92,metalness:.3,vertexColors:true,side:THREE.DoubleSide});
+  MAT.burnt=new THREE.MeshStandardMaterial({map:MAT.metal.map,normalMap:MAT.metal.normalMap,color:0x5a4a42,roughness:.92,metalness:.3,vertexColors:true,side:THREE.DoubleSide});
   for(const[k,c,i]of[['emWarm',0xffb060,3.2],['emCool',0xbfe0ff,3.4],['emRed',0xff2418,3.4],['emGreen',0x40ff80,2],['emWin',0xffa552,.75],['emTail',0x7a0606,.5]])MAT[k]=new THREE.MeshStandardMaterial({color:0x080808,emissive:c,emissiveIntensity:i,roughness:.6});
   MAT.sign=new THREE.MeshStandardMaterial({map:signAtlas(),roughness:.55});MAT.sign.emissiveMap=MAT.sign.map;MAT.sign.emissive=new THREE.Color(0xffffff);MAT.sign.emissiveIntensity=.10;
   MAT.signLit=MAT.sign.clone();MAT.signLit.emissiveIntensity=1.25;

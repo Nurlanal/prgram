@@ -109,9 +109,10 @@ function carbArms(c,g,on){for(const s of['R','L']){const H=HD[s],a=H.arm,R=a.cr;
   hv.copy(R.W).multiplyScalar(R.k).applyQuaternion(aq).add(hp);armIK(H,a,HD.k*(1+R.k)/2)}}
 
 // hər silah üçün tutuş: ovuc yeri və istiqaməti verilir, barmaqlar modelin səthinə dəyənə qədər bükülür
-function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!WP[k].melee&&!['molotov','med'].includes(k),cup=d.lh==='cup',TH={tt:G_.y+(cup?.050:.066),set:{1:[20,42,30]}};
+function gripsArm(k,d){if(d.anim)return{R:hAnch([0,0,0],[0,0,-1],[0,-1,0]),Rc:new Float32Array(16)};const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs,d.gt]),mg=gunPts([d.gm]),o={},gun=!WP[k].melee&&!isCon(k),cup=d.lh==='cup',TH={tt:G_.y+(cup?.050:.066),set:{1:[20,42,30]}};
   if(WP[k].melee){/* yumruq: sap ovucda çəpəki yatır, dörd barmaq sapı dolayır, baş barmaq üstdən bağlayır */const top=all.reduce((m,p)=>Math.max(m,p[1]),0);d.gy=d.one?(/Knife/.test(k)?.075:.10):/axe/i.test(k)?.27:k==='Katana_01'?-.02:clamp(top-.39,.02,k==='BaseballBat'?.07:.16);o.R=hAnch([0,d.gy,.012],[-.18,.54,-.82],[-1,0,.28]);o.Rc=fitHand(o.R,all,false,{tt:9});fitWrap(o.Rc,o.R,all,d.gy);return o}
   if(k==='molotov'){o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:45});return o}
+  if(k==='frag'){o.R=hAnch([0,.002,.016],[.06,-.05,-1],[-1,0,0]);o.Rc=fitHand(o.R,all,false,{op:45});o.L=hAnch([-.030,.036,.020],[.55,.05,-.83],[.75,.62,.2]);o.Lc=new Float32Array([0,.45,.5,.4,.95,1.2,.8,1.2,1.4,.9,1.25,1.4,.9,1.25,1.4,.9]);return o}
   if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0]);o.Rc=fitHand(o.R,all,false,{});o.Lc=fitHand(o.L,all,true,{});return o}
   o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.010:.006),G_.z+.030],[.2,-.28,-1],[-1,0,-.2]);o.Rc=fitHand(o.R,all,false,TH);
   if(d.lt){o.R=hAnch([.013,.036,.078],[.02,-.36,-.93],[-1,-.12,-.05]);o.Rc=fitHand(o.R,all,false,{tt:.075,set:{1:[12,30,25]}})}

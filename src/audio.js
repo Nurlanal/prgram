@@ -83,7 +83,7 @@ function loadHelp(){const e=$('d-help');if(!e)return;const b=dbuf('help').buffer
 // zombi səsləri: istifadəçinin göndərdiyi yazılar sintez olunmuş səsləri əvəz edir
 function loadZs(){const e=$('d-zs');if(!e)return;const d=JSON.parse(e.textContent),N={};e.remove();for(const k in d){const n=k.replace(/\d+$/,'');AU.ctx.decodeAudioData(b64buf(d[k])).then(x=>{(N[n]??=[]).push(x);AU.b[n]=N[n]}).catch(()=>{})}}
 // real CC0 yazıları (assets/snd): ad_1, ad_2… variantlarından hər dəfə biri təsadüfi səslənir; təkrarlananlar .1 s-dən fırlanır
-const SNLEN={rain:14,rainIn:14,heli:3,boss:57.6},SNG={rifle:1.9,pistol:1.9,smg:1.5,shotgun:2.1,sniper:1.7};
+const SNLEN={rain:14,rainIn:14,heli:3,boss:57.6},SNG={rifle:1.9,pistol:1.9,smg:1.5,shotgun:2.1,sniper:1.7,gren:2.6};
 function loadSn(){const e=$('d-sn');if(!e)return;const d=JSON.parse(e.textContent),N={};e.remove();for(const k in d){const n=k.replace(/_\d+$/,'');AU.ctx.decodeAudioData(b64buf(d[k])).then(x=>{if(SNLEN[n]){x.lp=[.1,.1+SNLEN[n]];AU.b[n]=x;if(n!=='heli'){const o=AU.L[n],g=AU.loop(x,n==='boss'?AU.music:AU.amb,0);AU.L[n]=g;if(o)o.setTargetAtTime(0,AU.ctx.currentTime,.4)}}else{x.sn=SNG[n];(N[n]??=[]).push(x);AU.b[n]=N[n]}}).catch(()=>{})}}
 let helpS=null;
 function callHelp(){helpOff();const h=sound('help',null,1.1,{rate:1,vo:1});if(!h){sound('hurt',null,.9);return}helpS=h;duck(1,.2);h.s.playbackRate.value=1;h.s.addEventListener('ended',()=>{if(helpS===h){helpS=null;duck(0)}})}

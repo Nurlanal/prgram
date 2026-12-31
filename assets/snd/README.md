@@ -13,3 +13,4 @@
 - boss — Heavy Boss Battle 1 (/content/heavy-boss-battle-1)
 
 Emal: `tools/snd.py`
+- gren — 25 CC0 bang / firework SFX, rubberduck (/content/25-cc0-bang-firework-sfx), Chunky Explosion, Joth (/content/chunky-explosion), Explosion, TinyWorlds (/content/explosion-0)

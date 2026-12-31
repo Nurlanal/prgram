@@ -36,7 +36,7 @@ mates = 'murad elvin aysel'.split()
 OLDZ = 'z0 z1 z2 z3'.split()  # köhnə yaradılmış zombilər: şəxsi tərtibdə yerlərini hazır modellər tutur
 data = ''.join(ZJ(n, rd(f'assets/characters/{n}.json')) for n in names if n not in mates)
 MATE = lambda d: ''.join(ZJ(n, rd(f"assets/{d}/{n}.json" if (R / f"assets/{d}/{n}.json").exists() else f"assets/characters/{n}.json")) for n in mates)
-for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c floor-n floor-o pave-c pave-n pave-o office-c office-e office-o'), ('models', 'zaz-c zaz-n zaz-o amb-c amb-n uaz-c uaz-n uaz-o side-c side-n side-a')):
+for d, ns in (('textures', 'asph-c asph-n asph-o plast-c plast-n plast-o floor-c floor-n floor-o conc-c conc-n conc-o metl-c metl-n metl-o wood-c wood-n wood-o pave-c pave-n pave-o office-c office-e office-o'), ('models', 'zaz-c zaz-n zaz-o amb-c amb-n uaz-c uaz-n uaz-o side-c side-n side-a')):
     for n in ns.split():
         f = R / f'assets/{d}/{n}.webp'
         if f.exists():
@@ -48,11 +48,12 @@ IM = lambda i, p: f'<script type="text/plain" data-im id="d-{i}">data:image/webp
 # açıq lisenziyalı yeni modellər (CC BY 4.0)
 data += ''.join(J(n, f'assets/models/{n}.json') for n in 'cor shvan bus hosp apt kit heli'.split())
 data += ''.join(IM(n, f'assets/models/{n}.webp') for n in 'cor-c cor-o shvan-c shvan-o bus-c bus-o hosp-a hosp-b hosp-n apt-gran apt-lime apt-limen apt-pal apt-roof apt-stone kit-arch kit-fix kit-fur kit-prop kit-yard heli-c tile-c tile-n'.split())
+data += J('frag', 'assets/models/frag.json') + ''.join(IM(n, f'assets/models/{n}.webp') for n in 'frag-c frag-n frag-o'.split())
 data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb') + B('arms', 'assets/models/fparms.glb') + B('carb', 'assets/models/carbine.glb') + B('ps', 'assets/models/pistol.glb') + B('lt', 'assets/models/r870.glb')
 TOWN = J('town', 'assets/models/town.json') + IM('town-a', 'assets/models/town.webp') + IM('town-b', 'assets/models/town-b.webp')
 TOWN += J('icheri', 'assets/models/icheri.json') + ''.join(IM(f'ich-{a}', f'assets/models/ich-{a}.webp') for a in 'wc wn fc fn gc gn'.split())
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap navi direnis icheri town gait endless alov lobby'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap navi direnis icheri town gait endless alov lobby qumbara'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)

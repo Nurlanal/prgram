@@ -22,7 +22,7 @@ function rgGo(){initAudio();relInput();const f=$('fade');f.classList.add('on');s
   const x=-1,z=-12;P.p.set(x,groundY(x,z),z);P.v.set(0,0,0);P.yaw=0;P.pit=-.04;resolve(P.p,.35,P.p.y,1.6);buildNav();FLOW.compute(P.p.x,P.p.z,75,P.p.y);RG.o.copy(P.p);RG.yaw=P.yaw;
   M.forEach((m,i)=>{m.p.set(x+(i-1)*1.3,P.p.y,z+4);resolve(m.p,.35,P.p.y,1.6);m.p.y=groundY(m.p.x,m.p.z,P.p.y);m.hx=[m.p.x,m.p.z];m.v.set(0,0,0);m.stk=0});G.cmd='hold';
   P.own={};for(const k of['pistol','rifle','shotgun','smg','axe'])P.own[k]=1;P.ammo=ammo0();rgAm();P.w='rifle';P.next=null;HUD.dirty=1;voOff();RG.on=1;typeof treePut==='function'&&treePut();rgSet();f.classList.remove('on')},320)}
-function rgAm(){for(const k of WORDER)if(P.ammo[k]&&k!=='ray'){const W=WP[k];if(k==='molotov'||W.use)P.ammo[k].m=Math.max(P.ammo[k].m,3);else if(!W.melee&&P.ammo[k].r<200)P.ammo[k].r=200}}
+function rgAm(){for(const k of WORDER)if(P.ammo[k]&&k!=='ray'){const W=WP[k];if(isTK(k)||W.use)P.ammo[k].m=Math.max(P.ammo[k].m,3);else if(!W.melee&&P.ammo[k].r<200)P.ammo[k].r=200}}
 {const st=document.createElement('style');st.textContent=`#task,#wp,#timer,#zone,#prog{display:none!important}
 #rgb{position:absolute;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);display:none;gap:6px;z-index:6}#hud.on:not(.hide)~#rgb{display:flex}
 #rgb button{min-width:84px;height:44px;padding:2px 10px;background:rgba(18,32,48,.82);border:1px solid rgba(120,160,200,.45);color:#fff;font:700 16px/1.05 SMFont,sans-serif}#rgb small{display:block;font-size:12px;font-weight:500;color:var(--dim)}`;document.head.append(st);

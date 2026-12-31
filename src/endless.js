@@ -53,7 +53,7 @@ function enDone(t,ok){ENT[t.k].end?.(t);enHide();HUD.timer();EN.t=null;EN.w=ok?1
 function enSup(k){for(const w of WORDER)if(P.own[w]&&WP[w].max&&WP[w].max<1e4&&P.ammo[w]){const X=WP[w].max*GK.am|0;P.ammo[w].r=Math.min(Math.max(X,P.ammo[w].r),P.ammo[w].r+Math.ceil(WP[w].max*k))}if(P.ammo.med.m<GK.med){P.ammo.med.m++;P.own.med=1}}
 function enMod(){return EN.day<2?ENM[0]:ENM[(EN.day*7+3)%5+1]}
 function enDay(d){EN.day=d;EN.md=enMod();EN.w=16;P.hp=100;P.arm=Math.min(100,(P.arm||0)+50);for(const m of M){if(m.down)G.revive(m,m);m.hp=100;m.med=1}enSup(.4);UP.p+=2;upSave();
-  for(const i of ITEMS)if(i.got&&!i.dyn&&['ammo','med','molotov'].includes(i.t)){i.got=false;i.g.visible=true}
+  for(const i of ITEMS)if(i.got&&!i.dyn&&['ammo','med','molotov','frag'].includes(i.t)){i.got=false;i.g.visible=true}
   setTimeout(()=>{if(EN.on&&G.mode==='play'){HUD.zone('Gün '+EN.day);enSay(ENR.gun);enSayMod()}},2600);toast('Gün '+d,'Can və zireh bərpa olundu · sursat yeniləndi')}
 function enUpd(dt){if(G.mode!=='play'||CT.t)return;const t=EN.t;if(!t){EN.w-=dt;director.tr=Math.max(director.tr,2.5);if(EN.w<=0&&!P.down)enNew();return}
   if(!t.ok&&t.city===ctAt())enPlace(t);if(!t.ok)return;if(t.city!==ctAt())return;const E=ENT[t.k];
@@ -68,7 +68,7 @@ function enStart(){initAudio();G.tour=SH.on=0;const s=enSave(),c=G.mode==='swin'
 function enBtn(){const e=$('mEn'),s=enSave();if(e)e.textContent=s?'Gün '+s.save.en.day:PROF.day?'Rekord: gün '+PROF.day:''}
 {const cp=checkpoint;checkpoint=function(){cp();if(EN.on)G.save.en={n:EN.n,day:EN.day,tot:EN.tot||0}};
  const sa=startAt;startAt=function(s){const on=s===5;EN.on=on?1:0;EN.go=0;EN.t=null;enHide();const e=on&&G.save&&G.save.en,fresh=on&&!G.save;if(on)Object.assign(EN,{n:e?e.n:0,day:e?e.day:1,tot:e?e.tot:0,w:9,last:'',hx:30,k:0,bp:0});EN.md=on?enMod():null;sa(s);if(!on)return;
-   if(fresh){Object.assign(P.own,{rifle:1,smg:1,med:1,molotov:1});P.ammo.med.m=Math.max(2,P.ammo.med.m);P.ammo.molotov.m=Math.max(1,P.ammo.molotov.m);P.w='rifle';SH.clk=9;DN.n=-1}
+   if(fresh){Object.assign(P.own,{rifle:1,smg:1,med:1,molotov:1});P.ammo.med.m=Math.max(2,P.ammo.med.m);P.ammo.molotov.m=Math.max(1,P.ammo.molotov.m);if(tkN('frag')<2)tkGive(2-tkN('frag'));P.w='rifle';SH.clk=9;DN.n=-1}
    dayUpd(0);checkpoint();if(IC.R)icGo();if(EN.n){enSay(ENR.xos);enSayMod()}else enSay(ENR.ilk)};
  const tm=toMenu;toMenu=function(){tm();EN.on=0;EN.t=null;enHide();enBtn()};
  const um=updMission;updMission=function(dt){um(dt);if(EN.on)enUpd(dt)};

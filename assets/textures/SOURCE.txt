@@ -1,2 +1,3 @@
 PavingStones152 və Facade023B — ambientCG.com, CC0 1.0. Buradakı fayllar 1024 px-ə kiçildilmiş WebP versiyalardır.
 asphalt_02 (Rob Tuytel), damaged_plaster (Amal Kumar), floor_tiles_06 (Rob Tuytel) — polyhaven.com, CC0 1.0. 1024 px WebP; rəng parlaqlığı bir az uyğunlaşdırılıb.
+concrete_wall_007 (Dario Barresi, Rico Cilliers, Charlotte Baglioni) → conc-*, green_metal_rust (Rob Tuytel) + rusty_metal_04 (Amal Kumar) → metl-*, old_planks_02 (Rob Tuytel) → wood-* — polyhaven.com, CC0 1.0. 1024 px WebP; rəng uyğunlaşdırılıb, metalda iki tekstura birləşdirilib.

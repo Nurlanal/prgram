@@ -57,10 +57,11 @@ const HP_={open:new Float32Array([0,0,.1,.1,.15,.25,.15,.12,.22,.15,.14,.25,.15,
 function gripsFor(k,d){if(HD.arm)return gripsArm(k,d);const G_=d.grip,F=d.fore,all=gunPts([d.gb,d.gs]),mg=gunPts([d.gm]),o={};
   if(WP[k].melee){o.R=hAnch([0,.10,.016],[0,-.12,-1],[-1,0,0]);o.L=hAnch([0,-.10,.016],[0,-.12,-1],[1,0,0])}
   else if(k==='molotov')o.R=hAnch([0,-.035,.014],[0,-.1,-1],[-1,0,0]);
+  else if(k==='frag')o.R=hAnch([0,.004,.014],[0,-.1,-1],[-1,0,0]);
   else if(k==='med'){o.R=hAnch([.12,-.02,.03],[-.05,.1,-1],[-1,0,0]);o.L=hAnch([-.12,-.02,.03],[.05,.1,-1],[1,0,0])}
   else{o.R=hAnch([G_.x,G_.y+(d.lh==='cup'?-.002:-.006),G_.z+.020],[0,-.34,-1],[-1,-.05,.12]);
     if(d.lh!=='cup')o.L=hAnch([F.x,F.y,F.z+.012],d.lh==='pump'?[.45,-.50,-.70]:[.36,-.58,-.72],d.lh==='pump'?[.74,.66,0]:[.88,.46,0])}
-  const gun=!WP[k].melee&&!['molotov','med'].includes(k);
+  const gun=!WP[k].melee&&!isCon(k);
   o.Rc=fitHand(o.R,all,false,gun?{set:{1:[26,44,22]}}:{});
   if(d.lh==='cup'&&gun)o.L=hAnch([G_.x-.004,G_.y-.012,G_.z+.004],[.10,-.62,-.78],[1,-.02,.10]);
   if(o.L)o.Lc=fitHand(o.L,d.lh==='cup'&&gun?all.concat(handObst(o.R,o.Rc)):all,true,{th:d.lh==='cup'?[6,8,10]:[22,26,30]});
