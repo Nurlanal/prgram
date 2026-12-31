@@ -54,6 +54,7 @@ function fxOver(){const n=SET.sh;if(n===0)Q.shadow=0;else if(n)Q.shadow=n;if(SET
 // ---------- düymə yerləşdirmə ----------
 const LAY={on:false,back:null};
 // düymə düzülüşü dəyişib: köhnə sürüşdürmələr yeni yerlərə uyğun deyil
+delete SET.cam3; // 3-cü şəxs görünüşü ləğv olunub: köhnə seçim 1-ci/2-ci kameraya qayıdır
 if(SET.lv===2){for(const k of['bGa','bBr','bHb','bHr'])if(SET.lay)delete SET.lay[k];SET.lv=3}if(SET.lv!==3&&SET.lv!==4)SET.lay={};
 // v54: döyüş düymələrinin yeri v49-da dəyişib — köhnə sürüşdürmə yeni düymələrin üstünü örtürdü; qalan elementlərin yeri saxlanır
 if(SET.lv!==4){for(const k of['bFi','bAi','bRe','bJu','bCr','bMe','bGr','bIn'])if(SET.lay)delete SET.lay[k];SET.lv=4}DEF.lv=4;
