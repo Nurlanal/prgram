@@ -198,7 +198,7 @@ function fov105(){const K=lensK(),a=cam.aspect,q=a*a/(a*a+1),e=K?(1+K*q)/(1+K):1
 // ---------- səma və gün işığı ----------
 function dayFx(){const d=SH.day*SH.day*(SH.on?1:G.zone==='market'?0:G.zk??1);if(sky)sky.mat.uniforms.uD.value=SH.day;if(d<=.0005){if(SH.dl){SH.dl=0;moon.color.copy(SH.mc)}return}SH.mc??=moon.color.clone();SH.dl=1;if(!SH.on)return dayOut(d);BK_U.sky.value.lerp(_dc.setRGB(1.9,1.85,2.1),d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.80,.62),d);moon.intensity*=1+d*1.6;hemi.intensity*=1+d*3.5;scene.fog.color.lerp(_dc.setRGB(.115,.105,.115),d);scene.fog.density*=1-.6*d;scene.environmentIntensity*=1+d}
 // şəhərdə buludlu gündüz: göy işığı güclənir, lampa və alov zəif görünür, duman açıq boz olur
-function dayOut(d){BK_U.sky.value.lerp(_dc.setRGB(5.2,5.3,5.6),d);BK_U.fire.value.multiplyScalar(1-.6*d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.93,.84),d);moon.intensity*=1+d*3.2;hemi.intensity*=1+d*7;scene.fog.color.lerp(_dc.setRGB(.27,.29,.32),d);scene.fog.density*=1-.58*d;scene.environmentIntensity*=1+d*1.6}
+function dayOut(d){BK_U.sky.value.lerp(_dc.setRGB(5.2,5.3,5.6),d);BK_U.fire.value.multiplyScalar(1-.6*d);moon.color.copy(SH.mc).lerp(_dc.setRGB(1,.93,.84),d);moon.intensity*=1+d*3.2;hemi.intensity*=1+d*7;scene.fog.color.lerp(_dc.setRGB(.27,.29,.32),d);scene.fog.density*=1-(CT.on?.80:.58)*d;scene.environmentIntensity*=1+d*1.6}
 const _dc=new THREE.Color();
 // ---------- çanta ekranı ----------
 function invOpen(){if(!SH.on||G.mode!=='play'||SH.sleep)return;G.mode='pause';relInput();unlock();invDraw();show('inv')}
