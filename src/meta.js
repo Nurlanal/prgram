@@ -80,7 +80,7 @@ function layInit(){let d=null;const S=$('stage'),pt=e=>rot?[e.clientY,innerWidth
 const buzz=ms=>{if(TOUCH&&SET.vib!==false)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 window.__pause=()=>{if(G.mode==="play")pause()};
 // Android tətbiqində "geri" düyməsi
-window.__back=()=>{if(LAY.on)return layClose();if(G.mode==='play')pause();else if(G.mode==='pause'&&['pause','inv','map'].includes(cur))resume();else if(['weap','sett','ctrl','exit','achv'].includes(cur))back();else if(cur==='menu')go('exit')};
+window.__back=()=>{if(LAY.on)return layClose();if(G.mode==='play')pause();else if(G.mode==='pause'&&['pause','inv','map'].includes(cur))resume();else if(['weap','sett','ctrl','exit','achv','about','upg','bag',...LSUB].includes(cur))back();else if(cur==='menu')go('exit')};
 
 // ---------- parametrlər: tablar, sıfırlama, canlı statistika ----------
 const TAB={t:'gen',s:'scr'};

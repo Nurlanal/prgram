@@ -52,7 +52,7 @@ data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb
 TOWN = J('town', 'assets/models/town.json') + IM('town-a', 'assets/models/town.webp') + IM('town-b', 'assets/models/town-b.webp')
 TOWN += J('icheri', 'assets/models/icheri.json') + ''.join(IM(f'ich-{a}', f'assets/models/ich-{a}.webp') for a in 'wc wn fc fn gc gn'.split())
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis icheri town gait endless alov'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf solid tps game meta forma shelter minimap direnis icheri town gait endless alov lobby'.split())
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', rd('vendor/three.min.js').replace('</script', '<\\/script'))
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
@@ -78,12 +78,12 @@ def write(name, extra, light):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/demo.js')).replace('<title>Dirəniş', '<title>Dirəniş – yoxlama')
     if name.endswith('atis.html'):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/newyear.js') + (rd('src/tree.js') if (P / 'tree.json').exists() else '') + rd('src/range.js')).replace('<title>Dirəniş', '<title>Dirəniş – atış meydanı')
-    # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
-    if name != 'index.html' and (P / 'menu.webm').exists():
-        h = h.replace('<!--MVID-->', f'<div id="mv" style="background-image:url({b64(P / "menu-bg.webp")})"><video id="mvid" muted loop playsinline preload="auto" disablepictureinpicture poster="{b64(P / "menu-poster.webp")}"><source src="assets/private/menu.webm" type="video/webm"><source src="assets/private/menu.mp4" type="video/mp4"></video></div>', 1)
+    # lobbidə xəritə şəkilləri (yalnız tam versiyada)
+    if name != 'index.html':
+        extra += ''.join(f'<script type="text/plain" id="d-mp-{f.stem}">{b64(f)}</script>\n' for f in sorted((P / 'maps').glob('*.webp')))
     if name != 'index.html' and (P / 'forma.json').exists():
         extra += '<script src="assets/private/forma.js"></script>\n'
-    h = h.replace('<!--MVID-->', '').replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
+    h = h.replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
 # real səs yazıları (CC0): açıq yığımda HTML-də, şəxsi yığımda forma.js-də

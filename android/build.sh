@@ -7,8 +7,8 @@ JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 B=build; rm -rf $B/obj $B/assets $B/*.apk; mkdir -p $B/obj $B/assets; cp "$GAME" $B/assets/index.html
 # yükləmə musiqisi (yalnız tam versiyada)
 [[ "$GAME" == *son-muqavimet*.html && -f ../assets/private/loadmus.ogg ]] && cp ../assets/private/loadmus.ogg $B/assets/load.ogg
-# menyu videosu (yalnız tam versiyada)
-[[ "$GAME" == *son-muqavimet*.html && -f ../assets/private/menu.webm ]] && { mkdir -p $B/assets/assets/private; cp ../assets/private/menu.webm ../assets/private/menu.mp4 $B/assets/assets/private/; [[ -f ../assets/private/forma.js ]] && cp ../assets/private/forma.js $B/assets/assets/private/; }
+# hərbi forma, dublyaj və şəhər mərkəzi (yalnız tam versiyada)
+[[ "$GAME" == *son-muqavimet*.html && -f ../assets/private/forma.js ]] && { mkdir -p $B/assets/assets/private; cp ../assets/private/forma.js $B/assets/assets/private/; }
 rm -rf $B/stub; mkdir -p $B/stub; javac -nowarn --release 8 -cp "$JAR" -d $B/stub $(find stub -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
 javac -nowarn --release 8 -cp "$JAR:$B/stub" -d $B/obj $(find src -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
 dalvik-exchange --dex --output=$B/classes.dex $B/obj 2>&1 | grep -v ^Picked || true
