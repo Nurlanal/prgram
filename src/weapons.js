@@ -104,6 +104,9 @@ function gunPose(dt,d,W,g,a,s,mv,bt){VM.cup=d.lh==='cup';VM.mel=!!W.melee;const 
 const MEL={p:[.175,-.170,-.450],r:[-.42,.10,.27]};
 // zərbə: qaldırma → çapma (toxunma 0,28-də) → arxasınca getmə → qayıtma. [irəli əyilmə, yana əyilmə, x, y, z]
 const SWG=[[0,[0,0,0,0,0]],[.15,[.62,-.42,.045,.105,.075]],[.29,[-.40,.40,-.090,.035,-.110]],[.44,[-.66,.62,-.150,-.060,-.080]],[1,[0,0,0,0,0]]];
+// biləyin həddi: ovuc saiddən çox bükülübsə, silah tutuş nöqtəsinin ətrafında saidə tərəf döndərilir və qol yenidən hesablanır
+const WMAX=.68;
+function wristMax(g,R,d,c){for(let i=0;i<3;i++){const x=hv2.angleTo(ad_)-WMAX;if(x<.01)return;const q=hq.identity().slerp(hq2.setFromUnitVectors(hv2,ad_),Math.min(1,x/(x+WMAX))),o=_b.set(0,d.gy||0,0).applyQuaternion(g.quaternion);g.position.add(o);g.quaternion.premultiply(q);g.position.sub(o.set(0,d.gy||0,0).applyQuaternion(g.quaternion));g.updateMatrix();placeHand(HD.R,R,g,c,true)}}
 function meleePose(g,d,s,mv,bt){const t=P.t,m=1-s*.6,h=d.hip;g.position.x+=MEL.p[0]-h.x;g.position.y+=MEL.p[1]-h.y;g.position.z+=MEL.p[2]-h.z;
   // nəfəs, əl titrəyişi, addım
   g.rotation.x+=MEL.r[0]+Math.sin(t*1.5+.6)*.014+Math.sin(t*3.7)*.003+Math.sin(bt*2+.5)*.022*mv;g.rotation.y+=MEL.r[1]*m-s*.38+Math.sin(t*.9)*.010;g.rotation.z+=MEL.r[2]+Math.sin(t*1.1+2)*.012+Math.sin(bt)*.035*mv;
@@ -140,7 +143,7 @@ function updVM(dt){const w=P.w,W=WP[w],v=VM.guns[w]||vmGun(w);{const z=!!W.zoom&
   if(w==='molotov'){g.rotation.x-=.1;if(P.thr>=0){const t=P.thr;g.position.z+=K(t,[[0,0],[.45,.18],[.62,-.35],[1,-.3]]);g.position.y+=K(t,[[0,0],[.45,.16],[.62,.12],[1,-.4]]);g.rotation.x+=K(t,[[0,0],[.45,.7],[.62,-1],[1,-1]]);for(const c of g.children)if(c!==R)c.visible=t<.55;v.L.visible=false}else{for(const c of g.children)c.visible=c!==L;v.g.localToWorld(_b.set(0,.19,0));if(Math.random()<dt*40)FX.fire(_b.x,_b.y,_b.z,.05)}}
   if(w==='med'){g.rotation.x+=.5;const u=P.use>0?1:0;P.usA=(P.usA||0)+(u-(P.usA||0))*Math.min(1,dt*7);g.position.z+=P.usA*.08;g.position.y+=P.usA*.05+P.usA*Math.sin(P.t*9)*.01;g.rotation.z+=P.usA*Math.sin(P.t*6)*.09}
   // əllər və qollar
-  g.updateMatrix();R.updateMatrix();L.updateMatrix();const cR=HD.R.c;cR.set(H_.Rc);if(d.sight){const tr=P.flT>0||P.ft>0&&P.cyc<.35?1:0;HD.tr=(HD.tr||0)+(tr-(HD.tr||0))*Math.min(1,dt*30);cR[5]+=HD.tr*.28;cR[6]+=HD.tr*.15;if(d.trigP)v.tg.rotation.x=HD.tr*.32}if(d.anim)carbArms(d.anim,g,lo<.97);else{placeHand(HD.R,R,g,cR,lo<.97);placeHand(HD.L,L,g,cL,!!H_.L&&lo<.97)}
+  g.updateMatrix();R.updateMatrix();L.updateMatrix();const cR=HD.R.c;cR.set(H_.Rc);if(d.sight){const tr=P.flT>0||P.ft>0&&P.cyc<.35?1:0;HD.tr=(HD.tr||0)+(tr-(HD.tr||0))*Math.min(1,dt*30);cR[5]+=HD.tr*.28;cR[6]+=HD.tr*.15;if(d.trigP)v.tg.rotation.x=HD.tr*.32}if(d.anim)carbArms(d.anim,g,lo<.97);else{placeHand(HD.R,R,g,cR,lo<.97);if(W.melee&&HD.arm&&lo<.97)wristMax(g,R,d,cR);placeHand(HD.L,L,g,cL,!!H_.L&&lo<.97)}
   // odluq parıltısı
   const f=P.flT>0;VM.flash.visible=VM.flash2.visible=f;if(f){VM.root.updateMatrixWorld();_b.copy(d.muzzle).applyMatrix4(g.matrix.compose(g.position,g.quaternion,g.scale));VM.flash.position.copy(_b);VM.flash2.position.copy(_b);VM.flash2.position.z-=.12}
 }
