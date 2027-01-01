@@ -5,7 +5,7 @@ from pathlib import Path
 from pxr import Usd,UsdGeom,UsdShade
 from PIL import Image
 import numpy as np
-W=Path(sys.argv[3]);R=Path(__file__).resolve().parents[2];REF=json.loads((R/'assets/characters/murad.json').read_text());BN=REF['bones'];PAR=REF['par'];RJ=np.array(REF['J']);RT=np.array(REF['tail']);BI={b:i for i,b in enumerate(BN)}
+W=Path(sys.argv[3]);R=Path(__file__).resolve().parents[2];REF=json.loads((R/'tools/people/ref.json').read_text());BN=REF['bones'];PAR=REF['par'];RJ=np.array(REF['J']);RT=np.array(REF['tail']);BI={b:i for i,b in enumerate(BN)}
 def swing(a,b):
     a=a/np.linalg.norm(a);b=b/np.linalg.norm(b);v=np.cross(a,b);c=a@b;K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K/(1+c)
 def rot(ax,deg):

@@ -6,5 +6,13 @@ zg.json: "ZOMBIE 3D MODEL FREE BY Oscar Creativo" — Oscar Creativo — https:/
 z4.json: "Zombie" — pxltiger — https://sketchfab.com/3d-models/zombie-73ef58af341e46afba1da53366ed79cf
 z5.json: "Zombie" — DJMaesen (https://sketchfab.com/bumstrum) — https://sketchfab.com/3d-models/zombie-25c230a1e2f2462fa3de298fc8bca30a
 z6.json: "Zombie Woman" — samsikua — https://sketchfab.com/3d-models/zombie-woman-4cd9c13dabcc4181b4546e976e444068 (skelet və çəkilər sonradan əlavə olunub)
+murad.json: "Military tactical suit (LowPolyGameReady)" — DanlyVostok — https://sketchfab.com/3d-models/none-ef698ce36b1545a78ce592dd3db4c7ed (qulaqlıq çıxarılıb)
+elvin.json: "Stalker (Mercenary)" — KpecT18 — https://sketchfab.com/3d-models/none-4d1c5aa051aa4914b973596e576577af
+aysel.json: "female specops" — DJMaesen — https://sketchfab.com/3d-models/none-367a37bf5c0b48e688195d915c5496a2
+z7.json: "Zombie Hazmat" — LxNazarov — https://sketchfab.com/3d-models/none-49b3b4307f6a4d2386fdb02354158d04 (qan ləkələri əlavə olunub)
+z8.json: "Zombie (Rigged & Animated)" — Aiden Studios — https://sketchfab.com/3d-models/none-131688807ad444609ed9b2ed572dc4aa (şort əlavə olunub)
+z9.json: "Zombie {DRAFT}" — AspectStudios — https://sketchfab.com/3d-models/none-6fffba26db834f0fa6ad33ad910ff31b
+za.json: "zombie" — Gowo.Stoyanov — https://sketchfab.com/3d-models/none-5255e8c1c264450c94ff28676200bcbb (şalvar əlavə olunub)
+zb.json: "Soldier. Game Ready" — asshair365 — https://sketchfab.com/3d-models/none-ca2962e93f984443bea22807970df6b2 (yoluxmuş görkəmi verilib)
 
 Qalan personajlar və hand.json (əlcəkli əl, tools/hands.py): MakeHuman əsasında (CC0).
