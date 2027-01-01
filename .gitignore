@@ -5,6 +5,7 @@ son-muqavimet*.html
 android/build/
 android/*.jks
 !android/res/**
+!android/play-res/**
 __pycache__/
 node_modules/
 direnis-play.html

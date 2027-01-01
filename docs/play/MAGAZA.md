@@ -36,7 +36,7 @@
 ## Şəkillər (`play-store` qovluğunda)
 - `ikon-512.png` – tətbiq ikonu
 - `banner-1024x500.png` – tanıtım şəkli
-- `ekran-1 … 7.jpg` – 1920×1080, telefon üçün
+- `ekran-1 … 6.jpg` – 1920×1080, telefon üçün
 
 ## "App content" bölməsi
 | Sual | Cavab |
