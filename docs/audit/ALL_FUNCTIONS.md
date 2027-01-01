@@ -53,7 +53,7 @@ Adsız callback-lər `forEach(x=>…)` tipli yerli ifadələrdir. Adları olmad�
 
 ## Modullar
 
-`src/*.js` faylları ayrıca modul deyil: `tools/build.py` onları bu ardıcıllıqla bir skriptdə birləşdirir və hamısı eyni görünmə sahəsini paylaşır.
+`src/*.js` faylları ayrıca modul deyil: `tools/build.py` onları bir skriptdə birləşdirir və hamısı eyni görünmə sahəsini paylaşır.
 
 | Fayl | Məqsəd | Adlı | Adsız | İcrası görünən |
 |---|---|---|---|---|
@@ -155,7 +155,7 @@ Adsız callback-lər `forEach(x=>…)` tipli yerli ifadələrdir. Adları olmad�
 | `huntZ` | 35 | Zombini ov rejiminə keçirir (hönkürüb qaçır) | updZ (actors.js:47); bnBot (bench.js:19) | Hərdən (~0,8×/kadr) | 🟢 Aşağı | ✅ Aktiv |
 | `paceZ` | 36 | Zombinin cari sürəti: ləng gəzinti, donma, qaçış | updZ (actors.js:62) | Hə (23×/kadr: döyüş, şəhər mərkəzi, İçərişəhər) | 🟢 Aşağı | ✅ Aktiv |
 | `alertZ` | 37 | Radius daxilindəki zombiləri ayıldır | updZ (actors.js:48); waveUpd (direnis.js:89) | Yox | 🟢 Aşağı (hadisə) | ✅ Aktiv |
-| `updZ` | 39 | Bütün zombilərin AI-ı: hədəf, yol, hücum, ayrılma, toqquşma, animasiya çağırışı | tick (game.js:478); modul səviyyəsi (range.js:14) | Hə (1×/kadr: döyüş, şəhər mərkəzi, İçərişəhər, sığınacaq) | 🔴 Yüksək: zombi cütləri O(n²), los, resolve | ✅ Aktiv |
+| `updZ` | 39 | Bütün zombilərin AI-ı: hədəf, yol, hücum, ayrılma, toqquşma, animasiya çağırışı | tick (game.js:478); modul səviyyəsi (range.js:14) | Hə (1×/kadr: döyüş, şəhər mərkəzi, İçərişəhər, sığınacaq) | 🟠 Orta: zombi sayına görə artır (kompüterdə 37 zombi ilə orta 0,5 ms) | ✅ Aktiv |
 | `turn` | 73 | Bucağı ən qısa yolla hədəfə döndərir | updZ (actors.js:53); updM (actors.js:147); animM (actors.js:163); stayUpd (direnis.js:74); +6 yer | Hə (26×/kadr: döyüş, şəhər mərkəzi, İçərişəhər, sığınacaq) | 🟢 Aşağı | ✅ Aktiv |
 | `directFree` | 74 | İki nöqtə arasındakı düz yol keçid torunda açıqdırmı | updZ (actors.js:56); updM (actors.js:138); bossUpd (direnis.js:65) | Hə (3×/kadr: döyüş, şəhər mərkəzi, İçərişəhər) | 🟢 Aşağı | ✅ Aktiv |
 | `animZ` | 76 | Zombi animasiyası; uzaq və kadrdan kənar olanı seyrək yeniləyir | updZ (actors.js:42); menuCam (game.js:405) | Hə (23×/kadr: döyüş, şəhər mərkəzi, İçərişəhər) | 🟠 Orta: zombi sayına görə artır | ✅ Aktiv |
