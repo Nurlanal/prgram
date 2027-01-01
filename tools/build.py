@@ -69,15 +69,16 @@ game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles
 game = game.replace('/*VER*/', 'v' + re.search(r'versionCode="(\d+)"', rd('android/AndroidManifest.xml')).group(1))
 game = ES('"use strict";\n' + game)
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', ES(U32(rd('vendor/three.min.js')))).replace('/*COMPAT*/', rd('src/compat.js'))
+PUB = ('index.html', 'direnis-play.html')  # yalnız açıq lisenziyalı məzmun
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
-    sl = sorted((P / 'slides').glob('*.webp')) if name != 'index.html' else []
+    sl = sorted((P / 'slides').glob('*.webp')) if name not in PUB else []
     b64 = lambda f: 'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode()
     li = R / 'assets/ui/load.webp'
     for n in 'lma lmb lva lvb'.split():
         extra += f'<script type="text/plain" id="d-{n}">data:image/webp;base64,{base64.b64encode((light / f"{n}.webp").read_bytes()).decode()}</script>\n'
     extra += Z('lmeta', (light / 'lmeta.json').read_text())
-    d = data if name == 'index.html' else re.sub(r'<script type="text/plain" id="d-(' + '|'.join(OLDZ) + r')"[^>]*>[^<]*</script>\n', '', data)
+    d = data if name in PUB else re.sub(r'<script type="text/plain" id="d-(' + '|'.join(OLDZ) + r')"[^>]*>[^<]*</script>\n', '', data)
     h = base
     # bir şəkil varsa slaydşou yoxdur, şəkil sabit durur
     if len(sl) == 1:
@@ -94,15 +95,17 @@ def write(name, extra, light):
     if name.endswith('atis.html'):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/newyear.js') + (rd('src/tree.js') if (P / 'tree.json').exists() else '') + rd('src/range.js')).replace('<title>Dirəniş', '<title>Dirəniş – atış meydanı')
     # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
-    if name != 'index.html' and (P / 'menu.webm').exists():
+    if name not in PUB and (P / 'menu.webm').exists():
         h = h.replace('<!--MVID-->', f'<div id="mv" style="background-image:url({b64(P / "menu-poster.webp")})"><video id="mvid" muted loop playsinline preload="auto" disablepictureinpicture><source src="assets/private/menu.webm" type="video/webm"><source src="assets/private/menu.mp4" type="video/mp4"></video></div>', 1)
     # lobbidə xəritə şəkilləri (yalnız tam versiyada)
-    if name != 'index.html':
+    if name not in PUB:
         extra += ''.join(f'<script type="text/plain" id="d-mp-{f.stem}">{b64(f)}</script>\n' for f in sorted((P / 'maps').glob('*.webp')))
-    if name != 'index.html' and (P / 'forma.json').exists():
+    if name not in PUB and (P / 'forma.json').exists():
         extra += '<script src="assets/private/forma.js"></script>\n'
     h = h.replace('/*VER*/', 'v' + re.search(r'versionCode="(\d+)"', rd('android/AndroidManifest.xml')).group(1))
     h = h.replace('<!--MVID-->', '').replace('/*SLIDEV*/', '').replace('<!--SLIDES-->', '').replace('/*LOADIMG*/', b64(li)).replace('<!--DATA-->', d + extra).replace('/*GAME*/', game)
+    if name == 'direnis-play.html':
+        assert '<i>Demo V1' in h; h = h.replace('<i>Demo V1', '<i>V1')
     (R / name).write_text(h, encoding='utf8')
     print(name, len(h.encode()) // 1024, 'KB')
 # real səs yazıları (CC0): açıq yığımda HTML-də, şəxsi yığımda forma.js-də
@@ -132,6 +135,12 @@ if (P / 'forma.json').exists():
         im = i not in ('town', 'icheri')
         vj += f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-{i}';Object.assign(e.dataset,{json.dumps({'im': ''} if im else dict(re.findall(r'data-(\w+)="([^"]*)"', a)))});e.textContent={json.dumps(b)};document.body.append(e)}})()\n"
     (P / 'forma.js').write_text(bd + f"(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-forma';Object.assign(e.dataset,{json.dumps(at)});e.textContent={json.dumps(m[2])};document.body.append(e)}})()\n" + vj)
+# `build.py play`: Google Play yığımı — açıq versiya + layihənin öz dublyajı (Gemini ilə yaradılıb)
+if 'play' in sys.argv:
+    vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))} if (P / 'voice').exists() else {}
+    at = json.dumps(voDur()).replace('&', '&amp;').replace('"', '&quot;') if vo else ''
+    write('direnis-play.html', MATE('characters') + TOWN + f'<script type="text/plain" id="d-sn">{SN}</script>\n' + (f'<script type="text/plain" id="d-vo" data-d="{at}">{json.dumps(vo)}</script>\n' if vo else ''), R / 'assets/light')
+    sys.exit()
 VAR = next((v for v in ('yoxla', 'atis') if v in sys.argv), None)
 if not VAR:
     write('index.html', MATE('characters') + TOWN + f'<script type="text/plain" id="d-sn">{SN}</script>\n', R / 'assets/light')
