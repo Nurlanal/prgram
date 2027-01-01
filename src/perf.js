@@ -3,6 +3,8 @@
 //  Oyun gedərkən heç nə şeyderi dəyişmir: işıq sayı və kölgə növü sabit qalır, əks halda telefon saniyələrlə donur.
 // =====================================================================
 // zəif çipdə şəkil 400 sətirdən aşağı düşmür (bulanıq olmasın); 348 sətir yalnız 22 kadrdan aşağıda
+// son güzəşt pilləsi: zəif çipdə 4 — uzaqdakı xırda əşyalar çəkilmir, cəsədlər tez yığışdırılır
+const ktop=()=>WEAK?4:3;
 const ms_=ms=>ms>45||AD.r>2?3:2;
 const RSC=[1,.88,.77,.67,.58,.5];                      // daxili ayırdetmə pillələri (ekranın öz ölçüsü dəyişmir)
 // ---------- zəif çiplər üçün işıq hesablaması: eyni material və xəritələr, yüngül düsturlar ----------
@@ -31,9 +33,9 @@ function adSet(r,k){r=Math.max(r,AD.fr);k=Math.max(k,AD.fk);const c=r!==AD.r;AD.
 // arada titrəmək əvəzinə düz 30 kadra bağlanır. Geri qalxma 30 saniyə sabit kadr istəyir və hər uğursuz cəhddə bu müddət ikiqat artır
 function adapt(raw){if(raw>1)return;raw=Math.min(raw,.3);const quick=TOUCH&&GRK!==3&&AD.t<30;AD.t+=raw;AD.s+=raw*1000;AD.n++;if(AD.s<(quick?700:1100))return;const L=fLim(),T=L?1000/L:16.7,ms=AD.s/AD.n,top=WEAK?ms_(ms):Q.post?RSC.length-1:3,win=AD.s/1000;AD.s=AD.n=0;AD.up+=win;
   if(AD.was){// son addım kömək etdimi? etməyibsə yük prosessordadır — ayırdetməni geri qaytar, çağırışları azalt
-    if(AD.r&&ms>T*1.18&&ms>AD.was*.95){AD.cpu=1;adSet(AD.r-1,Math.min(3,AD.k+1))}AD.was=0;AD.bad=0;return}
+    if(AD.r&&ms>T*1.18&&ms>AD.was*.95){AD.cpu=1;adSet(AD.r-1,Math.min(ktop(),AD.k+1))}AD.was=0;AD.bad=0;return}
   if(ms>T*1.18){AD.ok=0;if(++AD.bad<(quick?1:2))return;AD.bad=0;if(AD.up<10)AD.wait=Math.min(240,AD.wait*2);const st=ms>T*1.7?2:1;
-    if(!AD.cpu&&AD.r<2){AD.was=ms;adSet(Math.min(top,AD.r+st),AD.k)}else if(AD.k<3)adSet(AD.r,Math.min(3,AD.k+st));else if(AD.r<top)adSet(Math.min(top,AD.r+st),AD.k);else{if(TOUCH&&!AD.lk&&L!==30)AD.lk=30;if(ms>33&&SET.q==='auto'&&autoQ()!=='low'&&++AD.low>1){LSN('sm-aq',LSN('sm-aq')+1);AD.pend=1}}}
+    if(!AD.cpu&&AD.r<2){AD.was=ms;adSet(Math.min(top,AD.r+st),AD.k)}else if(AD.k<ktop())adSet(AD.r,Math.min(ktop(),AD.k+st));else if(AD.r<top)adSet(Math.min(top,AD.r+st),AD.k);else{if(TOUCH&&!AD.lk&&L!==30)AD.lk=30;if(ms>33&&SET.q==='auto'&&autoQ()!=='low'&&++AD.low>1){LSN('sm-aq',LSN('sm-aq')+1);AD.pend=1}}}
   else{AD.bad=0;if(!AD.lk&&ms<T*1.07&&(AD.r>AD.fr||AD.k>AD.fk)&&(AD.ok+=win)>AD.wait){AD.ok=0;AD.up=0;AD.k>AD.fk?adSet(AD.r,AD.k-1):adSet(AD.r-1,AD.k);if(!AD.k)AD.cpu=0}}}
 // ---------- kadr statistikası: orta və ən pis 1% ----------
 const FT={a:new Float32Array(300),b:new Float32Array(300),i:0,n:0};
@@ -81,7 +83,7 @@ function mergeTint(L){let nv=0,ni=0;for(const[g]of L){nv+=g.attributes.position.
 // (3) əks olunmada uzaq və xırda obyektlər çəkilmir. Hamısı ehtiyatlı hesablanır: şübhə varsa, obyekt çəkilir.
 const FRC={n:0,cut:0,m:0,fd:1e9,off:false,F:new THREE.Frustum(),M:new THREE.Matrix4(),L:V3(),s:new THREE.Sphere(),c:V3(),e:V3(),px:.004};
 // hər kadrın əvvəlində: kameranın öz piramidası, dumanın görünmə həddi, ayın istiqaməti
-function frcFrame(){const f=FRC;f.M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse.copy(cam.matrixWorld).invert());f.F.setFromProjectionMatrix(f.M);f.c.setFromMatrixPosition(cam.matrixWorld);f.fd=scene.fog?2.3/scene.fog.density:1e9;f.L.copy(moon.target.position).sub(moon.position).normalize();f.px=1.1/Math.max(1,RH()/(2*Math.tan(cam.fov*Math.PI/360)))}
+function frcFrame(){const f=FRC;f.M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse.copy(cam.matrixWorld).invert());f.F.setFromProjectionMatrix(f.M);f.c.setFromMatrixPosition(cam.matrixWorld);f.fd=scene.fog?2.3/scene.fog.density:1e9;f.L.copy(moon.target.position).sub(moon.position).normalize();f.px=(AD.k>3?5.5:1.1)/Math.max(1,RH()/(2*Math.tan(cam.fov*Math.PI/360)))}
 const frcSee=(p,r)=>{const P_=FRC.F.planes;for(let i=0;i<6;i++)if(P_[i].distanceToPoint(p)<-r)return false;return true};
 // kölgə silindri (kürə ay istiqamətində yerə qədər sürüşür) kadrın piramidasına toxunurmu
 function frcShadow(s){const f=FRC,l=Math.max(0,(s.center.y+s.radius+4)/Math.max(.05,-f.L.y)),r=s.radius+2,P_=f.F.planes;f.e.copy(s.center).addScaledVector(f.L,l);for(let i=0;i<6;i++)if(P_[i].distanceToPoint(s.center)<-r&&P_[i].distanceToPoint(f.e)<-r)return false;return true}

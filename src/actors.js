@@ -39,7 +39,7 @@ const eyeA=V3(),eyeB=V3();
 function updZ(dt){
   const S=G.surv;let nearN=0;
   for(let i=Z.length-1;i>=0;i--){const q=Z[i],T=q.T;q.dt+=dt;
-    if(q.dead&&q.am){ashUpd(q,dt);if(q.dt>1.6)recycle(q,i);continue}if(q.dead){if(q.dt>14||(q.dt>5&&Z.length>Q.maxZ+10)){q.r.root.position.y-=dt*.25;if(q.dt>17||Z.length>Q.maxZ+14){recycle(q,i);continue}}animZ(q,dt);continue}
+    if(q.dead&&q.am){ashUpd(q,dt);if(q.dt>1.6)recycle(q,i);continue}if(q.dead){if(q.dt>14||(q.dt>5&&Z.length>Q.maxZ+(AD.k>3?3:10))){q.r.root.position.y-=dt*.25;if(q.dt>17||Z.length>Q.maxZ+(AD.k>3?6:14)){recycle(q,i);continue}}animZ(q,dt);continue}
     if(q.burn>0){q.burn-=dt;hurtZ(q,45*dt,null,0,null,true);if(Math.random()<dt*16)FX.fire(q.p.x+rnd(-.2,.2),q.p.y+rnd(.3,1.5),q.p.z+rnd(-.2,.2),.35);if(q.dead)continue}
     q.cd-=dt;q.stag=Math.max(0,q.stag-dt);q.scd-=dt;q.think-=dt;
     if(q.think<=0){q.think=rnd(.25,.45);let b=null,bd=1e9;for(const s of S){if(s.gone)continue;let d=q.p.distanceToSquared(s.p);if(s.isP)d*=.72;if(s.base)d*=q.id%2?.12:.6;if(s.down)d*=2.2;if(d<bd){bd=d;b=s}}q.tgt=b;const D=Math.sqrt(bd);if(q.see&&D<15&&!G.ev.z7&&q.r.k.name===BOOM){G.ev.z7=1;mateSay(M.find(m=>!m.down)||M[0],'İş geyimli yoluxmuşa yaxınlaşma! Öləndə qanı sıçrayır.',3.2)}
