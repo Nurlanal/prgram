@@ -95,7 +95,7 @@ def write(name, extra, light):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/newyear.js') + (rd('src/tree.js') if (P / 'tree.json').exists() else '') + rd('src/range.js')).replace('<title>Dirəniş', '<title>Dirəniş – atış meydanı')
     # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
     if name != 'index.html' and (P / 'menu.webm').exists():
-        h = h.replace('<!--MVID-->', f'<div id="mv" style="background-image:url({b64(P / "menu-bg.webp")})"><video id="mvid" muted loop playsinline preload="auto" disablepictureinpicture poster="{b64(P / "menu-poster.webp")}"><source src="assets/private/menu.webm" type="video/webm"><source src="assets/private/menu.mp4" type="video/mp4"></video></div>', 1)
+        h = h.replace('<!--MVID-->', f'<div id="mv" style="background-image:url({b64(P / "menu-poster.webp")})"><video id="mvid" muted loop playsinline preload="auto" disablepictureinpicture><source src="assets/private/menu.webm" type="video/webm"><source src="assets/private/menu.mp4" type="video/mp4"></video></div>', 1)
     # lobbidə xəritə şəkilləri (yalnız tam versiyada)
     if name != 'index.html':
         extra += ''.join(f'<script type="text/plain" id="d-mp-{f.stem}">{b64(f)}</script>\n' for f in sorted((P / 'maps').glob('*.webp')))

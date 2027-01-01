@@ -36,3 +36,16 @@ function cihazUI(seg,yn,ds,st){HZ.v=((DEV.hz||[]).map(Math.round).filter((h,i,a)
   seg('sPs',[[-1,'Avtomatik'],[1,'Açıq'],[0,'Bağlı']],ds('ps',-1),st('ps',()=>{pwUpd();adReset()}));seg('sPk',[[.5,'Az'],[1,'Normal'],[1.5,'Çox']],ds('pk',1),st('pk'));seg('sVl',yn,ds('vl',true),st('vl'));
   seg('sTx',[[-1,'Avtomatik'],[1,'Tam'],[0,'Yarım']],ds('tx',-1),st('tx',()=>{SEG.sQ();HUD.note('Tekstura keyfiyyəti oyun yenidən açılanda dəyişəcək')}));$('rowPs').hidden=$('rowTx').hidden=$('rowBm').hidden=!TOUCH;
   for(const[id,t,f]of[['sBm','Yenidən ölç',bmRedo],['sJl','Bax',jlShow]]){const b=document.createElement('button');b.textContent=t;b.onclick=f;$(id).append(b)}}
+
+// ---------- qara ekrandan qoruma: açılışda tanış küçə səhnəsi çəkilib oxunur. Şəkil boş (tam qara və ya ağ) çıxırsa, telefonun videoçipinin
+// daşıya bilmədiyi üsullar pillə-pillə söndürülür və işləyən pillə yadda qalır: 1 toplu çəkmə, 2 parıltı/əks/həcmli işıq, 3 post-emal, 4 kölgə ----------
+const BKG={l:0,e:0,k:()=>VERS+'|'+GPU,n:['','toplu çəkmə','effektlər','post-emal','kölgə']};
+function bkOver(){const l=BKG.l;if(BT.g)BT.ex=l>0?null:BT.g.getExtension('WEBGL_multi_draw');if(l>1){Q.bloom=false;Q.refl=Q.vol=0;if(Q.post>1)Q.post=1}if(l>2)Q.post=0;if(l>3)Q.shadow=0}
+// 1 — normal, 0 — boş şəkil. Oxuma ekranın özündən aparılır
+function bkLook(){const g=renderer.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight,b=new Uint8Array(w*4);let n=0,d=0,l=0;for(let i=0;i<2;i++){G.frame++;draw(.016)}renderer.setRenderTarget(null);for(let y=1;y<8;y++){g.readPixels(0,h*y/8|0,w,1,g.RGBA,g.UNSIGNED_BYTE,b);for(let x=0;x<w;x+=7){const a=b[x*4]+b[x*4+1]+b[x*4+2];n++;if(a>12)d++;if(a>690)l++}}BKG.r=[+(d/n).toFixed(3),+(l/n).toFixed(3)];return g.isContextLost()||d/n>.04&&l/n<.9?1:0}
+function bkScene(f){const pp=cam.position.clone(),pr=cam.rotation.clone(),v=VM.root.visible;VM.root.visible=false;cam.position.set(0,1.62,-25);cam.rotation.set(0,.6,0);cullChunks();try{return f()}catch(e){jlog('çəkmə',e&&e.message||e);return 0}finally{cam.position.copy(pp);cam.rotation.copy(pr);VM.root.visible=v;cullChunks()}}
+function bkStep(){for(;;){if(bkScene(bkLook))return true;if(BKG.l>3)return false;BKG.l++;jlog('boş ekran','görüntü '+BKG.r+' · söndürüldü: '+BKG.n[BKG.l]);applyQ()}}
+async function bkTest(bar){const s=LS.get('sm-bk');if(s&&s.k===BKG.k()&&s.l){BKG.l=s.l;applyQ()}await bar(.99,'Görüntü yoxlanılır');const l0=BKG.l,ok=bkStep();if(ok){if(BKG.l!==l0)LS.set('sm-bk',{k:BKG.k(),l:BKG.l})}else{/* heç biri kömək etmədi: səbəb görüntünün oxunması ola bilər, keyfiyyət qaytarılır */BKG.l=l0;jlog('boş ekran','heç bir pillə kömək etmədi');applyQ()}}
+function bkLive(){const l=BKG.l;if(bkStep()){if(BKG.l!==l){LS.set('sm-bk',{k:BKG.k(),l:BKG.l});HUD.note('Ekran xətası düzəldildi')}}else{BKG.l=l;applyQ()}last=performance.now()}
+// çəkmə xətası hər kadrda təkrarlanırsa, qara ekranda qalmaq əvəzinə bir pillə enir
+function bkDraw(dt){try{draw(dt);BKG.e=0}catch(e){if(++BKG.e===1)jlog('çəkmə',e&&e.message||e);if(BKG.e>8){BKG.e=0;if(BKG.l<4){BKG.l++;LS.set('sm-bk',{k:BKG.k(),l:BKG.l});applyQ()}}}}

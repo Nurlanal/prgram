@@ -58,6 +58,7 @@ const MV={v:$('mvid'),w:false,on:false,tap:!!window.AndroidApp},MVS=['menu','las
 if(MV.v){MV.v.querySelector('source:last-of-type').addEventListener('error',()=>{$('mv')?.remove();MV.v=null;MV.on=false;LB.ui&&lobDraw()});for(const e of['pointerdown','keydown'])addEventListener(e,()=>{MV.tap=true;setTimeout(mvUpd,0)},true);document.addEventListener('visibilitychange',()=>mvUpd())}
 function mvUpd(){const v=MV.v,on=!!$('mv')&&LO.bg!=='3d'&&G.mode==='menu'&&MVS.includes(cur);if(on!==MV.on){MV.on=on;$('mv').classList.toggle('on',on)}if(!v)return;const w=on&&!document.hidden&&$('load').classList.contains('gone');
   if(w){v.volume=clamp(AU.vol*AU.mus*1.6);const m=!MV.tap||v.volume<=0;if(v.muted!==m)v.muted=m}
+  if(w&&!MV.ok&&!v._f){v._f=1;/* video yalnız ilk kadrı gələndən sonra görünür: telefon onu aça bilmirsə, altındakı şəkil qalır */const ok=()=>{if(MV.ok)return;MV.ok=1;v.style.opacity=1};v.requestVideoFrameCallback?v.requestVideoFrameCallback(ok):v.addEventListener('timeupdate',()=>{if(v.currentTime>.1)ok()})}
   if(w!==MV.w){MV.w=w;if(w)v.play().catch(()=>{if(MV.w&&MV.v){v.muted=true;MV.tap=false;v.play().catch(()=>{})}});else v.pause()}}
 // ---------- səhnə ----------
 const LBS={x:-.6,z:-13.5};
