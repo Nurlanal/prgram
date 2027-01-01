@@ -4,14 +4,16 @@
 set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd); GAME=$(realpath "${1:-$D/../index.html}"); cd "$D"
 JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
-B=build; rm -rf $B/obj $B/assets $B/*.apk; mkdir -p $B/obj $B/assets; cp "$GAME" $B/assets/index.html
+B=build; rm -rf $B/obj $B/assets $B/*.apk $B/classes.dex; mkdir -p $B/obj $B/assets; cp "$GAME" $B/assets/index.html
 # yükləmə musiqisi (yalnız tam versiyada)
 [[ "$GAME" == *son-muqavimet*.html && -f ../assets/private/loadmus.ogg ]] && cp ../assets/private/loadmus.ogg $B/assets/load.ogg
 # hərbi forma, dublyaj və şəhər mərkəzi (yalnız tam versiyada)
 [[ "$GAME" == *son-muqavimet*.html && -f ../assets/private/forma.js ]] && { mkdir -p $B/assets/assets/private; for f in forma.js menu.webm menu.mp4; do [[ -f ../assets/private/$f ]] && cp ../assets/private/$f $B/assets/assets/private/; done; true; }
 rm -rf $B/stub; mkdir -p $B/stub; javac -nowarn --release 8 -cp "$JAR" -d $B/stub $(find stub -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
-javac -nowarn --release 8 -cp "$JAR:$B/stub" -d $B/obj $(find src -name '*.java') 2>&1 | grep -v '^warning\|^Note\|^Picked\|^[0-9]* warning' || true
-dalvik-exchange --dex --output=$B/classes.dex $B/obj 2>&1 | grep -v ^Picked || true
+# xəta gizlənmir: kod yığılmasa, skript dayanır (əvvəl köhnə classes.dex APK-ya düşə bilirdi)
+javac -nowarn --release 8 -cp "$JAR:$B/stub" -d $B/obj $(find src -name '*.java') > $B/java.log 2>&1 || { cat $B/java.log; exit 1; }
+dalvik-exchange --dex --output=$B/classes.dex $B/obj > $B/dex.log 2>&1 || { cat $B/dex.log; exit 1; }
+[[ -s $B/classes.dex ]] || { cat $B/dex.log; echo 'classes.dex yaranmadı'; exit 1; }
 # ikon: tam versiyada assets/private/icon/res açıq ikonu əvəz edir
 rm -rf $B/res; cp -r res $B/res; if [[ "$GAME" == *son-muqavimet*.html && -d ../assets/private/icon/res ]]; then cp -r ../assets/private/icon/res/. $B/res/; fi
 # yoxlama demosu ayrıca tətbiq kimi quraşdırılır (oyunun və irəliləyişin üstünə yazmır)

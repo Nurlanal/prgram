@@ -337,6 +337,31 @@ public class MainActivity extends Activity {
         /** Testdə ölçülənlər. CPU və RAM bu prosesə aiddir (WebView-un videoçip axını da buradadır); GPU yalnız telefon icazə verəndə. */
         @JavascriptInterface
         public String stats() {
+            // getPss onlarla ms çəkə bilər: daimi arxa axın 5 saniyədən bir hesablayır, oyuna yalnız hazır nəticə qaytarılır
+            statAsk = SystemClock.elapsedRealtime();
+            if (statThread == null) {
+                statThread = new Thread("stats") { // dx lambdanı tanımır
+                    @Override
+                    public void run() {
+                        while (true) {
+                            // 20 saniyə soruşan yoxdursa (test bitib, oyun arxa plandadır), ölçmə dayanır
+                            if (SystemClock.elapsedRealtime() - statAsk < 20000) statLast = readStats();
+                            SystemClock.sleep(5000);
+                        }
+                    }
+                };
+                statThread.setDaemon(true);
+                statThread.setPriority(Thread.MIN_PRIORITY);
+                statThread.start();
+            }
+            return statLast;
+        }
+
+        private volatile String statLast = "{}";
+        private volatile long statAsk;
+        private Thread statThread;
+
+        private String readStats() {
             org.json.JSONObject o = new org.json.JSONObject();
             try {
                 android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo();
