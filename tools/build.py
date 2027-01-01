@@ -75,6 +75,8 @@ PUB = ('index.html', 'direnis-play.html')  # yalnız açıq lisenziyalı məzmun
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
     sl = sorted((P / 'slides').glob('*.webp')) if name not in PUB else []
+    if name == 'direnis-play.html':
+        sl = sorted((P / 'slides-play').glob('*.webp'))[:1]  # mağaza: istifadəçinin yükləmə şəkli (musiqisiz)
     b64 = lambda f: 'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode()
     li = R / 'assets/ui/load.webp'
     for n in 'lma lmb lva lvb'.split():
@@ -90,7 +92,7 @@ def write(name, extra, light):
         h = h.replace('--ld:url(/*LOADIMG*/);/*SLIDEV*/', ''.join(f'--s{i}:url({b64(f)});' for i, f in enumerate(sl)) + '--ld:var(--s1);')
         h = h.replace('<!--SLIDES-->', '<style>#load:before{display:none}#load .sl{animation-duration:%gs}@keyframes sld{0%%{opacity:0;transform:scale(1.07)}%.2f%%{opacity:1}%.2f%%{opacity:1}%.2f%%{opacity:0;transform:none}100%%{opacity:0;transform:none}}</style>' % (n * 4.5, 140 / (n * 4.5), 590 / (n * 4.5), 730 / (n * 4.5)) + ''.join(f'<i class="sl" style="background-image:var(--s{i})"></i>' for i in range(n))
             + "<script>(()=>{let k=0;try{k=+localStorage.getItem('sm-sl2')||0;localStorage.setItem('sm-sl2',(k+3)%%%d)}catch(e){}document.querySelectorAll('#load .sl').forEach((e,i)=>e.style.animationDelay=((i-k+%d)%%%d*4.5-1.4)+'s')})()</script>" % (n, n, n))
-    if sl and (P / 'loadmus.mp3').exists():
+    if sl and name not in PUB and (P / 'loadmus.mp3').exists():
         h = h.replace('<u id="ldb"></u></div></div>', '<u id="ldb"></u></div></div>\n<script type="text/plain" id="d-lmus">' + base64.b64encode((P / 'loadmus.mp3').read_bytes()).decode() + '</script><script>' + ES(rd('src/loadmus.js')) + '</script>', 1)
     if name.endswith('yoxla.html'):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + ES(rd('src/demo.js'))).replace('<title>Dirəniş', '<title>Dirəniş – yoxlama')
