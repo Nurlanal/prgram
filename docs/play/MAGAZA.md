@@ -78,4 +78,4 @@ ANDROID_JAR=…/android-36/android.jar BUNDLETOOL=…/bundletool-all.jar AAPT2=�
 Hər yeniləmədə `android/AndroidManifest.xml`-də `versionCode` artmalıdır və **eyni yükləmə açarı** işlənməlidir.
 
 ## Mağaza versiyasında olmayanlar
-Lisenziyası bilinməyən, qeyri-kommersiya və ya "Sketchfab Standard" olan modellər, silahlar və maşınlar; menyu videosu; yükləmə musiqisi; freesound zombi səsləri; ElevenLabs qışqırığı. Yerlərində açıq lisenziyalı və ya kodla yaradılan variantlar var.
+Lisenziyası bilinməyən, qeyri-kommersiya və ya "Sketchfab Standard" olan modellər, silahlar və maşınlar; yükləmə musiqisi; freesound zombi səsləri; ElevenLabs qışqırığı. Yerlərində açıq lisenziyalı və ya kodla yaradılan variantlar var.

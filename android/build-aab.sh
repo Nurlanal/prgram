@@ -8,6 +8,10 @@ AAPT2=${AAPT2:-/usr/lib/android-sdk/build-tools/debian/aapt2}; KS=${UPLOAD_KS:-$
 [ -f "$GAME" ] || { echo 'əvvəl: python3 tools/build.py play'; exit 1; }
 rm -rf $B; mkdir -p $B/{stub,obj,base/assets,base/dex,base/manifest}
 cp "$GAME" $B/base/assets/index.html
+# istifadəçinin menyu videosu və ikonu (repoda yoxdur)
+V=../assets/private; [ -f $V/menu.webm ] && { mkdir -p $B/base/assets/assets/private; cp $V/menu.webm $V/menu.mp4 $B/base/assets/assets/private/; }
+cp -r play-res $B/res; if [ -d $V/icon/res ]; then rm -rf $B/res/mipmap*; cp -r $V/icon/res/. $B/res/; fi
+echo '{"compression":{"uncompressedGlob":["assets/**.webm","assets/**.mp4"]}}' > $B/cfg.json
 javac -nowarn --release 8 -cp /usr/lib/android-sdk/platforms/android-23/android.jar -d $B/stub $(find stub -name '*.java') 2>/dev/null || true
 javac -nowarn --release 8 -cp "/usr/lib/android-sdk/platforms/android-23/android.jar:$B/stub" -d $B/obj $(find src -name '*.java') > $B/java.log 2>&1 || { cat $B/java.log; exit 1; }
 dalvik-exchange --dex --output=$B/base/dex/classes.dex $B/obj
@@ -27,10 +31,10 @@ sub(r'android:isGame="true"', 'android:isGame="true" android:appCategory="game" 
 sub(r'configChanges="', 'configChanges="density|colorMode|')
 open('play-build/AndroidManifest.xml', 'w', encoding='utf8').write(t)
 P
-$AAPT2 compile --dir play-res -o $B/res.zip
+$AAPT2 compile --dir $B/res -o $B/res.zip
 $AAPT2 link --proto-format -o $B/base.apk -I "$ANDROID_JAR" --manifest $B/AndroidManifest.xml --min-sdk-version 21 --target-sdk-version 36 $B/res.zip
 (cd $B/base && unzip -qo ../base.apk && mv AndroidManifest.xml manifest/ && zip -qr ../base.zip manifest dex res assets resources.pb)
-java -jar "$BUNDLETOOL" build-bundle --modules=$B/base.zip --output=$B/direnis.aab 2>&1 | grep -v '^Picked' || true
+java -jar "$BUNDLETOOL" build-bundle --modules=$B/base.zip --config=$B/cfg.json --output=$B/direnis.aab 2>&1 | grep -v '^Picked' || true
 if [ ! -f "$KS" ]; then
   [ -f "$PF" ] || (umask 077; python3 -c "import secrets;print(secrets.token_urlsafe(18),end='')" > "$PF")
   keytool -genkeypair -keystore "$KS" -storetype PKCS12 -storepass:file "$PF" -alias upload -keyalg RSA -keysize 4096 -validity 10950 -dname "CN=Direnis" 2>/dev/null

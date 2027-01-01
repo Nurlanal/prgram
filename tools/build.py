@@ -71,12 +71,13 @@ game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles
 game = game.replace('/*VER*/', 'v' + re.search(r'versionCode="(\d+)"', rd('android/AndroidManifest.xml')).group(1))
 game = ES('"use strict";\n' + game)
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', ES(U32(rd('vendor/three.min.js')))).replace('/*COMPAT*/', rd('src/compat.js'))
-PUB = ('index.html', 'direnis-play.html')  # yalnız açıq lisenziyalı məzmun
+PUB = ('index.html', 'direnis-play.html')  # yalnız açıq lisenziyalı modellər
+PIC = lambda n: n not in PUB or n == 'direnis-play.html'  # istifadəçinin öz şəkilləri: yükləmə, menyu videosu, xəritə kartları
 def write(name, extra, light):
     # yükləmə slaydşousu: assets/private/slides/*.webp (yalnız tam versiyada)
     sl = sorted((P / 'slides').glob('*.webp')) if name not in PUB else []
     if name == 'direnis-play.html':
-        sl = sorted((P / 'slides-play').glob('*.webp'))[:1]  # mağaza: istifadəçinin yükləmə şəkli (musiqisiz)
+        sl = sorted((P / 'slides').glob('*.webp'))[:1]  # mağaza: istifadəçinin yükləmə şəkli (musiqisiz)
     b64 = lambda f: 'data:image/webp;base64,' + base64.b64encode(f.read_bytes()).decode()
     li = R / 'assets/ui/load.webp'
     for n in 'lma lmb lva lvb'.split():
@@ -99,10 +100,10 @@ def write(name, extra, light):
     if name.endswith('atis.html'):
         h = h.replace('/*GAME*/', '/*GAME*/\n' + rd('src/newyear.js') + (rd('src/tree.js') if (P / 'tree.json').exists() else '') + rd('src/range.js')).replace('<title>Dirəniş', '<title>Dirəniş – atış meydanı')
     # menyu videosu ayrıca faylda qalır (HTML-in ölçü həddinə görə), yanında açılır
-    if name not in PUB and (P / 'menu.webm').exists():
+    if PIC(name) and (P / 'menu.webm').exists():
         h = h.replace('<!--MVID-->', f'<div id="mv" style="background-image:url({b64(P / "menu-poster.webp")})"><video id="mvid" muted loop playsinline preload="auto" disablepictureinpicture><source src="assets/private/menu.webm" type="video/webm"><source src="assets/private/menu.mp4" type="video/mp4"></video></div>', 1)
     # lobbidə xəritə şəkilləri (yalnız tam versiyada)
-    if name not in PUB:
+    if PIC(name):
         extra += ''.join(f'<script type="text/plain" id="d-mp-{f.stem}">{b64(f)}</script>\n' for f in sorted((P / 'maps').glob('*.webp')))
     if name not in PUB and (P / 'forma.json').exists():
         extra += '<script src="assets/private/forma.js"></script>\n'
