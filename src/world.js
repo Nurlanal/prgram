@@ -181,11 +181,26 @@ const _d=V3();function los(a,b){_d.subVectors(b,a);const l=_d.length();if(l<.01)
 
 // ---------- naviqasiya şəbəkəsi + axın sahəsi (flow field) ----------
 const NAV={x0:-70,z0:-198,cs:.5,w:378,h:484,mi:0,mk:0,ub:null,walk:null,cost:null,lk:new Map()};
-function buildNav(){const{w,h,cs,x0,z0}=NAV;NAV.walk=new Uint8Array(w*h);NAV.cost=new Uint8Array(w*h);const p={x:0,z:0};
-  for(let k=NAV.mk;k<NAV.mk+430;k++)for(let i=NAV.mi;i<NAV.mi+378;i++){const x=x0+(i+.5)*cs,z=z0+(k+.5)*cs;if(inBounds(x,z))navCell(k*w+i,x,z,inTow(x,z)?towC(x,z,0):groundY(x,z))}
-  if(CITY.on){navCliff();navSeal()}if(NAV.ub){NAV.walk.set(NAV.ub.W);NAV.cost.set(NAV.ub.C)}for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);NAV.lk.clear();
+// Nəticə saxlanır. Hər xana yalnız öz 4 m-lik blokundakı maneələrdən asılıdır, ona görə qapı açılanda və ya ərazi dəyişəndə
+// yalnız maneəsi dəyişən bloklar yenidən hesablanır (əvvəl 160 min xana hər dəfə təzədən yoxlanırdı və kadr donurdu)
+const NVC={k:'',B:null,W:null,C:null,fw:null,fc:null};
+function navSig(l){let h=l.length+1;for(const c of l)h=(h*31+(c.id??=++NVC.n)*2+(c.on?1:0))%2147483647;return h}
+NVC.n=0;
+function navInit(){const{w,h,cs,x0,z0,mi,mk}=NAV,B=new Map();
+  for(let k=mk;k<mk+430;k++)for(let i=mi;i<mi+378;i++){const x=x0+(i+.5)*cs,z=z0+(k+.5)*cs;if(!inBounds(x,z))continue;const q=Math.floor(x/HC)*4096+Math.floor(z/HC);let b=B.get(q);if(!b)B.set(q,b={s:-1,j:[],y:[]});b.j.push(k*w+i);b.y.push(inTow(x,z)?towC(x,z,0):groundY(x,z))}
+  NVC.T=[];for(let i=Math.floor(-24/HC);i<=Math.floor(-10/HC);i++)for(let k=-16;k<=Math.floor(-38/HC);k++)NVC.T.push(i*4096+k);
+  Object.assign(NVC,{B,W:new Uint8Array(w*h),C:new Uint8Array(w*h),fw:null,ts:-1})}
+function buildNav(){const{w,h,cs,x0,z0,mi,mk}=NAV,K=[w,h,x0,z0,mi,mk,NB].join();if(NVC.k!==K){NVC.k=K;navInit()}
+  let n=0;NAV.walk=NVC.W;NAV.cost=NVC.C;
+  for(const[q,b]of NVC.B){const s=navSig(HASH.get(q)||NONE);if(s===b.s)continue;b.s=s;n++;for(let a=0;a<b.j.length;a++){const j=b.j[a];navCell(j,x0+(j%w+.5)*cs,z0+((j/w|0)+.5)*cs,b.y[a])}}
+  let ts=7;for(const q of NVC.T)ts=(ts*31+navSig(HASH.get(q)||NONE))%2147483647;const tw=ts!==NVC.ts;NVC.ts=ts;
+  if(!n&&!tw&&NVC.fw){NAV.walk=NVC.fw.slice();NAV.cost=NVC.fc.slice();return}
+  NAV.walk=NVC.W.slice();NAV.cost=NVC.C.slice();
+  if(CITY.on){navCliff();navSeal()}if(NAV.ub){NAV.walk.set(NAV.ub.W);NAV.cost.set(NAV.ub.C)}
+  if(tw||!NVC.fw)for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);else{const a=(NB+1)*w;NAV.walk.set(NVC.fw.subarray(a),a);NAV.cost.set(NVC.fc.subarray(a),a)}NAV.lk.clear();
   // pilləkənin son pilləsi ↔ yuxarı mərtəbənin dəhlizi
-  for(let L=0;L<9;L++)for(let c=0;c<52;c++){const z=-63.75+c*.5;if(z<TS.bz0||z>TS.bz1)continue;const lo=towI(L,-17.75,z),up=towI(L,-17.25,z);if(!NAV.walk[lo]&&!NAV.walk[up])continue;NAV.walk[lo]&&(NAV.walk[lo]=2);NAV.walk[up]&&(NAV.walk[up]=2);NAV.lk.set(lo,L<8?towI(L+1,-17.25,z):-1);NAV.lk.set(up,L>0?towI(L-1,-17.75,z):-1)}}
+  for(let L=0;L<9;L++)for(let c=0;c<52;c++){const z=-63.75+c*.5;if(z<TS.bz0||z>TS.bz1)continue;const lo=towI(L,-17.75,z),up=towI(L,-17.25,z);if(!NAV.walk[lo]&&!NAV.walk[up])continue;NAV.walk[lo]&&(NAV.walk[lo]=2);NAV.walk[up]&&(NAV.walk[up]=2);NAV.lk.set(lo,L<8?towI(L+1,-17.25,z):-1);NAV.lk.set(up,L>0?towI(L-1,-17.75,z):-1)}
+  NVC.fw=NAV.walk.slice();NVC.fc=NAV.cost.slice()}
 // şəhər, meydan və metroda oyunçunun çata bilmədiyi boşluqlar (bina içi) bağlanır
 // metroda hündürlük fərqi (platforma ↔ perron yolu, 1.8 m) keçid deyil: kənar xanalar bağlanır
 function navCliff(){const w=NAV.w,W=NAV.walk,B=[];for(let z=-112.75;z<-98.5;z+=.5)for(let x=-22.75;x<44;x+=.5){const j=navB(x,z);if(!W[j])continue;const y=groundY(x,z);for(const[a,b]of[[.5,0],[-.5,0],[0,.5],[0,-.5]]){const k=navB(x+a,z+b);if(W[k]&&Math.abs(groundY(x+a,z+b)-y)>.6){B.push(j);break}}}for(const j of B)W[j]=0}

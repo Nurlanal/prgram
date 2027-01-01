@@ -13,7 +13,7 @@ function ctNav(){const w=378,nb=430,N={x0:CT.j.x0,z0:CT.j.z0,cs:.7,w,h:484,walk:
   // yalnız küçədən çatılan yer açıq qalır
   const W=N.walk,S=new Uint8Array(w*NB),q=[navB(455.4,-20)];S[q[0]]=1;while(q.length){const i=q.pop();for(const d of[1,-1,w,-w]){const j=i+d;if(j>=0&&j<w*NB&&W[j]&&!S[j]){S[j]=1;q.push(j)}}}for(let j=0;j<w*NB;j++)if(!S[j])W[j]=0;Object.assign(NAV,o);NB=B;return N}
 function ctSet(on){on=!!on&&!!CT.j;if(on===CT.on)return;if(CT.on){Object.assign(NAV,CT.old);NB=CT.old.nb;CT.on=false;buildNav()}else{const N=CT.nav??=ctNav();CT.old={x0:NAV.x0,z0:NAV.z0,cs:NAV.cs,w:NAV.w,h:NAV.h,walk:NAV.walk,cost:NAV.cost,lk:NAV.lk,nb:NB};Object.assign(NAV,N);NB=430;CT.on=true}
-  MNM.img={};if(CT.g)CT.g.visible=on;ctVis();for(const l of LIGHTS)if(l.ct)l.off=!on||!l.lit}
+  {const i=MNM.img;MNM.img=CT.mi||{};CT.mi=i}/* hər ərazinin xəritə şəkli saxlanır */if(CT.g)CT.g.visible=on;ctVis();for(const l of LIGHTS)if(l.ct)l.off=!on||!l.lit}
 // hansı xəritədəyik: false — əsas (İçərişəhər də daxil), 't' — mərkəz
 const ctAt=()=>CT.on?'t':false;
 {const f=buildNav;buildNav=function(){if(!CT.on)f()}}
@@ -124,6 +124,8 @@ const ctFree=()=>!SH.on&&!G.wave&&!G.tour&&!G.boarding&&G.ev.radio===undefined&&
 // yükləmədə: mərkəzin və İçərişəhərin teksturası, həndəsəsi və yol xəritəsi videoçipə əvvəlcədən ötürülür ki, ilk girişdə kadr donmasın
 function ctWarm(){if(!CT.g||LITE)return;if(CT.j)CT.nav??=ctNav();if(CT.tx)renderer.initTexture(CT.tx);const L=[...CT.m,...(CT.im2||[]),...IC.m],s=L.map(m=>[m.visible,m.frustumCulled]),g=CT.g.visible;for(const m of L){m.visible=true;m.frustumCulled=false}CT.g.visible=true;
   try{G.frame++;draw(.016)}finally{L.forEach((m,i)=>{m.visible=s[i][0];m.frustumCulled=s[i][1]});CT.g.visible=g}}
+// mini-xəritənin böyük şəkilləri (İçərişəhər planı, mərkəz) yükləmədə çəkilir: əvvəl İçərişəhər planı xəstəxana həyətində, oyunun ortasında çəkilirdi
+function mapWarm(){const g=$('mmc').getContext('2d'),d=L=>{const m=mapImg(L);if(m)g.drawImage(m.c,0,0)};if(IC.R)d(-1);if(CT.j&&!LITE){ctSet(true);d(0);ctSet(false)}g.clearRect(0,0,1e4,1e4)}
 function ctTo(on){while(Z.length)recycle(Z[0],0);director.q=0;ctSet(on);const[x,z]=on?CTP.out:CTP.in,y=groundY(x,z,on?0:-5);P.p.set(x,y,z);P.v.set(0,0,0);P.yaw=on?0:-Math.PI/2;P.pit=0;
   M.forEach((m,i)=>{const q=snapNav(x+(on?i-1:1.4+i*.5)*1.3,z+(on?1.6:(i-1)*.9),y);m.p.set(q[0],groundY(q[0],q[1],y),q[1]);m.v.set(0,0,0);m.act=null;m.at=0;m.tz=null;m.stk=0;m.yaw=m.aimY=P.yaw+Math.PI});
   FLOW.compute(x,z,75,y);G.cmd=null;G.safe=G.time+3;HUD.dirty=1;cullChunks();if(on){HUD.zone('Şəhər mərkəzi');ambient(338,470,-66,112,14,'n,n,n,n,n,crw');for(let i=Z.length-1;i>=0;i--)if(Z[i].p.distanceTo(P.p)<14)recycle(Z[i],i)}else HUD.zone('Metro stansiyası')}
