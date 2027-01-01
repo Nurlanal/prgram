@@ -12,7 +12,7 @@ function ctNav(){const w=378,nb=430,N={x0:CT.j.x0,z0:CT.j.z0,cs:.7,w,h:484,walk:
   for(let k=0;k<NB;k++)for(let i=0;i<w;i++){const x=N.x0+(i+.5)*.7,z=N.z0+(k+.5)*.7;navCell(k*w+i,x,z,groundY(x,z))}
   // yalnız küçədən çatılan yer açıq qalır
   const W=N.walk,S=new Uint8Array(w*NB),q=[navB(455.4,-20)];S[q[0]]=1;while(q.length){const i=q.pop();for(const d of[1,-1,w,-w]){const j=i+d;if(j>=0&&j<w*NB&&W[j]&&!S[j]){S[j]=1;q.push(j)}}}for(let j=0;j<w*NB;j++)if(!S[j])W[j]=0;Object.assign(NAV,o);NB=B;return N}
-function ctSet(on){on=!!on&&!!CT.j;if(on===CT.on)return;if(CT.on){Object.assign(NAV,CT.old);NB=CT.old.nb;CT.on=false;buildNav()}else{const N=CT.nav??=ctNav();CT.old={x0:NAV.x0,z0:NAV.z0,cs:NAV.cs,w:NAV.w,h:NAV.h,walk:NAV.walk,cost:NAV.cost,lk:NAV.lk,nb:NB};Object.assign(NAV,N);NB=430;CT.on=true}
+function ctSet(on){on=!!on&&!!CT.j;if(on===CT.on)return;NAV.go=null;if(CT.on){Object.assign(NAV,CT.old);NB=CT.old.nb;CT.on=false;buildNav()}else{const N=CT.nav??=ctNav();CT.old={x0:NAV.x0,z0:NAV.z0,cs:NAV.cs,w:NAV.w,h:NAV.h,walk:NAV.walk,cost:NAV.cost,lk:NAV.lk,nb:NB};Object.assign(NAV,N);NB=430;CT.on=true}
   {const i=MNM.img;MNM.img=CT.mi||{};CT.mi=i}/* hər ərazinin xəritə şəkli saxlanır */if(CT.g)CT.g.visible=on;ctVis();for(const l of LIGHTS)if(l.ct)l.off=!on||!l.lit}
 // hansı xəritədəyik: false — əsas (İçərişəhər də daxil), 't' — mərkəz
 const ctAt=()=>CT.on?'t':false;
@@ -122,7 +122,7 @@ function ctProps(g){const inst=(geo,mat,L)=>{const m=new THREE.InstancedMesh(geo
 // ---------- keçid: metro ↔ şəhər ----------
 const ctFree=()=>!SH.on&&!G.wave&&!G.tour&&!G.boarding&&G.ev.radio===undefined&&!bossOn();
 // yükləmədə: mərkəzin və İçərişəhərin teksturası, həndəsəsi və yol xəritəsi videoçipə əvvəlcədən ötürülür ki, ilk girişdə kadr donmasın
-function ctWarm(){if(!CT.g||LITE)return;if(CT.j)CT.nav??=ctNav();if(CT.tx)renderer.initTexture(CT.tx);const L=[...CT.m,...(CT.im2||[]),...IC.m],s=L.map(m=>[m.visible,m.frustumCulled]),g=CT.g.visible;for(const m of L){m.visible=true;m.frustumCulled=false}CT.g.visible=true;
+function ctWarm(){if(!CT.g||LITE)return;if(CT.j)CT.nav??=ctNav();if(CT.tx)renderer.initTexture(CT.tx);const L=[...CT.m,...(CT.im2||[]),...IC.m,...BT.H.filter(h=>h.L[0].userData.ich||!h.L[0].userData.k).map(h=>h.a)],s=L.map(m=>[m.visible,m.frustumCulled]),g=CT.g.visible;for(const m of L){m.visible=true;m.frustumCulled=false}CT.g.visible=true;
   try{G.frame++;draw(.016)}finally{L.forEach((m,i)=>{m.visible=s[i][0];m.frustumCulled=s[i][1]});CT.g.visible=g}}
 // mini-xəritənin böyük şəkilləri (İçərişəhər planı, mərkəz) yükləmədə çəkilir: əvvəl İçərişəhər planı xəstəxana həyətində, oyunun ortasında çəkilirdi
 function mapWarm(){const g=$('mmc').getContext('2d'),d=L=>{const m=mapImg(L);if(m)g.drawImage(m.c,0,0)};if(IC.R)d(-1);if(CT.j&&!LITE){ctSet(true);d(0);ctSet(false)}g.clearRect(0,0,1e4,1e4)}

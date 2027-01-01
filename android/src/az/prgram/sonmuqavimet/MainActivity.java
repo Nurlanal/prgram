@@ -368,6 +368,10 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) { }
                 }
                 o.put("model", Build.MANUFACTURER + " " + Build.MODEL).put("soc", soc).put("cores", n).put("mhz", mhz).put("sdk", Build.VERSION.SDK_INT);
+                if (Build.VERSION.SDK_INT >= 26) try {
+                    Object w = WebView.class.getMethod("getCurrentWebViewPackage").invoke(null);
+                    if (w != null) o.put("wv", ((android.content.pm.PackageInfo) w).versionName);
+                } catch (Exception ignored) { }
                 org.json.JSONArray hz = new org.json.JSONArray();
                 for (float r : getWindowManager().getDefaultDisplay().getSupportedRefreshRates()) hz.put(Math.round(r));
                 o.put("hz", hz);

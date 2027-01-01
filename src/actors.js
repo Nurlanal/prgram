@@ -36,10 +36,14 @@ function huntZ(q){if(q.boss)return;if(!(q.hunt>0)){q.nt=rnd(.18,.42);if(q.p.dist
 function paceZ(q,dt){if(q.boss)return q.sp;if(q.hunt>0)q.hunt-=dt;if(q.nt>0){q.nt-=dt;q.pc=.2;return .2}const to=q.hunt>0||q.burn>0?q.sp:q.hid?2.6:q.wk;q.pc=(q.pc??to)+clamp(to-(q.pc??to),-dt*4,dt*9);return q.pc}
 function alertZ(p,rad){for(const q of Z)if(!q.dead&&!q.alert&&q.p.distanceToSquared(p)<rad*rad){q.alert=true;q.see=false}}
 const eyeA=V3(),eyeB=V3();
-function updZ(dt){
+// ayrılma üçün məkan şəbəkəsi: 2 m-lik xanalar, yalnız qonşu 9 xanadakı zombilər yoxlanır (ən böyük təsir məsafəsi 1,45 m)
+const SGR={h:new Int32Array(256),x:new Int32Array(128),o:[],z:[],n:0},sgK=(i,k)=>(Math.imul(i,73856093)^Math.imul(k,19349663))&255;
+function sgFill(){const{h}=SGR;h.fill(-1);if(SGR.x.length<Z.length)SGR.x=new Int32Array(Z.length*2);SGR.z.length=Z.length;for(let i=0;i<Z.length;i++){const q=SGR.z[i]=Z[i];if(q.dead)continue;q.gi=Math.floor(q.p.x/2);q.gk=Math.floor(q.p.z/2);const c=sgK(q.gi,q.gk);SGR.x[i]=h[c];h[c]=i}}
+function sgNear(q){let n=0;const i=Math.floor(q.p.x/2),k=Math.floor(q.p.z/2);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let j=SGR.h[sgK(i+a,k+b)];j>=0;j=SGR.x[j]){const w=SGR.z[j];if(w.gi===i+a&&w.gk===k+b)SGR.o[n++]=w}SGR.n=n}
+function updZ(dt){sgFill();
   const S=G.surv;let nearN=0;
   for(let i=Z.length-1;i>=0;i--){const q=Z[i],T=q.T;q.dt+=dt;
-    if(q.dead&&q.am){ashUpd(q,dt);if(q.dt>1.6)recycle(q,i);continue}if(q.dead){if(q.dt>14||(q.dt>5&&Z.length>Q.maxZ+(AD.k>3?3:10))){q.r.root.position.y-=dt*.25;if(q.dt>17||Z.length>Q.maxZ+(AD.k>3?6:14)){recycle(q,i);continue}}animZ(q,dt);continue}
+    if(q.dead&&q.am){ashUpd(q,dt);if(q.dt>1.6)recycle(q,i);continue}if(q.dead){if(q.dt>14||(q.dt>5&&Z.length>Q.maxZ+(AD.k>3?3:10))){q.r.root.position.y-=dt*.25;q.r.root.mxd=0;if(q.dt>17||Z.length>Q.maxZ+(AD.k>3?6:14)){recycle(q,i);continue}}animZ(q,dt);continue}
     if(q.burn>0){q.burn-=dt;hurtZ(q,45*dt,null,0,null,true);if(Math.random()<dt*16)FX.fire(q.p.x+rnd(-.2,.2),q.p.y+rnd(.3,1.5),q.p.z+rnd(-.2,.2),.35);if(q.dead)continue}
     q.cd-=dt;q.stag=Math.max(0,q.stag-dt);q.scd-=dt;q.think-=dt;
     if(q.think<=0){q.think=rnd(.25,.45);let b=null,bd=1e9;for(const s of S){if(s.gone)continue;let d=q.p.distanceToSquared(s.p);if(s.isP)d*=.72;if(s.base)d*=q.id%2?.12:.6;if(s.down)d*=2.2;if(d<bd){bd=d;b=s}}q.tgt=b;const D=Math.sqrt(bd);if(q.see&&D<15&&!G.ev.z7&&q.r.k.name===BOOM){G.ev.z7=1;mateSay(M.find(m=>!m.down)||M[0],'İş geyimli yoluxmuşa yaxınlaşma! Öləndə qanı sıçrayır.',3.2)}
@@ -57,7 +61,7 @@ function updZ(dt){
       if(q.burn>0){mvx+=Math.sin(q.dt*6+q.id)*.8;mvz+=Math.cos(q.dt*5+q.id)*.8}
     }else{q.idle-=dt;if(q.idle<0){q.idle=rnd(3,8);q.iy=rnd(6.28);q.im=Math.random()<.45?1:0}if(q.im){mvx=Math.sin(q.iy||0);mvz=Math.cos(q.iy||0);want=.16}}
     // ayrılma
-    let sx=0,sz=0;for(const w of Z){if(w===q||w.dead)continue;const ex=q.p.x-w.p.x,ez=q.p.z-w.p.z,d=ex*ex+ez*ez,R=T.r+w.T.r+.22;if(d<R*R&&d>1e-5){const l=Math.sqrt(d),k=(R-l)/R;sx+=ex/l*k;sz+=ez/l*k}}
+    let sx=0,sz=0;sgNear(q);for(let a=0;a<SGR.n;a++){const w=SGR.o[a];if(w===q||w.dead)continue;const ex=q.p.x-w.p.x,ez=q.p.z-w.p.z,d=ex*ex+ez*ez,R=T.r+w.T.r+.22;if(d<R*R&&d>1e-5){const l=Math.sqrt(d),k=(R-l)/R;sx+=ex/l*k;sz+=ez/l*k}}
     for(const s of S){const ex=q.p.x-s.p.x,ez=q.p.z-s.p.z,d=Math.hypot(ex,ez),R=T.r+.42;if(d<R&&d>1e-4){sx+=ex/d*(R-d)*6;sz+=ez/d*(R-d)*6}}
     const l=Math.hypot(mvx,mvz)||1;let sp=paceZ(q,dt)*NK.sp*want*(q.stag>0?.15:1);if(!q.alert)sp=.7*want*6;mvx/=l;mvz/=l;
     q.v.x+=((want?mvx*sp:0)+sx*2.6-q.v.x)*Math.min(1,dt*7);q.v.z+=((want?mvz*sp:0)+sz*2.6-q.v.z)*Math.min(1,dt*7);
@@ -73,7 +77,7 @@ function updZ(dt){
 const turn=(a,b,k)=>{let d=(b-a)%6.28318;if(d>3.14159)d-=6.28318;if(d<-3.14159)d+=6.28318;return a+d*Math.min(1,k)};
 function directFree(a,b,r){const dy=(b.y??a.y)-a.y;if(Math.abs(dy)>.7)return false;const D=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(D/.4);for(let i=1;i<n;i++){const t=i/n,j=navI(lerp(a.x,b.x,t),lerp(a.z,b.z,t),a.y+dy*t);if(j<0||!NAV.walk[j])return false}return true}
 const ua=V3(),fa=V3();
-function animZ(q,dt){/* kadrdan kənardakı zombinin sümükləri 3 kadrdan bir hesablanır */if(!q.dead&&q.atk<0){const d=q.p.distanceToSquared(cam.position);_c2.copy(q.p).y+=1;if(d>36&&!frcSee(_c2,2)&&(q.id+G.frame)%3){q.sdt=(q.sdt||0)+dt;return}if(q.sdt){dt=Math.min(.12,dt+q.sdt);q.sdt=0}}const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.position);r.setLod(far>Q.lodD?1:0);if(far>24&&(q.id+G.frame)%2)return void R.position.set(q.p.x,R.position.y,q.p.z);
+function animZ(q,dt){/* kadrdan kənardakı zombinin sümükləri 3 kadrdan bir hesablanır */if(!q.dead&&q.atk<0){const d=q.p.distanceToSquared(cam.position);_c2.copy(q.p).y+=1;if(d>36&&!frcSee(_c2,2)&&(q.id+G.frame)%3){q.sdt=(q.sdt||0)+dt;q.r.root.frz=1;return}}if(q.sdt){dt=Math.min(.12,dt+q.sdt);q.sdt=0}const r=q.r,R=r.root,B=r.B;const far=q.p.distanceTo(cam.position);r.setLod(far>Q.lodD?1:0);if(q.dead&&q.rg&&q.rg.done){R.frz=1;return}R.frz=R.mxd=0;/* uzaqda poza 2 (40 m-dən sonra 3) kadrdan bir hesablanır; buraxılan vaxt növbəti pozaya əlavə olunur */if(far>24&&(q.id+G.frame)%(far>40?3:2)){q.sdt=dt;if(!q.dead)R.position.set(q.p.x,R.position.y,q.p.z);return}
   q.hx*=Math.exp(-dt*9);q.hy*=Math.exp(-dt*9);const br=Math.sin(q.dt*1.7+q.id);
   if(q.dead){deathZ(q,dt);return}
   R.position.set(q.p.x,q.p.y,q.p.z);R.rotation.y=q.yaw;setE(B.jaw,q.scr>0?.55:q.atk>=0?.42:.14+.08*br);
@@ -149,14 +153,15 @@ function updM(dt){updAlone();if(G.cmd==='hold'&&(SH.safe||G.stage>=14&&G.stage<2
     else{m.aimY=turn(m.aimY,m.v.length()>.6?Math.atan2(m.v.x,m.v.z):m.act&&m.act.s?Math.atan2(m.act.s.p.x-m.p.x,m.act.s.p.z-m.p.z):P.yaw+Math.PI+Math.sin(m.t*.4+i*2)*.9,dt*4);m.aimP+=(-.25-m.aimP)*Math.min(1,dt*4);if(m.mag<m.d.mag*.5&&m.rl<=0){m.rl=2}}
     animM(m,dt);if(m.pk>0)pickM(m,dt)}}
 function mateWarp(m,i){for(let k=0;k<40;k++){const a=rnd(6.28),d=rnd(4,11),x=P.p.x+Math.cos(a)*d,z=P.p.z+Math.sin(a)*d,y=groundY(x,z,P.p.y),j=navI(x,z,P.p.y);if(j<0||!NAV.walk[j]||FLOW.d[j]>200)continue;eyeA.set(x,y+1.2,z);cam.getWorldDirection(_b);_a.copy(eyeA).sub(cam.position).normalize();if(_a.dot(_b)>.45&&los(cam.position,eyeA))continue;m.p.set(x,y,z);m.stk=0;m.v.set(0,0,0);return}}
+const _mfN=V3(),_ikD=V3();
 function mateFire(m){const d=m.d;m.ft=d.rof*rnd(.9,1.25);if(d.k!=='elvin'&&++m.burst>5+Math.random()*5){m.burst=0;m.ft+=rnd(.25,.6)}m.mag--;m.rec=1;m.fT=.045;sound(d.gun,m.p,.5,{ref:5,max:60});eyeA.set(m.p.x+Math.sin(m.aimY)*.6,m.p.y+1.42,m.p.z+Math.cos(m.aimY)*.6);const n=d.pel||1;
-  for(let k=0;k<n;k++){const y=m.aimY+(rnd()+rnd()-1)*d.acc*1.6,p=m.aimP+(rnd()+rnd()-1)*d.acc*1.6;_cc.set(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));const w=raycast(eyeA,_cc,45),wt=w?w.t:45,wn=w?w.n.clone():null;const h=hitZ(eyeA,_cc,wt);if(h){hurtZ(h.q,d.dmg*(h.part===1?2.2:1)*DDA.mate,_cc,h.part,m,false,!d.pel);_b.copy(eyeA).addScaledVector(_cc,h.t);FX.blood(_b.x,_b.y,_b.z,4,_cc);if(h.q.dead&&Math.random()<.12)mateSay(m,pick(L_.kill),1.6)}else if(w&&k%3===0){_b.copy(eyeA).addScaledVector(_cc,wt);FX.impact(_b,wn)}if(k===0&&Math.random()<.5)FX.tracer(eyeA,_cc,Math.min(wt,h?h.t:99))}
+  for(let k=0;k<n;k++){const y=m.aimY+(rnd()+rnd()-1)*d.acc*1.6,p=m.aimP+(rnd()+rnd()-1)*d.acc*1.6;_cc.set(Math.sin(y)*Math.cos(p),Math.sin(p),Math.cos(y)*Math.cos(p));const w=raycast(eyeA,_cc,45),wt=w?w.t:45,wn=w?_mfN.copy(w.n):null;const h=hitZ(eyeA,_cc,wt);if(h){hurtZ(h.q,d.dmg*(h.part===1?2.2:1)*DDA.mate,_cc,h.part,m,false,!d.pel);_b.copy(eyeA).addScaledVector(_cc,h.t);FX.blood(_b.x,_b.y,_b.z,4,_cc);if(h.q.dead&&Math.random()<.12)mateSay(m,pick(L_.kill),1.6)}else if(w&&k%3===0){_b.copy(eyeA).addScaledVector(_cc,wt);FX.impact(_b,wn)}if(k===0&&Math.random()<.5)FX.tracer(eyeA,_cc,Math.min(wt,h?h.t:99))}
   G.noise=Math.max(G.noise,16);FX.mflash(eyeA.x,eyeA.y,eyeA.z)}
 const gp=V3(),gt=V3(),el=V3(),sh=V3();
 function ik(r,s,target,pole){ik0(r,s,target,pole);_ikT.copy(target).addScaledVector(fa,-.075);return ik0(r,s,_ikT,pole)}
 const _ikT=V3();
 function ik0(r,s,target,pole){const A=r.arm[s];// bütün hesab model məkanında
-  sh.copy(r.shPos[s]);_a.copy(target).sub(sh);let D=_a.length(),mx=(A.a+A.b)*.995;if(D>mx){_a.multiplyScalar(mx/D);D=mx}const d=_a.clone().multiplyScalar(1/D),ca=(A.a*A.a+D*D-A.b*A.b)/(2*A.a*D),h=A.a*Math.sqrt(Math.max(0,1-ca*ca));_b.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();el.copy(d).multiplyScalar(A.a*ca).addScaledVector(_b,h);ua.copy(el).normalize();fa.copy(_a).sub(el).normalize();return A}
+  sh.copy(r.shPos[s]);_a.copy(target).sub(sh);let D=_a.length(),mx=(A.a+A.b)*.995;if(D>mx){_a.multiplyScalar(mx/D);D=mx}const d=_ikD.copy(_a).multiplyScalar(1/D),ca=(A.a*A.a+D*D-A.b*A.b)/(2*A.a*D),h=A.a*Math.sqrt(Math.max(0,1-ca*ca));_b.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();el.copy(d).multiplyScalar(A.a*ca).addScaledVector(_b,h);ua.copy(el).normalize();fa.copy(_a).sub(el).normalize();return A}
 function shPos(r){const B=r.B;r.shPos??={L:V3(),R:V3()};for(const k of'LR'){_a.set(0,0,0);let b=B['upperarm.'+k];const ch=[];while(b!==r.mesh){ch.push(b);b=b.parent}_q.identity();_cc.set(0,0,0);for(let i=ch.length-1;i>=0;i--){_dd.copy(ch[i].position).applyQuaternion(_q);_cc.add(_dd);_q.multiply(ch[i].quaternion)}r.shPos[k].copy(_cc)}}
 function animM(m,dt){const r=m.r,B=r.B,R=r.root;const far=m.p.distanceTo(cam.position);r.setLod(far>22?1:0);
   if(m.down){R.position.copy(m.p);R.rotation.y=m.yaw;const b=Math.sin(m.t*2);B.root.position.set(0,.17,0);r.torso(-1.35+b*.02,.15,.1,.35,.1,0,.35,.5+.2*Math.sin(m.t*.7),0);setE(B['upperleg.L'],-1.0,.2,.15);setE(B['lowerleg.L'],1.4);setE(B['upperleg.R'],-.2,-.1,-.15);setE(B['lowerleg.R'],.3);ua.set(.7,.1,.3);fa.set(-.6,.45,.5);r.armDir('L',ua,fa);ua.set(-.9,.05,-.2);fa.set(-.7,.1,.6);r.armDir('R',ua,fa);m.g.group.position.set(-.7,.06,.25);m.g.group.rotation.set(0,1,1.5);return}

@@ -20,7 +20,7 @@ async function loadLight(){if(!$('d-lmeta')||window.__nolm)return;
     const t=(d,w,h,f)=>{const x=new THREE.DataTexture(d,w,h,f);x.minFilter=x.magFilter=THREE.LinearFilter;x.unpackAlignment=1;x.needsUpdate=true;return x},{nx,ny,nz}=LM.V,N=nx*ny*nz,va=new Uint8Array(N*4),vb=new Uint8Array(N*2);
     for(let i=0;i<N;i++){va[i*4]=VA.d[i*4];va[i*4+1]=VA.d[i*4+1];va[i*4+2]=VA.d[i*4+2];va[i*4+3]=VB.d[i*4];vb[i*2]=VB.d[i*4+1];vb[i*2+1]=VB.d[i*4+2]}
     const t3=(d,f)=>{const x=new THREE.Data3DTexture(d,nx,nz,ny);x.format=f;x.minFilter=x.magFilter=THREE.LinearFilter;x.wrapS=x.wrapT=x.wrapR=THREE.ClampToEdgeWrapping;x.unpackAlignment=1;x.needsUpdate=true;return x};
-    BK_U.a.value=t(a,S,H,THREE.RGBAFormat);BK_U.b.value=t(b,S,H,THREE.RGFormat);BK_U.va.value=t3(va,THREE.RGBAFormat);BK_U.vb.value=t3(vb,THREE.RGFormat);LM.vs=S/H;LM.on=true;for(const l of LIGHTS)l.bk=LM.baked(l)}
+    BK_U.a.value=t(a,S,H,THREE.RGBAFormat);BK_U.b.value=t(b,S,H,THREE.RGFormat);BK_U.va.value=t3(va,THREE.RGBAFormat);BK_U.vb.value=t3(vb,THREE.RGFormat);/* videoçipə ötürüləndən sonra RAM nüsxəsi (17 MB) silinir */for(const k of['a','b','va','vb']){const t=BK_U[k].value;t.onUpdate=()=>{const i=t.image;BT.mb+=i.data?i.data.byteLength/1048576:0;t.source.data={width:i.width,height:i.height,depth:i.depth,data:null};t.onUpdate=null}}LM.vs=S/H;LM.on=true;for(const l of LIGHTS)l.bk=LM.baked(l)}
   catch(e){console.warn('lightmap',e.message)}for(const k of['lmeta','lma','lmb','lva','lvb'])$('d-'+k)?.remove()}
 // materiala hesablanmış işığı qoşur; lm=true olduqda həndəsədə "lm" atributu var
 function bakeLit(m,lm){if(!LM.on||m.userData.bk)return m;m.userData.bk=1;const ob=m.onBeforeCompile,ok=m.customProgramCacheKey,V=LM.V;

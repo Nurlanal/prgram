@@ -4,7 +4,7 @@ const curQ=()=>SET.q==='auto'?autoQ():SET.q==='vlow'||SET.q==='xlow'?'low':SET.q
 // kadr hədəfi: Aşağı və Orta 30, Yüksək və Ultra 60 (oyunçu "FPS həddi"ni özü seçməyibsə)
 const fLim=()=>AD.lk||(TH.l>1||PW.l?30:SET.lim<0?TOUCH?curQ()==='low'||curQ()==='med'?30:60:0:SET.lim);
 const andr=f=>{try{return JSON.parse(window.AndroidApp[f]())}catch(e){return null}};
-const DEV=(()=>{const d=andr('device')||{},c=navigator.hardwareConcurrency||0;return{model:d.model||'',soc:d.soc||'',cores:d.cores||c,mhz:d.mhz||0,ram:MEM||(navigator.deviceMemory||0)*1024,hz:d.hz||[],os:d.sdk||0,gpu:GPU}})();
+const DEV=(()=>{const d=andr('device')||{},c=navigator.hardwareConcurrency||0;return{model:d.model||'',soc:d.soc||'',cores:d.cores||c,mhz:d.mhz||0,ram:MEM||(navigator.deviceMemory||0)*1024,hz:d.hz||[],os:d.sdk||0,wv:d.wv||'',gpu:GPU}})();
 // ---------- ETC2: teksturalar yükləmə vaxtı videoçipin özündə sıxılır (rəng 8 dəfə, şəffaf və relyef 4 dəfə az yer tutur) ----------
 const ETC_FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;

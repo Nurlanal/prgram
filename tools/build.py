@@ -65,7 +65,7 @@ data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb
 TOWN = J('town', 'assets/models/town.json')
 TOWN += J('icheri', 'assets/models/icheri.json') + ''.join(IM(f'ich-{a}', f'assets/models/ich-{a}.webp') for a in 'wc wn fc fn gc gn'.split())
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf lod solid tps game meta forma shelter minimap navi direnis icheri town gait endless alov lobby qumbara tune cihaz bench'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf lod batch crowd solid tps game meta forma shelter minimap navi direnis icheri town gait endless alov lobby qumbara tune cihaz bench'.split())
 game = game.replace('/*VER*/', 'v' + re.search(r'versionCode="(\d+)"', rd('android/AndroidManifest.xml')).group(1))
 game = ES('"use strict";\n' + game)
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', ES(U32(rd('vendor/three.min.js')))).replace('/*COMPAT*/', rd('src/compat.js'))

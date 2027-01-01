@@ -186,31 +186,37 @@ const NAV={x0:-70,z0:-198,cs:.5,w:378,h:484,mi:0,mk:0,ub:null,walk:null,cost:nul
 const NVC={k:'',B:null,W:null,C:null,fw:null,fc:null};
 function navSig(l){let h=l.length+1;for(const c of l)h=(h*31+(c.id??=++NVC.n)*2+(c.on?1:0))%2147483647;return h}
 NVC.n=0;
-function navInit(){const{w,h,cs,x0,z0,mi,mk}=NAV,B=new Map();
+function navInit(){NVC.M=NVC.S=NVC.q=null;const{w,h,cs,x0,z0,mi,mk}=NAV,B=new Map();
   for(let k=mk;k<mk+430;k++)for(let i=mi;i<mi+378;i++){const x=x0+(i+.5)*cs,z=z0+(k+.5)*cs;if(!inBounds(x,z))continue;const q=Math.floor(x/HC)*4096+Math.floor(z/HC);let b=B.get(q);if(!b)B.set(q,b={s:-1,j:[],y:[]});b.j.push(k*w+i);b.y.push(inTow(x,z)?towC(x,z,0):groundY(x,z))}
   NVC.T=[];for(let i=Math.floor(-24/HC);i<=Math.floor(-10/HC);i++)for(let k=-16;k<=Math.floor(-38/HC);k++)NVC.T.push(i*4096+k);
   Object.assign(NVC,{B,W:new Uint8Array(w*h),C:new Uint8Array(w*h),fw:null,ts:-1})}
-function buildNav(){const{w,h,cs,x0,z0,mi,mk}=NAV,K=[w,h,x0,z0,mi,mk,NB].join();if(NVC.k!==K){NVC.k=K;navInit()}
-  let n=0;NAV.walk=NVC.W;NAV.cost=NVC.C;
+// dərhal (yükləmə, yerdəyişmə) və ya oyun gedərkən kadrlara bölünmüş (qapı açılanda) hesablama; hissələrin arasında köhnə xəritə işləyir
+function buildNav(){NAV.go=null;const g=navRun(0);while(!g.next().done);}
+function navSoon(){if(G.mode!=='play')return buildNav();NAV.go=navRun(1)}
+function navStep(){if(NAV.go&&NAV.go.next().done){NAV.go=null;flw=0}}
+function*navRun(bk){const W0=NAV.walk,C0=NAV.cost,K0=NAV.w+NB*1e5,pz=function*(){if(!bk)return;const a=NAV.walk,b=NAV.cost;NAV.walk=W0;NAV.cost=C0;yield;if(NAV.w+NB*1e5!==K0)return 1;NAV.walk=a;NAV.cost=b};const{w,h,cs,x0,z0,mi,mk}=NAV,K=[w,h,x0,z0,mi,mk,NB].join();if(NVC.k!==K){NVC.k=K;navInit()}
+  let n=NVC.dirty||0;NAV.walk=NVC.W;NAV.cost=NVC.C;
   for(const[q,b]of NVC.B){const s=navSig(HASH.get(q)||NONE);if(s===b.s)continue;b.s=s;n++;for(let a=0;a<b.j.length;a++){const j=b.j[a];navCell(j,x0+(j%w+.5)*cs,z0+((j/w|0)+.5)*cs,b.y[a])}}
-  let ts=7;for(const q of NVC.T)ts=(ts*31+navSig(HASH.get(q)||NONE))%2147483647;const tw=ts!==NVC.ts;NVC.ts=ts;
-  if(!n&&!tw&&NVC.fw){NAV.walk=NVC.fw.slice();NAV.cost=NVC.fc.slice();return}
+  NVC.dirty=n;let ts=7;for(const q of NVC.T)ts=(ts*31+navSig(HASH.get(q)||NONE))%2147483647;const tw=ts!==NVC.ts||NVC.dtw;NVC.ts=ts;NVC.dtw=tw;
+  if(!n&&!tw&&NVC.fw){NAV.walk=NVC.fw.slice();NAV.cost=NVC.fc.slice();NAV.rv=(NAV.rv||0)+1;return}
   NAV.walk=NVC.W.slice();NAV.cost=NVC.C.slice();
-  if(CITY.on){navCliff();navSeal()}if(NAV.ub){NAV.walk.set(NAV.ub.W);NAV.cost.set(NAV.ub.C)}
+  if(yield*pz())return;if(CITY.on){navCliff();const f=navSeal();while(!f.next().done)if(yield*pz())return}if(yield*pz())return;if(NAV.ub){NAV.walk.set(NAV.ub.W);NAV.cost.set(NAV.ub.C)}
   if(tw||!NVC.fw)for(let L=1;L<9;L++)navPatch(L,-24,-10,-64,-38);else{const a=(NB+1)*w;NAV.walk.set(NVC.fw.subarray(a),a);NAV.cost.set(NVC.fc.subarray(a),a)}NAV.lk.clear();
   // pilləkənin son pilləsi ↔ yuxarı mərtəbənin dəhlizi
   for(let L=0;L<9;L++)for(let c=0;c<52;c++){const z=-63.75+c*.5;if(z<TS.bz0||z>TS.bz1)continue;const lo=towI(L,-17.75,z),up=towI(L,-17.25,z);if(!NAV.walk[lo]&&!NAV.walk[up])continue;NAV.walk[lo]&&(NAV.walk[lo]=2);NAV.walk[up]&&(NAV.walk[up]=2);NAV.lk.set(lo,L<8?towI(L+1,-17.25,z):-1);NAV.lk.set(up,L>0?towI(L-1,-17.75,z):-1)}
-  NVC.fw=NAV.walk.slice();NVC.fc=NAV.cost.slice()}
+  NVC.fw=NAV.walk.slice();NVC.fc=NAV.cost.slice();NVC.dirty=0;NVC.dtw=false;NAV.rv=(NAV.rv||0)+1}
 // şəhər, meydan və metroda oyunçunun çata bilmədiyi boşluqlar (bina içi) bağlanır
 // metroda hündürlük fərqi (platforma ↔ perron yolu, 1.8 m) keçid deyil: kənar xanalar bağlanır
 function navCliff(){const w=NAV.w,W=NAV.walk,B=[];for(let z=-112.75;z<-98.5;z+=.5)for(let x=-22.75;x<44;x+=.5){const j=navB(x,z);if(!W[j])continue;const y=groundY(x,z);for(const[a,b]of[[.5,0],[-.5,0],[0,.5],[0,-.5]]){const k=navB(x+a,z+b);if(W[k]&&Math.abs(groundY(x+a,z+b)-y)>.6){B.push(j);break}}}for(const j of B)W[j]=0}
-function navSeal(){const w=NAV.w,W=NAV.walk,S=new Uint8Array(w*NB),q=[];for(const[x,z]of[[20,-151],[-40,-155],[75,-155],[15,-105.2]]){let j=navB(x,z);for(let r=0;r<12&&!W[j];r++)j=navB(x+r*.5*(r%2?1:-1),z+(r%3-1)*.5);if(W[j]&&!S[j]){S[j]=1;q.push(j)}}
-  while(q.length){const i=q.pop();for(const d of[1,-1,w,-w]){const j=i+d;if(j>=0&&j<w*NB&&W[j]&&!S[j]){S[j]=1;q.push(j)}}}
-  for(let k=NAV.mk;k<NAV.mk+430;k++)for(let i=NAV.mi;i<NAV.mi+378;i++){const j=k*w+i;if(W[j]&&!S[j]){const x=NAV.x0+(i+.5)*.5,z=NAV.z0+(k+.5)*.5;if(inCity(x,z)||inMet(x,z)||x>60&&z<-132)W[j]=0}}}
+function*navSeal(){const w=NAV.w,W=NAV.walk,S=NVC.S??=new Uint8Array(w*NB);S.fill(0);let q=NVC.q??=new Int32Array(65536),qn=0;for(const[x,z]of[[20,-151],[-40,-155],[75,-155],[15,-105.2]]){let j=navB(x,z);for(let r=0;r<12&&!W[j];r++)j=navB(x+r*.5*(r%2?1:-1),z+(r%3-1)*.5);if(W[j]&&!S[j]){S[j]=1;q[qn++]=j}}
+  const E=w*NB;let wk=0;while(qn){if(++wk>45e3){wk=0;yield}if(qn>q.length-5){const t=new Int32Array(q.length*2);t.set(q);q=NVC.q=t}const i=q[--qn];let j=i+1;if(j<E&&W[j]&&!S[j]){S[j]=1;q[qn++]=j}j=i-1;if(j>=0&&W[j]&&!S[j]){S[j]=1;q[qn++]=j}j=i+w;if(j<E&&W[j]&&!S[j]){S[j]=1;q[qn++]=j}j=i-w;if(j>=0&&W[j]&&!S[j]){S[j]=1;q[qn++]=j}}
+  yield;// bağlanacaq sahənin xanaları sabitdir: bir dəfə hesablanır
+  if(!NVC.M){const L=[];for(let k=NAV.mk;k<NAV.mk+430;k++)for(let i=NAV.mi;i<NAV.mi+378;i++){const x=NAV.x0+(i+.5)*.5,z=NAV.z0+(k+.5)*.5;if(inCity(x,z)||inMet(x,z)||x>60&&z<-132)L.push(k*w+i)}NVC.M=Int32Array.from(L)}
+  const M_=NVC.M;for(let n=0;n<M_.length;n++){const j=M_[n];if(!S[j])W[j]=0}}
 let NB=430;const TX=-24,TZ=-64;
 // mərtəbə (L) üzrə xana nömrəsi
 const towI=(L,x,z)=>{const i=Math.floor((x-TX)*2),k=Math.floor((z-TZ)*2);return L<1?navB(x,z):(NB+1+k)*NAV.w+(L-1)*29+i};
-function navPatch(L,x0,x1,z0,z1){for(let x=x0+.25;x<x1;x+=.5)for(let z=z0+.25;z<z1;z+=.5){const y=L?TB[L]+.1:.2;if(!inTow(x,z,y))continue;const j=towI(L,x,z),q=NAV.walk[j];navCell(j,x,z,towC(x,z,L));if(q===2&&NAV.walk[j])NAV.walk[j]=2}}
+function navPatch(L,x0,x1,z0,z1){NAV.rv++;for(let x=x0+.25;x<x1;x+=.5)for(let z=z0+.25;z<z1;z+=.5){const y=L?TB[L]+.1:.2;if(!inTow(x,z,y))continue;const j=towI(L,x,z),q=NAV.walk[j];navCell(j,x,z,towC(x,z,L));if(q===2&&NAV.walk[j])NAV.walk[j]=2}}
 function navCell(j,x,z,y){let free=true;NAV.cost[j]=0;for(const c of near(x,z)){if(!c.on||c.y0>=y+1.6||c.y1<=y+.45)continue;const dx=x-c.x,dz=z-c.z,lx=Math.abs(dx*c.c-dz*c.s)-c.hx,lz=Math.abs(dx*c.s+dz*c.c)-c.hz;const m=Math.hypot(Math.max(lx,0),Math.max(lz,0));if(m<.36){free=false;break}if(m<.8)NAV.cost[j]=3}NAV.walk[j]=free?1:0}
 function inBounds(x,z){if(inTow(x,z))return true;if(x>-22.4&&x<=-12&&z>-22.5&&z<-13)return true;if(x>-6&&x<4&&z>3.6&&z<13)return true;if(z>=-92&&z<=4&&Math.abs(x)<12.4)return true;if(x<=-12&&x>-22&&z>-38&&z<-33)return true;if(x>=12&&x<22&&z>-26&&z<-21)return true;for(let i=1;i<5;i++){const r=INR[i];if(x>r.x0-.6&&x<r.x1+.6&&z>r.z0-.6&&z<r.z1+.6)return true}if(x>84&&x<92&&z<-111&&z>-133)return true;if(inCity(x,z))return true;return x>60&&x<116&&z>-186.6&&z<-132}
 const nvX=j=>{const k=j/NAV.w|0;return k<NB?NAV.x0+(j%NAV.w+.5)*NAV.cs:TX+(j%NAV.w%29+.5)*.5},nvZ=j=>{const k=j/NAV.w|0;return k<NB?NAV.z0+(k+.5)*NAV.cs:TZ+(k-NB-1+.5)*.5};
@@ -218,11 +224,22 @@ const nvX=j=>{const k=j/NAV.w|0;return k<NB?NAV.x0+(j%NAV.w+.5)*NAV.cs:TX+(j%NAV
 function nvN(i,dx,dz){if(NAV.walk[i]===2){const x=nvX(i);if(dx===1&&x<-17.5||dx===-1&&x>-17.5){if(dz)return 0;const j=NAV.lk.get(i);return j===undefined||j<0?0:j}}return i+dx+dz*NAV.w}
 const navI=(x,z,y)=>{const L=y>1&&inTow(x,z,y)?towL(x,z,y):0;return L?towI(L,x,z):navB(x,z)};
 const navB=(x,z)=>{const i=Math.floor((x-NAV.x0)/NAV.cs),k=Math.floor((z-NAV.z0)/NAV.cs);return i<0||k<0||i>=NAV.w||k>=NB?-1:k*NAV.w+i};
-class Field{constructor(){this.d=new Uint16Array(NAV.w*NAV.h);this.q=Array.from({length:32},()=>new Int32Array(16384));this.n=new Int32Array(32)}
-  compute(x,z,maxD=420,y){const{walk,cost,w}=NAV,D=this.d;D.fill(65535);let s=navI(x,z,y);if(s<0)return;if(!walk[s]){let b=-1,bd=99;for(let a=-4;a<=4;a++)for(let c=-4;c<=4;c++){const j=s+a*w+c;if(walk[j]&&a*a+c*c<bd){bd=a*a+c*c;b=j}}if(b<0)return;s=b}
+// bir kadrda baxılan xana sayı (yol sahəsi)
+const FLB=7000;
+class Field{constructor(){const n=NAV.w*NAV.h;this.d=new Uint16Array(n).fill(65535);this.q=Array.from({length:32},()=>new Int32Array(16384));this.n=new Int32Array(32);this.tc=new Int32Array(65536);this.tn=0;this.st=-1}
+  // tam, dərhal hesablama (yerdəyişmə, qapı, yükləmə)
+  compute(x,z,maxD=420,y){this.go=null;const g=this.run(x,z,maxD,y,0);while(!g.next().done);}
+  // oyun gedərkən: nəticə arxa cədvəldə bir neçə kadra bölünərək hazırlanır, sonra dəyişdirilir. Başlanğıc xana və xəritə dəyişməyibsə, yenidən hesablanmır
+  ask(x,z,maxD,y){if(this.go)return;const s=navI(x,z,y);if(s===this.st&&NAV.rv===this.rv&&maxD===this.mx&&this.sk<9){this.sk++;return}this.go=this.run(x,z,maxD,y,1);this.gv=NAV.rv}
+  step(){if(!this.go)return;if(this.gv!==NAV.rv){this.go=null;this.st=-1;return}if(this.go.next().done)this.go=null}
+  *run(x,z,maxD,y,bk){const{walk,cost,w}=NAV;this.st=-1;let D=this.d,tc=this.tc,tn=this.tn;if(bk){if(!this.b){this.b={d:new Uint16Array(D.length).fill(65535),tc:new Int32Array(65536),tn:0}}D=this.b.d;tc=this.b.tc;tn=this.b.tn}
+    // yalnız əvvəl yazılmış xanalar təmizlənir (bütün cədvəl 1,8 milyon xanadır)
+    for(let i=0;i<tn;i++)D[tc[i]]=65535;tn=0;const end=()=>{if(bk){const o=this.b;this.b={d:this.d,tc:this.tc,tn:this.tn};this.d=D}this.tc=tc;this.tn=tn;this.rv=NAV.rv;this.mx=maxD;this.sk=0};
+    const s0=navI(x,z,y);let s=s0;if(s<0)return end();if(!walk[s]){let b=-1,bd=99;for(let a=-4;a<=4;a++)for(let c=-4;c<=4;c++){const j=s+a*w+c;if(walk[j]&&a*a+c*c<bd){bd=a*a+c*c;b=j}}if(b<0)return end();s=b}
     // Dial alqoritmi: 32 dairəvi vedrə; düz addım 5, çəp addım 7
-    const Bq=this.q,N=this.n;N.fill(0);D[s]=0;Bq[0][N[0]++]=s;let left=1;const nb=[1,-1,w,-w,w+1,w-1,-w+1,-w-1],ndx=[1,-1,0,0,1,-1,1,-1],ndz=[0,0,1,-1,1,1,-1,-1];
-    for(let dist=0;left>0&&dist<maxD*10;dist++){const b=dist&31,L=Bq[b];for(let m=0;m<N[b];m++){const i=L[m];left--;if(D[i]!==dist)continue;const lk=walk[i]===2;for(let k=0;k<8;k++){const j=lk?nvN(i,ndx[k],ndz[k]):i+nb[k];if(!walk[j])continue;if(k>3){const dz=nb[k]>0?w:-w,dx=nb[k]-dz;if(!walk[i+dx]||!walk[i+dz])continue}const nd=dist+(k>3?7:5)+cost[j];if(nd<D[j]){D[j]=nd;const t=nd&31;if(N[t]<16384){Bq[t][N[t]++]=j;left++}}}}N[b]=0}}
+    const Bq=this.q,N=this.n;N.fill(0);D[s]=0;tc[tn++]=s;Bq[0][N[0]++]=s;let left=1,wk=0;const nb=[1,-1,w,-w,w+1,w-1,-w+1,-w-1],ndx=[1,-1,0,0,1,-1,1,-1],ndz=[0,0,1,-1,1,1,-1,-1],MX=maxD*10;
+    for(let dist=0;left>0&&dist<MX;dist++){const b=dist&31,L=Bq[b];wk+=N[b];for(let m=0;m<N[b];m++){const i=L[m];left--;if(D[i]!==dist)continue;const lk=walk[i]===2;for(let k=0;k<8;k++){const j=lk?nvN(i,ndx[k],ndz[k]):i+nb[k];if(!walk[j])continue;if(k>3){const dz=nb[k]>0?w:-w,dx=nb[k]-dz;if(!walk[i+dx]||!walk[i+dz])continue}const nd=dist+(k>3?7:5)+cost[j],od=D[j];if(nd<od){if(od===65535){if(tn===tc.length){const q=new Int32Array(tn*2);q.set(tc);tc=q}tc[tn++]=j}D[j]=nd;const t=nd&31;if(N[t]<16384){Bq[t][N[t]++]=j;left++}}}}N[b]=0;if(bk&&wk>FLB){wk=0;yield}}
+    this.st=s0;end()}
   at(x,z,y){const i=navI(x,z,y);return i<0?65535:this.d[i]} // ~10 vahid = 1 m
   dir(x,z,out,y){const i=navI(x,z,y),w=NAV.w;if(i<0)return false;let b=this.d[i],bi=-1;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){if(!a&&!c)continue;const j=nvN(i,c,a);if(!j||a&&c&&(!NAV.walk[i+a*w]||!NAV.walk[i+c]))continue;if(this.d[j]<b){b=this.d[j];bi=j}}if(bi<0){return false}
     // bir addım da irəli baxış — hamar istiqamət

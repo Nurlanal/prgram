@@ -74,7 +74,7 @@ function sdoor(o){DLEAF??={};const k=o.k||'apt',w=o.w,h=o.h||2.05,g=new THREE.Gr
   const D={g,o,w,h,k,L:o.L??-1,open:0,t:0,x:cx,z:cz,y:o.y,c:collide(cx,cz,w+.06,.12,o.y,o.y+h,o.ry,{see:k==='bal'?1:0,door:1}),dir:o.dir||1,lock:0};
   // açıq qanad divara söykənir, ona görə toqquşması yoxdur
   SDOORS.push(D);return D}
-function setDoor(d,on,quiet){if(d.open===on)return;d.open=on;d.c.on=!on;if(d.L>=0)navPatch(d.L,Math.floor(d.x)-1,Math.ceil(d.x)+1,Math.floor(d.z)-1,Math.ceil(d.z)+1);else buildNav();if(quiet)d.t=on;else sound(d.k==='met'?'metalDoor':'doorW',V3(d.x,d.y+1.1,d.z),d.k==='met'?.8:1,{ref:5})}
+function setDoor(d,on,quiet){if(d.open===on)return;d.open=on;d.c.on=!on;if(d.L>=0){navPatch(d.L,Math.floor(d.x)-1,Math.ceil(d.x)+1,Math.floor(d.z)-1,Math.ceil(d.z)+1);if(NAV.go)navSoon()}else navSoon();if(quiet)d.t=on;else sound(d.k==='met'?'metalDoor':'doorW',V3(d.x,d.y+1.1,d.z),d.k==='met'?.8:1,{ref:5})}
 function updTow(dt){const c=cam.position;for(const d of SDOORS){if(d.t!==d.open){d.t=d.t<d.open?Math.min(1,d.t+dt/.75):Math.max(0,d.t-dt/(d.sl||.6));if(d.t===0&&!d.open)sound('doorShut',V3(d.x,d.y+1.1,d.z),1.1,{ref:5})}const e=d.t*d.t*(3-2*d.t);d.g.rotation.y=d.o.ry+d.dir*e*1.62;d.g.visible=d.L<0?Math.hypot(d.x-c.x,d.z-c.z)<60:Math.abs(d.y+1-c.y)<4.2&&Math.hypot(d.x-c.x,d.z-c.z)<16||d.L===0&&Math.hypot(d.x-c.x,d.z-c.z)<45&&c.y<6;if(d.g.userData.b)for(const b of d.g.userData.b)b.position.x=d.w-.12+d.lock*.10}
   if(G.frame%8===0){kitVis(c);const L=towVis(c);for(const l of TLT)l.off=l.kill||!(L>=0&&(l.L===L||L>=0&&l.st&&Math.abs(l.p.y-c.y)<3.4))}}
 const tlight=(L,x,y,z,col,i,d,o={})=>{const l=light(x,y,z,col,i,d,{dyn:1,...o});l.L=L;l.off=true;TLT.push(l);return l};
