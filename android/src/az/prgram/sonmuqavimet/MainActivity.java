@@ -36,6 +36,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        final Thread.UncaughtExceptionHandler old = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override
+            public void uncaughtException(Thread t, Throwable e) {
+                note("tətbiq xətası: " + e);
+                if (old != null) old.uncaughtException(t, e);
+            }
+        });
         setVolumeControlStream(AudioManager.STREAM_MUSIC); // səs düymələri media səsini dəyişir
         volume = getPreferences(MODE_PRIVATE).getFloat("lmus", .6f);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -78,6 +86,7 @@ public class MainActivity extends Activity {
                 long now = SystemClock.elapsedRealtime();
                 crashes = now - crashAt < 90000 ? crashes + 1 : 1;
                 crashAt = now;
+                note("səhifə prosesi dayandı" + (d != null && d.didCrash() ? " (çökmə)" : " (yaddaş)"));
                 if (crashes < 3) {
                     recreate();
                     return true;
@@ -293,7 +302,48 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    /** Bağlanma səbəbi: oyun növbəti açılışda öz jurnalına köçürür (yalnız telefonda qalır). */
+    private void note(String s) {
+        getPreferences(MODE_PRIVATE).edit().putString("crash", s).commit();
+    }
+
+    /** Sistem yaddaşın azaldığını bildirir: oyun lazım olanda yenidən yaranan hər şeyi buraxır. */
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (web != null && level >= 10 && level != 20) web.evaluateJavascript("window.__trim&&window.__trim(" + level + ")", null);
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        public String lastCrash() {
+            String s = getPreferences(MODE_PRIVATE).getString("crash", "");
+            if (s.length() > 0) getPreferences(MODE_PRIVATE).edit().remove("crash").apply();
+            return s;
+        }
+
+        /** Telefonun enerji qənaəti rejimi: 1 açıq, 0 bağlı. */
+        @JavascriptInterface
+        public int power() {
+            return ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isPowerSaveMode() ? 1 : 0;
+        }
+
+        /** İstənilən ekran tezliyi (Hz); 0 — sistemin öz seçimi. */
+        @JavascriptInterface
+        public void refreshRate(final int hz) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    WindowManager.LayoutParams p = getWindow().getAttributes();
+                    float w = 0;
+                    if (hz > 0) for (float r : getWindowManager().getDefaultDisplay().getSupportedRefreshRates()) if (Math.abs(r - hz) < 2) w = r;
+                    if (p.preferredRefreshRate == w) return;
+                    p.preferredRefreshRate = w;
+                    getWindow().setAttributes(p);
+                }
+            });
+        }
+
         /** Telefonun yaddaşı, MB. Oyun yaddaşa görə bir dəfə bağlanıbsa, zəif telefon sayılır. */
         @JavascriptInterface
         public int memory() {
@@ -318,6 +368,9 @@ public class MainActivity extends Activity {
                     } catch (Exception ignored) { }
                 }
                 o.put("model", Build.MANUFACTURER + " " + Build.MODEL).put("soc", soc).put("cores", n).put("mhz", mhz).put("sdk", Build.VERSION.SDK_INT);
+                org.json.JSONArray hz = new org.json.JSONArray();
+                for (float r : getWindowManager().getDefaultDisplay().getSupportedRefreshRates()) hz.put(Math.round(r));
+                o.put("hz", hz);
             } catch (Exception ignored) { }
             return o.toString();
         }

@@ -65,7 +65,7 @@ data += B('m4', 'assets/models/m4a1.glb') + B('m4l', 'assets/models/m4a1_lod.glb
 TOWN = J('town', 'assets/models/town.json')
 TOWN += J('icheri', 'assets/models/icheri.json') + ''.join(IM(f'ich-{a}', f'assets/models/ich-{a}.webp') for a in 'wc wn fc fn gc gn'.split())
 P = R / 'assets/private'
-game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf lod solid tps game meta forma shelter minimap navi direnis icheri town gait endless alov lobby qumbara tune bench'.split())
+game = '\n'.join(rd(f'src/{f}.js') for f in 'data chars world city cars vehicles details market props light audio fx gore tower actors motion hands weapons viewmodel voice arsenal perf lod solid tps game meta forma shelter minimap navi direnis icheri town gait endless alov lobby qumbara tune cihaz bench'.split())
 game = game.replace('/*VER*/', 'v' + re.search(r'versionCode="(\d+)"', rd('android/AndroidManifest.xml')).group(1))
 game = ES('"use strict";\n' + game)
 base = rd('src/index.src.html').replace('/*FONTS*/', faces).replace('/*THREE*/', ES(U32(rd('vendor/three.min.js')))).replace('/*COMPAT*/', rd('src/compat.js'))
@@ -107,6 +107,17 @@ def write(name, extra, light):
     print(name, len(h.encode()) // 1024, 'KB')
 # real səs yazıları (CC0): açıq yığımda HTML-də, şəxsi yığımda forma.js-də
 SN = json.dumps({f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((R / 'assets/snd').glob('*.mp3'))})
+# replikaların uzunluğu (san): səs açılmamış altyazının müddəti bilinsin
+def voDur():
+    import subprocess
+    c = P / 'voice-dur.json'; o = json.loads(c.read_text()) if c.exists() else {}; r = {}
+    for f in sorted((P / 'voice').glob('*.mp3')):
+        k = f'{f.stem}|{f.stat().st_size}'
+        if k not in o:
+            try: o[k] = round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout), 2)
+            except (OSError, ValueError): continue
+        r[f.stem] = o[k]
+    c.write_text(json.dumps(o)); return r
 # hərbi forma ayrıca faylda: assets/private/forma.js özünü <script id="d-forma"> kimi əlavə edir
 if (P / 'forma.json').exists():
     m = re.match(r'<script type="text/plain" id="d-forma"([^>]*)>(.*)</script>', ZJ('forma', rd('assets/private/forma.json')), re.S)
@@ -114,7 +125,7 @@ if (P / 'forma.json').exists():
     bd = f"window.BAGD={(P / 'bags.json').read_text()};\n" if (P / 'bags.json').exists() else ''
     # dublyaj da buradadır: əsas HTML 32 MiB həddinə sığsın
     vo = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((P / 'voice').glob('*.mp3'))}
-    vj = f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-vo';e.textContent=JSON.stringify({json.dumps(vo)});document.body.append(e)}})()\n" if vo else ''
+    vj = f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-vo';e.dataset.d={json.dumps(json.dumps(voDur()))};e.textContent=JSON.stringify({json.dumps(vo)});document.body.append(e)}})()\n" if vo else ''
     vj += f";(()=>{{const e=document.createElement('script');e.type='text/plain';e.id='d-sn';e.textContent=JSON.stringify({SN});document.body.append(e)}})()\n"
     # şəhər mərkəzi də (əsas HTML-də yer yoxdur)
     for i, a, b in re.findall(r'<script type="text/plain"(?: data-im)? id="d-([\w-]+)"([^>]*)>([^<]*)</script>', TOWN):

@@ -1,10 +1,10 @@
 // ---------- cihaza uyğunlaşma: çip/yaddaş analizi, ilk açılış testi, tekstura sıxılması, örtülənlərin atılması, istilik ----------
 const TXZ={on:TOUCH&&(WEAK||GRK===2||GRK!==3&&MEM>0&&MEM<7000),a:0,b:0,n:0};
-const curQ=()=>SET.q==='auto'?autoQ():SET.q;
+const curQ=()=>SET.q==='auto'?autoQ():SET.q==='vlow'||SET.q==='xlow'?'low':SET.q;
 // kadr hədəfi: Aşağı və Orta 30, Yüksək və Ultra 60 (oyunçu "FPS həddi"ni özü seçməyibsə)
-const fLim=()=>AD.lk||(TH.l>1?30:SET.lim<0?TOUCH?curQ()==='low'||curQ()==='med'?30:60:0:SET.lim);
+const fLim=()=>AD.lk||(TH.l>1||PW.l?30:SET.lim<0?TOUCH?curQ()==='low'||curQ()==='med'?30:60:0:SET.lim);
 const andr=f=>{try{return JSON.parse(window.AndroidApp[f]())}catch(e){return null}};
-const DEV=(()=>{const d=andr('device')||{},c=navigator.hardwareConcurrency||0;return{model:d.model||'',soc:d.soc||'',cores:d.cores||c,mhz:d.mhz||0,ram:MEM||(navigator.deviceMemory||0)*1024,os:d.sdk||0,gpu:GPU}})();
+const DEV=(()=>{const d=andr('device')||{},c=navigator.hardwareConcurrency||0;return{model:d.model||'',soc:d.soc||'',cores:d.cores||c,mhz:d.mhz||0,ram:MEM||(navigator.deviceMemory||0)*1024,hz:d.hz||[],os:d.sdk||0,gpu:GPU}})();
 // ---------- ETC2: teksturalar yükləmə vaxtı videoçipin özündə sıxılır (rəng 8 dəfə, şəffaf və relyef 4 dəfə az yer tutur) ----------
 const ETC_FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;
@@ -72,13 +72,13 @@ async function warmDraw(){const R=VM.root,v0=R.visible,gs=Object.values(VM.guns)
   try{renderer.setRenderTarget(post&&Q.post?post.rt:null);const cp=renderer.compileAsync(scene,cam).catch(()=>{});renderer.setRenderTarget(null);await cp;const f0=G.frame;for(let i=0;i<4;i++){G.frame++;draw(.016)}G.frame=f0}finally{wx();R.visible=v0;cam.visible=cv;for(const k in VM.guns){const q=VM.guns[k].g,a=gs.find(x=>x[0]===q);q.visible=!!a&&a[1]}draw(.016)}}
 // ---------- istilik: telefon qızanda qrafika yükü azaldılır, soyuyandan 60 saniyə sonra qaytarılır ----------
 const TH={s:-1,l:0,t:0,c:0};
-function thUpd(raw){if((TH.t-=raw)>0)return;TH.t=5;let s=TH.tst??-1;if(TH.tst===undefined)try{s=window.AndroidApp.thermal()}catch(e){TH.t=1e9;return}TH.s=s;const w=s>=3?2:s===2?1:0;if(w>=TH.l)TH.c=0;else if((TH.c+=5)<60)return;if(w===TH.l)return;TH.l=w;TH.c=0;AD.fr=w;AD.fk=w?w+1:0;if(SET.adapt)adSet(AD.r,AD.k);if(w)HUD.note('Telefon qızıb: qrafika yüngülləşdirildi')}
+function thUpd(raw){if((TH.t-=raw)>0)return;TH.t=5;pwUpd();hzUpd(fLim());let s=TH.tst??-1;if(TH.tst===undefined)try{s=window.AndroidApp.thermal()}catch(e){return}TH.s=s;const w=s>=3?2:s===2?1:0;if(w>=TH.l)TH.c=0;else if((TH.c+=5)<60)return;if(w===TH.l)return;TH.l=w;TH.c=0;adFl();if(SET.adapt)adSet(AD.r,AD.k);if(w)HUD.note('Telefon qızıb: qrafika yüngülləşdirildi')}
 // ---------- ilk açılış testi: eyni küçə səhnəsi real keyfiyyətlə çəkilir, vaxtı ölçülür və rejim ona görə seçilir ----------
-const BMK='2|'+GPU,bmGet=()=>LS.get('sm-bm');
+const BMK='3|'+GPU/* ilk rəqəm çəkiliş ciddi dəyişəndə artırılır: telefon yenidən ölçülür */,bmGet=()=>LS.get('sm-bm');
 async function firstBench(bar){const b=bmGet();if(!TOUCH||SET.q!=='auto'||b&&b.k===BMK&&!window.__bench)return;const g=renderer.getContext(),px=new Uint8Array(4),pp=cam.position.clone(),pr=cam.rotation.clone(),R=[];
   const run=async()=>{cam.position.set(0,1.62,-25);cam.rotation.set(0,.6,0);cullChunks();const T=[];let s=0;for(let i=0;i<16&&(s<900||T.length<2);i++){const t=performance.now();G.frame++;draw(.016);renderer.setRenderTarget(null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);const d=performance.now()-t;if(i>2||d>250&&i){T.push(d);s+=d}if(i%4===3)await new Promise(r=>setTimeout(r,0))}return T.sort((a,b)=>a-b)[T.length>>1]};
-  await bar(.985,'Telefonun gücü ölçülür');LSN('sm-aq',0);LSN('sm-ar',0);applyQ();let q=curQ(),ms=0;const t0=performance.now();for(let n=1;;n++){await bar(.985,'Telefonun gücü ölçülür ('+n+')');ms=await run();R.push([q,+ms.toFixed(1)]);if(q==='low'||ms<=(q==='high'?GRK===3?42:21:36))break;LSN('sm-aq',LSN('sm-aq')+1);q=curQ();applyQ()}
+  await bar(.985,'Telefonun gücü ölçülür');LSN('sm-aq',0);LSN('sm-ar',0);LSN('sm-ax',0);applyQ();let q=curQ(),ms=0;const t0=performance.now();for(let n=1;;n++){await bar(.985,'Telefonun gücü ölçülür ('+n+')');ms=await run();R.push([q,+ms.toFixed(1)]);if(q==='low'||ms<=(q==='high'?GRK===3?42:21:36))break;LSN('sm-aq',LSN('sm-aq')+1);q=curQ();applyQ()}
   // Aşağı rejim də ağırdırsa, başlanğıc görüntü miqyası ona uyğun götürülür
   // (iki ölçüdə çəkib sabit xərc piksel xərcindən ayrılır)
-  let r0=0;if(q==='low'&&ms>34&&performance.now()-t0<25e3){adSet(2,0);const m2=await run(),k=RSC[2]**2,b_=Math.max(0,(ms-m2)/(1-k)),a_=ms-b_;R.push(['low400',+m2.toFixed(1)]);while(r0<2&&a_+b_*RSC[r0]**2>34)r0++}LSN('sm-ar',q==='low'?r0:0);LS.set('sm-bm',{k:BMK,q,ms:+ms.toFixed(1),all:R,wk:WEAK});cam.position.copy(pp);cam.rotation.copy(pr);
+  let r0=0;if(q==='low'&&ms>34&&performance.now()-t0<25e3){adSet(2,0);const m2=await run(),k=RSC[2]**2,b_=Math.max(0,(ms-m2)/(1-k)),a_=ms-b_;R.push(['low400',+m2.toFixed(1)]);if(m2>36)LSN('sm-ax',m2>48?2:1);while(r0<2&&a_+b_*RSC[r0]**2>34)r0++}LSN('sm-ar',q==='low'?r0:0);LS.set('sm-bm',{k:BMK,q,ms:+ms.toFixed(1),all:R,wk:WEAK});cam.position.copy(pp);cam.rotation.copy(pr);
   if(q==='low'&&ms>34&&!WEAK&&!LSN('sm-wf')){LSN('sm-wf',1);if(!window.__test){await bar(1,'Yüngül rejim seçildi, oyun yenidən açılır');location.reload();/* yenidən açılma alınmasa, oyun bu açılışda davam edir */await new Promise(r=>setTimeout(r,5000));$('ldt').textContent='Hazırlanır'}}applyQ()}
