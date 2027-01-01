@@ -63,6 +63,13 @@ let mu_=0;function matUpd(){mu_++;const L=scene.children;for(let i=0;i<L.length;
 // zəif çipdə çəkiliş sırası: əvvəl yaxın məsafə qatları (arxadakı piksellər boş yerə hesablanmasın), qatın içində eyni şeyder və material yanaşı
 const zBk=z=>z<6?0:z<14?1:z<30?2:3,pgId=m=>{const p=renderer.properties.get(m).currentProgram;return p?p.id:0};
 function weakSort(a,b){if(a.groupOrder!==b.groupOrder)return a.groupOrder-b.groupOrder;if(a.renderOrder!==b.renderOrder)return a.renderOrder-b.renderOrder;const d=zBk(a.z)-zBk(b.z);if(d)return d;const m=a.material,n=b.material;if(m!==n)return pgId(m)-pgId(n)||m.id-n.id;return a.z-b.z||a.id-b.id}
+// ---------- rejim oyunda dəyişəndə işıq/kölgə sayı dəyişir və bütün şeyderlər yenidən yığılmalıdır: oyunun ortasında donmasın deyə hamısı seçim anında hazırlanır ----------
+const QW={on:false,ok:false,re:0,seen:new Set()},qwSig=()=>[Q.lights,+!!Q.shadow,Q.post,+!!Q.refl,Q.vol,+!!Q.bloom,Q.msaa].join();
+async function qWarm(){if(!QW.ok)return;if(QW.on){QW.re=1;return}const sg=qwSig();if(QW.seen.has(sg))return;QW.on=true;const e=$('qwm'),k0=AD.k,w=ms=>new Promise(r=>setTimeout(r,ms));e.hidden=false;
+  try{await w(60);AD.k=0;await warmDraw()}catch(x){console.error(x)}AD.k=k0;QW.seen.add(sg);e.hidden=true;last=performance.now();fa_=16;AD.s=AD.n=AD.bad=0;QW.on=false;if(QW.re){QW.re=0;qWarm()}}
+// bütün materialların və kölgə variantlarının şeyderi; silahların görünüşü sonra əvvəlki halına qayıdır
+async function warmDraw(){const R=VM.root,v0=R.visible,gs=Object.values(VM.guns).map(g=>[g.g,g.g.visible]),cv=cam.visible;R.visible=cam.visible=true;for(const[g]of gs)g.visible=true;const wx=warmExtra();scene.updateMatrixWorld();
+  try{renderer.setRenderTarget(post&&Q.post?post.rt:null);const cp=renderer.compileAsync(scene,cam).catch(()=>{});renderer.setRenderTarget(null);await cp;const f0=G.frame;for(let i=0;i<4;i++){G.frame++;draw(.016)}G.frame=f0}finally{wx();R.visible=v0;cam.visible=cv;for(const k in VM.guns){const q=VM.guns[k].g,a=gs.find(x=>x[0]===q);q.visible=!!a&&a[1]}draw(.016)}}
 // ---------- istilik: telefon qızanda qrafika yükü azaldılır, soyuyandan 60 saniyə sonra qaytarılır ----------
 const TH={s:-1,l:0,t:0,c:0};
 function thUpd(raw){if((TH.t-=raw)>0)return;TH.t=5;let s=TH.tst??-1;if(TH.tst===undefined)try{s=window.AndroidApp.thermal()}catch(e){TH.t=1e9;return}TH.s=s;const w=s>=3?2:s===2?1:0;if(w>=TH.l)TH.c=0;else if((TH.c+=5)<60)return;if(w===TH.l)return;TH.l=w;TH.c=0;AD.fr=w;AD.fk=w?w+1:0;if(SET.adapt)adSet(AD.r,AD.k);if(w)HUD.note('Telefon qızıb: qrafika yüngülləşdirildi')}
