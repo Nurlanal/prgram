@@ -49,7 +49,11 @@ const lathe=(pts,s=5,full)=>()=>{const h=pts.at(-1)[1],g=new THREE.LatheGeometry
 const SHP={glass:lathe([[.036,0],[.037,.18],[.014,.225],[.013,.29],[0,.292]]),pet:lathe([[.040,0],[.042,.05],[.042,.20],[.016,.255],[.016,.285],[0,.287]]),big:lathe([[.055,0],[.057,.22],[.022,.30],[.022,.335],[0,.337]]),can:lathe([[.036,0],[.037,.004],[.037,.106],[.034,.112],[0,.111]]),jar:lathe([[.042,0],[.043,.09],[.036,.105],[.037,.13],[0,.131]]),slim:lathe([[.026,0],[.027,.005],[.027,.155],[.022,.165],[0,.164]])};
 const PILL=()=>{const g=new THREE.PlaneGeometry(1,1,4,4),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)*2,y=p.getY(i)*2;p.setZ(i,.32*(1-x*x*.96)*Math.pow(1-y*y,.6)+.04*Math.sin(x*9+y*5)*(1-y*y));p.setX(i,p.getX(i)*(1-.06*(1-y*y)))}g.computeVertexNormals();return g};
 const CSET={d:{},o(c){return this.d[c]??=[c%8,c>>3]}};
-function put(shape,cell,M,col){addGeo('prod',pgeo(shape,cell,SHP[shape]||PILL),M,col)}
+// uzaq variant: eyni nöqtələrdən daha seyrək tor (LOX — saxlanan sütunlar, sətirlər, sütundakı nöqtə sayı; l — Lathe düzülüşü)
+const LOX={};{const lx=(C,R,n,l)=>{const o=[],v=(c,r)=>l?c*n+r:r*n+c;for(let i=0;i<C.length-1;i++)for(let j=0;j<R.length-1;j++){const a=v(C[i],R[j]),b=v(C[i+1],R[j]),c=v(C[i+1],R[j+1]),d=v(C[i],R[j+1]);l?o.push(a,b,d,c,d,b):o.push(a,d,b,d,c,b)}return o};
+  for(const[k,R,n]of[['glass',[0,1,4],5],['pet',[0,2,5],6],['big',[0,1,4],5],['can',[0,2,4],5],['jar',[0,1,4],5],['slim',[0,2,4],6]])LOX[k]=lx([0,2,3,5],R,n,1);LOX.p=lx([0,2,4],[0,2,4],5,0);LOX.a=LOX.k=lx([0,2,4,6,8],[0,2,3,5],9,0)}
+function addLo(t,g,M,col){const b=bucket('prod',M.elements[12],M.elements[14]),o=b.p.length/3,i=b.i.length;addGeo('prod',g,M,col);if(LOX[t])(b.lo??=[]).push([i,b.i.length,o,LOX[t]])}
+function put(shape,cell,M,col){addLo(shape,pgeo(shape,cell,SHP[shape]||PILL),M,col)}
 const pbox=(cell,x,y,z,w,h,d,o={})=>box('prod',x,y,z,w,h,d,{cell,cn:8,skip:['1-',...(o.bk?[]:['2-'])],...o});
 // məhsul növləri: [forma, xana, addım, hündürlük, en, dərinlik]
 const GD={nar:['glass',0,.082],lim:['glass',1,.082],arm:['glass',7,.082],yag:['big',2,.122],su:['pet',3,.092],suB:['big',3,.122],kola:['big',4,.122],saf:['pet',5,.092],ag:['big',6,.122],
@@ -80,7 +84,7 @@ const FRUIT=[[0x9cc43a,.040,'a'],[0xb8261e,.040,'a'],[0xe8861c,.042,'a'],[0xd23a
 // karton yeşik üstündə meyvə: ayaq altı qutular + açıq yeşik
 function fruitBox(x,z,ry,k,o={}){const W=.60,D=.42,n=o.n??2,H=.25,c=Math.cos(ry),s=Math.sin(ry),at=(u,d)=>[x+c*u+s*d,z-s*u+c*d];for(let i=0;i<n;i++)pbox([40,42,61,41][(k+i+(srnd()*2|0))%4],x+sr(-.012,.012),H*(i+.5),z+sr(-.012,.012),W-.01,H-.006,D-.01,{ry:ry+sr(-.03,.03),bk:1,skip:['1-']});
   const y=n*H,b=k%3===0;for(const[u,d,w,q]of[[0,D/2,W,.014],[0,-D/2,W,.014],[W/2,0,.014,D],[-W/2,0,.014,D]]){const[a,e]=at(u,d);if(b)box('black',a,y+.10,e,w,.20,q,{ry});else pbox(k%2?61:40,a,y+.09,e,w,.18,q,{ry,skip:['1-']})}
-  const[col,r,t]=FRUIT[k%FRUIT.length];_c.set(col);const base=_c.clone(),C=new THREE.Color();const add=(g,M)=>{C.copy(base).multiplyScalar(sr(.82,1.1));addGeo('prod',pgeo(t,63,g),M,C.getHex())};{const[a,e]=at(0,0);box('black',a,y+.06,e,W-.03,.02,D-.03,{ry})}
+  const[col,r,t]=FRUIT[k%FRUIT.length];_c.set(col);const base=_c.clone(),C=new THREE.Color();const add=(g,M)=>{C.copy(base).multiplyScalar(sr(.82,1.1));addLo(t,pgeo(t,63,g),M,C.getHex())};{const[a,e]=at(0,0);box('black',a,y+.06,e,W-.03,.02,D-.03,{ry})}
   if(t==='b')for(let i=0;i<14;i++){const[a,e]=at(sr(-.18,.18),sr(-.11,.11));add(BNG,TR(a,y+.12+i*.007,e,ry+sr(-.5,.5)+(i%2?0:2.8),sr(-.2,.2),sr(-.2,.2)))}
   else for(let l=0;l<2;l++){const st=r*1.95,nx=Math.floor((W-.05)/st)-l,nz=Math.floor((D-.04)/st)-l;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(l&&srnd()<.3)continue;const[a,e]=at((i-(nx-1)/2)*st+sr(-.006,.006),(j-(nz-1)/2)*st+sr(-.006,.006));add(FRG,TR(a,y+.10+r*.4+l*r*1.45,e,srnd()*6,sr(-.4,.4),0,V3(r,r*.94,r)))}}
   if(srnd()<.5){const[a,e]=at(sr(-.15,.15),D/2-.02);box('prod',a,y+.30,e,.15,.10,.004,{ry:ry+sr(-.2,.2),cell:53,cn:8});box('emTail',a,y+.21,e,.008,.12,.006,{ry})}collide(x,z,W,D,0,y+.2,ry)}

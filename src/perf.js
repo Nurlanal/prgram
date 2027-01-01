@@ -53,7 +53,7 @@ const IDM=new THREE.Matrix4();
 function cullShadow(c,TF,mt){for(const m of SHGRP){const k=m.userData.sc,s=m.geometry.boundingSphere;m.visible=k==='m'?mt:k[0]==='f'?TF>=0&&Math.abs(+k.slice(1)-TF)<2:k==='g'&&TF>0?false:k==='u'&&c.x<40&&!mt?false:Math.hypot(s.center.x-c.x,s.center.z-c.z)-s.radius<44}}
 // kölgə növbəsi: əks olunma cüt, kölgə tək kadrda çəkilir ki, ağır işlər eyni kadra düşməsin
 function shadowTurn(){const sm=renderer.shadowMap;sm.autoUpdate=false;sm.needsUpdate=false;if(!Q.shadow)return;const hi=Q.shadow>1,o=G.frame&1,a=moon.shadow,b=flash.shadow;a.autoUpdate=b.autoUpdate=false;const dx=moon.target.position.x-(a.lx??1e9),dz=moon.target.position.z-(a.lz??1e9),far=dx*dx+dz*dz>36;
-  const F=!!(o||hi&&AD.k<1||!b.map)&&(flash.intensity>.5||!b.map),M_=far||!a.map||(AD.k>0&&!hi?/* əks olunma sönülüdür: ay kölgəsi fənər kölgəsi ilə eyni kadra düşmür */G.frame%(G.indoor?8:4)===2:!!o&&(G.indoor?G.frame%8===1:hi||G.frame%4===3));if(M_){a.lx=moon.target.position.x;a.lz=moon.target.position.z}b.needsUpdate=F;a.needsUpdate=M_;sm.needsUpdate=F||M_}
+  const F=!!(o||hi&&AD.k<1||!b.map)&&(flash.intensity>.5||!b.map),M_=moon.castShadow&&(far||!a.map||(AD.k>0&&!hi?/* əks olunma sönülüdür: ay kölgəsi fənər kölgəsi ilə eyni kadra düşmür */G.frame%(G.indoor?8:4)===2:!!o&&(G.indoor?G.frame%8===1:hi||G.frame%4===3)));if(M_){a.lx=moon.target.position.x;a.lz=moon.target.position.z}b.needsUpdate=F;a.needsUpdate=M_;sm.needsUpdate=F||M_}
 // ---------- əks olunma: yer səthindən aşağı və ya görünməyəcək qədər xırda olanlar çəkilmir ----------
 const RFX=new Set(['road','roadDry','pave','mark','mwet','grz','paper','leaf','shard','bottle','prod','prodE','floraG','sideP','sideL']);
 const noRefl=o=>{o.traverse(q=>q.layers.set(6));return o};
