@@ -1,6 +1,6 @@
 # DİRƏNİŞ v80 (mağaza versiyası): səhvlərin siyahısı
 
-Brauzerdə, telefon ölçülü ekranlarda yoxlanıb. Real telefonda yoxlanmayıb. Bu mərhələdə heç nə düzəldilməyib.
+Brauzerdə, telefon ölçülü ekranlarda yoxlanıb. Real telefonda yoxlanmayıb. **1–7 v81-də düzəldilib** (brauzerdə yoxlanıb: 8/8 hədəf çatılandır). 8–11 açıqdır.
 
 ## Kritik
 1. **İçərişəhərdən əsas xəritəyə yol bağlıdır** (mağaza və açıq versiya; tam versiyada açıqdır). `src/city.js:38`: küçə modeli olmayanda `cw(-1,-186.2,25.4,-186.2)` hasarı Qoşa Qala yolunu kəsir. Əsas xəritədəki 8 hədəfin 0-ı çatılandır, sonsuz rejim 4-cü tapşırıqda ilişir (bot 12 dəqiqə irəliləmədi). Hasarda keçid açılmış sınaq nüsxəsində rejim davam etdi.

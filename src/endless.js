@@ -36,7 +36,7 @@ const ENT={
   go(t){t.T=Math.min(100,40+EN.day*4)},pos(t){t.b=[enShow(0,t.p)]},int:t=>t.d===undefined&&t.b&&enSee(t.p,.25,2.4)?['Ötürücünü işə sal (basıb saxla)',()=>{t.d=0;t.h=0;sound('radio',null,.6);enHorde(9);HUD.dirty=1},1.2]:null,
   upd(t,dt){if(t.d===undefined)return;const near=enD(t.p)<24;if(near)t.d+=dt;else if((t.nt=(t.nt||0)-dt)<=0){t.nt=5;HUD.note('Ötürücüdən uzaqlaşdın, geri qayıt')}t.h+=dt;if(t.h>13){t.h=0;enHorde(6);if(EN.day>2&&Math.random()<.5)director.spawn(Math.random()<.6?'crw':'scr')}HUD.timer('Siqnal ötürülür',1-t.d/t.T,Math.max(0,t.T-t.d));return t.d>=t.T}},
  del:{r:1.5,t:t=>t.st?`Dərmanı çatdır: ${t.q.n}`:`${t.p.n}: dərman qutusunu götür`,
-  go(){},pos(t){const L=ENP.map(enPt).filter(p=>{const d=t.f2.at(p.x,p.z,p.y)/10;return d>45&&d<260&&p.n!==t.p.n});t.q=L.length?pick(L):{n:'baza',x:ENB[0],y:0,z:ENB[2]+1.6};t.T=t.L=Math.max(45,t.f2.at(t.q.x,t.q.z,t.q.y)/10/(2.5+Math.min(.7,EN.day*.04))+25);t.b=[enShow(0,t.p)]},
+  go(){},pos(t){const L=ENP.map(enPt).filter(p=>{const d=t.f2.at(p.x,p.z,p.y)/10;return d>45&&d<260&&p.n!==t.p.n});if(!L.length&&t.f2.at(ENB[0],ENB[2]+1.6,0)>65000){const A=ENI.map(enPt).filter(p=>{const d=t.f2.at(p.x,p.z,p.y);return d>300&&d<65000&&p.n!==t.p.n});if(A.length)L.push(...A)}t.q=L.length?pick(L):{n:'baza',x:ENB[0],y:0,z:ENB[2]+1.6};t.T=t.L=Math.max(45,t.f2.at(t.q.x,t.q.z,t.q.y)/10/(2.5+Math.min(.7,EN.day*.04))+25);t.b=[enShow(0,t.p)]},
   w:t=>t.st?t.q:t.p,int:t=>!t.st&&t.b&&enSee(t.p,.25,2.3)?['Dərmanı götür',()=>{t.st=1;enSay(ENL[t.q.n]);t.b[0].g.visible=false;sound('pick',null,.8);enHorde(5);HUD.dirty=1},.5]:null,
   upd(t,dt){if(!t.st)return;t.T-=dt;HUD.timer('Dərman gözlənilir',t.T/t.L,Math.max(0,t.T));if(enD(t.q)<4)return 1;if(t.T<=0)return-1}},
  boss:{r:3,t:()=>'Qəssabı məhv et: başına atəş aç',go(t){t.z=6},w:()=>BOSS.q?{x:BOSS.q.p.x,y:BOSS.q.p.y+3,z:BOSS.q.p.z}:null,upd(t,dt){if(t.z>0){t.z-=dt;if(t.z<=0){t.s=1;BOSS.want=1}return}return t.kill}}};
@@ -44,9 +44,10 @@ const _es=V3();function enSee(p,h,r){_es.set(p.x,p.y+h,p.z).sub(cam.position);co
 // ---------- axın ----------
 // hər oyuna giriş İçərişəhərdə başlayır: növbə 3 tapşırıq İçərişəhər, 2 əsas xəritə, 1 mərkəz, 2 əsas; boss əsas xəritəni gözləyir
 function enNew(){const n=EN.n,c=EN.k++%8;if(n%8===7)EN.bp=1;const city=c<3&&IC.j?'i':c===5&&CT.j&&'t',boss=!city&&!!EN.bp;if(boss)EN.bp=0;let K=boss?['boss']:city?['clear','sup','def']:['clear','sup','def','del'];if(!boss)K=K.filter(k=>k!==EN.last);const k=EN.last=pick(K),t={k,city:city==='t'?'t':false,ic:city==='i'};
-  const L=enL(t.ic?'i':t.city).filter(p=>p[0]!==EN.lp),p=pick(L);EN.lp=p[0];t.raw=p;t.p={n:p[0],x:p[1],z:p[2],y:p[3]||0};EN.t=t;ENT[k].go(t);if(t.city===ctAt())enPlace(t);enSay(ENL[t.p.n]&&!boss&&ENL[t.p.n]);enSay(ENR[k]);sound('radio',null,.5);HUD.zone('Tapşırıq '+(n+1));HUD.dirty=1}
+  const L=enL(t.ic?'i':t.city).filter(p=>p[0]!==EN.lp),p=pick(L);EN.lp=p[0];t.raw=p;t.p={n:p[0],x:p[1],z:p[2],y:p[3]||0};EN.t=t;ENT[k].go(t);if(t.city===ctAt())enPlace(t);if(!EN.t)return;enSay(ENL[t.p.n]&&!boss&&ENL[t.p.n]);enSay(ENR[k]);sound('radio',null,.5);HUD.zone('Tapşırıq '+(n+1));HUD.dirty=1}
 // yer yalnız oyunçu həmin xəritədə olanda dəqiqləşir (yol xəritəsi başqadır); çatılmayan nöqtə dəyişdirilir
-function enPlace(t){t.ok=1;if(t.k==='boss')return;const F=t.f=enF();F.compute(P.p.x,P.p.z,6500,P.p.y);let p=enPt(t.raw);if(F.at(p.x,p.z,p.y)>65000||enD(p)<14){const L=enL(t.ic?'i':t.city).map(enPt).filter(q=>F.at(q.x,q.z,q.y)<65000&&enD(q)>=14);if(L.length)p=pick(L);else p={n:'baza',x:P.p.x,y:P.p.y,z:P.p.z}}t.p=p;if(t.k==='del'){t.f2=F;F.compute(p.x,p.z,6500,p.y)}ENT[t.k].pos?.(t);t.f=t.f2=null}
+function enPlace(t){t.ok=1;if(t.k==='boss')return;const F=t.f=enF();F.compute(P.p.x,P.p.z,6500,P.p.y);let p=enPt(t.raw);if(F.at(p.x,p.z,p.y)>65000||enD(p)<14){const L=enL(t.ic?'i':t.city).map(enPt).filter(q=>F.at(q.x,q.z,q.y)<65000&&enD(q)>=14);if(!L.length&&!t.city)L.push(...[...ENI,...ENP].map(enPt).filter(q=>F.at(q.x,q.z,q.y)<65000&&enD(q)>=14)); // əsas hədəf çatılmır: harada olursa-olsun, yol olan yer
+  if(!L.length){t.f=null;enHide();EN.t=null;EN.w=5;HUD.dirty=1;return}p=pick(L)}t.p=p;if(t.k==='del'){t.f2=F;F.compute(p.x,p.z,6500,p.y)}ENT[t.k].pos?.(t);t.f=t.f2=null}
 function enDone(t,ok){ENT[t.k].end?.(t);enHide();HUD.timer();EN.t=null;EN.w=ok?10:7;HUD.dirty=1;if(!ok){HUD.zone('Gec qaldın');enSay(ENR.gec);HUD.note('Mükafat yoxdur');sound('dry',null,.6);return}
   const m=EN.md||ENM[0],R=ENT[t.k].r;EN.n++;EN.tot=(EN.tot||0)+1;addXP(Math.round((50+EN.day*10)*R*(m.xp||1)));enSup(.2*(m.rw||1));UP.p+=(m.rw||1)*(R>=3?4:1);upSave();HUD.zone('Tapşırıq tamamlandı');HUD.note('+'+(m.rw||1)*(R>=3?4:1)+' silah hissəsi · sursat əlavə olundu');sound('pick',null,.8);enSay(ENR.bitdi);
   const d=1+(EN.n>>2);if(d>EN.day)enDay(d);if(EN.day>(PROF.day||0)){PROF.day=EN.day;saveProf()}if(EN.day>=5)ach('day5');if(EN.day>=15)ach('day15');checkpoint()}
@@ -56,7 +57,7 @@ function enDay(d){EN.day=d;EN.md=enMod();EN.w=16;P.hp=100;P.arm=Math.min(100,(P.
   for(const i of ITEMS)if(i.got&&!i.dyn&&['ammo','med','molotov','frag'].includes(i.t)){i.got=false;i.g.visible=true}
   setTimeout(()=>{if(EN.on&&G.mode==='play'){HUD.zone('Gün '+EN.day);enSay(ENR.gun);enSayMod()}},2600);toast('Gün '+d,'Can və zireh bərpa olundu · sursat yeniləndi')}
 function enUpd(dt){if(G.mode!=='play'||CT.t)return;const t=EN.t;if(!t){EN.w-=dt;director.tr=Math.max(director.tr,2.5);if(EN.w<=0&&!P.down)enNew();return}
-  if(!t.ok&&t.city===ctAt())enPlace(t);if(!t.ok)return;if(t.city!==ctAt())return;const E=ENT[t.k];
+  if(!t.ok&&t.city===ctAt()){enPlace(t);if(EN.t!==t)return}if(!t.ok)return;if(t.city!==ctAt())return;const E=ENT[t.k];
   if(!t.arr&&t.k!=='boss'&&enD(t.p)<20){t.arr=1;E.arr?.(t);HUD.dirty=1}
   const r=E.upd(t,dt);if(r)return enDone(t,r>0||r===true);
   EN.hx-=dt;if(EN.hx<0){EN.hx=rnd(26,38)/enK();if(EN.md?.sp&&(EN.md.sp!=='bru'||!Z.some(q=>q.t==='bru'&&!q.dead)))director.spawn(EN.md.sp);else if(EN.day>3&&Math.random()<.35&&!Z.some(q=>q.t==='bru'&&!q.dead))director.spawn('bru')}}

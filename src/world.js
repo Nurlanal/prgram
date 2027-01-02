@@ -108,7 +108,7 @@ function buildMaterials(){
   MAT.burnt=new THREE.MeshStandardMaterial({map:MAT.metal.map,normalMap:MAT.metal.normalMap,color:0x5a4a42,roughness:.92,metalness:.3,vertexColors:true,side:THREE.DoubleSide});
   for(const[k,c,i]of[['emWarm',0xffb060,3.2],['emCool',0xbfe0ff,3.4],['emRed',0xff2418,3.4],['emGreen',0x40ff80,2],['emWin',0xffa552,.75],['emTail',0x7a0606,.5]])MAT[k]=new THREE.MeshStandardMaterial({color:0x080808,emissive:c,emissiveIntensity:i,roughness:.6});
   MAT.sign=new THREE.MeshStandardMaterial({map:signAtlas(),roughness:.55});MAT.sign.emissiveMap=MAT.sign.map;MAT.sign.emissive=new THREE.Color(0xffffff);MAT.sign.emissiveIntensity=.10;
-  MAT.signLit=MAT.sign.clone();MAT.signLit.emissiveIntensity=1.25;
+  MAT.signLit=MAT.sign.clone();MAT.signLit.emissiveIntensity=Q.bloom?.35:1.25;
   MAT.paper=new THREE.MeshStandardMaterial({map:paperAtlas(),roughness:.9,side:THREE.DoubleSide,alphaTest:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   MAT.mark=new THREE.MeshStandardMaterial({map:markAtlas(),transparent:true,roughness:.4,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,depthWrite:false});
 }
@@ -329,7 +329,7 @@ function buildWorld(){
   facade(12,-88,0,1,-1,0,30,4,{col:0xb0a894,open:[[-1,31]]});
   for(let i=0;i<10;i++){const zz=-86.5+i*3;if(zz>-75.4&&zz<-70.6)continue;box('metal',12.1,2,zz,.1,3.2,.1,{col:0x44484a});box('metal',12.1,.5,zz,.12,.9,2.9,{col:0x5a3030});if(i%3!==1)box('glassT',12.1,2.3,zz,.03,2.6,2.9);collide(12.1,zz,.3,3,0,.95,0,{see:1});if(i%3!==1)collide(12.1,zz,.1,3,.95,3.6,0,{see:1})}
   collide(12.1,-88.5,.4,3,0,20);collide(12.1,-57.7,.4,1,0,20);box('metal',12.1,3.65,-73,.3,.3,30,{col:0x44484a});box('plaster',12.05,4.4,-73,.5,1.6,30.4,{c:1,col:0xb0a894});
-  signAt(10,10.7,4.6,-73,9,-Math.PI/2,true,1.5);light(10.4,3.9,-73,0xff5040,26,14,{fl:.25});signAt(0,-11.68,3.1,-8,3,Math.PI/2,false);signAt(1,-11.68,3.1,-18,3.2,Math.PI/2,true);light(-10.6,3,-18,0x50ff9a,12,9,{fl:.3});signAt(2,-11.68,3.1,-43,3.2,Math.PI/2,false);signAt(3,-11.68,3.1,-59,2.8,Math.PI/2,false);signAt(8,-11.68,3.1,-72,3.2,Math.PI/2,false);
+  signAt(10,10.7,4.6,-73,9,-Math.PI/2,true,1.5);light(10.4,3.9,-73,0xff5040,15,14,{fl:.25});signAt(0,-11.68,3.1,-8,3,Math.PI/2,false);signAt(1,-11.68,3.1,-18,3.2,Math.PI/2,true);light(-10.6,3,-18,0x50ff9a,12,9,{fl:.3});signAt(2,-11.68,3.1,-43,3.2,Math.PI/2,false);signAt(3,-11.68,3.1,-59,2.8,Math.PI/2,false);signAt(8,-11.68,3.1,-72,3.2,Math.PI/2,false);
   signAt(4,11.68,3.1,-6,3.4,-Math.PI/2,false);signAt(5,11.68,3.1,-15,3,-Math.PI/2,true);light(10.6,3,-15,0xff80b0,9,8,{fl:.6});signAt(6,11.68,3.1,-32,3,-Math.PI/2,false);signAt(7,11.68,3.1,-41,2.6,-Math.PI/2,false);signAt(8,11.68,3.1,-50,3,-Math.PI/2,false);
   // nəqliyyat
   zaz(-4.4,-9,1.75,0x8c1f1a,{load:1});auto('cor',4.6,-13,-1.5,0x3a5f86);zaz(8.6,-24.5,1.45,0xb9b092);rusty(1.8,-24,-.5,0x2c2c2e,{burnt:1});fireAt(1.4,.8,-24.2,1.15);decal('burn',1.8,-24,6,6);

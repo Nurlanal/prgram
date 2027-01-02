@@ -35,7 +35,7 @@ function buildCity(W,floor,ceil){const PI=Math.PI,HP=PI/2,has=pkHas('acity'),T=(
   signAt(15,60.3,2.6,-172,4,HP,false);signAt(15,59.7,2.6,-172,4,-HP,false);
   // --- binalar
   const cols=[];if(has){const A=T(3.9,-155);for(const[k,o]of[['f1'],['f2'],['f3'],['f5'],['f6'],['ou',{ds:1}],['rs',{ds:1}],['ru',{ds:1}],['ca',{ds:1}],['al',{a:.42,ds:1}]]){const g=cPut('acity',k,cMat('ac-'+k,o),A,{ns:k==='al',nb:k==='al'||k==='rs'});if(g)icOpen(g);if(k!=='al')cols.push(g)}}
-  else{for(const[x,z,w,d,h]of[[2.5,-158,10,3.4,7.4],[32,-170,16,12,10],[-5.2,-160.4,7,6,9.5],[26.8,-178,5,14,9]]){box('office',x,h/2,z,w,h,d,{uv:1/28});collide(x,z,w,d,0,h)}cw(-1,-186.2,25.4,-186.2)}
+  else{for(const[x,z,w,d,h]of[[2.5,-158,10,3.4,7.4],[32,-170,16,12,10],[-5.2,-160.4,7,6,9.5],[26.8,-178,5,14,9]]){box('office',x,h/2,z,w,h,d,{uv:1/28});collide(x,z,w,d,0,h)}/* Qoşa Qala yoluna keçid (x 11…19) açıq qalır */cw(-1,-186.2,10.9,-186.2);cw(19,-186.2,25.4,-186.2)}
   // darvazanın tayları sökülüb: arxadakı küçə Qoşa Qala qapısına çıxır
   // xəritədən kənara aparan boşluqlar bağlıdır
   collide(89,-187,24,1,0,30);collide(-11.5,-125,9,.9,0,30);
