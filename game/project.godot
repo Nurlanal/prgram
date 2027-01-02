@@ -1,0 +1,86 @@
+; SON MÖVQE – Godot 4.5, tam oflayn
+config_version=5
+
+[application]
+config/name="SON MÖVQE"
+config/description="Oflayn, təkbaşına oynanılan bodycam FPS. Mübariz İbrahimovun əziz xatirəsinə."
+config/version="0.1.0"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+config/icon="res://ui/icon.png"
+
+[audio]
+buses/default_bus_layout=""
+
+[autoload]
+Cfg="*res://scripts/core/cfg.gd"
+Mats="*res://scripts/core/mats.gd"
+Sfx="*res://scripts/core/sfx.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+window/energy_saving/keep_screen_on=true
+
+[gui]
+theme/custom_font="res://fonts/barlow-500.ttf"
+
+[importer_defaults]
+texture={
+"compress/mode": 2,
+"mipmaps/generate": true,
+"detect_3d/compress_to": 0
+}
+scene={
+"gltf/embedded_image_handling": 0,
+"meshes/generate_lods": true,
+"meshes/create_shadow_meshes": true,
+"meshes/ensure_tangents": true,
+"animation/fps": 30
+}
+
+[input_devices]
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+sensors/enable_gyroscope=true
+sensors/enable_accelerometer=false
+sensors/enable_gravity=false
+sensors/enable_magnetometer=false
+
+[navigation]
+3d/default_cell_size=0.3
+3d/default_cell_height=0.2
+
+[physics]
+3d/physics_engine="Jolt Physics"
+common/physics_ticks_per_second=60
+common/physics_interpolation=true
+common/max_physics_steps_per_frame=4
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/default_filters/anisotropic_filtering_level=2
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/positional_shadow/atlas_size=2048
+lights_and_shadows/positional_shadow/atlas_size.mobile=1024
+mesh_lod/lod_change/threshold_pixels=1.5
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
+occlusion_culling/use_occlusion_culling=true
+limits/opengl/max_lights_per_object=8
+reflections/reflection_atlas/reflection_size=128
+reflections/reflection_atlas/reflection_count=4
+
+[shader_globals]
+g_wind={
+"type": "vec4",
+"value": Vector4(1, 0.3, 0.6, 0)
+}

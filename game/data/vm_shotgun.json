@@ -1,0 +1,1 @@
+{"muzzle": [0, 0.1, -0.7], "eject": [0.022, 0.092, -0.1], "sight": 0.1235, "adsZ": -0.33, "slideD": 0.07, "clips": {"idle": 1, "relaxed": 1, "ads": 1, "sprint": 1, "trigger": 1, "shell_in": 0.25, "shell": 0.52, "pump": 0.55, "pump_ads": 0.55, "draw": 0.4}}

@@ -1,0 +1,9 @@
+.godot/
+build/
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+__pycache__/
+game/export_credentials.cfg

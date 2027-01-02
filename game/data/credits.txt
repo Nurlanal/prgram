@@ -1,0 +1,9 @@
+Modellər (Sketchfab, CC BY 4.0, dəyişdirilib):
+«Military tactical suit (LowPolyGameReady)» – DanlyVostok; «Stalker (Mercenary)» – KpecT18; «First Person arms» – DJMaesen; «fps animated carbine» – DJMaesen; «Colt M4A1 Carbine» – 8sianDude; «M4A1 Animated Low Poly» – sycgff; «Remington 870 (PBR|GR)» – tris.blend; «Red Expedition (UAZ Hunter)» – tafooR.
+CC BY 4.0: creativecommons.org/licenses/by/4.0
+
+Poly Haven (CC0): «Service Pistol» – Mateusz Sadek, qaya, bitki, qutu, barel, radio, lampa və digər əşya modelləri, yer və divar teksturaları.
+
+Hərəkət yazıları: mocap.cs.cmu.edu (NSF EIA-0196217).
+Silah və addım səsləri: OpenGameArt (CC0), «Dirəniş» layihəsindən. Külək, radio və musiqi bu oyun üçün proqramla sintez edilib.
+Şrift: Barlow Condensed (SIL OFL 1.1).
