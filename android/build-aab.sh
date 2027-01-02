@@ -10,8 +10,9 @@ rm -rf $B; mkdir -p $B/{stub,obj,base/assets,base/dex,base/manifest}
 cp "$GAME" $B/base/assets/index.html
 # istifadəçinin menyu videosu və ikonu (repoda yoxdur)
 V=../assets/private; [ -f $V/menu.webm ] && { mkdir -p $B/base/assets/assets/private; cp $V/menu.webm $V/menu.mp4 $B/base/assets/assets/private/; }
+[ -f $V/loadmus.ogg ] && cp $V/loadmus.ogg $B/base/assets/load.ogg # yükləmə musiqisi (Pixabay, apalonbeats)
 cp -r play-res $B/res; if [ -d $V/icon/res ]; then rm -rf $B/res/mipmap*; cp -r $V/icon/res/. $B/res/; fi
-echo '{"compression":{"uncompressedGlob":["assets/**.webm","assets/**.mp4"]}}' > $B/cfg.json
+echo '{"compression":{"uncompressedGlob":["assets/**.webm","assets/**.mp4","assets/**.ogg"]}}' > $B/cfg.json
 javac -nowarn --release 8 -cp /usr/lib/android-sdk/platforms/android-23/android.jar -d $B/stub $(find stub -name '*.java') 2>/dev/null || true
 javac -nowarn --release 8 -cp "/usr/lib/android-sdk/platforms/android-23/android.jar:$B/stub" -d $B/obj $(find src -name '*.java') > $B/java.log 2>&1 || { cat $B/java.log; exit 1; }
 dalvik-exchange --dex --output=$B/base/dex/classes.dex $B/obj
