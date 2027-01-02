@@ -48,9 +48,9 @@ const M := [
 		{t = "Sübhə qədər mövqeni saxla", cp = [.4, -115, 0], say = [["Qərargah", "Eşidildi, Qartal. Sən tək deyilsən. Hamımız dinləyirik."]], waves = [
 			{n = 4, sec = 45, from = N, say = ["Gizir", "Şimal yamacı. Gəlirlər."]},
 			{n = 5, sec = 50, from = N, say = ["Gizir", "Yenə. Sağdan da dolanırlar."], items = [["ammo", -8, -121]]},
-			{n = 6, sec = 55, from = N, say = ["Qərargah", "Kömək yoldadır. Dayan, gizir."], items = [["med", 7, -121], ["ammo", 9, -120]]},
-			{n = 7, sec = 60, from = N, say = ["Gizir", "Anama deyin… yox. Özüm deyəcəyəm."], items = [["ammo", 0, -111]]},
-			{n = 8, sec = 60, from = N, say = ["Gizir", "Göy ağarır. Bir az da."], items = [["med", -3, -111], ["ammo", 3, -111]]}]},
+			{n = 5, sec = 55, from = N, say = ["Qərargah", "Kömək yoldadır. Dayan, gizir."], items = [["med", 7, -121], ["ammo", 9, -120]]},
+			{n = 6, sec = 60, from = N, say = ["Gizir", "Anama deyin… yox. Özüm deyəcəyəm."], items = [["ammo", 0, -111]]},
+			{n = 6, sec = 60, from = N, say = ["Gizir", "Göy ağarır. Bir az da."], items = [["med", -3, -111], ["ammo", 3, -111]]}]},
 		{t = "Bayrağın yanına get", go = [5.5, -112, 3.2], mus = "mus_memory", battle = 0.0, say = [["Gizir", "Günəş çıxdı."], ["Qərargah", "Qartal, kömək dərədədir. Cavab ver."]]},
 		{t = "", wait = 9.0, say = [["Gizir", "Mövqe bizdədir."], ["Qərargah", "…Eşidildi, gizir. Mövqe bizdədir."]]}]},
 	{n = "XATİRƏ", d = "Xatirə lövhəsi.", start = [0, 139, 0], memorial = true, steps = []}]

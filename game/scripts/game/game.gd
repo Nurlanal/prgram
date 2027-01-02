@@ -195,7 +195,7 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	if not playing: return
 	time += dt; step_t += dt; _talk(dt); _use(dt); if player.dead or ending: return
-	if spawn_q.size() > 0:
+	if spawn_q.size() > 0 and living() < [4, 6, 8][int(Cfg.d.diff)]:   # eyni anda meydanda olan rəqib sayı
 		_sp_t -= dt
 		if _sp_t <= 0:
 			_sp_t = randf_range(.8, 2.2); var p := far_spawn(spawn_q[0])

@@ -34,6 +34,9 @@ func shots() -> void:
 	if want("menu"): main.to_menu(); await wait(3); await snap("menu")
 	for p in [["missions", main.menu.missions], ["weapons", main.menu.weapons], ["gfx", main.menu.settings.bind("Qrafika")], ["ctl", main.menu.settings.bind("İdarəetmə")], ["about", main.menu.about]]:
 		if want(p[0]): main.to_menu(); p[1].call(); await wait(1.2); await snap(p[0])
+	if want("screens"):
+		main.start(0); await wait(2.5); main.pause(); get_tree().paused = false; await wait(.6); await snap("pause"); main.menu.fail(); await wait(.6); await snap("fail"); main.menu.done(1, g); await wait(.6); await snap("done"); main.menu.hide_all(); main.edit_hud(); await wait(.6); await snap("edit"); main.menu.visible = true
+		main.memorial(); await wait(7.5); await snap("memo"); g.ending = true
 	var need := false
 	for n in ["m1", "ads", "torch", "down", "aban", "foe", "camp", "last", "dawn", "trench", "pistol", "shotgun", "reload", "run", "crouch", "fire"]: need = need or want(n)
 	if not need: get_tree().quit(); return
